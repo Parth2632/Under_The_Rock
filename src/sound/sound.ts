@@ -1,4 +1,4 @@
-import { hz, loopNotes, tuneSoFar } from './tune'
+import { hz, loopNotes, softEnding, tuneSoFar } from './tune'
 
 /**
  * All the game's sound, made in the browser as it plays. There are no audio files to download or license.
@@ -7,7 +7,7 @@ import { hz, loopNotes, tuneSoFar } from './tune'
 
 export const SOUND_MODES = ['all', 'effects', 'off'] as const
 export type SoundMode = (typeof SOUND_MODES)[number]
-export const SOUND_NAMES = ['throw', 'hit', 'crack', 'miss', 'bats', 'knock', 'sign', 'hint', 'tune', 'rumble', 'fall', 'count', 'liftoff', 'hush'] as const
+export const SOUND_NAMES = ['throw', 'hit', 'crack', 'miss', 'bats', 'knock', 'sign', 'hint', 'home', 'rumble', 'fall', 'count', 'liftoff', 'hush'] as const
 export type SoundName = (typeof SOUND_NAMES)[number]
 
 export interface Sound {
@@ -93,20 +93,28 @@ function rush(s: Studio, at: number, loud: number, rise: number, lasts: number, 
 }
 const pebbles = (s: Studio, at: number, many: number) => { for (let i = 0; i < many; i++) rush(s, at + 0.05 + i * about(0.055), 0.12 * (1 - i / (many + 2)), 0.002, 0.045, 'bandpass', 1500 + Math.random() * 1400, 1200) }
 
+/** Every note up to now, quick and quiet, and the newest one long. */
+const playTune = (s: Studio, at: number, solved: number) => tuneSoFar(solved).forEach((midi, i) => {
+  const newest = i === solved - 1
+  pluck(s, [s.fx, s.echo], midi, at + i * 0.085, newest ? 0.34 : 0.15, newest ? 1.5 : 0.5)
+  if (newest) pluck(s, [s.fx], midi - 12, at + i * 0.085, 0.16, 1.2)
+})
+
 const EFFECTS: Record<SoundName, (s: Studio, at: number, solved: number) => void> = {
   throw: (s, at) => rush(s, at, 0.13, 0.09, 0.26, 'bandpass', 420, 1300),
   hit: (s, at) => { thud(s, at, 0.55, 150, 0.17); rush(s, at, 0.2, 0.002, 0.07, 'lowpass', 2300, 500) },
   // The big one: rock, then grit, then the tune so far with its new note.
   crack: (s, at, solved) => {
     thud(s, at, 0.8, 120, 0.32); rush(s, at, 0.32, 0.002, 0.2, 'lowpass', 3400, 400); pebbles(s, at, 6)
-    EFFECTS.tune(s, at + 0.12, solved)
+    playTune(s, at + 0.12, solved)
   },
-  // Every note up to now, quick and quiet, and the newest one long.
-  tune: (s, at, solved) => tuneSoFar(solved).forEach((midi, i) => {
-    const newest = i === solved - 1
-    pluck(s, [s.fx, s.echo], midi, at + i * 0.085, newest ? 0.34 : 0.15, newest ? 1.5 : 0.5)
-    if (newest) pluck(s, [s.fx], midi - 12, at + i * 0.085, 0.16, 1.2)
-  }),
+  // The end of a day with a missed question. Slower and softer than the rocket, but the tune still finishes.
+  home: (s, at, solved) => {
+    const notes = softEnding(solved), last = notes.length - 1
+    const when = (i: number) => at + i * 0.17 + (i === last ? 0.12 : 0) // a small breath before the last note
+    notes.forEach((midi, i) => pluck(s, [s.fx, s.echo], midi, when(i), i === last ? 0.24 : 0.15, i === last ? 2.2 : 0.7))
+    for (const midi of [62, 69]) pluck(s, [s.fx, s.echo], midi, when(last), 0.13, 2.2)
+  },
   // Soft and low, not a buzzer: a wrong try shouldn't feel like a telling-off.
   miss: (s, at) => { thud(s, at, 0.2, 115, 0.2); thud(s, at + 0.13, 0.1, 90, 0.18) },
   bats: (s, at) => { for (let i = 0; i < 6; i++) rush(s, at + i * 0.075, 0.09, 0.012, 0.055, 'bandpass', 900 + i * 130, 700) },

@@ -44,7 +44,7 @@ Scored on 58 lines from this project's own corrections, one run each:
 
 - **Typed answers, not multiple choice.** Spelling mistakes are matched with a hand-written edit distance ([`editDistance.ts`](src/judge/editDistance.ts)). An answer we didn't list never costs a try, because the gap may be ours.
 - **A room for each kind of news.** One SVG cave is recoloured by code, so seven rooms cost no extra images ([`rooms.ts`](src/cave/rooms.ts)).
-- **Sound with no audio files.** The seven cracks are the seven notes of one tune in Raag Bhupali's scale. Each right answer adds a note and one more voice to the music, and only the seventh brings the tune home. It is all made in the browser ([`tune.ts`](src/sound/tune.ts), [`sound.ts`](src/sound/sound.ts)).
+- **Sound with no audio files.** The seven cracks are the seven notes of one tune in Raag Bhupali's scale. Each right answer adds a note and one more voice to the music, and seven out of seven earns the full ending with the rocket. Any other day gets a softer one. It is all made in the browser ([`tune.ts`](src/sound/tune.ts), [`sound.ts`](src/sound/sound.ts)).
 - **Built for cheap phones.** One small animation class, no animation library. It held 60 frames a second in Edge with the processor slowed 4 times. Reduced motion is respected.
 
 ![All seven rooms and the launch](docs/images/rooms.png)

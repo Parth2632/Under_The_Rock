@@ -90,3 +90,9 @@ test('the volume of the music also controls its echo', () => {
   expect(started.length).toBeGreaterThan(5)
   expect(started.some((n) => escapes(n.node as unknown as Node))).toBe(false)
 })
+test('the soft ending plays even with nothing solved, and is shorter than the rocket', () => {
+  const s = make(); off = s.attach(); s.setMode('effects'); tap()
+  const lasts = (name: 'home' | 'liftoff', n: number) => { s.progress(n); started.length = 0; s.play(name); return Math.max(...started.map((x) => x.end!)) }
+  expect(lasts('home', 0)).toBeGreaterThan(0)
+  expect(lasts('home', 6)).toBeLessThan(lasts('liftoff', 7))
+})

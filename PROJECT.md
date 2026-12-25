@@ -147,6 +147,8 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 40. **Sound is on after the first tap, and one button in the corner turns off the music, then everything.** The choice is remembered. iPhones on silent stay quiet. Music has no words and gets softer while a story is open, because this is a reading game. No random rewards or slot-machine tricks.
 41. **MIT licence and a private repo first.** Parth decides when it goes public.
 
+42. **A day with a missed question gets a soft ending that finishes the tune.** Before, the tune was left hanging, which feels like being blocked. The rocket and the high last note stay for 7 of 7. Research: `RESEARCH.md`.
+
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.

@@ -110,7 +110,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound) {
         setLaunching(true)
         await engine.current?.launch()
         setLaunching(false)
-      } else { engine.current?.hideSign(); sound.play('tune') }
+      } else { engine.current?.hideSign(); sound.play('home') }
       setGame(next)
     })
   }

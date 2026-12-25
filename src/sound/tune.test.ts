@@ -1,4 +1,4 @@
-import { hz, LOOPS, loopNotes, TUNE, tuneSoFar } from './tune'
+import { hz, LOOPS, loopNotes, TUNE, tuneSoFar, softEnding } from './tune'
 
 const inKey = (midi: number) => [2, 4, 6, 9, 11].includes(midi % 12) // D E F# A B: the five notes of Raag Bhupali
 
@@ -10,6 +10,15 @@ test('each solved question adds the next note of one tune', () => {
 test('the tune only comes home on the seventh note', () => {
   expect(TUNE[6] % 12).toBe(TUNE[0] % 12)
   expect(TUNE.slice(1, 6).some((n) => n % 12 === TUNE[0] % 12)).toBe(false)
+})
+test('a day with a missed question still comes home, one octave below the rocket', () => {
+  for (let n = 0; n < 7; n++) {
+    const end = softEnding(n)
+    expect(end.slice(0, n)).toEqual(tuneSoFar(n))
+    expect(end.at(-1)).toBe(TUNE[6] - 12)
+    expect(end.length).toBeGreaterThan(n)
+    expect(end.every(inKey)).toBe(true)
+  }
 })
 test('no two notes can clash, because all of them come from the same five', () => {
   for (const midi of [...TUNE, ...LOOPS.map((l) => l.midi)]) expect(inKey(midi)).toBe(true)

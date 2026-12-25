@@ -108,7 +108,7 @@
 
 **Strongest evidence against us:** [Andersen and others 2011](https://grail.cs.washington.edu/projects/game-abtesting/chi2011/chi2011.pdf), read in full. In two casual puzzle games, about 3,900 to 5,000 players per test, music and effects made no significant difference to play time or return. Some may have had sound off. Extra coins to collect made people play **less**: in one game they played about 50% longer without them. So no coins, badges or extra goals.
 
-**A gap this shows in our game:** one missed question means the tune can never finish that day. The player hears it left hanging on the end page, which is closer to being blocked than to getting closer.
+**A gap this showed in our game, now fixed:** one missed question meant the tune could never finish that day, which is closer to being blocked than to getting closer. Those days now get a short, soft ending. Whether players like it isn't tested.
 
 **Our own test:** none yet. To try: a few friends play one day with sound and one without, in mixed order, and say which they'd rather play again. That finds annoyance, not proof about returning.
 

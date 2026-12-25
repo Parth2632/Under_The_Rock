@@ -7,6 +7,9 @@
 export const TUNE = [74, 76, 78, 81, 83, 88, 86]
 export const tuneSoFar = (solved: number): number[] => TUNE.slice(0, solved)
 
+/** For a day with a missed question: the tune so far, then two steps home, an octave below the rocket's last note. */
+export const softEnding = (solved: number): number[] => [...tuneSoFar(solved), TUNE[1], TUNE[0]]
+
 export const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
 
 /** Each voice plays one note again and again. The gaps don't divide into each other, so the pattern takes far too long to repeat for anyone to hear it. */

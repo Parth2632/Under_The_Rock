@@ -38,19 +38,23 @@ beforeEach(() => { localStorage.clear(); engine = fakeEngine(); user = userEvent
 afterEach(cleanup)
 
 test('plays a whole day to the results', async () => {
-  await open()
+  const play = vi.fn()
+  await open({ sound: { mode: () => 'all', setMode: vi.fn(), play, progress: vi.fn(), quiet: vi.fn(), attach: () => () => {} } as unknown as Sound })
   for (let i = 0; i < 7; i++) await solve()
   expect(await screen.findByText(/7 of 7 cracked, 700 points/)).toBeVisible()
   expect(screen.getAllByRole('link', { name: 'Test source 3' })).toHaveLength(7)
   expect(screen.getByText('1 day out of the rock')).toBeVisible()
   expect(engine.launch).toHaveBeenCalledTimes(1)
+  expect(play).not.toHaveBeenCalledWith('home') // the rocket has the full ending
 })
-test('one missed question skips the launch', async () => {
-  await open()
+test('one missed question skips the launch, and the tune still ends softly', async () => {
+  const play = vi.fn()
+  await open({ sound: { mode: () => 'all', setMode: vi.fn(), play, progress: vi.fn(), quiet: vi.fn(), attach: () => () => {} } as unknown as Sound })
   await press('Skip'); await press('Next question')
   for (let i = 0; i < 6; i++) await solve()
   expect(await screen.findByText(/6 of 7 cracked, 600 points/)).toBeVisible()
   expect(engine.launch).not.toHaveBeenCalled()
+  expect(play.mock.calls.filter(([name]) => name === 'home')).toHaveLength(1)
 })
 test('shows the proof label and link after a right answer', async () => {
   await open()
