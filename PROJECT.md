@@ -141,6 +141,8 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 36. **Each topic has its own room.** All seven kinds of news used to share one purple cave. Now the rock, floor and buttons take the topic's colour, and two paper things stand in each room: party hat and present, milestone and lunch box, coins and money pot, globe and suitcase, voting box and files, telescope and rover, pillar and fossil. No party symbols, flags, people or maps of India. The colour changes once, between questions, so nothing extra runs while the cave moves (60 pictures a second in a test with the processor slowed 4 times; not yet tried on a real cheap phone).
 37. **The end page shows all seven topics at once.** Tapping one goes to its fact. The graph is small on the first day, because one bar says little. The end stays purple, the cave's own colour.
 
+38. **Daily questions will be made by GitHub Actions with Groq and Gemini** (Parth, 25 December 2026). The laptop can then stay off, and it doesn't use Parth's Claude plan. Claude stays for building the game. Parth still approves every day before it goes in. Not built or tested yet.
+
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
@@ -158,6 +160,15 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 - **25 December 2026:** Parth played it on a phone and said it runs smoothly.
 
 ## Next action
+
+**Start here on 26 December 2026: move question-making to GitHub Actions.**
+- Parth makes an empty private GitHub repo and sends the link.
+- Check the files and history for keys and private details. Push only after Parth's yes.
+- Test first whether the official news sites open from GitHub's computers. If they don't, this plan changes.
+- Read the result of the 6:41 pm run for 28 December's questions.
+- Then plan the daily run, where the keys go, and how Parth approves a day from a phone.
+
+**Also waiting:**
 
 1. Parth reads the day for 27 December in `work/2026-12-27/review.md` and says yes, or what to change. It isn't published before that.
 2. Parth decides about nine approved lines whose saved quote is too short for a number in the line (list below). The facts aren't known to be wrong. The proof shown is incomplete.
