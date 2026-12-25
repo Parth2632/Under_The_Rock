@@ -6,6 +6,9 @@ import { makeDay } from './day/fixture'
 import { todayInIndia } from './day/loadDay'
 import { makeStore } from './game/storage'
 
+// Paper colours have their own tests in rooms.test.ts. Here they only make every search of the page twice as slow.
+vi.mock('./cave/rooms', async (real) => ({ ...await real<typeof import('./cave/rooms')>(), roomCss: () => '' }))
+
 function fakeEngine() {
   return {
     setSolved: vi.fn(), setPaintings: vi.fn((_looks: unknown[], _current: number) => {}), lookAt: vi.fn(), knock: vi.fn(), torch: vi.fn(), hideSign: vi.fn(), skipLaunch: vi.fn(), destroy: vi.fn(),

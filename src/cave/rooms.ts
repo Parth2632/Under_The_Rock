@@ -61,6 +61,22 @@ const p = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`
 const line = (d: string, colour: string, width = 2.5) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`
 const dot = (x: number, y: number, r: number, fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`
 
+/** A spiral shell in folded paper: each fold reaches from one turn of the spiral to the turn inside it. */
+function shell(tones: [string, string], edge: string): string {
+  const FOLDS = 15, TURNS = 2.6, middle = -30 // folds in one turn, turns, height of the centre
+  const at = (n: number): string => {
+    const angle = (n / FOLDS) * 2 * Math.PI + 0.9, r = 34 * Math.exp(-0.135 * (TURNS * FOLDS - n) * (2 * Math.PI / FOLDS))
+    return `${(Math.cos(angle) * r).toFixed(1)} ${(middle + Math.sin(angle) * r).toFixed(1)}`
+  }
+  const folds = ['', ''], last = Math.round(TURNS * FOLDS)
+  let rim = `M${at(0)}`
+  for (let n = 0; n < last; n++) {
+    folds[n % 2] += `M${at(n)}L${at(n + 1)}L${at(n + 1 - FOLDS)}L${at(n - FOLDS)}Z`
+    rim += `L${at(n + 1)}`
+  }
+  return folds.map((d, i) => p(d, tones[i])).join('') + line(rim, edge, 2)
+}
+
 type Tones = { band: string; card: string; light: string }
 const THINGS: Record<Topic, (t: Tones) => [string, string]> = {
   Fun: ({ band, card, light }) => [
@@ -100,10 +116,13 @@ const THINGS: Record<Topic, (t: Tones) => [string, string]> = {
     p('M-26 -14 L-24 -29 L3 -30 L3 -13 Z', light) + p('M3 -13 L3 -30 L25 -31 L27 -15 Z', band) + p('M-31 -31 L-28 -37 L16 -38 L19 -32 Z', '#7fd6ee') + line('M12 -36 V-54', card, 3.5) + p('M3 -52 L4 -63 L21 -64 L22 -53 Z', card) + dot(9, -58, 2.6, '#241640') + dot(17, -58.5, 2.6, '#241640') + [-20, 0, 20].map((x) => dot(x, -7, 7.5, '#120828') + dot(x, -7, 3, card)).join(''),
   ],
   'This day in history': ({ band, card, light }) => [
-    // what is left of a pillar
-    p('M-24 0 L-23 -8 L24 -9 L25 -1 Z', card) + p('M-17 -9 L-16 -49 L-7 -57 L2 -50 L1 -8 Z', light) + p('M1 -8 L2 -50 L9 -60 L17 -47 L18 -9 Z', '#c98f3a') + line('M-9 -13 V-45 M9 -13 V-44', band, 3),
-    // a curled-up fossil in stone
-    p('M-31 0 L-29 -31 L-13 -52 L12 -54 L29 -36 L32 -2 Z', '#c98f3a') + p('M-31 0 L-29 -31 L-13 -52 L-4 -53 L-10 0 Z', light) + line('M18 -8 C-20 -2 -26 -36 0 -42 C22 -44 24 -14 4 -15 C-10 -16 -9 -32 2 -31 C9 -30 8 -23 3 -24', card, 5) + line('M-17 -20 L-11 -21 M-12 -35 L-7 -31 M3 -42 L3 -36 M19 -30 L13 -28 M15 -14 L11 -18', band),
+    // a broken pillar, with the piece that fell off
+    p('M-31 0 L-30 -8 L12 -9 L13 -1 Z', light) + p('M-27 -8 L-26 -14 L8 -15 L9 -9 Z', card)
+      + p('M-22 -14 L-21 -55 L-15 -62 L-9 -54 L-3 -59 L4 -48 L5 -15 Z', card) + p('M-5 -15 L-5 -57 L-3 -59 L4 -48 L5 -15 Z', '#d9a85a')
+      + line('M-16 -18 V-52 M-10 -18 V-49 M-1 -18 V-47', band, 2)
+      + p('M12 0 L10 -13 L27 -19 L33 -5 L30 0 Z', card) + p('M27 -19 L34 -15 L37 -3 L30 0 Z', '#d9a85a') + line('M14 -5 L29 -10 M13 -10 L28 -15', band, 2),
+    // a big spiral shell, millions of years old
+    p('M-30 0 L-25 -9 L-6 -6 L22 -11 L32 0 Z', '#8a5a1c') + shell([card, light], band),
   ],
 }
 
