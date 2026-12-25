@@ -145,7 +145,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 39. **The seven cracks are the seven notes of one tune.** Each right answer adds a note and one more voice to the music; the sixth note leaves the tune hanging and the seventh brings it home. Everything is made in the browser from the five notes of Raag Bhupali, so there are no files to load or license, and nothing can clash. Research: `RESEARCH.md`.
 40. **Sound is on after the first tap, and one button in the corner turns off the music, then everything.** The choice is remembered. iPhones on silent stay quiet. Music has no words and gets softer while a story is open, because this is a reading game. No random rewards or slot-machine tricks.
-41. **MIT licence and a private repo first.** Parth decides when it goes public.
+41. **MIT licence and a public repo.** The plan was private first. Parth chose public on 26 December 2026: https://github.com/Parth2632/Under_The_Rock. The game itself isn't online yet.
 
 42. **A day with a missed question gets a soft ending that finishes the tune.** Before, the tune was left hanging, which feels like being blocked. The rocket and the high last note stay for 7 of 7. Research: `RESEARCH.md`.
 
@@ -168,9 +168,9 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 ## Next action
 
 **Start here on 26 December 2026: move question-making to GitHub Actions.**
-- Parth makes an empty private GitHub repo and sends the link.
-- Check the files and history for keys and private details. Push only after Parth's yes.
-- Test first whether the official news sites open from GitHub's computers. If they don't, this plan changes.
+- Done: the code is on GitHub. The files and history were checked for keys and private details first.
+- Done: the official news sites open from GitHub's computers. First run, 26 December 2026, 12:22 am in India: all 9 sources worked and all 79 saved quotes were found. PIB had no releases yet that day, so only an older PIB story was opened. That is one run. GitHub's computers change, so a site could still block a later one. Run "news sites" from the Actions page to check again.
+- PIB's list is empty just after midnight in India, so the daily run must start later in the day.
 - Read the result of the 6:41 pm run for 28 December's questions.
 - Then plan the daily run, where the keys go, and how Parth approves a day from a phone.
 
@@ -181,6 +181,6 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 3. Parth explains the main parts of the code in their own words, `editDistance` and `plantLie` included.
 4. Parth puts new Groq and Gemini keys in `.env.local`, then `npm run day trial groq` and `trial gemini` show if either can check lines.
 5. Parth decides about a leaderboard and an everyone-graph. Both need a server and real players.
-6. Parth decides about putting it online (Gate 4). Nothing is pushed or public before that.
+6. Parth decides about putting the game online (Gate 4). The code is public, but the game isn't online.
 
 **Short quotes:** 26 December: Q2 story 2, Q3 story 1, Q5 story 4, Q6 story 2, Q7 story 1. Backup: Q2 story 2, Q3 story 4, Q4 story 4, Q7 fact. Some lines without numbers also say more than their quote: 26 December Q5 story 3, Q6 story 3, Q7 stories 2 and 3; backup Q5 story 3.
