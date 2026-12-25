@@ -174,3 +174,32 @@ test('a quiet cave redraws about 30 times a second, a busy one every frame', asy
   expect(await redraws()).toBeGreaterThan(50)
   await finish(p)
 })
+test.each(HIT_STYLES)('the %s style sounds like two hits and one crack', async (style) => {
+  const heard: string[] = []
+  e.onSound = (name) => heard.push(name)
+  await finish(e.throwAnswer({ ...base, style }))
+  expect(heard[0]).toBe('throw')
+  expect(heard.filter((n) => n === 'hit')).toHaveLength(2)
+  expect(heard.filter((n) => n === 'crack')).toHaveLength(1)
+})
+test('a wrong word sounds different from one that is not on the list', async () => {
+  const heard = async (kind: Throw['kind']) => { const all: string[] = []; e.onSound = (n) => all.push(n); await finish(e.throwAnswer({ ...base, kind })); return all }
+  expect(await heard('wrong')).toContain('miss')
+  expect(await heard('unlisted')).toContain('bats')
+})
+test('with reduced motion there is still one sound for the result', async () => {
+  e.destroy(); e = build(true)
+  const heard: string[] = []
+  e.onSound = (n) => heard.push(n)
+  await e.throwAnswer(base); await e.throwAnswer({ ...base, kind: 'wrong' }); await e.throwAnswer({ ...base, kind: 'unlisted' })
+  expect(heard).toEqual(['crack', 'miss', 'bats'])
+})
+test('skipping the launch cuts its sound', async () => {
+  const heard: string[] = []
+  e.onSound = (n) => heard.push(n)
+  const done = e.launch()
+  await vi.advanceTimersByTimeAsync(5000)
+  e.skipLaunch(); await done
+  expect(heard).toContain('rumble')
+  expect(heard.at(-1)).toBe('hush')
+})

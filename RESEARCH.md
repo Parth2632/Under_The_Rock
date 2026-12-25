@@ -65,3 +65,26 @@
 **Strongest evidence against us:** Claude checks Claude, one run per score, and Claude wrote the answer key.
 
 **Later:** repeat runs, and a second company's model as the checker.
+
+---
+
+**Question, date and size:** Normal, 25 December 2026. What makes game sound satisfying without becoming tiring, and what breaks on phones?
+
+**Answer:** sound the right answers most, let the pitch climb with progress, keep everything in one key, never play an exact repeat, and keep the music wordless and quiet.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Each hit plays the next note of a scale that fits the music | C | [Peggle Blast, peg hits](https://www.audiogang.org/?p=3095), read in full | 5 recordings gave all the normal peg notes | The makers' own account. No player test | Used: the main mechanic. Ours keeps the tune across all 7 questions |
+| Medium feedback beats none and too much | B | Kao's role-playing game study, seen only as cited in [Hicks et al. 2024](https://doi.org/10.1145/3677084) | none and extreme both hurt play time | Not opened itself. Mostly visual | Used: big sound only for a crack |
+| Vary repeated sounds, and save rich ones for rare moments | C | [Hicks et al. 2024](https://doi.org/10.1145/3677084), read in part | 12 professional sound designers interviewed | Opinions, not a test | Used: every thud differs a little |
+| Loops of different lengths, so music doesn't repeat | C | [Tero Parviainen on Brian Eno](https://teropa.info/blog/2016/07/28/javascript-systems-music), read in part | 7 loops of 17 to 22 seconds | Shows how, not whether players like it | Used, with our own notes and lengths |
+| No words in the music | B | [Vasilev et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6139986), read in part | 65 studies; music slightly hurt reading (g about -0.19), and wordless music was close to 0 | Not games | Used |
+| Always give a way to turn sound off | A | [WCAG 1.4.2](https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html), read in full | needed for any automatic sound over 3 seconds | It prefers sound that the user starts | Used: one button, always visible |
+
+**Strongest evidence against us:** a survey said over 91% of mobile players keep game sound off. Its page is gone, and an older figure says 73% had their volume up, so neither is solid. The game must work fully without sound, and does.
+
+**Our own test:** a whole game's sound was recorded in a real browser. All 7 notes were within 5 cents of true, and nothing distorted (highest peak 0.84 of 1). It also showed that the music's echo ignored the volume, which is fixed and has a test. **Not tested:** whether people like it. Nobody has heard it yet.
+
+**Reading log:** full: Peggle Blast (two articles), Chrome's sound rules, MDN, WCAG, WebKit bug 237322. In part: Hicks, Parviainen, Souza and Barbosa 2023, Vasilev. Abstract only: Worrall's 2025 thesis on repetition in game music. Could not open: "That Sound's Juicy", the TapResearch survey, Audiokinetic's site.
+
+**Later:** a small vibration on Android for the crack.

@@ -5,13 +5,14 @@ import App, { type AppProps } from './App'
 import { makeDay } from './day/fixture'
 import { todayInIndia } from './day/loadDay'
 import { makeStore } from './game/storage'
+import type { Sound } from './sound/sound'
 
 // Paper colours have their own tests in rooms.test.ts. Here they only make every search of the page twice as slow.
 vi.mock('./cave/rooms', async (real) => ({ ...await real<typeof import('./cave/rooms')>(), roomCss: () => '' }))
 
 function fakeEngine() {
   return {
-    setSolved: vi.fn(), setPaintings: vi.fn((_looks: unknown[], _current: number) => {}), lookAt: vi.fn(), knock: vi.fn(), torch: vi.fn(), hideSign: vi.fn(), skipLaunch: vi.fn(), destroy: vi.fn(),
+    onSound: () => {}, setSolved: vi.fn(), setPaintings: vi.fn((_looks: unknown[], _current: number) => {}), lookAt: vi.fn(), knock: vi.fn(), torch: vi.fn(), hideSign: vi.fn(), skipLaunch: vi.fn(), destroy: vi.fn(),
     throwAnswer: vi.fn(() => Promise.resolve()),
     swapSign: vi.fn((change: () => void) => { change(); return Promise.resolve() }),
     launch: vi.fn(() => Promise.resolve()),
@@ -301,4 +302,19 @@ test('the end page shows all seven topics at once, and each one leads to its fac
   expect(tiles[1]).toHaveAccessibleName(`${day().questions[1].topic}: 100 points. Read the fact`)
   await user.click(tiles[6])
   expect(jump.mock.contexts[0]).toHaveTextContent(day().questions[6].fact)
+})
+test('one button turns the music off, then the effects, then all of it back on', async () => {
+  const set = vi.fn()
+  let mode = 'all'
+  const sound = { mode: () => mode, setMode: (m: string) => { mode = m; set(m) }, play: vi.fn(), progress: vi.fn(), quiet: vi.fn(), attach: () => () => {} } as unknown as Sound
+  await open({ sound })
+  await press('Sound: music and effects'); await press('Sound: effects only'); await press('Sound: off')
+  expect(set.mock.calls.flat()).toEqual(['effects', 'off', 'all'])
+})
+test('the sound follows how many are solved', async () => {
+  const progress = vi.fn()
+  const sound = { mode: () => 'all', setMode: vi.fn(), play: vi.fn(), progress, quiet: vi.fn(), attach: () => () => {} } as unknown as Sound
+  await open({ sound })
+  await solve(); await press('Skip')
+  expect(progress).toHaveBeenLastCalledWith(1)
 })

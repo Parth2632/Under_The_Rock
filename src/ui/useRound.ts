@@ -4,6 +4,7 @@ import type { Day, Source } from '../day/types'
 import { newGame, play, QUESTIONS, TRIES, type Action, type Game } from '../game/game'
 import { scoreByTopic } from '../game/history'
 import type { Store } from '../game/storage'
+import type { Sound } from '../sound/sound'
 import { TOPIC_LOOKS } from './topics'
 import { clean, judge, type Judged } from '../judge/judge'
 
@@ -24,7 +25,7 @@ function messageFor(judged: Judged, after: Game): Message | null {
 }
 
 /** Plays one day: connects the rules, the cave and saved progress. */
-export function useRound(day: Day, today: string, store: Store) {
+export function useRound(day: Day, today: string, store: Store, sound: Sound) {
   // The day file's own date is part of the key, so backup progress never lands on real questions.
   const key = `${today}|${day.date}`
   const record = (g: Game) => store.record(day.date, scoreByTopic(day.questions.map((q) => q.topic), g))
@@ -47,12 +48,15 @@ export function useRound(day: Day, today: string, store: Store) {
 
   const onReady = useCallback((e: CaveMotion) => {
     engine.current = e
+    e.onSound = sound.play
     const g = store.load(key) ?? newGame()
     const solved = solvedList(g)
+    sound.progress(solved.filter(Boolean).length)
+    sound.quiet(g.phase !== 'asking')
     e.setPaintings(day.questions.map((q) => ({ picture: q.picture, light: TOPIC_LOOKS[q.topic].light })), g.phase === 'out' ? -1 : g.index)
     if (g.phase === 'out') e.hideSign()
     e.setSolved(solved, g.phase === 'out' && solved.every(Boolean))
-  }, [store, key, day])
+  }, [store, key, day, sound])
 
   /** Runs one animation at a time and ignores taps until it ends. */
   const during = async (work: () => Promise<void>) => {
@@ -74,10 +78,12 @@ export function useRound(day: Day, today: string, store: Store) {
     if (next === game) { setMessage({ tone: 'plain', head: 'You already tried that.', text: 'It cost nothing.' }); return }
     save(next) // before the animation, so closing the page can't lose it
     setMessage(null)
+    sound.progress(solvedList(next).filter(Boolean).length) // before the crack, which plays the tune so far
     void during(async () => {
       const points = next.results[game.index]?.points ?? 0
       await engine.current?.throwAnswer({ word: raw.trim(), kind: judged.kind, crack: game.index, style: question.style, points })
       setGame(next)
+      sound.quiet(next.phase !== 'asking')
       setMessage(messageFor(judged, next))
     })
   }
@@ -88,11 +94,12 @@ export function useRound(day: Day, today: string, store: Store) {
     if (next === game) return
     save(next)
     setAsk(null)
-    if (type === 'hint') { setGame(next); return }
+    if (type === 'hint') { sound.play('hint'); setGame(next); return }
     void during(async () => {
       if (next.phase !== 'out') {
         await engine.current?.swapSign(() => {
           setGame(next)
+          sound.quiet(next.phase !== 'asking')
           setMessage(null)
           if (next.index !== game.index) engine.current?.lookAt(next.index)
         })
@@ -103,7 +110,7 @@ export function useRound(day: Day, today: string, store: Store) {
         setLaunching(true)
         await engine.current?.launch()
         setLaunching(false)
-      } else engine.current?.hideSign()
+      } else { engine.current?.hideSign(); sound.play('tune') }
       setGame(next)
     })
   }

@@ -3,6 +3,7 @@ import cracksData from './cracks.json'
 import { drawLaunch, findLaunchParts, LAUNCH_SECONDS, type LaunchParts } from './launch'
 import { clamp, css, F, fade, set, smooth } from './math'
 import { PICTURE_ART } from './pictures'
+import type { SoundName } from '../sound/sound'
 
 /**
  * Moves the paper cave. It knows nothing about questions, tries or points.
@@ -20,7 +21,7 @@ export interface Throw {
 }
 /** What to paint on the wall for one question, and the colour of its light. */
 export interface Look { picture: PictureName; light: string }
-export type CaveMotion = Pick<CaveEngine, 'setSolved' | 'setPaintings' | 'lookAt' | 'knock' | 'torch' | 'throwAnswer' | 'swapSign' | 'hideSign' | 'launch' | 'skipLaunch' | 'destroy'>
+export type CaveMotion = Pick<CaveEngine, 'onSound' | 'setSolved' | 'setPaintings' | 'lookAt' | 'knock' | 'torch' | 'throwAnswer' | 'swapSign' | 'hideSign' | 'launch' | 'skipLaunch' | 'destroy'>
 
 type Crack = { w: number; p: number[][] }
 type Pose = { x: number; y: number; s?: number; r?: number; o?: number }
@@ -58,6 +59,9 @@ const newBlock = () => ({
 const inside = (x: number) => Math.max(130, Math.min(260, x))
 
 export class CaveEngine {
+  /** Told about each thump and crack at the moment it is seen. */
+  onSound: (name: SoundName) => void = () => {}
+
   private clock = 0
   private last = 0
   private unpainted = 0 // seconds since the last picture
@@ -167,6 +171,7 @@ export class CaveEngine {
   /** The player tapped the wall. Small on purpose: only right answers get the big effects. */
   knock(x: number, y: number): void {
     if (this.still || this.block.on || this.fall >= 0) return
+    this.onSound('knock')
     this.torch(x, y)
     this.shake = Math.max(this.shake, 1.6)
     this.puff(x, y, 0.8)
@@ -181,6 +186,7 @@ export class CaveEngine {
   throwAnswer(t: Throw): Promise<void> {
     if (this.still) {
       if (t.kind === 'right') this.goal[t.crack] = 1
+      this.onSound(t.kind === 'right' ? 'crack' : t.kind === 'wrong' ? 'miss' : 'bats')
       this.settle()
       return Promise.resolve()
     }
@@ -189,6 +195,7 @@ export class CaveEngine {
     el.style.fontSize = `${Math.max(13, Math.min(23, 400 / t.word.length))}px`
     this.block = { ...newBlock(), on: true }
     this.liftSign()
+    this.onSound('throw')
     this.move(195, 640, 1.05, 0, 0.4, 'out')
 
     const end = t.kind === 'right' ? this.crackOpen(t, 0.5) : this.missWall(t, 0.5)
@@ -222,15 +229,16 @@ export class CaveEngine {
     return new Promise((done) => {
       this.endLaunch = done
       this.after(0.3, () => {
+        this.onSound('rumble')
         this.shake = 4
         this.camGoal = { z: 1.12, x: 195, y: 470 }
         for (let i = 0; i < 10; i++) this.chip(50 + i * 32, 200 + (i % 3) * 90, i * 0.06, 0.5)
       })
       this.after(0.75, () => { this.shake = 7; this.startle() })
       this.after(1.2, () => { this.shake = 11 })
-      this.after(1.5, () => { this.fall = 0; this.flash = 0.5; this.shake = 12; this.camGoal = { ...HOME } })
-      ;['3', '2', '1'].forEach((n, i) => this.after(3.2 + i * 0.6, () => { this.showPop(n, 195, 300); this.shake = 1.5 }))
-      this.after(4.6, () => { this.shake = 9; this.flash = 0.25 })
+      this.after(1.5, () => { this.onSound('fall'); this.fall = 0; this.flash = 0.5; this.shake = 12; this.camGoal = { ...HOME } })
+      ;['3', '2', '1'].forEach((n, i) => this.after(3.2 + i * 0.6, () => { this.onSound('count'); this.showPop(n, 195, 300); this.shake = 1.5 }))
+      this.after(4.6, () => { this.onSound('liftoff'); this.shake = 9; this.flash = 0.25 })
       this.after(5, () => { this.shake = 12 })
       this.after(5.6, () => { this.shake = 7 })
       this.after(9.1, () => this.finishLaunch())
@@ -239,6 +247,7 @@ export class CaveEngine {
 
   skipLaunch(): void {
     if (!this.endLaunch) return
+    this.onSound('hush')
     this.queue = []
     this.fall = OPEN
     this.settle()
@@ -259,7 +268,7 @@ export class CaveEngine {
   /** Far enough for the tallest sign: one with a full story hangs low. */
   private liftSign() { this.sign.goal = Math.min(SIGN_UP, -(this.one.slab as HTMLElement).offsetHeight - 90) }
 
-  private dropSign(swing: number) { this.sign.goal = 0; this.sign.av = swing }
+  private dropSign(swing: number) { this.onSound('sign'); this.sign.goal = 0; this.sign.av = swing }
 
   /** Jumps to the end of every movement and draws once. */
   private settle() {
@@ -311,6 +320,7 @@ export class CaveEngine {
   }
 
   private hit(t: Throw, k: number, x: number, y: number) {
+    this.onSound(k === HITS - 1 ? 'crack' : 'hit')
     this.shake = 5 + k * 4
     this.flash = 0.1 + k * 0.1
     this.goal[t.crack] = HIT_DEPTH[k]
@@ -419,6 +429,7 @@ export class CaveEngine {
     const at = start + 0.45
     const way = t.kind === 'unlisted' ? 'bats' : (['bounce', 'slide', 'dust'] as const)[this.misses++ % 3]
     this.after(at, () => {
+      this.onSound(way === 'bats' ? 'bats' : 'miss')
       this.shake = way === 'bounce' ? 6 : 3
       this.puff(x, y, 1)
       if (way === 'bounce') Object.assign(this.block, { free: true, vx: x > 195 ? -150 : 150, vy: -330, vr: 420 })

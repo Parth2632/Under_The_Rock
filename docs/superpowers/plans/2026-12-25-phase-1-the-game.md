@@ -8,7 +8,7 @@
 
 **Tech Stack:** Vite 8, React 19, TypeScript 7, Vitest with jsdom, React Testing Library, plain CSS. Same base as FrictionLabs. No database, login, AI or backend in this phase.
 
-**Spec:** `PROJECT.md` (wins on any conflict), then `C:\Users\parth\Desktop\Under the Rock.pdf`. The look and motion come from `design/reference/paper-cave.dc.html`, a working prototype. Treat that file as reference only, and never import it.
+**Spec:** `PROJECT.md` (wins on any conflict), then the original plan (a PDF, not in this repo). The look and motion come from `design/reference/paper-cave.dc.html`, a working prototype. Treat that file as reference only, and never import it.
 
 ## Global Constraints
 

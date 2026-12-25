@@ -143,6 +143,10 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 38. **Daily questions will be made by GitHub Actions with Groq and Gemini** (Parth, 25 December 2026). The laptop can then stay off, and it doesn't use Parth's Claude plan. Claude stays for building the game. Parth still approves every day before it goes in. Not built or tested yet.
 
+39. **The seven cracks are the seven notes of one tune.** Each right answer adds a note and one more voice to the music; the sixth note leaves the tune hanging and the seventh brings it home. Everything is made in the browser from the five notes of Raag Bhupali, so there are no files to load or license, and nothing can clash. Research: `RESEARCH.md`.
+40. **Sound is on after the first tap, and one button in the corner turns off the music, then everything.** The choice is remembered. iPhones on silent stay quiet. Music has no words and gets softer while a story is open, because this is a reading game. No random rewards or slot-machine tricks.
+41. **MIT licence and a private repo first.** Parth decides when it goes public.
+
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.

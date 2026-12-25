@@ -6,7 +6,9 @@ import { loadDay, todayInIndia } from './day/loadDay'
 import type { Day } from './day/types'
 import { score } from './game/game'
 import { makeStore, type Store } from './game/storage'
+import { makeSound, type Sound } from './sound/sound'
 import { AnswerBar } from './ui/AnswerBar'
+import { SoundButton } from './ui/SoundButton'
 import { Results } from './ui/Results'
 import { Sign } from './ui/Sign'
 import { TOPIC_LOOKS } from './ui/topics'
@@ -17,11 +19,14 @@ export interface AppProps {
   load?: typeof loadDay
   store?: Store
   makeEngine?: (root: HTMLElement) => CaveMotion
+  sound?: Sound
 }
 type Loaded = { day: Day; repeat: boolean; today: string }
 
-export default function App({ load = loadDay, store: given, makeEngine = makeCaveEngine }: AppProps) {
+export default function App({ load = loadDay, store: given, makeEngine = makeCaveEngine, sound: givenSound }: AppProps) {
   const store = useMemo(() => given ?? makeStore(), [given])
+  const sound = useMemo(() => givenSound ?? makeSound(), [givenSound])
+  useEffect(() => sound.attach(), [sound])
   const [loaded, setLoaded] = useState<Loaded | 'failed' | null>(null)
 
   const start = useCallback(() => {
@@ -57,11 +62,11 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
       </main>
     )
   }
-  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} />
+  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} sound={sound} />
 }
 
-function Round({ day, repeat, today, store, makeEngine }: Loaded & { store: Store; makeEngine: (root: HTMLElement) => CaveMotion }) {
-  const round = useRound(day, today, store)
+function Round({ day, repeat, today, store, makeEngine, sound }: Loaded & { store: Store; sound: Sound; makeEngine: (root: HTMLElement) => CaveMotion }) {
+  const round = useRound(day, today, store, sound)
   const { game, solved, busy, launching } = round
   const frame = useRef<HTMLDivElement>(null)
   useStage(frame)
@@ -82,6 +87,7 @@ function Round({ day, repeat, today, store, makeEngine }: Loaded & { store: Stor
       <Cave makeEngine={makeEngine} onReady={round.onReady} topic={topic} header={header}>
         {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} />}
       </Cave>
+      <SoundButton sound={sound} />
       {launching && <button type="button" className="skip-launch" onClick={round.skipLaunch}>Skip</button>}
       {!out && !launching && (
         <AnswerBar
