@@ -1,0 +1,136 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { TOPICS, type Topic } from '../src/day/types'
+import { run } from './cli'
+import type { Raw } from './draft'
+
+const date = '2026-12-28'
+const town = Object.fromEntries(TOPICS.map((t, i) => [t, `town ${'abcdefg'[i]}`])) as Record<Topic, string>
+const sentence = (t: Topic) => `Cars in ${town[t]} run on petrol every single day.`
+const body = (t: Topic) => `<p>28 DEC 2026 5:00PM by PIB Delhi</p><p>${sentence(t)} The plan for ${town[t]} starts in the spring for all. It covers 500 towns near ${town[t]} this year. ${'It is a long plan with many parts. '.repeat(30)}</p>`
+const rss = (url: string, title: string) => `<rss><item><title>${title}</title><link>${url}</link><pubDate>Sun, 27 Dec 2026 10:00:00 GMT</pubDate></item></rss>`
+const web: Record<string, string> = {
+  'https://www.pib.gov.in/allRel.aspx?reg=3&lang=1': "<a href='/PressReleasePage.aspx?PRID=1'>A new fuel plan for hills</a><a href='/PressReleasePage.aspx?PRID=2'>A second fuel plan for hills</a>",
+  'https://www.pib.gov.in/PressReleasePage.aspx?PRID=1': body('India'), 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2': body('India'),
+  'https://www.rbi.org.in/pressreleases_rss.xml': rss('https://www.rbi.org.in/m1', 'New rules for wallets'), 'https://www.rbi.org.in/m1': body('Money and you'),
+  'https://news.un.org/feed/subscribe/en/news/all/rss.xml': rss('https://news.un.org/w1', 'A new ocean plan'), 'https://news.un.org/w1': body('World'),
+  'https://www.nasa.gov/news-release/feed/': rss('https://www.nasa.gov/s1', 'A new telescope'), 'https://www.nasa.gov/s1': body('Science and tech'),
+  'https://oceanservice.noaa.gov/facts/oceanfacts-basics.html': '<a href="https://oceanservice.noaa.gov/facts/f1.html">Why is the sea salty?</a>', 'https://oceanservice.noaa.gov/facts/f1.html': body('Fun'),
+  'https://www.constitutionofindia.net/read/': '<a href="https://www.constitutionofindia.net/articles/article-85/"><b>Article 85:</b> Sessions</a>', 'https://www.constitutionofindia.net/articles/article-85/': body('Politics and civics'),
+  'https://www.nasa.gov/h1': body('This day in history'),
+}
+const history = JSON.stringify([{ title: 'This Week in NASA History: A Launch &#8211; Dec. 28, 1968', url: 'https://www.nasa.gov/h1' }])
+const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie', 'too far', 'true'][i % 3], line: `Known line ${i}`, quote: `Known quote ${i}`, right: '' }))
+
+let root: string, sent: string[], traps: 'caught' | 'missed', badLine: (line: string) => boolean, answers: (q: string) => string, down: string[], stop: string, fields: (t: Topic, n: number) => Partial<Raw>, wrote: Record<string, number>
+const raw = (t: Topic, id: string, n: number): Raw => ({
+  id, text: `What do cars in ${town[t]} drink?`, picture: 'coin', freeHint: 'Not chai.', hints: ['It smells.', 'It is sold at a pump.'],
+  fact: `It covers 500 towns near ${town[t]}.`, factQuote: `It covers 500 towns near ${town[t]} this year.`,
+  story: [{ text: `Cars in ${town[t]} use petrol.`, quote: sentence(t) }, { text: `It starts in spring in ${town[t]}.`, quote: `The plan for ${town[t]} starts in the spring for all.` }],
+  accepted: [{ name: 'Petrol', match: ['petrol'], why: `Thirsty things in ${town[t]}.`, quote: sentence(t) }], wrong: [], jokes: [], ...fields(t, n),
+})
+const get = (async (url: string, init?: RequestInit) => {
+  if (!init?.body) {
+    if (url.includes('wp-json')) return new Response(down.includes('history') ? '[]' : history)
+    const html = web[url]
+    return html && !down.includes(url) ? Object.defineProperty(new Response(html), 'url', { value: url }) : new Response('', { status: 404 })
+  }
+  const { messages } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content)
+  const job = ['writer', 'checker', 'player'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
+  sent.push(job)
+  if (stop === job) return new Response('', { status: 400 })
+  const verdict = (i: { line: string }) => {
+    const k = known.find((x) => x.line === i.line)
+    if (traps === 'missed') return 'full'
+    if (k) return k.group === 'true' ? 'full' : 'no'
+    const lie = existsSync(join(root, 'work', date, 'key.json')) && Object.values(JSON.parse(readFileSync(join(root, 'work', date, 'key.json'), 'utf8')).key as Record<string, { line: string; trap: string }>).some((x) => x.line === i.line && x.trap)
+    return lie || badLine(i.line) ? 'no' : 'full'
+  }
+  const replies = items.map((i: Record<string, string>) => {
+    if (job === 'picker') return { id: i.id, best: ['1', '2'] }
+    if (job === 'writer') { wrote[i.topic] = (wrote[i.topic] ?? 0) + 1; return raw(i.topic as Topic, i.id, wrote[i.topic]) }
+    if (job === 'checker') return { id: i.id, verdict: verdict(i as unknown as { line: string }), problem: '' }
+    return { id: i.id, answer: answers(i.question), also: [], twoMeanings: null }
+  })
+  return new Response(JSON.stringify({ usage: { total_tokens: 1000 }, choices: [{ message: { content: JSON.stringify({ replies }) } }] }))
+}) as unknown as typeof fetch
+const make = () => run(['make', date], root, { get, sleep: async () => {}, keys: { GROQ_API_KEY: 'g' } })
+const file = (n: string) => join(root, 'work', date, n)
+const printed = () => vi.mocked(console.log).mock.calls.join('\n')
+
+beforeEach(() => {
+  vi.spyOn(console, 'log').mockImplementation(() => {})
+  root = mkdtempSync(join(tmpdir(), 'rock-'))
+  for (const d of ['public/days', 'maker', '.claude/skills/make-tomorrow']) mkdirSync(join(root, d), { recursive: true })
+  for (const f of ['writer', 'checker', 'player']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
+  writeFileSync(join(root, 'maker/answer-key.json'), JSON.stringify(known))
+  sent = []; traps = 'caught'; badLine = () => false; answers = () => 'petrol'; down = []; stop = ''; fields = () => ({}); wrote = {}
+})
+afterEach(() => { vi.restoreAllMocks(); process.exitCode = 0; rmSync(root, { recursive: true, force: true }) })
+
+test('make stops at the review and never writes to public/days', async () => {
+  await make()
+  expect(readFileSync(file('review.md'), 'utf8')).toContain('What do cars in town a drink?')
+  expect(existsSync(join(root, `public/days/${date}.json`))).toBe(false)
+  expect(printed()).toContain('Nothing is published')
+})
+test('running make again asks nothing new', async () => {
+  await make(); sent = []
+  await make()
+  expect(sent).toEqual([])
+})
+test('make names the empty topics when it can\'t fill all 7, and picks up a topic that appears later', async () => {
+  down = ['history']
+  await make()
+  expect(printed()).toContain('No good question yet for: This day in history')
+  expect(existsSync(file('review.md'))).toBe(false)
+  down = []; sent = []
+  await make()
+  expect(sent.filter((j) => j === 'writer')).toHaveLength(1)
+  expect(existsSync(file('review.md'))).toBe(true)
+})
+test('running make again continues where it stopped', async () => {
+  stop = 'player'
+  await expect(make()).rejects.toThrow('Nobody could answer')
+  stop = ''; sent = []
+  await make()
+  expect(new Set(sent)).toEqual(new Set(['player']))
+  expect(existsSync(file('review.md'))).toBe(true)
+})
+test('a line the checker rejects goes back to the writer, and the fixed line passes', async () => {
+  fields = (t, n) => (t === 'World' && n === 1 ? { fact: 'It covers 500 towns, the most ever.' } : {})
+  badLine = (l) => l.includes('most ever')
+  await make()
+  expect(wrote.World).toBe(2)
+  expect(readFileSync(file('review.md'), 'utf8')).not.toContain('most ever')
+})
+test('a question the blind player gets wrong is replaced by another story, not by adding its answer', async () => {
+  fields = (t, n) => (t === 'India' ? { text: n === 1 ? 'What do people in town b drink?' : 'What do cars in town b drink daily?' } : {})
+  answers = (q) => (q.includes('people') ? 'chai' : 'petrol')
+  await make()
+  const drafts = JSON.parse(readFileSync(file('drafts.json'), 'utf8'))
+  expect(drafts.find((d: { topic: string }) => d.topic === 'India').accepted[0].sources[0].url).toContain('PRID=2')
+  expect(JSON.stringify(drafts)).not.toContain('chai"')
+})
+test('a checker that fails the test with known answers never checks a day', async () => {
+  traps = 'missed'
+  await expect(make()).rejects.toThrow('No checker passed')
+  expect(existsSync(file('settled.json'))).toBe(false)
+})
+test('drafts written by hand are never overwritten', async () => {
+  mkdirSync(join(root, 'work', date), { recursive: true })
+  writeFileSync(file('drafts.json'), '[{"id":"mine"}]')
+  await expect(make()).rejects.toThrow('by hand')
+  expect(readFileSync(file('drafts.json'), 'utf8')).toBe('[{"id":"mine"}]')
+  expect(sent).toEqual([])
+})
+test('a published day is left alone', async () => {
+  writeFileSync(join(root, `public/days/${date}.json`), '{"date":"x","questions":[]}')
+  await expect(make()).rejects.toThrow('already published')
+})
+test('the review shows every phrase that counts as right', async () => {
+  fields = (t) => ({ accepted: [{ name: 'Petrol', match: ['petrol', 'motor fuel'], why: `Yes, ${town[t]}.`, quote: sentence(t) }] })
+  await make()
+  expect(readFileSync(file('review.md'), 'utf8')).toContain('motor fuel')
+})

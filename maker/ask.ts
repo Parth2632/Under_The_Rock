@@ -15,7 +15,11 @@ export const PROVIDERS: Provider[] = [
   { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', keyName: 'GROQ_API_KEY', dayTokens: 160_000, dayRequests: 80 },
   { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-helium', keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 80 },
 ]
-type Json = Record<string, unknown>
+/**
+ * Writing uses another Groq model, because each model has its own free limit there. So writing never eats the checker's tokens,
+ * and no model checks its own work. If Groq can't finish, Gemini writes.
+ */
+export const WRITERS: Provider[] = [{ ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b' }, PROVIDERS[1]]
 type Item = { id: string }
 export interface Tools { get: typeof fetch; sleep: (ms: number) => Promise<void>; keys: Record<string, string | undefined>
   budget: Budget
@@ -35,9 +39,9 @@ const OFFLINE = ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ENETUNREACH', 'EHOST
 const FULL = 'our daily cap is reached. Saved replies are kept, so run it again tomorrow'
 
 const text = { type: 'string' }
-type Field = { type: string | string[]; enum?: string[]; items?: Field }
+type Field = { type: string | string[]; enum?: string[]; items?: Field; properties?: Record<string, Field>; required?: string[]; additionalProperties?: boolean }
 type Schema = ReturnType<typeof list>
-const list = (fields: Record<string, Field>) => ({
+export const list = (fields: Record<string, Field>) => ({
   type: 'object', additionalProperties: false, required: ['replies'],
   properties: { replies: { type: 'array', items: { type: 'object', additionalProperties: false, required: Object.keys(fields), properties: fields } } },
 })
@@ -45,13 +49,13 @@ export const VERDICTS = list({ id: text, verdict: { type: 'string', enum: ['full
 export const ANSWERS = list({ id: text, answer: text, also: { type: 'array', items: text }, twoMeanings: { type: ['string', 'null'] } })
 
 /** Checked here too, because not every service keeps to the format, and a saved bad reply would stay. */
-function fits(reply: Json, schema: Schema): boolean {
-  return Object.entries(schema.properties.replies.items.properties).every(([name, { type, enum: allowed }]) => {
-    const v = reply[name]
-    if (Array.isArray(v)) return type === 'array' && v.every((x) => typeof x === 'string')
-    if (v === null) return Array.isArray(type) && type.includes('null')
-    return typeof v === 'string' && [type].flat().includes('string') && (!allowed || allowed.includes(v)) && (name === 'problem' || v.trim() !== '')
-  })
+const fits = (reply: unknown, schema: Schema) => isLike(reply, schema.properties.replies.items)
+function isLike(v: unknown, field: Field, name = ''): boolean {
+  const types = [field.type].flat()
+  if (v === null) return types.includes('null')
+  if (Array.isArray(v)) return types.includes('array') && v.every((x) => isLike(x, field.items!))
+  if (typeof v === 'object') return types.includes('object') && Object.entries(field.properties!).every(([key, f]) => isLike((v as Record<string, unknown>)[key], f, key))
+  return typeof v === 'string' && types.includes('string') && (!field.enum || field.enum.includes(v)) && (name === 'problem' || v.trim() !== '')
 }
 
 /** Groups items so each request stays small. A big item goes alone. */
@@ -94,7 +98,7 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
         cost = data.usage?.total_tokens ?? guess
         const { replies } = JSON.parse(data.choices?.[0]?.message?.content ?? '') as { replies: Item[] }
         const asked = new Set(items.map((i) => i.id)), got = new Set(replies.map((r) => r.id))
-        if (replies.length === asked.size && got.size === asked.size && [...got].every((id) => asked.has(id)) && replies.every((r) => fits(r as unknown as Json, schema))) return replies
+        if (replies.length === asked.size && got.size === asked.size && [...got].every((id) => asked.has(id)) && replies.every((r) => fits(r, schema))) return replies
         last = 'left out, repeated or misshaped some items'
       } else {
         if (res.status < 500) cost = 0 // turned away before any work was done

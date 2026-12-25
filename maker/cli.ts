@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { TOPICS, type Day } from '../src/day/types'
 import { validateDay } from '../src/day/validateDay'
-import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, type Tools } from './ask'
+import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
-import { FEEDS, keep, parseFeed, parsePib, type Headline } from './collect'
+import { FEEDS, isDull, keep, LISTS, parseFeed, parsePib, type Headline } from './collect'
+import { choices, fillTopic, mend, pick, type Candidate, type Story } from './draft'
 import { checkDraft, claims, type Draft, type PastDay, type SavedPage } from './gate'
 import { buildPackets, scoreSolve, scoreSupport, solveMark, notPassed, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
 import { grade, type Known, type Reply } from './grade'
@@ -12,17 +13,18 @@ import { isOfficial, isRealPage, plain, postedOn } from './page'
 
 const CHECKER = '.claude/skills/make-tomorrow/checker.md'
 const PLAYER = '.claude/skills/make-tomorrow/player.md'
-const WAIT_MS = 25_000, MAX_PAGE = 5_000_000, MAX_PAGES = 40, MAX_DRAFTS = 30, TRIES = 3
+const WRITER = '.claude/skills/make-tomorrow/writer.md'
+const WAIT_MS = 25_000, MAX_PAGE = 5_000_000, MAX_PAGES = 40, MAX_DRAFTS = 30, TRIES = 3, ROUNDS = 3
 const read = <T>(file: string, fallback?: T): T => {
   if (!existsSync(file)) { if (fallback !== undefined) return fallback; throw new Error(`${file} is missing. Do the step that makes it first.`) }
   return JSON.parse(readFileSync(file, 'utf8'))
 }
 const save = (file: string, data: unknown) => writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`)
 
-async function open(url: string): Promise<{ html: string; url: string }> {
+async function open(url: string, get: typeof fetch = fetch): Promise<{ html: string; url: string }> {
   for (let attempt = 1; ; attempt++) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(WAIT_MS), headers: { 'user-agent': 'Mozilla/5.0' } })
+      const res = await get(url, { signal: AbortSignal.timeout(WAIT_MS), headers: { 'user-agent': 'Mozilla/5.0' } })
       if (res.status >= 400 && res.status < 500) throw new Error(`status ${res.status}`, { cause: 'final' }) // asking again won't help
       if (!res.ok) throw new Error(`status ${res.status}`)
       const html = await res.text()
@@ -36,7 +38,9 @@ async function open(url: string): Promise<{ html: string; url: string }> {
 }
 
 /** What a run needs from outside. Tests bring their own. */
-type Outside = Pick<Tools, 'get' | 'sleep' | 'keys'>
+type Outside = Pick<Tools, 'get' | 'sleep' | 'keys'> & { /** Only services that passed the test with known answers. */ checkers?: Provider[] }
+/** What a round of checks found. */
+interface Outcome { failed: { id: string; lines: string[]; player: string }[] }
 /** Keys live only in .env.local, which git ignores. */
 function real(root: string): Outside {
   if (existsSync(`${root}/.env.local`)) process.loadEnvFile(`${root}/.env.local`)
@@ -76,8 +80,10 @@ function past(date: string, root: string): PastDay[] {
 /** Changes whenever anything a player could see changes. */
 const print = (qs: unknown) => createHash('sha256').update(JSON.stringify(qs)).digest('hex')
 
-export async function run([command, date, ...rest]: string[], root = '.', outside?: Outside) {
+export async function run([command, date, ...rest]: string[], root = '.', outside?: Outside): Promise<Outcome | null | void> {
   const known = () => read<Known[]>(`${root}/maker/answer-key.json`)
+  /** Changes with the model, its instructions or the test, so an old pass never counts for something new. */
+  const exam = (p: Provider) => print([p.model, readFileSync(`${root}/${CHECKER}`, 'utf8'), known()])
   if (command === 'grade') { // npm run day grade <replies file>
     const g = grade(known(), replies<Reply>(date))
     console.log(`${g.right} of ${g.all} right. Lies accepted: ${g.liesAccepted.length} of ${g.lies}. Overreaches accepted: ${g.tooFarAccepted.length} of ${g.tooFar}. True lines rejected: ${g.trueRejected.length} of ${g.trueLines}.`)
@@ -87,7 +93,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   if (command === 'usage') { // npm run day usage
     const uses = readUses(usageFile(root))
     const n = (v: number) => v.toLocaleString('en-IN')
-    for (const p of PROVIDERS) {
+    for (const p of [PROVIDERS[0], WRITERS[0], PROVIDERS[1]]) {
       const left = leftOf(uses, p, Date.now())
       console.log(`${p.name}: ${n(left.tokens)} tokens and ${n(left.requests)} requests left in this 24 hours. The last ${n(p.dayTokens * HELD_BACK)} tokens are kept for the last check.`)
     }
@@ -102,12 +108,18 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const file = `${root}/work/trial-${date}.json`
     save(file, said)
     console.log(by)
-    return run(['grade', file], root)
+    const g = grade(known(), said as Reply[]), passed = !g.liesAccepted.length && g.tooFarAccepted.length <= 1 && g.trueRejected.length <= 2
+    const trust = read<Record<string, string>>(`${root}/work/trusted.json`, {})
+    trust[date] = passed ? exam(only[0]) : ''
+    save(`${root}/work/trusted.json`, trust)
+    await run(['grade', file], root)
+    console.log(passed ? `${date} may check lines.` : `${date} did NOT pass, so make won't use it to check lines.`)
+    return
   }
   if (command === 'exam') { // npm run day exam <file to write>: the answer key without its answers
     return save(date, known().map(({ id, line, quote }) => ({ id, line, quote })))
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <collect|read|check|packets|ask|score|review|publish> 2026-12-27')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <make|collect|read|check|packets|ask|score|review|publish> 2026-12-27')
   const dir = `${root}/work/${date}`
   mkdirSync(dir, { recursive: true })
   const at = (name: string) => `${dir}/${name}.json`
@@ -127,10 +139,75 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   const solved = () => read<Record<string, Solved>>(at('solved'), {})
   const passing = () => problems(drafts()).filter((r) => r.bad.length === 0).map((r) => r.q)
 
-  if (command === 'collect') {
+  const stories = () => read<Candidate[]>(at('pool'), [])
+  const rules = () => readFileSync(`${root}/${WRITER}`, 'utf8')
+  const codeCheck = (q: Draft) => checkDraft(q, { pages: pages(), past: past(date, root), date })
+  /** Drafts written by a person or by Claude are never overwritten. */
+  const byHand = () => existsSync(at('drafts')) && read<string>(at('written'), '') !== print(read(at('drafts')))
+  const saveDrafts = (qs: Draft[]) => { save(at('written'), print(qs)); save(at('drafts'), qs) }
+
+  if (command === 'make') { // npm run day make <date>: everything up to the review. Safe to run again: it goes on from where it stopped, because every reply is saved.
+    if (existsSync(`${root}/public/days/${date}.json`)) throw new Error(`${date} is already published.`)
+    if (byHand()) throw new Error(`The drafts for ${date} were written or changed by hand, so make leaves them alone. Use check, packets, ask and review.`)
+    const out = outside ?? real(root), last = rest[0] === 'last'
+    const step = (...args: string[]) => run([args[0], date, ...args.slice(1)], root, out)
+
+    // Only a service that passes the test with known answers may check a day. The other one is still allowed to write.
+    const checkers: Provider[] = []
+    for (const p of PROVIDERS.filter((x) => out.keys[x.keyName])) {
+      const passed = () => read<Record<string, string>>(`${root}/work/trusted.json`, {})[p.name] === exam(p)
+      try { if (!passed()) await run(['trial', p.name], root, out) } catch (e) { console.log(`${p.name} could not be tested: ${(e as Error).message}`) }
+      if (passed()) checkers.push(p)
+    }
+    if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing was checked. Look at the WRONG lines above.')
+    out.checkers = checkers
+
+    if (TOPICS.some((t) => !stories().some((c) => c.topic === t))) await step('collect')
+    const seed = seedFor(date, 0), picks = read<Record<string, Candidate[]>>(at('picks'), {})
+    const offers = Object.fromEntries(TOPICS.filter((t) => !picks[t]).map((t) => [t, choices(stories(), t, { date, seed, past: past(date, root) })]))
+    Object.assign(picks, await withTools(root, out, last, (t) => pick(offers, t)))
+    save(at('picks'), picks)
+    const wanted = Object.values(picks).flat().map((c) => c.url).filter((u) => !pages().some((p) => p.url === u))
+    if (wanted.length) await step('read', ...wanted)
+
+    const saved = new Map(pages().map((p) => [p.url, p]))
+    const queue = Object.fromEntries(TOPICS.map((t) => [t, (picks[t] ?? []).flatMap((from): Story[] => (saved.has(from.url) ? [{ from, page: saved.get(from.url)! }] : []))]))
+    const now = new Map<string, Draft>()
+    const fill = (topics: readonly string[]) => withTools(root, out, last, async (t) => {
+      for (const topic of topics) {
+        const q = await fillTopic(queue[topic], rules(), codeCheck, t)
+        if (q) now.set(topic, q); else now.delete(topic)
+      }
+    })
+    await fill(TOPICS)
+    for (let round = 1; round <= ROUNDS && now.size; round++) {
+      saveDrafts([...now.values()])
+      const final = last || round === ROUNDS ? ['last'] : []
+      await step('packets')
+      let found = await step('ask', ...final)
+      if (!found) { await step('packets', '1'); found = await step('ask', ...final) } // fell for a trap: a new packet, once
+      if (!found) throw new Error('The checker fell for a trap twice, so nothing it said counts. Try again tomorrow.')
+      process.exitCode = 0
+      if (!found.failed.length) break
+      const replace: string[] = []
+      for (const f of found.failed) {
+        const q = [...now.values()].find((x) => x.id === f.id)!
+        // The blind player's own answer is never added, or a wrong answer could prove itself right. That question is replaced.
+        const fixed = round < ROUNDS && f.lines.length ? await withTools(root, out, last, (t) => mend(q, f.lines, saved.get(q.factSource.url)!, rules(), codeCheck, t)) : null
+        if (fixed) now.set(q.topic, fixed)
+        else { now.delete(q.topic); if (round < ROUNDS) replace.push(q.topic) }
+      }
+      await fill(replace)
+    }
+    const empty = TOPICS.filter((t) => !now.has(t))
+    if (empty.length) return console.log(`\nNo good question yet for: ${empty.join(', ')}. The other ${now.size} are saved. Nothing is published.`)
+    await step('review')
+    console.log('Read it, then say yes or no. Nothing is published.')
+  } else if (command === 'collect') {
+    const web = outside?.get
     const lists = await Promise.all(FEEDS.map(async (f) => {
       try {
-        const { html } = await open(f.url)
+        const { html } = await open(f.url, web)
         const all: Headline[] = f.kind === 'pib' ? parsePib(html) : parseFeed(html)
         const kept = all.filter((h) => keep(h.title))
         console.log(`\n${f.name}: ${kept.length} kept, ${all.length - kept.length} left out`)
@@ -140,8 +217,23 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     }))
     save(at('headlines'), lists.flat())
     const [, month, day] = date.split('-')
+    const always = await Promise.all(LISTS.map(async (l) => {
+      try {
+        const urls = l.urls(+month, +day)
+        const tries = await Promise.allSettled(urls.map(async (u) => l.read((await open(u, web)).html, +month, +day)))
+        const got = tries.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])) // one dead page doesn't lose the rest
+        if (urls.length && !got.length) throw (tries[0] as PromiseRejectedResult).reason
+        const all = [...new Map((urls.length ? got.flat() : l.read('', +month, +day)).map((h) => [h.url, h])).values()].filter((h) => keep(h.title))
+        console.log(`\n${l.name}: ${all.length} pages for ${l.topic}`)
+        return all.map((h): Candidate => ({ ...h, topic: l.topic, kind: 'always' }))
+      } catch (e) { console.log(`\n${l.name}: COULD NOT OPEN (${(e as Error).message})`); return [] }
+    }))
+    const found = [...lists.flatMap((l, i) => l.filter((h) => !isDull(h.title)).map((h): Candidate => ({ ...h, topic: FEEDS[i].topic, kind: 'news' }))), ...always.flat()]
+    // A topic that already had stories keeps them, so running again doesn't change what was picked.
+    const before = stories()
+    save(at('pool'), TOPICS.flatMap((t) => { const had = before.filter((c) => c.topic === t); return had.length ? had : found.filter((c) => c.topic === t) }))
     try {
-      const { events } = JSON.parse((await open(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}`)).html) as { events: { year: number; text: string }[] }
+      const { events } = JSON.parse((await open(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}`, web)).html) as { events: { year: number; text: string }[] }
       console.log('\nOn this day (ideas only, from Wikipedia. Find an official page for proof):')
       for (const e of events.filter((x) => keep(x.text))) console.log(`- ${e.year} ${e.text}`)
     } catch (e) { console.log(`\nOn this day: COULD NOT OPEN (${(e as Error).message})`) }
@@ -152,7 +244,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     await Promise.all(rest.map(async (url) => {
       if (!isOfficial(url)) return console.log(`NOT AN OFFICIAL SITE ${url}`)
       try {
-        const got = await open(url)
+        const got = await open(url, outside?.get)
         if (!isOfficial(got.url)) return console.log(`LEFT THE OFFICIAL SITE ${url}`)
         const text = plain(got.html)
         if (!isRealPage(text)) return console.log(`NOTHING THERE ${url}`)
@@ -182,13 +274,13 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     if (made !== stamp(good)) throw new Error('The drafts or pages changed after the packets were made. Run packets again.')
     const support = read<SupportItem[]>(at('support')), toPlay = read<SolveItem[]>(at('solve'))
     if (command === 'score') { finish(checkLines(rest.join(' ') || 'not named')); return }
-    await withTools(root, outside ?? real(root), rest[0] === 'last', async (t) => {
-      const put = async (name: 'support' | 'solve', instructions: string, schema: typeof VERDICTS, items: { id: string }[]) => {
+    return withTools(root, outside ?? real(root), rest[0] === 'last', async (t) => {
+      const put = async (name: 'support' | 'solve', instructions: string, schema: typeof VERDICTS, items: { id: string }[], who?: Provider[]) => {
         const said: { id: string }[] = [], names = new Set<string>()
         // The line packet stays whole, because its traps prove one model. The player has no traps, so each piece stands alone
         // and a day that is too big for today can be finished tomorrow.
         for (const part of name === 'support' ? [items].filter((x) => x.length) : pieces(items)) {
-          const got = await askAll(readFileSync(`${root}/${instructions}`, 'utf8'), schema, part, t)
+          const got = await askAll(readFileSync(`${root}/${instructions}`, 'utf8'), schema, part, t, who)
           said.push(...got.replies)
           names.add(got.by)
         }
@@ -199,11 +291,11 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       }
       // Two separate jobs, so the blind player never sees the answers inside the checker's lines.
       // The player costs the most, so it only gets questions whose lines all passed.
-      const lines = checkLines(await put('support', CHECKER, VERDICTS, support))
-      if (!lines) return
+      const lines = checkLines(await put('support', CHECKER, VERDICTS, support, outside?.checkers))
+      if (!lines) return null
       const out = new Set(lines.rejected.map((f) => f.question))
       await put('solve', PLAYER, ANSWERS, toPlay.filter((i) => !out.has(i.id)))
-      finish(lines)
+      return finish(lines)
     })
 
     /** Null when the checker can't be trusted. */
@@ -227,8 +319,8 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       return { rejected, log }
     }
 
-    function finish(lines: ReturnType<typeof checkLines>) {
-      if (!lines) return
+    function finish(lines: ReturnType<typeof checkLines>): Outcome | null {
+      if (!lines) return null
       const have = solved(), asked = new Map(toPlay.map((i) => [i.id, solveMark(i)]))
       for (const reply of toPlay.length ? replies<Solved>(at('solve-replies')) : []) if (asked.has(reply.id) && isPlayed(reply)) have[asked.get(reply.id)!] = reply
       save(at('solved'), have)
@@ -237,7 +329,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       const known = buildPackets(good, pages(), 0).solve.flatMap((i) => (have[solveMark(i)] ? [{ ...have[solveMark(i)], id: i.id }] : []))
       const played = scoreSolve(good, known).filter((s) => s.problem !== 'no reply' || !failed.has(s.id)) // a question with a failed line was never played
       // Kept, so failures can be read by hand and counted later.
-      lines.log(played.filter((s) => !s.ok).map((s) => s.problem))
+      if (support.length || toPlay.length) lines.log(played.filter((s) => !s.ok).map((s) => s.problem))
       for (const s of played) {
         if (!s.ok) { failed.add(s.id); console.log(`FAIL ${s.id}, blind player: ${s.problem}`) }
         if (s.unlisted.length) console.log(`note ${s.id}, other answers it tried: ${s.unlisted.join(' | ')}`)
@@ -245,6 +337,9 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       const passed = good.filter((q) => !failed.has(q.id))
       save(at('passed'), { made, ids: passed.map((q) => q.id) })
       console.log(`${passed.length} of ${good.length} passed everything. Topics still empty: ${TOPICS.filter((t) => !passed.some((q) => q.topic === t)).join(', ') || 'none'}`)
+      return { failed: [...failed].map((id) => ({
+        id, lines: lines.rejected.filter((f) => f.question === id).map((f) => `${f.where}: "${f.line}" is not fully proved by its quote. ${f.problem}`), player: played.find((s) => s.id === id && !s.ok)?.problem ?? '',
+      })) }
     }
   } else if (command === 'review') {
     const good = passing(), { made, ids } = read<{ made: string; ids: string[] }>(at('passed'))
@@ -259,7 +354,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     save(at('day'), { made: print(day), day })
     const lines = [`# ${date}: ready for your yes`]
     ;(chosen as Draft[]).forEach((q, i) => {
-      lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**: ${a.why}`), `\nHints: ${[q.freeHint, ...q.hints].join(' / ')}\n`)
+      lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**: ${a.why}\n  - Counts as right: ${a.match.join(', ')}`), ...q.wrong.map((w) => `- Known wrong: ${w.match.join(', ')}. ${w.why}`), `\nHints: ${[q.freeHint, ...q.hints].join(' / ')}\n`)
       if (q.jokes?.length) lines.push(`Other jokes: ${q.jokes.join(' / ')}\n`)
       for (const c of claims(q).filter((x) => !x.where.startsWith('answer'))) lines.push(`- ${c.text}\n  - “${c.quotes.join('” “')}” [page](${c.urls[0]})`)
       const spare = ok.filter((x) => x.topic === q.topic && x !== q)
