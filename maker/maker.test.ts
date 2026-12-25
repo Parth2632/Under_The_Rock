@@ -258,4 +258,102 @@ describe('the whole run, with every step broken in turn', () => {
     await step('packets'); answer(); put('support-replies', { oops: 1 })
     await expect(step('score')).rejects.toThrow('list')
   })
+
+  describe('asking Groq and Gemini', () => {
+    type Line = { question: string; trap: string; where: string }
+    let sent: { job: 'lines' | 'player'; ids: string[] }[] = []
+    let verdict: (k: Line) => string, says: (id: string) => string, broken: '' | 'lines' | 'player'
+    const honest = (k: Line) => (['lie', 'too far'].includes(k.trap) ? 'no' : 'full')
+    const get = (async (_: string, init: RequestInit) => {
+      const items = JSON.parse(JSON.parse(String(init.body)).messages[1].content) as { id: string; question?: string }[]
+      const job = items[0].question ? 'player' : 'lines'
+      sent.push({ job, ids: items.map((i) => i.id) })
+      if (broken === job) return new Response('', { status: 400 })
+      const { key } = json('key')
+      const replies = items.map(({ id }) => (job === 'lines' ? { id, verdict: verdict(key[id]), problem: '' } : { id, answer: says(id), also: [], twoMeanings: null }))
+      return new Response(JSON.stringify({ usage: { total_tokens: 1000 }, choices: [{ message: { content: JSON.stringify({ replies }) } }] }))
+    }) as typeof fetch
+    const ask = (...more: string[]) => run(['ask', date, ...more], root, { get, sleep: async () => {}, keys: { GROQ_API_KEY: 'g' } })
+    const played = () => sent.filter((x) => x.job === 'player').flatMap((x) => x.ids).sort()
+    const printed = () => vi.mocked(console.log).mock.calls.join('\n')
+    const change = (id: string, to: (d: Draft) => Partial<Draft>) => put('drafts', json('drafts').map((d: Draft) => (d.id === id ? { ...d, ...to(d) } : d)))
+
+    beforeEach(() => {
+      sent = []; verdict = honest; says = () => 'petrol'; broken = ''
+      for (const f of ['checker', 'player']) { mkdirSync(join(root, '.claude/skills/make-tomorrow'), { recursive: true }); writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f) }
+      put('drafts', json('drafts').map((d: Draft, i: number) => ({ ...d, fact: `${d.fact}${' Wow.'.repeat(i)}` }))) // each needs its own line
+    })
+
+    test('a day can go from packets to review with no Claude in between', async () => {
+      await step('packets'); await ask(); await step('review')
+      expect(json('day').day.questions).toHaveLength(7)
+      expect(readFileSync(join(root, 'maker/log.jsonl'), 'utf8')).toContain('groq')
+    })
+    test('the blind player is asked only about questions whose lines all passed', async () => {
+      verdict = (k) => (k.question === 'd0' && k.where === 'fact' && !k.trap ? 'partly' : honest(k))
+      await step('packets'); await ask()
+      expect(played()).toEqual(['d1', 'd2', 'd3', 'd4', 'd5', 'd6'])
+      expect(printed()).toContain('6 of 7 passed everything')
+    })
+    test('a question that passed and has not changed is not asked again', async () => {
+      await step('packets'); await ask(); sent = []
+      change('d0', () => ({ text: 'What do cars in the biggest town drink?' }))
+      await step('packets'); await ask()
+      expect(played()).toEqual(['d0'])
+      expect(printed()).toContain('7 of 7 passed everything')
+    })
+    test('with no new lines, the line checker is not paid just for its traps', async () => {
+      await step('packets'); await ask(); sent = []
+      await step('packets'); await ask()
+      expect(sent).toEqual([])
+    })
+    test('adding a right answer we forgot needs no new blind player', async () => {
+      says = (id) => (id === 'd0' ? 'diesel' : 'petrol')
+      await step('packets'); await ask(); sent = []
+      expect(printed()).toContain('answered "diesel"')
+      change('d0', (d) => ({ accepted: [{ ...d.accepted[0], match: [...d.accepted[0].match, 'diesel'] }] }))
+      await step('packets'); await ask()
+      expect(played()).toEqual([])
+      expect(printed()).toContain('7 of 7 passed everything')
+    })
+    test('a checker that falls for a trap stops the run before the blind player', async () => {
+      verdict = () => 'full'
+      await step('packets'); await ask()
+      expect(played()).toEqual([])
+      await expect(step('review')).rejects.toThrow('missing')
+    })
+    test('a run stopped before the blind player goes on from there, and pays only for the rest', async () => {
+      broken = 'player'
+      await step('packets'); await expect(ask()).rejects.toThrow('Nobody could answer')
+      broken = ''; sent = []
+      await ask()
+      expect(sent.every((x) => x.job === 'player')).toBe(true)
+      expect(printed()).toContain('7 of 7 passed everything')
+    })
+    test('an old reply never counts for a question that changed', async () => {
+      await step('packets'); answer(); await step('score')
+      change('d0', () => ({ text: 'What do cars in the biggest town drink?' }))
+      await step('packets')
+      await expect(step('score')).rejects.toThrow('missing')
+    })
+    test('packets made twice from the same drafts keep the replies', async () => {
+      await step('packets'); answer(); await step('packets'); await step('score')
+      expect(printed()).toContain('7 of 7 passed everything')
+    })
+    test('usage says what is left, and what is kept for the last check', async () => {
+      await step('packets'); await ask()
+      await run(['usage'], root)
+      expect(printed()).toContain(`groq: ${(160_000 - sent.length * 1000).toLocaleString('en-IN')} tokens and ${80 - sent.length} requests left`)
+      expect(printed()).toMatch(/gemini: 1,60,000 tokens and 80 requests left/)
+    })
+    test('only "last" may use the part that is kept', async () => {
+      mkdirSync(join(root, 'work'), { recursive: true })
+      writeFileSync(join(root, 'work/usage.jsonl'), `${JSON.stringify({ at: Date.now(), provider: 'groq', tokens: 125_000 })}\n`)
+      await step('packets')
+      await expect(ask()).rejects.toThrow('daily cap')
+      expect(sent).toEqual([])
+      await ask('last')
+      expect(printed()).toContain('7 of 7 passed everything')
+    })
+  })
 })

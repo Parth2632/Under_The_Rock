@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { TOPICS, type Day } from '../src/day/types'
 import { validateDay } from '../src/day/validateDay'
 import { ANSWERS, askAll, PROVIDERS, VERDICTS, type Tools } from './ask'
+import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
 import { FEEDS, keep, parseFeed, parsePib, type Headline } from './collect'
 import { checkDraft, claims, type Draft, type PastDay, type SavedPage } from './gate'
-import { buildPackets, scoreSolve, scoreSupport, stillRejected, type Key, type Settled, type Solved, type Verdict } from './packet'
+import { buildPackets, scoreSolve, scoreSupport, solveMark, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
 import { grade, type Known, type Reply } from './grade'
 import { isOfficial, isRealPage, plain, postedOn } from './page'
 
@@ -34,10 +35,26 @@ async function open(url: string): Promise<{ html: string; url: string }> {
   }
 }
 
+/** What a run needs from outside. Tests bring their own. */
+type Outside = Pick<Tools, 'get' | 'sleep' | 'keys'>
 /** Keys live only in .env.local, which git ignores. */
-function tools(root: string): Tools {
+function real(root: string): Outside {
   if (existsSync(`${root}/.env.local`)) process.loadEnvFile(`${root}/.env.local`)
   return { get: fetch, sleep: (ms) => new Promise((go) => setTimeout(go, ms)), keys: process.env }
+}
+
+const usageFile = (root: string) => `${root}/work/usage.jsonl`
+
+/** Opens the budget and the saved replies for one job, and always lets go of the budget. */
+async function withTools<T>(root: string, outside: Outside, last: boolean, job: (t: Tools) => Promise<T>): Promise<T> {
+  const dir = `${root}/work/replies`
+  mkdirSync(dir, { recursive: true })
+  const budget = openBudget(usageFile(root))
+  const saved: Tools['saved'] = {
+    get: (print) => { try { return JSON.parse(readFileSync(`${dir}/${print}.json`, 'utf8')) } catch { return undefined } }, // missing or damaged: ask again
+    set: (print, replies) => { save(`${dir}/${print}.new`, replies); renameSync(`${dir}/${print}.new`, `${dir}/${print}.json`) },
+  }
+  try { return await job({ ...outside, budget, saved, last }) } finally { budget.close() }
 }
 
 /** Every AI reply is checked before use. */
@@ -57,7 +74,7 @@ function past(date: string, root: string): PastDay[] {
 /** Changes whenever anything a player could see changes. */
 const print = (qs: unknown) => createHash('sha256').update(JSON.stringify(qs)).digest('hex')
 
-export async function run([command, date, ...rest]: string[], root = '.') {
+export async function run([command, date, ...rest]: string[], root = '.', outside?: Outside) {
   const known = () => read<Known[]>(`${root}/maker/answer-key.json`)
   if (command === 'grade') { // npm run day grade <replies file>
     const g = grade(known(), replies<Reply>(date))
@@ -65,11 +82,20 @@ export async function run([command, date, ...rest]: string[], root = '.') {
     for (const k of [...g.liesAccepted, ...g.tooFarAccepted, ...g.trueRejected]) console.log(`WRONG on ${k.id} (${k.group}): ${k.line}`)
     return
   }
+  if (command === 'usage') { // npm run day usage
+    const uses = readUses(usageFile(root))
+    const n = (v: number) => v.toLocaleString('en-IN')
+    for (const p of PROVIDERS) {
+      const left = leftOf(uses, p, Date.now())
+      console.log(`${p.name}: ${n(left.tokens)} tokens and ${n(left.requests)} requests left in this 24 hours. The last ${n(p.dayTokens * HELD_BACK)} tokens are kept for the last check.`)
+    }
+    return
+  }
   if (command === 'trial') { // npm run day trial <groq|gemini>: how well one provider checks lines with known answers
     const only = PROVIDERS.filter((p) => p.name === date)
     if (!only.length) throw new Error(`Use: npm run day trial <${PROVIDERS.map((p) => p.name).join('|')}>`)
     const items = known().map(({ id, line, quote }) => ({ id, line, quote }))
-    const { by, replies: said } = await askAll(readFileSync(CHECKER, 'utf8'), VERDICTS, items, tools(root), only)
+    const { by, replies: said } = await withTools(root, outside ?? real(root), false, (t) => askAll(readFileSync(`${root}/${CHECKER}`, 'utf8'), VERDICTS, items, t, only))
     mkdirSync(`${root}/work`, { recursive: true })
     const file = `${root}/work/trial-${date}.json`
     save(file, said)
@@ -91,6 +117,7 @@ export async function run([command, date, ...rest]: string[], root = '.') {
   }
   const problems = (qs: Draft[]) => qs.map((q) => ({ q, bad: checkDraft(q, { pages: pages(), past: past(date, root), date }) }))
   const settled = () => read<Settled>(at('settled'), {})
+  const solved = () => read<Record<string, Solved>>(at('solved'), {})
   const passing = () => problems(drafts()).filter((r) => r.bad.length === 0).map((r) => r.q)
 
   if (command === 'collect') {
@@ -135,45 +162,75 @@ export async function run([command, date, ...rest]: string[], root = '.') {
     const good = passing()
     const { support, solve, key } = buildPackets(good, pages(), seedFor(date, Number(rest[0] ?? 0)), known(), settled())
     for (const f of stillRejected(good, settled())) console.log(`NOT ASKED AGAIN ${f.question}, ${f.where}: "${f.line}"\n     Change it first: ${f.problem}`)
-    save(at('support'), support); save(at('solve'), solve); save(at('key'), { made: print(good), key })
-    console.log(`${support.length} lines to check in ${at('support')}, ${solve.length} questions to play in ${at('solve')}`)
-  } else if (command === 'ask') {
-    // Two separate jobs, so the blind player never sees the answers inside the checker's lines.
-    for (const [name, instructions, schema] of [['support', CHECKER, VERDICTS], ['solve', PLAYER, ANSWERS]] as const) {
-      const { by, replies: said } = await askAll(readFileSync(instructions, 'utf8'), schema, replies(at(name)), tools(root))
-      save(at(`${name}-replies`), said)
-      console.log(`${name}: ${said.length} answered by ${by}`)
+    const have = solved(), toPlay = solve.filter((i) => !have[solveMark(i)])
+    // An old reply must never count for a new packet, because both use the same ids.
+    for (const [name, items] of [['support', support], ['solve', toPlay]] as const) {
+      if (existsSync(at(`${name}-replies`)) && JSON.stringify(read(at(name), null)) !== JSON.stringify(items)) renameSync(at(`${name}-replies`), at(`${name}-replies-old`))
+      save(at(name), items)
     }
-    console.log(`Now run: npm run day score ${date} <the name of the model that did support>`)
-  } else if (command === 'score') {
+    save(at('key'), { made: print(good), key })
+    console.log(`${support.length} lines to check in ${at('support')}, ${toPlay.length} questions to play in ${at('solve')}`)
+  } else if (command === 'ask' || command === 'score') {
     const good = passing(), { made, key } = read<{ made: string; key: Key }>(at('key'))
     if (made !== print(good)) throw new Error('The drafts or pages changed after the packets were made. Run packets again.')
-    const support = scoreSupport(key, replies<Verdict>(at('support-replies')))
-    const solve = scoreSolve(good, replies<Solved>(at('solve-replies')))
-    // Kept, so failures can be read by hand and counted later.
-    appendFileSync(`${root}/maker/log.jsonl`, `${JSON.stringify({ date, checker: rest.join(' ') || 'not named', instructions: existsSync(CHECKER) ? print(readFileSync(CHECKER, 'utf8')).slice(0, 8) : '', trusted: support.trusted, traps: support.traps, missed: support.missed.map((m) => m.line), failed: support.failed.map((f) => ({ line: f.line, problem: f.problem })), player: solve.filter((x) => !x.ok).map((x) => x.problem) })}\n`)
-    if (!support.trusted) {
-      for (const l of support.missed) console.log(`FELL FOR A TRAP (${l.trap}): ${l.line}`)
-      for (const l of support.harsh) console.log(`REJECTED A LINE KNOWN TO BE FINE: ${l.line}`)
-      console.log(`None of this checker's replies count. Run "packets ${date} 1" for a new packet and ask a fresh one.`)
-      process.exitCode = 1
-      return
+    const support = read<SupportItem[]>(at('support')), toPlay = read<SolveItem[]>(at('solve'))
+    if (command === 'score') { finish(checkLines(rest.join(' ') || 'not named')); return }
+    await withTools(root, outside ?? real(root), rest[0] === 'last', async (t) => {
+      const put = async (name: 'support' | 'solve', instructions: string, schema: typeof VERDICTS, items: { id: string }[]) => {
+        const { by, replies: said } = items.length ? await askAll(readFileSync(`${root}/${instructions}`, 'utf8'), schema, items, t) : { by: 'nobody, nothing new to ask', replies: [] }
+        save(at(`${name}-replies`), said)
+        console.log(`${name}: ${said.length} answered by ${by}`)
+        return by
+      }
+      // Two separate jobs, so the blind player never sees the answers inside the checker's lines.
+      // The player costs the most, so it only gets questions whose lines all passed.
+      const lines = checkLines(await put('support', CHECKER, VERDICTS, support))
+      if (!lines) return
+      const out = new Set(lines.rejected.map((f) => f.question))
+      await put('solve', PLAYER, ANSWERS, toPlay.filter((i) => !out.has(i.id)))
+      finish(lines)
+    })
+
+    /** Null when the checker can't be trusted. */
+    function checkLines(checker: string) {
+      const said = scoreSupport(key, support.length ? replies<Verdict>(at('support-replies')) : [])
+      const log = (player: string[]) => appendFileSync(`${root}/maker/log.jsonl`, `${JSON.stringify({ date, checker, instructions: existsSync(`${root}/${CHECKER}`) ? print(readFileSync(`${root}/${CHECKER}`, 'utf8')).slice(0, 8) : '', trusted: said.trusted, traps: said.traps, missed: said.missed.map((m) => m.line), failed: said.failed.map((f) => ({ line: f.line, problem: f.problem })), player })}\n`)
+      if (!said.trusted) {
+        log([])
+        for (const l of said.missed) console.log(`FELL FOR A TRAP (${l.trap}): ${l.line}`)
+        for (const l of said.harsh) console.log(`REJECTED A LINE KNOWN TO BE FINE: ${l.line}`)
+        console.log(`None of this checker's replies count. Run "packets ${date} 1" for a new packet and ask a fresh one.`)
+        process.exitCode = 1
+        return null
+      }
+      if (support.length) console.log(`The checker caught all ${said.traps} traps.`)
+      const now = settled()
+      for (const k of Object.values(key).filter((x) => !x.trap)) { const f = said.failed.find((x) => x.mark === k.mark); if (f?.verdict !== 'no reply') now[k.mark] = { ok: !f, problem: f?.problem ?? '' } }
+      save(at('settled'), now)
+      const rejected = [...said.failed.filter((f) => f.verdict === 'no reply'), ...stillRejected(good, now)]
+      for (const f of rejected) console.log(`FAIL ${f.question}, ${f.where}: "${f.line}"\n     ${f.verdict}: ${f.problem}`)
+      return { rejected, log }
     }
-    console.log(`The checker caught all ${support.traps} traps.`)
-    const rows = Object.values(key).filter((k) => !k.trap)
-    const now = settled()
-    for (const k of rows) { const f = support.failed.find((x) => x.mark === k.mark); if (f?.verdict !== 'no reply') now[k.mark] = { ok: !f, problem: f?.problem ?? '' } }
-    save(at('settled'), now)
-    const rejected = [...support.failed.filter((f) => f.verdict === 'no reply'), ...stillRejected(good, now)]
-    for (const f of rejected) console.log(`FAIL ${f.question}, ${f.where}: "${f.line}"\n     ${f.verdict}: ${f.problem}`)
-    for (const s of solve) {
-      if (!s.ok) console.log(`FAIL ${s.id}, blind player: ${s.problem}`)
-      if (s.unlisted.length) console.log(`note ${s.id}, other answers it tried: ${s.unlisted.join(' | ')}`)
+
+    function finish(lines: ReturnType<typeof checkLines>) {
+      if (!lines) return
+      const have = solved(), asked = new Map(toPlay.map((i) => [i.id, solveMark(i)]))
+      for (const reply of toPlay.length ? replies<Solved>(at('solve-replies')) : []) if (asked.has(reply.id)) have[asked.get(reply.id)!] = reply
+      save(at('solved'), have)
+      const failed = new Set(lines.rejected.map((f) => f.question))
+      // Old replies are judged again against today's answer list, so an answer we add later counts.
+      const known = buildPackets(good, pages(), 0).solve.flatMap((i) => (have[solveMark(i)] ? [{ ...have[solveMark(i)], id: i.id }] : []))
+      const played = scoreSolve(good, known).filter((s) => s.problem !== 'no reply' || !failed.has(s.id)) // a question with a failed line was never played
+      // Kept, so failures can be read by hand and counted later.
+      lines.log(played.filter((s) => !s.ok).map((s) => s.problem))
+      for (const s of played) {
+        if (!s.ok) { failed.add(s.id); console.log(`FAIL ${s.id}, blind player: ${s.problem}`) }
+        if (s.unlisted.length) console.log(`note ${s.id}, other answers it tried: ${s.unlisted.join(' | ')}`)
+      }
+      const passed = good.filter((q) => !failed.has(q.id))
+      save(at('passed'), { made, ids: passed.map((q) => q.id) })
+      console.log(`${passed.length} of ${good.length} passed everything. Topics still empty: ${TOPICS.filter((t) => !passed.some((q) => q.topic === t)).join(', ') || 'none'}`)
     }
-    const failed = new Set([...rejected.map((f) => f.question), ...solve.filter((s) => !s.ok).map((s) => s.id)])
-    const passed = good.filter((q) => !failed.has(q.id))
-    save(at('passed'), { made, ids: passed.map((q) => q.id) })
-    console.log(`${passed.length} of ${good.length} passed everything. Topics still empty: ${TOPICS.filter((t) => !passed.some((q) => q.topic === t)).join(', ') || 'none'}`)
   } else if (command === 'review') {
     const good = passing(), { made, ids } = read<{ made: string; ids: string[] }>(at('passed'))
     if (made !== print(good)) throw new Error('The drafts changed after they were scored. Score them again.')

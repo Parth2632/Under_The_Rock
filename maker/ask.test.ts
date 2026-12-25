@@ -4,8 +4,10 @@ const items = Array.from({ length: 4 }, (_, i) => ({ id: `L${i}`, line: 'x'.repe
 type Sent = { url: string; ids: string[] }
 /** A pretend service. `reply` decides what each request gets. */
 function setup(reply: (sent: Sent, n: number) => Response | 'ok') {
-  const sent: Sent[] = [], waits: number[] = []
+  const sent: Sent[] = [], waits: number[] = [], spent: number[] = [], room = { yes: true }
   const tools: Tools = {
+    last: false, saved: new Map(),
+    budget: { allows: () => room.yes, spend: (_, tokens) => { spent.push(tokens) }, left: () => ({ tokens: 0, requests: 0 }), close: () => {} },
     keys: { GROQ_API_KEY: 'secret-g', GEMINI_API_KEY: 'secret-m' },
     sleep: async (ms) => { waits.push(ms) },
     get: (async (url: string, init: RequestInit) => {
@@ -15,9 +17,9 @@ function setup(reply: (sent: Sent, n: number) => Response | 'ok') {
       return r === 'ok' ? answer(ids) : r
     }) as unknown as typeof fetch,
   }
-  return { sent, waits, tools }
+  return { sent, waits, spent, room, tools }
 }
-const answer = (ids: string[]) => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: ids.map((id) => ({ id, verdict: 'full', problem: '' })) }) } }] }))
+const answer = (ids: string[]) => new Response(JSON.stringify({ usage: { total_tokens: 1234 }, choices: [{ message: { content: JSON.stringify({ replies: ids.map((id) => ({ id, verdict: 'full', problem: '' })) }) } }] }))
 const ask = (tools: Tools) => askAll('Check these.', VERDICTS, items, tools)
 
 test('small items share a request and a big one goes alone', () => {
@@ -54,5 +56,60 @@ test('a missing key moves on, and a refused key is never printed', async () => {
   expect(message).toMatch(/no GROQ_API_KEY/)
   expect(message).toMatch(/401 bad key \[key\]/)
   expect(message).not.toMatch(/secret/)
+  expect(sent).toHaveLength(1)
+})
+
+const stop = () => new Response('', { status: 400 })
+test('a stopped run continues with the pieces it already has', async () => {
+  let broken = true
+  const { sent, tools } = setup((s) => (broken && s.ids[0] === 'L1' ? stop() : 'ok'))
+  await expect(ask(tools)).rejects.toThrow()
+  broken = false; sent.length = 0
+  expect((await ask(tools)).replies.map((r) => r.id)).toEqual(['L0', 'L1', 'L2', 'L3'])
+  expect(sent.map((s) => s.ids)).toEqual([['L1'], ['L2'], ['L3']])
+})
+test('a saved reply from groq is never used for gemini', async () => {
+  const { sent, tools } = setup((s) => (s.url === 'groq' && s.ids[0] === 'L2' ? stop() : 'ok'))
+  expect((await ask(tools)).by).toMatch(/^gemini/)
+  expect(sent.filter((s) => s.url === 'gemini').flatMap((s) => s.ids)).toEqual(['L0', 'L1', 'L2', 'L3'])
+})
+test('new instructions are asked again, even about the same lines', async () => {
+  const { sent, tools } = setup(() => 'ok')
+  await ask(tools); sent.length = 0
+  await askAll('Check these harder.', VERDICTS, items, tools)
+  expect(sent).toHaveLength(4)
+})
+test('nothing is sent when the budget says no, and saved replies still work', async () => {
+  const { sent, room, tools } = setup(() => 'ok')
+  room.yes = false
+  await expect(ask(tools)).rejects.toThrow(/daily cap/)
+  expect(sent).toHaveLength(0)
+  room.yes = true; await ask(tools)
+  room.yes = false
+  expect((await ask(tools)).replies).toHaveLength(4)
+})
+test('a packet that will not fit is refused before its first piece, not halfway', async () => {
+  const { sent, tools } = setup(() => 'ok')
+  let asked: number[] = []
+  tools.budget.allows = (_, tokens, _last, requests) => { asked.push(tokens, requests ?? 1); return false }
+  await expect(ask(tools)).rejects.toThrow(/daily cap/)
+  expect(asked[1]).toBe(4)
+  expect(asked[0]).toBeGreaterThan(4 * 2800)
+  expect(sent).toHaveLength(0)
+})
+test('the real token count from the reply is what gets spent', async () => {
+  const { spent, tools } = setup(() => 'ok')
+  await ask(tools)
+  expect(spent).toEqual([1234, 1234, 1234, 1234])
+})
+test('a lost reply counts as a guess, a refused request as a request with no tokens', async () => {
+  const { spent, tools } = setup((_, n) => { if (n === 1) throw new Error('timed out'); return n === 2 ? new Response('', { status: 429 }) : 'ok' })
+  await ask(tools)
+  expect(spent[0]).toBeGreaterThan(2800)
+  expect(spent.slice(1, 3)).toEqual([0, 1234])
+})
+test('retries stop when the budget runs out', async () => {
+  const { sent, room, tools } = setup((s) => { if (s.url === 'groq') { room.yes = false; throw new Error('timed out') } return 'ok' })
+  await expect(ask(tools)).rejects.toThrow(/daily cap/)
   expect(sent).toHaveLength(1)
 })

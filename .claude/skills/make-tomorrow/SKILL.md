@@ -17,10 +17,10 @@ Use the date Parth gives, or else the first day after the newest file in `public
    - Line checker: give it the path of `checker.md`, the full path of `support.json`, and `support-replies.json` to write.
    - Blind player: give it the path of `player.md`, the full path of `solve.json`, and `solve-replies.json` to write.
    - Give them nothing else. Never tell them that traps exist, and never open `key.json` for them.
-   - Without Claude: `npm run day ask <date>` sends both packets to Groq, or Gemini if Groq can't finish. Use it only with a provider that passed `npm run day trial <groq|gemini>`: 0 lies accepted, at most 1 overreach accepted, at most 2 true lines rejected.
+   - Without Claude: `npm run day ask <date>` sends the lines to Groq, or Gemini if Groq can't finish, then plays only the questions whose lines passed, and scores both, so skip step 6. `npm run day usage` shows what is left today. If the daily cap stops it, run it again later: finished parts are saved. Add `last` for the final round only, which may use the tokens kept back. Use it only with a provider that passed `npm run day trial <groq|gemini>`: 0 lies accepted, at most 1 overreach accepted, at most 2 true lines rejected.
 6. **Score.** `npm run day score <date> <model name>`.
    - Fell for a trap: run `packets <date> 1` for a new packet and ask a fresh checker. After two bad packets, stop and tell Parth.
-   - Lines failed: fix the line or its quote, or drop the draft. Then do steps 4 to 6 again: only changed lines get asked. Move the old reply files away first. After three rounds, use the spare draft.
+   - Lines failed: fix the line or its quote, or drop the draft. Then do steps 4 to 6 again: only changed lines get asked. `packets` moves old replies away by itself. After three rounds, use the spare draft.
    - Read every "other answers it tried". Add the ones that are truly right to `match`.
 7. **Review.** `npm run day review <date>`, with draft ids if you want to choose. Show Parth the questions, answers, sources and anything you are unsure of. Then stop and wait.
 8. **Publish.** Only after Parth says yes to this exact day: `npm run day publish <date>`, then `npm run real-words`, `npm run check-quotes` and `npm test`. A fix after the yes needs a new review and a new yes.

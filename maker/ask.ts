@@ -1,21 +1,36 @@
+import { createHash } from 'node:crypto'
+import type { Budget, Limit } from './budget'
+
 /**
  * Sends a packet to Groq, or to Gemini if Groq can't finish, so checking a day doesn't need the Claude app.
  * One model answers the whole packet. The traps only prove the model that saw them, so answers are never mixed.
+ * Good replies are saved, so a stopped run goes on from there and nothing is paid for twice.
  */
-export interface Provider { name: string; url: string; model: string; keyName: string }
+export interface Provider extends Limit { url: string; model: string; keyName: string }
+/**
+ * The caps are ours, set below the real limits. Groq's page lists 200,000 tokens and 100 requests a day for this model (25 December 2026).
+ * Google shows Gemini's limits only inside the account, so its numbers are a guess until Parth reads them there.
+ */
 export const PROVIDERS: Provider[] = [
-  { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', keyName: 'GROQ_API_KEY' },
-  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-helium', keyName: 'GEMINI_API_KEY' },
+  { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', keyName: 'GROQ_API_KEY', dayTokens: 160_000, dayRequests: 80 },
+  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-helium', keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 80 },
 ]
 type Json = Record<string, unknown>
 type Item = { id: string }
-export interface Tools { get: typeof fetch; sleep: (ms: number) => Promise<void>; keys: Record<string, string | undefined> }
+export interface Tools { get: typeof fetch; sleep: (ms: number) => Promise<void>; keys: Record<string, string | undefined>
+  budget: Budget
+  /** Good replies, by the fingerprint of exactly what was asked. */
+  saved: { get(print: string): Item[] | undefined; set(print: string, replies: Item[]): unknown }
+  /** The last check of a day may use the tokens held back. */
+  last: boolean
+}
 
 const PIECE = 5000 // letters per request. Groq's free plan allows 8,000 tokens a minute, answer included.
 const ANSWER_TOKENS = 2800
 const TRIES = 6, WAIT_MS = 60_000
 /** A longer wait means the day's free limit is used up, not the minute's. */
 const LONGEST_WAIT = 90
+const FULL = 'our daily cap is reached. Saved replies are kept, so run it again tomorrow'
 
 const text = { type: 'string' }
 const list = (fields: Json): Json => ({
@@ -38,8 +53,8 @@ export function pieces<T>(items: T[], size = PIECE): T[][] {
   return out
 }
 
-async function askOnce(p: Provider, instructions: string, schema: Json, items: Item[], { get, sleep, keys }: Tools): Promise<Item[]> {
-  const key = keys[p.keyName]!
+interface Piece { items: Item[]; body: string; print: string; guess: number }
+function prepare(p: Provider, instructions: string, schema: Json, items: Item[]): Piece {
   const body = JSON.stringify({
     model: p.model, temperature: 0, max_completion_tokens: ANSWER_TOKENS, reasoning_effort: 'low',
     response_format: { type: 'json_schema', json_schema: { name: 'replies', strict: true, schema } },
@@ -48,25 +63,34 @@ async function askOnce(p: Provider, instructions: string, schema: Json, items: I
       { role: 'user', content: JSON.stringify(items) },
     ],
   })
+  // About 4 letters make a token. Counting 3 guesses a little high on purpose.
+  return { items, body, print: createHash('sha256').update(`${p.url}\n${body}`).digest('hex'), guess: Math.ceil(body.length / 3) + ANSWER_TOKENS }
+}
+
+async function askOnce(p: Provider, { items, body, guess }: Piece, { get, sleep, keys, budget, last: finishing }: Tools): Promise<Item[]> {
+  const key = keys[p.keyName]!
   let last = ''
   for (let attempt = 1; attempt <= TRIES; attempt++) {
-    let wait = 2 ** attempt
+    if (!budget.allows(p, guess, finishing)) throw new Error(FULL)
+    let wait = 2 ** attempt, cost = guess // a lost reply may still have been counted
     try {
       const res = await get(p.url, { method: 'POST', signal: AbortSignal.timeout(WAIT_MS), headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body })
       if (res.ok) {
-        const data = await res.json() as { choices?: { message?: { content?: string } }[] }
+        const data = await res.json() as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } }
+        cost = data.usage?.total_tokens ?? guess
         const { replies } = JSON.parse(data.choices?.[0]?.message?.content ?? '') as { replies: Item[] }
         const asked = new Set(items.map((i) => i.id)), got = new Set(replies.map((r) => r.id))
         if (replies.length === asked.size && got.size === asked.size && [...got].every((id) => asked.has(id))) return replies
         last = 'left out or repeated some items'
       } else {
+        if (res.status < 500) cost = 0 // turned away before any work was done
         // Never print a key, even if the service repeats it back.
         last = `status ${res.status} ${(await res.text()).replaceAll(key, '[key]').slice(0, 200)}`
         if (res.status !== 429 && res.status < 500) break // asking again won't help
         wait = Math.max(wait, Number(res.headers.get('retry-after')) || 0)
         if (wait > LONGEST_WAIT) { last = 'the free limit is used up for now'; break }
       }
-    } catch (e) { last = (e as Error).message.replaceAll(key, '[key]') }
+    } catch (e) { last = (e as Error).message.replaceAll(key, '[key]') } finally { budget.spend(p, cost) }
     if (attempt < TRIES) await sleep(wait * 1000)
   }
   throw new Error(last)
@@ -78,8 +102,16 @@ export async function askAll(instructions: string, schema: Json, items: Item[], 
   for (const p of providers) {
     if (!tools.keys[p.keyName]) { problems.push(`${p.name}: no ${p.keyName} in .env.local`); continue }
     try {
+      const all = pieces(items).map((piece) => prepare(p, instructions, schema, piece))
+      const missing = all.filter((piece) => !tools.saved.get(piece.print))
+      // Asked before the first piece, so tokens never go on a packet that can't be finished.
+      if (missing.length && !tools.budget.allows(p, missing.reduce((sum, m) => sum + m.guess, 0), tools.last, missing.length)) throw new Error(FULL)
       const replies: Item[] = []
-      for (const piece of pieces(items)) replies.push(...await askOnce(p, instructions, schema, piece, tools))
+      for (const piece of all) {
+        const answer = tools.saved.get(piece.print) ?? await askOnce(p, piece, tools)
+        tools.saved.set(piece.print, answer)
+        replies.push(...answer)
+      }
       return { by: `${p.name} ${p.model}`, replies }
     } catch (e) { problems.push(`${p.name}: ${(e as Error).message}`) }
   }

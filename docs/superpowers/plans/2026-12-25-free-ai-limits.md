@@ -75,7 +75,7 @@ Groq's page lists 10 requests and 8,000 tokens a minute, 100 requests and 200,00
   - `Budget.spend(p: Provider, tokens: number): void`, `Budget.left(p: Provider): { tokens: number; requests: number }`, `Budget.close(): void`
   - `Provider` gains `dayTokens: number; dayRequests: number`. `Tools` gains `budget: Budget; saved: Map<string, Item[]>; keep: (print: string, replies: Item[]) => void`
 
-- [ ] **Step 1: Write the failing tests** in `maker/budget.test.ts`, with Groq at 160,000 tokens and 80 requests:
+- [x] **Step 1: Write the failing tests** in `maker/budget.test.ts`, with Groq at 160,000 tokens and 80 requests:
 
 ```ts
 test('ordinary work stops at 80% of the cap, and the last check may use the rest', () => {
@@ -98,9 +98,9 @@ test('a second run is refused while the first is open', () => { expect(() => ope
 ```
 
   A rolling 24 hours is used because it is safe whether a service resets at midnight or counts back a day.
-- [ ] **Step 2:** Run `npx vitest run maker/budget`. Expected: FAIL, no such file.
-- [ ] **Step 3:** Implement `maker/budget.ts`. One JSON line per use in `work/usage.jsonl`. The lock is `work/usage.lock`, made with the `wx` flag and holding the process id. A lock whose process is gone is replaced.
-- [ ] **Step 4:** Add tests to `maker/ask.test.ts`:
+- [x] **Step 2:** Run `npx vitest run maker/budget`. Expected: FAIL, no such file.
+- [x] **Step 3:** Implement `maker/budget.ts`. One JSON line per use in `work/usage.jsonl`. The lock is `work/usage.lock`, made with the `wx` flag and holding the process id. A lock whose process is gone is replaced.
+- [x] **Step 4:** Add tests to `maker/ask.test.ts`:
 
 ```ts
 test('a stopped run continues with the pieces it already has', async () => { /* piece 2 fails once on both; second askAll */ expect(sentSecondTime).toEqual([['L1'], ['L2'], ['L3']]) })
@@ -109,8 +109,8 @@ test('nothing is sent when the budget says no', () => { expect(sent).toHaveLengt
 test('the real token count from the reply is what gets spent', () => { expect(spent).toEqual([1234]) })
 ```
 
-- [ ] **Step 5:** In `askAll`, look in `saved` first, then `budget.allows`, then send, then `spend(usage.total_tokens)` and `keep`. Estimate as `letters / 3 + ANSWER_TOKENS`, which is higher than the 4 letters per token above on purpose. A failed request spends its estimate. Save replies in `work/replies/<fingerprint>.json`.
-- [ ] **Step 6:** Run `npx vitest run maker`. Expected: all pass. Commit.
+- [x] **Step 5:** In `askAll`, look in `saved` first, then `budget.allows`, then send, then `spend(usage.total_tokens)` and `keep`. Estimate as `letters / 3 + ANSWER_TOKENS`, which is higher than the 4 letters per token above on purpose. A failed request spends its estimate. Save replies in `work/replies/<fingerprint>.json`.
+- [x] **Step 6:** Run `npx vitest run maker`. Expected: all pass. Commit.
 
 ### Task 3: Spend less on each check
 
@@ -118,11 +118,11 @@ test('the real token count from the reply is what gets spent', () => { expect(sp
 
 **Interfaces:** Consumes `Budget` from Task 2. Produces `npm run day usage`, and `ask` running support before solve.
 
-- [ ] **Step 1: Write the failing tests:** `the blind player is asked only about questions whose lines all passed`, `a question that passed the blind player and has not changed is not asked again`, and `usage prints tokens and requests left for each provider`.
-- [ ] **Step 2:** Run them. Expected: FAIL.
-- [ ] **Step 3:** `ask` runs the line checker, scores it, then builds the blind player's packet from the questions still standing. Save each blind result in `settled.json` under a fingerprint of the question, its answers and its pages.
-- [ ] **Step 4:** Try `PAGE_PART` at 4,000 letters in place of 8,000. Keep it only if the blind player reaches the same 10 of 10 on the 27 December questions, because it halves the biggest cost.
-- [ ] **Step 5:** Run `npx vitest run maker`. Expected: all pass. Commit.
+- [x] **Step 1: Write the failing tests:** `the blind player is asked only about questions whose lines all passed`, `a question that passed the blind player and has not changed is not asked again`, and `usage prints tokens and requests left for each provider`.
+- [x] **Step 2:** Run them. Expected: FAIL.
+- [x] **Step 3:** `ask` runs the line checker, scores it, then builds the blind player's packet from the questions still standing. Save each blind result in `settled.json` under a fingerprint of the question, its answers and its pages.
+- [ ] **Step 4 (waits for keys):** Try `PAGE_PART` at 4,000 letters in place of 8,000. Keep it only if the blind player reaches the same 10 of 10 on the 27 December questions, because it halves the biggest cost.
+- [x] **Step 5:** Run `npx vitest run maker`. Expected: all pass. Commit.
 
 ### Task 4: Drafts without Claude
 

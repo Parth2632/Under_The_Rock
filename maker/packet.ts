@@ -16,6 +16,8 @@ export type Key = Record<string, { question: string; where: string; line: string
 export type Settled = Record<string, { ok: boolean; problem: string }>
 /** Changes when the line or its quote changes. */
 const markOf = (line: string, quote: string) => createHash('sha256').update(`${line}|${quote}`).digest('hex').slice(0, 16)
+/** Changes when anything the blind player reads changes. The answers aren't part of it, because it never sees them. */
+export const solveMark = (i: SolveItem) => createHash('sha256').update(JSON.stringify([i.question, i.pages])).digest('hex').slice(0, 16)
 export interface Verdict { id: string; verdict: string; problem?: string }
 export interface Solved { id: string; answer: string; also: string[]; twoMeanings: string | null }
 
@@ -58,7 +60,9 @@ export function buildPackets(questions: Question[], pages: SavedPage[], seed: nu
   // Checkers catch planted lies easily. Our own past overreaches are harder, so they are the better trap.
   const old = (group: Trap, n: number) => shuffle(known.filter((k) => k.group === group), next).slice(0, n)
     .map((k) => ({ question: '', where: 'trap', line: k.line, quote: k.quote, trap: group }))
-  rows.push(...old('too far', OLD_MISTAKES), ...old('true', OLD_TRUE))
+  // Traps only test a checker that has something to check.
+  if (rows.every((r) => r.trap)) rows.length = 0
+  else rows.push(...old('too far', OLD_MISTAKES), ...old('true', OLD_TRUE))
   const support: SupportItem[] = [], key: Key = {}
   shuffle(rows, next).forEach(({ quote, ...row }, i) => {
     const id = `L${String(i + 1).padStart(3, '0')}`
