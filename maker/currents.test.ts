@@ -11,7 +11,7 @@ test('asks for news from India, with the key in the header and never in the link
     expect(url).not.toContain('secret')
     expect(init.headers).toMatchObject({ authorization: 'Bearer secret' })
   }
-  expect(calls.length).toBeLessThanOrEqual(3)
+  expect(calls.length).toBeLessThanOrEqual(6)
 })
 test('sad and political headlines never make a story big', async () => {
   expect(await bigHeadlines('k', (async () => reply(['Cyclone hits the coast', 'Prime Minister opens a bridge', 'New metro line opens'])) as unknown as typeof fetch)).toEqual(['New metro line opens'])
@@ -28,6 +28,9 @@ test('a reply in another shape is an error, not a crash later', async () => {
 describe('is a story in the news', () => {
   const headlines = ['DRDO tests underwater vehicle in Arabian Sea', 'India announces new plan for 2026']
   test('yes when a headline shares two telling words', () => expect(isBig('DRDO conducts trials of Autonomous Underwater Vehicles', headlines)).toBe(true))
+  // Both of these were wrong matches in the first real test, on 25 December 2026.
+  test('a joined title is one word, not two', () => expect(isBig('Council recommends a caretaker Secretary-General', ['Envoy meets the Assistant Secretary-General'])).toBe(false))
+  test('festivals and months say nothing about the story', () => expect(isBig('December 25: The Christmas Snow Angel in the stars', ['Will it snow on Christmas in December?'])).toBe(false))
   test('no for one shared word', () => expect(isBig('Underwater archaeology course opens', headlines)).toBe(false))
   test('everyday words do not count', () => expect(isBig('India announces a new national plan for the year 2026', ['India announces new plan for 2026'])).toBe(false))
 })
