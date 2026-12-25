@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { readFileSync } from 'node:fs'
 import App, { type AppProps } from './App'
@@ -276,4 +276,26 @@ test('one day played shows no topic strengths yet', async () => {
   await open(); for (let i = 0; i < 7; i++) await solve()
   expect(await screen.findByText(/Your first day/)).toBeVisible()
   expect(screen.queryByText('Your topics')).toBeNull()
+})
+test('each topic has its own room, and the end page goes back to the plain cave', async () => {
+  await open()
+  const room = () => document.querySelector('.frame')!.getAttribute('data-room')
+  const seen = new Set<string | null>()
+  for (let i = 0; i < 7; i++) { seen.add(room()); await solve() }
+  expect(seen.size).toBe(new Set(day().questions.map((q) => q.topic)).size)
+  await screen.findByText(/7 of 7 cracked, 700 points/)
+  expect(room()).toBe('')
+})
+test('the end page shows all seven topics at once, and each one leads to its fact', async () => {
+  const jump = vi.fn()
+  Element.prototype.scrollIntoView = jump
+  await open()
+  await press('Skip'); await press('Next question')
+  for (let i = 0; i < 6; i++) await solve()
+  const tiles = within(await screen.findByRole('list', { name: 'Your seven topics' })).getAllByRole('button')
+  expect(tiles).toHaveLength(7)
+  expect(tiles[0]).toHaveAccessibleName(`${day().questions[0].topic}: missed. Read the fact`)
+  expect(tiles[1]).toHaveAccessibleName(`${day().questions[1].topic}: 100 points. Read the fact`)
+  await user.click(tiles[6])
+  expect(jump.mock.contexts[0]).toHaveTextContent(day().questions[6].fact)
 })

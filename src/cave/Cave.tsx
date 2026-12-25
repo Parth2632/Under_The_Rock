@@ -1,15 +1,26 @@
 import { memo, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import type { Topic } from '../day/types'
 import { CaveEngine, type CaveMotion } from './CaveEngine'
 import { widen } from './rockFace'
+import { propsFor, roomCss } from './rooms'
 import scene from './scene.svg.txt?raw'
 
 // Our own fixed drawing, never user text, so it is safe to insert as HTML.
 // Memoised so React never redraws over what the engine has moved.
 // Phones get the plain scene. Bigger screens also get rock and sky past its edges, even if the window starts small.
 const Scene = memo(() => {
-  const [html] = useState(() => (Math.min(window.screen.width, window.screen.height) >= 560 ? widen(scene) : scene))
+  const [html] = useState(() => (Math.max(Math.min(window.screen.width, window.screen.height), Math.min(window.innerWidth, window.innerHeight)) >= 560 ? widen(scene) : scene))
   return <div className="scene" dangerouslySetInnerHTML={{ __html: html }} />
 })
+
+/** What changes from room to room. The new room is dark for a moment, as if the torch has just come in. */
+const Room = memo(({ topic }: { topic: Topic | null }) => (
+  <>
+    <style>{roomCss(scene, topic)}</style>
+    <svg className="layer" data-near="1" aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" dangerouslySetInnerHTML={{ __html: propsFor(topic) }} />
+    <div className="dusk" key={topic} />
+  </>
+))
 
 export const makeCaveEngine = (root: HTMLElement): CaveMotion =>
   new CaveEngine(root, { reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches })
@@ -17,12 +28,14 @@ export const makeCaveEngine = (root: HTMLElement): CaveMotion =>
 interface CaveProps {
   makeEngine: (root: HTMLElement) => CaveMotion
   onReady: (engine: CaveMotion) => void
+  /** The kind of news on the sign, or null at the end of the day. */
+  topic: Topic | null
   header: ReactNode
   /** What hangs on the sign. */
   children: ReactNode
 }
 
-export function Cave({ makeEngine, onReady, header, children }: CaveProps) {
+export function Cave({ makeEngine, onReady, topic, header, children }: CaveProps) {
   const root = useRef<HTMLDivElement>(null)
   const ready = useRef(onReady)
   ready.current = onReady
@@ -49,6 +62,7 @@ export function Cave({ makeEngine, onReady, header, children }: CaveProps) {
       onPointerMove={(e) => { const at = spot(e); if (at) motion.current?.torch(...at) }}
     >
       <Scene />
+      <Room topic={topic} />
       <div className="slab" data-slab="1">
         <i className="rope rope-left" /><i className="rope rope-right" />
         {children}

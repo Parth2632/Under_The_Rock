@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Cave, makeCaveEngine } from './cave/Cave'
 import type { CaveMotion } from './cave/CaveEngine'
+import { roomLook } from './cave/rooms'
 import { loadDay, todayInIndia } from './day/loadDay'
 import type { Day } from './day/types'
 import { score } from './game/game'
@@ -8,6 +9,7 @@ import { makeStore, type Store } from './game/storage'
 import { AnswerBar } from './ui/AnswerBar'
 import { Results } from './ui/Results'
 import { Sign } from './ui/Sign'
+import { TOPIC_LOOKS } from './ui/topics'
 import { useRound } from './ui/useRound'
 import { useStage } from './ui/useStage'
 
@@ -64,19 +66,20 @@ function Round({ day, repeat, today, store, makeEngine }: Loaded & { store: Stor
   const frame = useRef<HTMLDivElement>(null)
   useStage(frame)
   const out = game.phase === 'out'
+  const topic = out ? null : day.questions[game.index].topic
 
   const header = (
     <>
       <h1>Under the Rock</h1>
       <div className="stones" role="img" aria-label={`${solved.filter(Boolean).length} of 7 cracked`}>
-        {solved.map((s, i) => <i key={i} className={s ? 'done' : i === game.index ? 'now' : ''} />)}
+        {solved.map((s, i) => <i key={i} className={s ? 'done' : !out && i === game.index ? 'now' : ''} style={{ '--stone': TOPIC_LOOKS[day.questions[i].topic].light } as CSSProperties} />)}
       </div>
       <span>{score(game)} points</span>
     </>
   )
   return (
-    <div className={`frame ${game.phase}`} ref={frame}>
-      <Cave makeEngine={makeEngine} onReady={round.onReady} header={header}>
+    <div className={`frame ${game.phase}`} ref={frame} data-room={topic ?? ''} style={roomLook(topic) as CSSProperties}>
+      <Cave makeEngine={makeEngine} onReady={round.onReady} topic={topic} header={header}>
         {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} />}
       </Cave>
       {launching && <button type="button" className="skip-launch" onClick={round.skipLaunch}>Skip</button>}

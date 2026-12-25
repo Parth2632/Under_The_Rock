@@ -1,7 +1,7 @@
 import { bandOf, BANDS, countBands, topicAverages, totalOf, type DayScore, type History } from '../game/history'
 
 const DAYS_FOR_TOPICS = 3
-const TALLEST = 84 // px
+const TALLEST = 84, FIRST_DAY = 40 // px
 
 /** Where today's score landed among this player's own days, and which topics they are best at. */
 export function Landing({ today, history }: { today: DayScore; history: History }) {
@@ -9,6 +9,7 @@ export function Landing({ today, history }: { today: DayScore; history: History 
   const days = Object.keys(history).length
   const here = bandOf(totalOf(today))
   const topics = days >= DAYS_FOR_TOPICS ? topicAverages(history) : []
+  const tallest = days > 1 ? TALLEST : FIRST_DAY // one bar alone says little, so it stays small
   const best = topics[0], last = topics.at(-1)
   return (
     <section className="landing" aria-label="Where you landed">
@@ -17,7 +18,7 @@ export function Landing({ today, history }: { today: DayScore; history: History 
         {counts.map((n, i) => (
           <li key={BANDS[i]} className={i === here ? 'here' : ''} aria-label={`${BANDS[i]}: ${n} ${n === 1 ? 'day' : 'days'}${i === here ? ', today' : ''}`}>
             <b>{n || ''}</b>
-            <i style={{ height: n ? Math.max(8, (n / most) * TALLEST) : 2 }} />
+            <i style={{ height: n ? Math.max(8, (n / most) * tallest) : 2 }} />
             <span>{BANDS[i]}</span>
           </li>
         ))}

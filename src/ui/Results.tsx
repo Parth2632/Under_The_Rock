@@ -38,6 +38,7 @@ export function Results({ day, game, daysPlayed, history, repeat }: ResultsProps
     }
     setTimeout(() => setShared(''), 2200)
   }
+  const toFact = (id: string) => paper.current?.querySelector(`[data-fact="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   const flip = () => { setBack(!back); paper.current?.scrollTo?.(0, 0) }
 
   return (
@@ -62,11 +63,24 @@ export function Results({ day, game, daysPlayed, history, repeat }: ResultsProps
           <>
             <h2>{head}</h2>
             <p>{story}</p>
+            <ul className="tiles" aria-label="Your seven topics">
+              {day.questions.map((q, i) => {
+                const { solved, points } = game.results[i] ?? { solved: false, points: 0 }
+                return (
+                  <li key={q.id}>
+                    <button type="button" className={solved ? '' : 'missed'} style={{ background: solved ? TOPIC_LOOKS[q.topic].band : TOPIC_LOOKS[q.topic].card, color: solved ? '#fff' : TOPIC_LOOKS[q.topic].band }}
+                      aria-label={`${q.topic}: ${solved ? `${points} points` : 'missed'}. Read the fact`} onClick={() => toFact(q.id)}>
+                      <Picture name={q.picture} />{points}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
             <Landing today={history[day.date] ?? scoreByTopic(day.questions.map((q) => q.topic), game)} history={history} />
             <h3>What you know now</h3>
             <ul>
               {day.questions.map((q, i) => (
-                <li key={q.id} className={game.results[i]?.solved ? '' : 'missed'}><b style={{ color: TOPIC_LOOKS[q.topic].band }}><Picture name={q.picture} />{game.results[i]?.points ?? 0}</b><span>{q.fact} <a href={q.factSource.url} target="_blank" rel="noreferrer">{q.factSource.title}</a></span></li>
+                <li key={q.id} data-fact={q.id} className={game.results[i]?.solved ? '' : 'missed'}><b style={{ color: TOPIC_LOOKS[q.topic].band }}><Picture name={q.picture} />{game.results[i]?.points ?? 0}</b><span>{q.fact} <a href={q.factSource.url} target="_blank" rel="noreferrer">{q.factSource.title}</a></span></li>
               ))}
             </ul>
             {day.biasGap && (
