@@ -15,6 +15,12 @@ export type ProofLabel = (typeof PROOF_LABELS)[number]
 export const HIT_STYLES = ['smash', 'pinball', 'meteor', 'drill'] as const
 export type HitStyle = (typeof HIT_STYLES)[number]
 
+/** Chalk drawings for the cave wall: everyday objects only, no people, maps, flags or symbols. Never pick one that gives the answer away. */
+export const PICTURES = [
+  'letter', 'monument', 'coin', 'wave', 'parliament', 'rocket', 'flask', 'gavel', 'safe', 'speech', 'ballot', 'planets', 'calendar',
+] as const
+export type PictureName = (typeof PICTURES)[number]
+
 export interface Source {
   title: string
   url: string
@@ -45,6 +51,7 @@ export interface Question {
   id: string
   topic: Topic
   style: HitStyle
+  picture: PictureName
   text: string
   freeHint: string
   hints: [string, string]

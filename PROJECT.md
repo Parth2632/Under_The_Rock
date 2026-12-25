@@ -71,6 +71,9 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 - No fact gets in without a source. AI agreement is never called proof.
 - News sites give only headlines and links. AI reads open official pages.
 - Parth approves each day before it is published, for at least the first 30 days.
+- Sensitive topics are handled with care: no jokes about harm, loss or anyone's community.
+- No political figures, parties, party symbols or slogans. Nobody is praised. Offices such as "the President" are fine.
+- No party maps, no flags on the wall. Drawings are everyday objects only.
 - Never cut the quote check, the solve check or the planted lies.
 
 ## Decisions, each with its reason
@@ -93,6 +96,9 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 15. **Answers with "not", "except" or a reversed meaning are free and never score.** Reason: a true answer must not be punished, and a false one must not win.
 16. **Every answer shows the full story in plain lines, and each line has its own quote.** Reason: Parth wants the complete news, with nothing invented. Jokes stay in the question and the line under the answer, never in the story.
 17. **Questions change form:** riddles, a trick question, spot the made-up one, guess the amount. Reason: "Name one..." seven times was dull.
+18. **Cave paintings.** Each question has a chalk drawing on the wall. Cracking it lights the drawing in its topic's colour and adds it to a mural of the day. Reason: the wall was empty, and curiosity about what comes next kept people playing in the best study we found. `picture` in the day file picks the drawing, and it must never give the answer away.
+19. **One colour per topic**, on the question card and in the torchlight. Reason: every question looked the same.
+20. **Small effects for taps, big ones only for right answers.** Reason: in the same study, louder feedback on everything made the game worse.
 
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
@@ -100,6 +106,8 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 
 ## Rejected ideas, each with its reason
 
+- Burning and folding 3D paper: heavy for cheap phones, and not needed.
+- Random surprises on every tap: variety on its own did not keep people playing.
 - Charging a try for unlisted answers: it punishes players for our missing answers.
 - Waiting for FrictionLabs to ship first: Parth chose to run both.
 

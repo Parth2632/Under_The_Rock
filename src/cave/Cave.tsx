@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, type ReactNode } from 'react'
+import { memo, useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { CaveEngine, type CaveMotion } from './CaveEngine'
 import scene from './scene.svg.txt?raw'
 
@@ -21,15 +21,28 @@ export function Cave({ makeEngine, onReady, header, children }: CaveProps) {
   const root = useRef<HTMLDivElement>(null)
   const ready = useRef(onReady)
   ready.current = onReady
+  const motion = useRef<CaveMotion | null>(null)
+
+  /** Where the finger is, in the drawing's own 390 x 844 space. Null when it is on the sign or header. */
+  const spot = (e: PointerEvent): [number, number] | null => {
+    if ((e.target as Element).closest('.slab, .head')) return null
+    const box = e.currentTarget.getBoundingClientRect(), scale = box.width / 390 || 1
+    return [(e.clientX - box.left) / scale, (e.clientY - box.top) / scale]
+  }
 
   useEffect(() => {
     const engine = makeEngine(root.current!)
+    motion.current = engine
     ready.current(engine)
     return () => engine.destroy()
   }, [makeEngine])
 
   return (
-    <div className="stage" ref={root}>
+    <div
+      className="stage" ref={root}
+      onPointerDown={(e) => { const at = spot(e); if (at) motion.current?.knock(...at) }}
+      onPointerMove={(e) => { const at = spot(e); if (at) motion.current?.torch(...at) }}
+    >
       <Scene />
       <div className="slab" data-slab="1">
         <i className="rope rope-left" /><i className="rope rope-right" />

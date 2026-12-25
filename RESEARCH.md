@@ -21,3 +21,23 @@
 **Could not open:** Lord's cricket Laws, BCCI's copy, Know India. So there is no cricket question.
 
 **Later:** the same look-alike check for Hinglish words.
+
+---
+
+**Question, date and size:** Normal, 25 December 2026. The screens felt bland. What makes a short game feel alive without slowing it down, and what suits a paper cave?
+
+**Answer:** fill the scene, give each question its own identity, and keep the big effects for right answers.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Effects tied to success, and curiosity about what comes next | B | [Kao and others, CHI 2024](https://publikationen.bibliothek.kit.edu/1000171104/152952099) | 1,699 players; curiosity was the only predictor of play time; louder feedback lowered it | One action game, not a quiz | Used: paintings light up only when cracked |
+| Rich scenery you can't interact with | C | [Lushness in Game Design, KIT](https://publikationen.bibliothek.kit.edu/1000180225/158028424) | 31 players; looks and attractiveness went up | Small study; no other part of the experience changed | Used: mural, torchlight |
+| Matchbox labels: colour, picture and pattern in a tiny space | D | [It's Nice That](https://www.itsnicethat.com/features/the-view-from-mumbai-matchbook-graphic-design-130426) | none | Inspiration, not proof. Nothing was copied | Used: topic cards |
+
+**Strongest evidence against us:** the same 1,699-player study found that more feedback made things worse, so tapping the wall gives only a little dust.
+
+**Our own test:** none yet. Do Parth and friends still like it after several days? If the paintings distract from reading, make them fainter.
+
+**Reading log:** abstracts and some passages of both papers, and parts of the matchbox articles. Not read in full. Search summaries only for the rest. No social sites were opened.
+
+**Later:** sound for the crack, off by default.

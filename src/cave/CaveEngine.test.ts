@@ -1,4 +1,4 @@
-import { HIT_STYLES } from '../day/types'
+import { HIT_STYLES, PICTURES } from '../day/types'
 import { CaveEngine, type Throw } from './CaveEngine'
 import scene from './scene.svg.txt?raw'
 
@@ -88,4 +88,63 @@ test('a slow phone plays at the same speed', async () => {
     const fast = await seconds(16), slow = await seconds(120)
     expect(slow).toBeLessThan(fast * 1.2)
   } finally { vi.unstubAllGlobals() }
+})
+
+const looks = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ picture: PICTURES[i], light: '#ff9d5c' }))
+const paintings = () => [...root.querySelectorAll('[data-painting]')]
+const opacity = (i: number) => Number(paintings()[i].getAttribute('opacity'))
+const size = (i: number) => Number(paintings()[i].getAttribute('transform')!.match(/scale\(([\d.]+)/)![1])
+const dust = () => [...root.querySelectorAll('[data-puff]')].filter((n) => Number(n.getAttribute('opacity')) > 0).length
+
+test('only the current question has its painting on the wall', () => {
+  e.setPaintings(looks, 0); e.setSolved(none)
+  expect(paintings()).toHaveLength(7)
+  expect(paintings()[0].innerHTML).toContain('<path')
+  expect(opacity(0)).toBeGreaterThan(0.5)
+  expect(opacity(1)).toBe(0)
+})
+test('the old painting shrinks into the mural when the next one comes', async () => {
+  e.setPaintings(looks, 0); e.setSolved(none)
+  const before = size(0)
+  e.lookAt(1)
+  await vi.advanceTimersByTimeAsync(2500)
+  expect(size(0)).toBeLessThan(before * 0.6)
+  expect(opacity(0)).toBeGreaterThan(0)
+  expect(size(1)).toBeCloseTo(before, 1)
+})
+test('a cracked question lights its painting in colour', async () => {
+  e.setPaintings(looks, 0); e.setSolved(none)
+  const chalk = paintings()[0].getAttribute('color')
+  await finish(e.throwAnswer(base))
+  expect(paintings()[0].getAttribute('color')).toBe('#ff9d5c')
+  expect(chalk).not.toBe('#ff9d5c')
+})
+test('knocking on the wall makes dust', async () => {
+  e.knock(195, 450)
+  await vi.advanceTimersByTimeAsync(60)
+  expect(dust()).toBeGreaterThan(0)
+})
+test('knocking does nothing while an answer is flying', async () => {
+  const p = e.throwAnswer(base)
+  await vi.advanceTimersByTimeAsync(100)
+  e.knock(195, 450)
+  await vi.advanceTimersByTimeAsync(60)
+  expect(dust()).toBe(0)
+  await finish(p)
+})
+test('reduced motion shows the paintings, but knocking stays quiet', () => {
+  e.destroy(); e = build(true)
+  e.setPaintings(looks, 0); e.setSolved(none)
+  e.lookAt(1); e.knock(195, 450)
+  expect(opacity(1)).toBeGreaterThan(0.5)
+  expect(dust()).toBe(0)
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+test('a tall sign leaves the screen completely', async () => {
+  const slab = root.querySelector<HTMLElement>('[data-slab]')!
+  Object.defineProperty(slab, 'offsetHeight', { value: 640 })
+  e.hideSign()
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(parseFloat(slab.style.transform.replace('translateY(', ''))).toBeLessThan(-700)
 })

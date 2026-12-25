@@ -1,7 +1,8 @@
-import type { HitStyle } from '../day/types'
+import type { HitStyle, PictureName } from '../day/types'
 import cracksData from './cracks.json'
 import { drawLaunch, findLaunchParts, LAUNCH_SECONDS, type LaunchParts } from './launch'
 import { clamp, F, set, smooth } from './math'
+import { PICTURE_ART } from './pictures'
 
 /**
  * Moves the paper cave. It knows nothing about questions, tries or points.
@@ -17,7 +18,9 @@ export interface Throw {
   style: HitStyle
   points: number
 }
-export type CaveMotion = Pick<CaveEngine, 'setSolved' | 'throwAnswer' | 'swapSign' | 'hideSign' | 'launch' | 'skipLaunch' | 'destroy'>
+/** What to paint on the wall for one question, and the colour of its light. */
+export interface Look { picture: PictureName; light: string }
+export type CaveMotion = Pick<CaveEngine, 'setSolved' | 'setPaintings' | 'lookAt' | 'knock' | 'torch' | 'throwAnswer' | 'swapSign' | 'hideSign' | 'launch' | 'skipLaunch' | 'destroy'>
 
 type Crack = { w: number; p: number[][] }
 type Pose = { x: number; y: number; s?: number; r?: number; o?: number }
@@ -28,6 +31,10 @@ const HITS = 3
 const HIT_DEPTH = [0.45, 0.72, 1]
 const SIGN_UP = -420
 const HOME = { z: 1, x: 195, y: 460 }
+const CHALK = '#e4d8fa'
+/** The current question's painting, and where each one goes once it's done. */
+const BIG = { x: 195, y: 420, s: 2.7 }
+const MURAL = [[50, 540], [98, 568], [146, 588], [195, 596], [244, 588], [292, 568], [340, 540]]
 const OPEN = 99 // `fall` once the wall is gone and the launch is over
 const SHAPES = {
   coin: 'M-6 0 A6 6 0 1 1 6 0 A6 6 0 1 1 -6 0 Z',
@@ -62,6 +69,11 @@ export class CaveEngine {
   private drawn = CRACKS.map(() => -1)
   private grow = CRACKS.map(() => ({ s: 0, v: 0 })) // flowers
   private light = 0
+  private looks: Look[] = []
+  private current = -1
+  private art = MURAL.map(([x, y]) => ({ x, y, s: 1, o: 0 }))
+  private lamp = { x: BIG.x, y: BIG.y }
+  private hand = { x: 0, y: 0, until: 0 } // the player's finger leads the torch until then
   private shake = 0
   private flash = 0
   private fall = -1 // seconds since the wall fell, or -1
@@ -94,8 +106,8 @@ export class CaveEngine {
       if (!el) throw new Error(`The cave drawing has no data-${name}`)
       return el
     }
-    this.one = Object.fromEntries(['cam', 'rays', 'wall', 'cracks', 'dark', 'flash', 'drip', 'ripple', 'slab', 'block', 'batbox', 'base'].map((k) => [k, first(k)]))
-    this.many = Object.fromEntries(['near', 'wave', 'glow', 'crack', 'beam', 'sprout', 'poptext', 'head'].map((k) => [k, all(k)]))
+    this.one = Object.fromEntries(['cam', 'rays', 'wall', 'cracks', 'dark', 'tint', 'mural', 'flash', 'drip', 'ripple', 'slab', 'block', 'batbox', 'base'].map((k) => [k, first(k)]))
+    this.many = Object.fromEntries(['near', 'wave', 'glow', 'crack', 'beam', 'sprout', 'poptext', 'head', 'painting', 'lamp', 'lampstop'].map((k) => [k, all(k)]))
     this.launchParts = findLaunchParts(first, all)
 
     this.shards = all('shard').map((n) => {
@@ -130,6 +142,38 @@ export class CaveEngine {
     this.settle()
   }
 
+  /** Paints the day's pictures. Finished ones wait in the mural, later ones stay hidden. */
+  setPaintings(looks: Look[], current: number): void {
+    this.looks = looks
+    this.many.painting.forEach((n, i) => { n.innerHTML = looks[i] ? PICTURE_ART[looks[i].picture] : '' })
+    this.lookAt(current)
+    this.art = this.art.map((_, i) => this.artGoal(i))
+    this.paint(0)
+  }
+
+  /** Moves the light and the big painting to another question. -1 leaves only the mural. */
+  lookAt(current: number): void {
+    this.current = current
+    const light = this.looks[current]?.light
+    if (light) for (const n of this.many.lampstop) set(n, 'stop-color', light)
+    // The next painting starts in the middle, a little small, and grows into place.
+    if (this.art[current]) this.art[current] = { ...BIG, s: BIG.s * 0.85, o: 0 }
+    if (this.still) this.settle()
+  }
+
+  /** The player tapped the wall. Small on purpose: only right answers get the big effects. */
+  knock(x: number, y: number): void {
+    if (this.still || this.block.on || this.fall >= 0) return
+    this.torch(x, y)
+    this.shake = Math.max(this.shake, 1.6)
+    this.puff(x, y, 0.8)
+    for (let i = 0; i < 3; i++) this.chip(x, y, 0, 0.5)
+    for (const b of this.bats) if (b.fly > 1 && Math.hypot(b.hx - x, b.hy - y) < 60) b.fly = 0
+  }
+
+  /** The light follows the finger or mouse for a moment, then goes back. */
+  torch(x: number, y: number): void { this.hand = { x, y, until: this.clock + 1.6 } }
+
   /** Throws the typed word at the wall. Ends when the sign starts to come back. */
   throwAnswer(t: Throw): Promise<void> {
     if (this.still) {
@@ -141,7 +185,7 @@ export class CaveEngine {
     el.textContent = t.word
     el.style.fontSize = `${Math.max(13, Math.min(23, 400 / t.word.length))}px`
     this.block = { ...newBlock(), on: true }
-    this.sign.goal = SIGN_UP
+    this.liftSign()
     this.move(195, 640, 1.05, 0, 0.4, 'out')
 
     const end = t.kind === 'right' ? this.crackOpen(t, 0.5) : this.missWall(t, 0.5)
@@ -159,12 +203,12 @@ export class CaveEngine {
   /** Lifts the sign away, lets the app change its words, then drops it back. */
   swapSign(change: () => void): Promise<void> {
     if (this.still) { change(); return Promise.resolve() }
-    this.sign.goal = SIGN_UP
+    this.liftSign()
     return new Promise((done) => this.after(0.45, () => { change(); this.dropSign(-0.9); done() }))
   }
 
   hideSign(): void {
-    this.sign.goal = SIGN_UP
+    this.liftSign()
     if (this.still) this.settle()
   }
 
@@ -209,11 +253,16 @@ export class CaveEngine {
 
   private finishLaunch() { this.endLaunch?.(); this.endLaunch = null }
 
+  /** Far enough for the tallest sign: one with a full story hangs low. */
+  private liftSign() { this.sign.goal = Math.min(SIGN_UP, -(this.one.slab as HTMLElement).offsetHeight - 90) }
+
   private dropSign(swing: number) { this.sign.goal = 0; this.sign.av = swing }
 
   /** Jumps to the end of every movement and draws once. */
   private settle() {
     this.open = [...this.goal]
+    this.art = this.art.map((_, i) => this.artGoal(i))
+    this.lamp = { x: BIG.x, y: BIG.y }
     this.grow = this.goal.map((v) => ({ s: v, v: 0 }))
     this.light = this.fall >= 0 ? 1 : this.goal.reduce((a, b) => a + b, 0) / CRACKS.length
     this.shake = this.flash = 0
@@ -222,6 +271,13 @@ export class CaveEngine {
     this.sign = { ...this.sign, y: this.sign.goal, v: 0, a: 0, av: 0 }
     this.block.on = false
     this.paint(0)
+  }
+
+  private artGoal(i: number) {
+    if (i === this.current) return { ...BIG, o: 0.95 }
+    const [x, y] = MURAL[i]
+    const done = this.goal[i] >= 1, passed = this.current < 0 || i < this.current
+    return { x, y, s: 0.86, o: !this.looks[i] ? 0 : done ? 0.95 : passed ? 0.35 : 0 }
   }
 
   private move(x: number, y: number, s: number, r: number, dur: number, ease: Ease) {
@@ -407,6 +463,13 @@ export class CaveEngine {
     this.open = this.open.map((v, i) => Math.min(this.goal[i], v + dt * 2.2))
     const lit = this.fall >= 0 ? 1 : this.goal.reduce((a, b) => a + b, 0) / CRACKS.length
     this.light += (lit - this.light) * ease(4)
+    this.art.forEach((a, i) => {
+      const to = this.artGoal(i)
+      for (const k of ['x', 'y', 's', 'o'] as const) a[k] += (to[k] - a[k]) * ease(5)
+    })
+    const led = this.clock < this.hand.until
+    this.lamp.x += ((led ? this.hand.x : BIG.x) - this.lamp.x) * ease(led ? 9 : 3)
+    this.lamp.y += ((led ? this.hand.y : BIG.y) - this.lamp.y) * ease(led ? 9 : 3)
     this.shake *= Math.exp(-dt * 6.5)
     this.flash *= Math.exp(-dt * 4)
     this.cam.z += (this.camGoal.z - this.cam.z) * ease(6)
@@ -506,11 +569,21 @@ export class CaveEngine {
     // Light and the wall.
     set(one.cracks, 'opacity', 1 - gone)
     many.beam.forEach((b, i) => set(b, 'opacity', F(this.open[i] * (0.4 + 0.09 * Math.sin(t * 0.9 + i * 2)) * (1 - gone))))
-    set(one.dark, 'opacity', F(0.42 * (1 - this.light)))
+    set(one.dark, 'opacity', F((1 - 0.6 * this.light) * (1 - gone)))
+    set(one.tint, 'opacity', F((0.86 + (this.still ? 0 : 0.05 * Math.sin(t * 7) + 0.05 * Math.sin(t * 2.3))) * (1 - gone)))
+    for (const n of many.lamp) { set(n, 'cx', F(this.lamp.x)); set(n, 'cy', F(this.lamp.y)) }
+    set(one.mural, 'opacity', 1 - gone)
+    many.painting.forEach((n, i) => {
+      const a = this.art[i], lit = this.goal[i] >= 1
+      set(n, 'color', lit ? this.looks[i]?.light ?? CHALK : CHALK)
+      set(n, 'opacity', F(a.o))
+      set(n, 'transform', `translate(${F(a.x)} ${F(a.y)}) rotate(${F(lit && !this.still ? Math.sin(t * 1.2 + i) * 3 : -3)}) scale(${F(a.s * (1 + 0.25 * (lit ? this.grow[i].s - 1 : 0)))})`)
+    })
     set(one.flash, 'opacity', F(this.flash))
     const jolt = `translate(${F(Math.sin(t * 83) * k * 0.7)} ${F(Math.cos(t * 67) * k * 0.4)})`
     set(one.wall, 'transform', jolt)
     set(one.cracks, 'transform', jolt)
+    set(one.mural, 'transform', jolt)
 
     if (this.fall !== this.fallDrawn) {
       this.fallDrawn = this.fall

@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import type { Question } from '../day/types'
 import type { Game } from '../game/game'
 import { QUESTIONS } from '../game/game'
+import { Picture } from './Picture'
 import { Proof } from './Proof'
+import { TOPIC_LOOKS } from './topics'
 import type { Message } from './useRound'
 
 interface SignProps { question: Question; game: Game; message: Message | null; repeat: boolean }
@@ -18,11 +20,12 @@ export function Sign({ question, game, message, repeat }: SignProps) {
     const el = sign.current
     if (el) el.scrollTop = !told && (message || game.paidHints > 0) ? el.scrollHeight : 0
   }, [told, message, game.paidHints, game.index])
+  const { band, card } = TOPIC_LOOKS[question.topic]
   return (
-    <section ref={sign} className={`sign ${told && result?.solved ? `won-${result.points}` : ''}`} aria-live="polite">
+    <section ref={sign} className={`sign ${told && result?.solved ? 'won' : ''}`} style={{ '--band': band, '--card': card } as CSSProperties} aria-live="polite">
       {told && result ? <Told question={question} game={game} message={message} /> : (
         <>
-          <p className="topic"><span>{repeat && question.topic === 'This day in history' ? 'A day in history' : question.topic}</span><span>{game.index + 1} of {QUESTIONS}</span></p>
+          <p className="band"><Picture name={question.picture} /><span className="topic">{repeat && question.topic === 'This day in history' ? 'A day in history' : question.topic}</span><span className="count">{game.index + 1} of {QUESTIONS}</span></p>
           {repeat && game.index === 0 && <p className="repeat">A day from our backup, not today's news</p>}
           <label htmlFor="answer" className="question">{question.text}</label>
           {message && (
@@ -46,7 +49,8 @@ function Told({ question, game, message }: Omit<SignProps, 'repeat'>) {
   const answer = question.accepted.find((a) => a.name === result.answer) ?? question.accepted[0]
   return (
     <>
-      <p className="points">
+      <p className="band points">
+        <Picture name={question.picture} />
         <strong>{result.solved ? `+${result.points}` : '0'}</strong>
         <span>{result.solved ? HEADS[result.points] : 'One answer was…'}</span>
       </p>

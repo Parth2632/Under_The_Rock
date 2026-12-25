@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { readFileSync } from 'node:fs'
 import App, { type AppProps } from './App'
@@ -8,7 +8,7 @@ import { makeStore } from './game/storage'
 
 function fakeEngine() {
   return {
-    setSolved: vi.fn(), hideSign: vi.fn(), skipLaunch: vi.fn(), destroy: vi.fn(),
+    setSolved: vi.fn(), setPaintings: vi.fn((_looks: unknown[], _current: number) => {}), lookAt: vi.fn(), knock: vi.fn(), torch: vi.fn(), hideSign: vi.fn(), skipLaunch: vi.fn(), destroy: vi.fn(),
     throwAnswer: vi.fn(() => Promise.resolve()),
     swapSign: vi.fn((change: () => void) => { change(); return Promise.resolve() }),
     launch: vi.fn(() => Promise.resolve()),
@@ -236,4 +236,30 @@ test('the backup does not call its history question "this day"', async () => {
   await open({ load: async () => ({ day: day(), repeat: true }) })
   for (let i = 0; i < 6; i++) { await press('Skip'); await press('Next question') }
   expect(await screen.findByText('A day in history')).toBeVisible()
+})
+
+test('the wall follows the question, and lets go of it at the end', async () => {
+  await open()
+  await waitFor(() => expect(engine.setPaintings).toHaveBeenCalled())
+  expect(engine.setPaintings.mock.calls[0]).toEqual([expect.arrayContaining([expect.objectContaining({ picture: day().questions[0].picture })]), 0])
+  await solve()
+  expect(engine.lookAt).toHaveBeenLastCalledWith(1)
+  await press('Skip'); await press('Next question')
+  for (let i = 0; i < 5; i++) await solve()
+  await screen.findByText(/6 of 7 cracked/)
+  expect(engine.lookAt).toHaveBeenLastCalledWith(-1)
+})
+test('refreshing brings back the painting of the question you were on', async () => {
+  await open(); await solve(); cleanup()
+  engine = fakeEngine(); await open()
+  await waitFor(() => expect(engine.setPaintings).toHaveBeenCalled())
+  expect(engine.setPaintings.mock.calls[0][1]).toBe(1)
+})
+test('tapping the wall knocks on it, tapping the sign does not', async () => {
+  await open()
+  await waitFor(() => expect(engine.setPaintings).toHaveBeenCalled())
+  fireEvent.pointerDown(document.querySelector('.scene')!)
+  expect(engine.knock).toHaveBeenCalledTimes(1)
+  fireEvent.pointerDown(document.querySelector('.sign')!)
+  expect(engine.knock).toHaveBeenCalledTimes(1)
 })

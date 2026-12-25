@@ -3,6 +3,7 @@ import type { CaveMotion } from '../cave/CaveEngine'
 import type { Day, Source } from '../day/types'
 import { newGame, play, QUESTIONS, TRIES, type Action, type Game } from '../game/game'
 import type { Store } from '../game/storage'
+import { TOPIC_LOOKS } from './topics'
 import { clean, judge, type Judged } from '../judge/judge'
 
 export interface Message { tone: 'bad' | 'plain'; head: string; text: string; sources?: Source[] }
@@ -42,9 +43,10 @@ export function useRound(day: Day, today: string, store: Store) {
     engine.current = e
     const g = store.load(key) ?? newGame()
     const solved = solvedList(g)
+    e.setPaintings(day.questions.map((q) => ({ picture: q.picture, light: TOPIC_LOOKS[q.topic].light })), g.phase === 'out' ? -1 : g.index)
     if (g.phase === 'out') e.hideSign()
     e.setSolved(solved, g.phase === 'out' && solved.every(Boolean))
-  }, [store, key])
+  }, [store, key, day])
 
   /** Runs one animation at a time and ignores taps until it ends. */
   const during = async (work: () => Promise<void>) => {
@@ -83,9 +85,14 @@ export function useRound(day: Day, today: string, store: Store) {
     if (type === 'hint') { setGame(next); return }
     void during(async () => {
       if (next.phase !== 'out') {
-        await engine.current?.swapSign(() => { setGame(next); setMessage(null) })
+        await engine.current?.swapSign(() => {
+          setGame(next)
+          setMessage(null)
+          if (next.index !== game.index) engine.current?.lookAt(next.index)
+        })
         return
       }
+      engine.current?.lookAt(-1)
       if (solvedList(next).every(Boolean)) {
         setLaunching(true)
         await engine.current?.launch()

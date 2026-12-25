@@ -1,4 +1,4 @@
-import { HIT_STYLES, PROOF_LABELS, TOPICS } from './types'
+import { HIT_STYLES, PICTURES, PROOF_LABELS, TOPICS } from './types'
 
 // A day comes from a JSON file, so nothing about its shape can be trusted yet.
 type Unknown = Record<string, unknown>
@@ -46,6 +46,7 @@ function questionProblems(q: Unknown, where: string): string[] {
     if (!hasText(q[field])) problems.push(`${where}: ${field} is missing`)
   }
   if (!HIT_STYLES.includes(q.style as never)) problems.push(`${where}: unknown hit style`)
+  if (!PICTURES.includes(q.picture as never)) problems.push(`${where}: unknown picture`)
   if (asList(q.hints).filter(hasText).length !== 2) problems.push(`${where}: needs exactly 2 paid hints`)
 
   problems.push(...sourceProblems(q.factSource, `${where}, fact`))

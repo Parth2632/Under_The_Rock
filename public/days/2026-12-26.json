@@ -5,6 +5,7 @@
       "id": "2026-12-26-1",
       "topic": "Fun",
       "style": "pinball",
+      "picture": "letter",
       "text": "India Post is letting students be a dakiya for one day. No official word on the dogs. Name one thing each student gets.",
       "freeHint": "What makes a postman look like a postman?",
       "hints": [
@@ -119,6 +120,7 @@
       "id": "2026-12-26-2",
       "topic": "India",
       "style": "smash",
+      "picture": "monument",
       "text": "Private companies will get to jazz up India’s old monuments. Which of these did we make up: guided tours, museums, sleepovers or dance shows?",
       "freeHint": "Which one would the ghosts complain about?",
       "hints": [
@@ -237,6 +239,7 @@
       "id": "2026-12-26-3",
       "topic": "Money and you",
       "style": "drill",
+      "picture": "coin",
       "text": "I make ₹500 disappear faster every year. This month I also made the RBI raise its main interest rate to 6%. What am I?",
       "freeHint": "I live in your grocery bill.",
       "hints": [
@@ -390,6 +393,7 @@
       "id": "2026-12-26-4",
       "topic": "World",
       "style": "meteor",
+      "picture": "wave",
       "text": "Most of the ocean belongs to no country, like the last samosa on the plate. India’s Cabinet has approved a treaty to look after it. Name one thing the treaty covers.",
       "freeHint": "What would you want to protect out there?",
       "hints": [
@@ -552,6 +556,7 @@
       "id": "2026-12-26-5",
       "topic": "Politics and civics",
       "style": "smash",
+      "picture": "parliament",
       "text": "The Lok Sabha says yes. The Rajya Sabha says yes. The Constitution still hasn’t changed. Whose yes is missing?",
       "freeHint": "India isn’t only run from Delhi. But one answer does live there.",
       "hints": [
@@ -653,6 +658,7 @@
       "id": "2026-12-26-6",
       "topic": "Science and tech",
       "style": "meteor",
+      "picture": "rocket",
       "text": "Gaganyaan is India’s first mission to send people to space. How many people will be on its first test flight?",
       "freeHint": "It’s a trick question. We’re sorry. We’re not that sorry.",
       "hints": [
@@ -786,13 +792,14 @@
       "id": "2026-12-26-7",
       "topic": "This day in history",
       "style": "pinball",
-      "text": "On 26 December 1898, the Curies announced radium. Pierre carried some in his pocket to show friends. Please don’t. Name one strange thing it did.",
+      "picture": "flask",
+      "text": "On 26 December 1898, two scientists in Paris announced a new element: radium. One of them kept some in a pocket to show friends. Name one strange thing it did.",
       "freeHint": "Why do people wear badges near X-ray machines?",
       "hints": [
         "You could notice it in the dark, or by touching it.",
         "It could mark photo film through paper, and hurt your skin."
       ],
-      "fact": "The Curies’ notebooks are still radioactive. You sign a form before you can read them.",
+      "fact": "The lab notebooks from radium’s discovery are still radioactive. You sign a form before you can read them.",
       "factSource": {
         "title": "Nobel Prize: the Curies",
         "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
@@ -832,7 +839,7 @@
             "luminous",
             "chamak"
           ],
-          "why": "Marie kept some by her bed. The world’s worst night light.",
+          "why": "It glowed in the dark, all by itself.",
           "proof": "Official record",
           "sources": [
             {
@@ -851,7 +858,7 @@
             "garam",
             "heated"
           ],
-          "why": "Pierre showed this off to a packed hall in London.",
+          "why": "This was shown to a packed hall in London.",
           "proof": "Official record",
           "sources": [
             {
@@ -891,7 +898,7 @@
             "scar",
             "hurt"
           ],
-          "why": "Pierre strapped it to his arm for ten hours to check. He was thorough.",
+          "why": "Ten hours against an arm left a wound like a burn. This is why it’s handled with such care today.",
           "proof": "Official record",
           "sources": [
             {
@@ -905,7 +912,7 @@
       "wrong": [],
       "story": [
         {
-          "text": "On 26 December 1898, the Curies said a new element was hiding in their samples, and suggested the name radium.",
+          "text": "On 26 December 1898, the two scientists said a new element was hiding in their samples, and suggested the name radium.",
           "source": {
             "title": "The Curies’ 1898 paper (AIP)",
             "url": "https://history.aip.org/exhibits/curie/discover.htm",
@@ -913,7 +920,7 @@
           }
         },
         {
-          "text": "Proving it took years. Marie stirred boiling material in a shed, 20 kilos at a time.",
+          "text": "Proving it took years. The work was done by hand in a shed, 20 kilos of material at a time.",
           "source": {
             "title": "Nobel Prize: the Curies",
             "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
@@ -921,7 +928,7 @@
           }
         },
         {
-          "text": "From several tons, she got a tenth of a gram of almost pure radium salt.",
+          "text": "Several tons gave a tenth of a gram of almost pure radium salt.",
           "source": {
             "title": "Nobel Prize: the Curies",
             "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
@@ -929,7 +936,7 @@
           }
         },
         {
-          "text": "They didn’t know it was harming them. Their notebooks are still radioactive, and you have to sign a form to read them.",
+          "text": "Nobody knew yet how harmful it was. Their notebooks are still radioactive, and you have to sign a form to read them.",
           "source": {
             "title": "Nobel Prize: the Curies",
             "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",

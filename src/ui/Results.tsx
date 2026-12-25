@@ -2,7 +2,9 @@ import { useRef, useState } from 'react'
 import type { Day } from '../day/types'
 import { cracked, QUESTIONS, score, type Game } from '../game/game'
 import { daysOut, shareText } from '../game/share'
+import { Picture } from './Picture'
 import { Proof } from './Proof'
+import { TOPIC_LOOKS } from './topics'
 
 interface ResultsProps { day: Day; game: Game; daysPlayed: number; repeat: boolean }
 
@@ -61,7 +63,7 @@ export function Results({ day, game, daysPlayed, repeat }: ResultsProps) {
             <h3>What you know now</h3>
             <ul>
               {day.questions.map((q, i) => (
-                <li key={q.id}><b>{game.results[i]?.points ?? 0}</b><span>{q.fact} <a href={q.factSource.url} target="_blank" rel="noreferrer">{q.factSource.title}</a></span></li>
+                <li key={q.id} className={game.results[i]?.solved ? '' : 'missed'}><b style={{ color: TOPIC_LOOKS[q.topic].band }}><Picture name={q.picture} />{game.results[i]?.points ?? 0}</b><span>{q.fact} <a href={q.factSource.url} target="_blank" rel="noreferrer">{q.factSource.title}</a></span></li>
               ))}
             </ul>
             {day.biasGap && (

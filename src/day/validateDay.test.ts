@@ -91,3 +91,6 @@ test('every line of the full story needs a source', () =>
   expect(problemsAfter((d) => { d.questions[0].story[1].source.quote = '' })).toContain('story 2: a source has no quote'))
 test('the full story needs at least 2 lines', () =>
   expect(problemsAfter((d) => { d.questions[0].story.pop() })).toContain('story: needs at least 2 lines'))
+
+test('a picture has to be one we can draw', () =>
+  expect(problemsAfter((d) => { d.questions[0].picture = 'dog' as never })).toContain('unknown picture'))

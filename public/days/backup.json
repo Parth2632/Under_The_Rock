@@ -5,6 +5,7 @@
       "id": "backup-1",
       "topic": "Fun",
       "style": "pinball",
+      "picture": "wave",
       "text": "Rivers pour into the sea all day, and it’s still salty about something. Where does the salt come from?",
       "freeHint": "The rivers aren’t as innocent as they look. What do they run over?",
       "hints": [
@@ -109,6 +110,7 @@
       "id": "backup-2",
       "topic": "India",
       "style": "smash",
+      "picture": "gavel",
       "text": "Your sabziwala had one. The Supreme Court building in Delhi is shaped like one. What is it?",
       "freeHint": "What do you picture when someone says “justice”?",
       "hints": [
@@ -165,11 +167,11 @@
           }
         },
         {
-          "text": "It moved in 1958. Rajendra Prasad, India’s first President, opened the new building that August.",
+          "text": "It moved to its own building on Tilak Marg in 1958.",
           "source": {
             "title": "Supreme Court of India: history",
             "url": "https://www.sci.gov.in/history/",
-            "quote": "The first President of India Dr. Rajendra Prasad inaugurated the present building of the Supreme Court of India on 4 August 1958."
+            "quote": "till it moved to the present building located on Tilak Marg, New Delhi in 1958"
           }
         },
         {
@@ -186,6 +188,7 @@
       "id": "backup-3",
       "topic": "Money and you",
       "style": "drill",
+      "picture": "safe",
       "text": "Your bank shuts down with ₹8 lakh of yours inside. Deep breaths. How much of it is insured?",
       "freeHint": "Not all of it, sadly. Not nothing, happily.",
       "hints": [
@@ -218,7 +221,7 @@
             "5",
             "five"
           ],
-          "why": "The other ₹3 lakh becomes a life lesson.",
+          "why": "The limit is for each person, at each bank.",
           "proof": "Official record",
           "sources": [
             {
@@ -339,6 +342,7 @@
       "id": "backup-4",
       "topic": "World",
       "style": "meteor",
+      "picture": "speech",
       "text": "The United Nations has six official languages. Hindi isn’t one. Yes, we checked twice. Name one that is.",
       "freeHint": "Think of languages spoken in many countries at once.",
       "hints": [
@@ -374,7 +378,7 @@
             "french",
             "francais"
           ],
-          "why": "Oui. Now say it with a shrug.",
+          "why": "Oui.",
           "proof": "Official record",
           "sources": [
             {
@@ -520,6 +524,7 @@
       "id": "backup-5",
       "topic": "Politics and civics",
       "style": "smash",
+      "picture": "ballot",
       "text": "You can vote for a singer on TV, but not for the President of India. So who does vote for the President?",
       "freeHint": "People you did vote for.",
       "hints": [
@@ -584,7 +589,7 @@
             "legislative assembly",
             "member of legislative assembly"
           ],
-          "why": "Your local MLA has a say in this. Be nice to them.",
+          "why": "So every state gets a say, not just Delhi.",
           "proof": "Official record",
           "sources": [
             {
@@ -650,13 +655,14 @@
       "id": "backup-6",
       "topic": "Science and tech",
       "style": "meteor",
+      "picture": "planets",
       "text": "You can see every planet with just your eyes, except one. Which one is hiding?",
       "freeHint": "Shanivar and Mangalvar are in the clear.",
       "hints": [
         "It’s big, it’s blue, and it’s very far away.",
         "It’s the last planet from the Sun."
       ],
-      "fact": "Galileo saw Neptune more than 200 years before it was discovered, and thought it was a star.",
+      "fact": "An astronomer saw Neptune more than 200 years before it was discovered, and thought it was a star.",
       "factSource": {
         "title": "NASA: Neptune facts",
         "url": "https://science.nasa.gov/neptune/neptune-facts/",
@@ -749,7 +755,7 @@
           }
         },
         {
-          "text": "Galileo saw Neptune in 1612 and 1613, but wrote it down as a star.",
+          "text": "An astronomer saw Neptune in 1612 and 1613, but wrote it down as a star.",
           "source": {
             "title": "NASA: Neptune facts",
             "url": "https://science.nasa.gov/neptune/neptune-facts/",
@@ -770,7 +776,8 @@
       "id": "backup-7",
       "topic": "This day in history",
       "style": "drill",
-      "text": "26 January 1950 was a big unboxing day. India got several new things at once. Name one.",
+      "picture": "calendar",
+      "text": "26 January 1950 was a day of firsts. India got several new things at once. Name one.",
       "freeHint": "We still hold a parade for it.",
       "hints": [
         "One is a very long rulebook.",
@@ -842,7 +849,7 @@
             "rashtrapati",
             "rajendra prasad"
           ],
-          "why": "Rajendra Prasad. The US President sent a message that day.",
+          "why": "The job itself was brand new.",
           "proof": "Official record",
           "sources": [
             {
@@ -880,7 +887,7 @@
           }
         },
         {
-          "text": "Rajendra Prasad became the first President. US President Harry Truman sent his greetings the same day.",
+          "text": "India also got its first President that day.",
           "source": {
             "title": "Letters of 26 January 1950",
             "url": "https://www.trumanlibrary.gov/library/public-papers/20/exchange-messages-president-prasad-india",

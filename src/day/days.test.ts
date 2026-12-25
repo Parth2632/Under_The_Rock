@@ -76,3 +76,17 @@ test.each([
   const q = files.flatMap((f) => read(f).questions).find((x) => x.id === id)!
   expect(judge(text, q).kind).toBe(kind)
 })
+
+// Hard rule: no political figures, parties, party symbols or slogans in anything a player reads.
+// This only catches the names listed here. Reading each day before it goes out is still the real check.
+const BANNED = /\b(modi|gandhi|nehru|ambedkar|shah|kejriwal|mamata|yogi|adityanath|prasad|murmu|vajpayee|patel|savarkar|godse|truman|trump|biden|putin|xi jinping|bjp|bharatiya janata|congress|aap|aam aadmi|tmc|trinamool|dmk|aiadmk|shiv sena|ncp|cpi|cpm|rjd|jdu|bsp|samajwadi|tdp|rss|nda|lotus|kamal|jhadu|viksit bharat|prime minister|chief minister|shri|smt)\b/i
+test.each(files)('%s names no political figure or party', (file) => {
+  const day: Day = JSON.parse(readFileSync(`public/days/${file}`, 'utf8'))
+  const shown = day.questions.flatMap((q) => [
+    q.text, q.freeHint, ...q.hints, q.fact, q.factSource.title,
+    ...q.story.flatMap((l) => [l.text, l.source.title]),
+    ...q.accepted.flatMap((a) => [a.name, a.why, ...a.sources.map((s) => s.title)]),
+    ...q.wrong.flatMap((w) => [w.why, ...w.sources.map((s) => s.title)]),
+  ])
+  expect(shown.filter((line) => BANNED.test(line))).toEqual([])
+})

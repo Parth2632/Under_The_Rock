@@ -1,4 +1,4 @@
-import { HIT_STYLES, TOPICS, type Day, type Source } from './types'
+import { HIT_STYLES, PICTURES, TOPICS, type Day, type Source } from './types'
 
 const source = (n: number): Source => ({
   title: `Test source ${n}`,
@@ -14,6 +14,7 @@ export function makeDay(): Day {
       id: `q${i + 1}`,
       topic,
       style: HIT_STYLES[i % HIT_STYLES.length],
+      picture: PICTURES[i],
       text: `Test question ${i + 1}?`,
       freeHint: 'A free hint.',
       hints: ['First paid hint.', 'Second paid hint.'],
