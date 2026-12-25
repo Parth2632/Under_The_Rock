@@ -1,4 +1,4 @@
-import { askAll, pieces, PROVIDERS, VERDICTS, type Tools } from './ask'
+import { askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Tools } from './ask'
 
 const items = Array.from({ length: 4 }, (_, i) => ({ id: `L${i}`, line: 'x'.repeat(3000) }))
 type Sent = { url: string; ids: string[] }
@@ -150,4 +150,14 @@ test('a service that thinks longer gets fewer lines at a time, so its reply fits
   const medium = sent.length
   await askAll('Check these.', VERDICTS, short, tools, [{ ...PROVIDERS[0], effort: 'low' }])
   expect(medium).toBeGreaterThan(sent.length - medium)
+})
+test('the writer never asks for more than its minute allows, and a request that can never fit is not repeated', async () => {
+  const bodies: { max_completion_tokens: number; reasoning_effort: string }[] = []
+  const { sent, tools } = setup(() => new Response(JSON.stringify({ error: { message: 'Request too large for model on output tokens per minute (OTPM): Limit 1000, Requested 1400' } }), { status: 429, headers: { 'retry-after': '5' } }))
+  const get = tools.get
+  tools.get = ((u: string, init: RequestInit) => { bodies.push(JSON.parse(String(init.body))); return get(u, init) }) as typeof fetch
+  await expect(askAll('Write.', VERDICTS, items.slice(0, 1), tools, [WRITERS[0]])).rejects.toThrow('too large')
+  expect(sent).toHaveLength(1)
+  expect(bodies[0].max_completion_tokens).toBeLessThanOrEqual(1000)
+  expect(bodies[0].reasoning_effort).toBe('none')
 })

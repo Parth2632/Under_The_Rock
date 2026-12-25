@@ -6,20 +6,21 @@ import { HELD_BACK, type Budget, type Limit } from './budget'
  * One model answers the whole packet. The traps only prove the model that saw them, so answers are never mixed.
  * Good replies are saved, so a stopped run goes on from there and nothing is paid for twice.
  */
-export interface Provider extends Limit { url: string; model: string; keyName: string; /** How long it thinks first. */ effort: 'low' | 'medium' }
+export interface Provider extends Limit { url: string; model: string; keyName: string; /** How long it thinks first. */ effort: 'none' | 'low' | 'medium'; /** The longest reply, thinking included. */ answer: number }
 /**
  * The caps are ours, set below the real limits. Groq's page lists 200,000 tokens and 100 requests a day for this model (25 December 2026).
  * Google shows Gemini's limits only inside the account, so its numbers are a guess until Parth reads them there.
  */
 export const PROVIDERS: Provider[] = [
-  { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', effort: 'medium', keyName: 'GROQ_API_KEY', dayTokens: 160_000, dayRequests: 80 },
-  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-helium', effort: 'medium', keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 80 },
+  { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', effort: 'medium', answer: 2800, keyName: 'GROQ_API_KEY', dayTokens: 160_000, dayRequests: 80 },
+  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-helium', effort: 'medium', answer: 2800, keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 80 },
 ]
 /**
  * Writing uses another Groq model, because each model has its own free limit there. So writing never eats the checker's tokens,
- * and no model checks its own work. If Groq can't finish, Gemini writes.
+ * and no model checks its own work. Our account may only get 1,000 tokens a minute out of it, so it writes without thinking first.
+ * If Groq can't finish, Gemini writes.
  */
-export const WRITERS: Provider[] = [{ ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'low' }, PROVIDERS[1]]
+export const WRITERS: Provider[] = [{ ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }, PROVIDERS[1]]
 type Item = { id: string }
 export interface Tools { get: typeof fetch; sleep: (ms: number) => Promise<void>; keys: Record<string, string | undefined>
   budget: Budget
@@ -31,7 +32,6 @@ export interface Tools { get: typeof fetch; sleep: (ms: number) => Promise<void>
 
 // Letters per request. Groq's free plan allows 8,000 tokens a minute, answer included. More thinking leaves less room to answer.
 const PIECE = 5000, PIECE_WHEN_THINKING = 2500
-const ANSWER_TOKENS = 2800
 const TRIES = 6, WAIT_MS = 60_000
 /** A longer wait means the day's free limit is used up, not the minute's. */
 const LONGEST_WAIT = 90
@@ -75,7 +75,7 @@ export function pieces<T>(items: T[], size = PIECE): T[][] {
 interface Piece { items: Item[]; schema: Schema; body: string; print: string; guess: number }
 function prepare(p: Provider, instructions: string, schema: Schema, items: Item[]): Piece {
   const body = JSON.stringify({
-    model: p.model, temperature: 0, max_completion_tokens: ANSWER_TOKENS, reasoning_effort: p.effort,
+    model: p.model, temperature: 0, max_completion_tokens: p.answer, reasoning_effort: p.effort,
     response_format: { type: 'json_schema', json_schema: { name: 'replies', strict: true, schema } },
     messages: [
       { role: 'system', content: `${instructions}\n\nThere are no files here. The packet is the next message. Reply with {"replies": [...]}, one entry per item.` },
@@ -83,7 +83,7 @@ function prepare(p: Provider, instructions: string, schema: Schema, items: Item[
     ],
   })
   // About 4 letters make a token. Counting 3 guesses a little high on purpose.
-  return { items, schema, body, print: createHash('sha256').update(`${p.url}\n${body}`).digest('hex'), guess: Math.ceil(body.length / 3) + ANSWER_TOKENS }
+  return { items, schema, body, print: createHash('sha256').update(`${p.url}\n${body}`).digest('hex'), guess: Math.ceil(body.length / 3) + p.answer }
 }
 
 async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get, sleep, keys, budget, last: finishing }: Tools): Promise<Item[]> {
@@ -106,6 +106,7 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
         if (res.status < 500 && !cutOff) cost = 0 // turned away before any work was done
         // Never print a key, even if the service repeats it back.
         last = `status ${res.status} ${said.replaceAll(key, '[key]').slice(0, 200)}`
+        if (/request too large/i.test(said)) break // it can never fit, however long we wait
         if (cutOff ? attempt > 1 : res.status !== 429 && res.status < 500) break // asking again won't help
         wait = Math.max(wait, Number(res.headers.get('retry-after')) || 0)
         if (wait > LONGEST_WAIT) { last = 'the free limit is used up for now'; break }

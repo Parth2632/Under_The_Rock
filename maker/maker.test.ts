@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { makeDay } from '../src/day/fixture'
-import { keep, parseFeed, parsePib } from './collect'
+import { isDull, keep, LISTS, parseFeed, parsePib } from './collect'
 import { checkDraft, type Draft, type SavedPage } from './gate'
 import { buildPackets, scoreSolve, scoreSupport } from './packet'
 import { createHash } from 'node:crypto'
@@ -49,6 +49,16 @@ describe('pages that are not really there', () => {
 })
 
 describe('collect', () => {
+  // All seen in the first real run on 25 December 2026.
+  test.each(['Vice-President participates in Pinchi Parivartan Samaroha in Bengaluru', 'Year End Review 2026- Ministry of Ayush', 'UN General Assembly appoints Catherine Pollard as Caretaker Secretary-General',
+    'Union Minister inaugurates a new hall', 'Auction of State Government Securities', 'Scheme for writing books originally in Hindi - Declaration of Result'])('a notice makes no question: %s', (title) => expect(isDull(title)).toBe(true))
+  test.each(['UN urges ratification of cybercrime treaty as threat grows', 'India Post lets students be a postman for a day', 'NASA\u2019s Curiosity Mars Rover Becomes Longest-Operating Surface Mission'])('news stays: %s', (title) => expect(isDull(title)).toBe(false))
+  test('stories from a war zone are left out', () => expect(keep("Making Christmas miracles possible in Ukraine's frontline communities")).toBe(false))
+  test('history needs something that happened on this day, not a photo or a weekly report', () => {
+    const titles = ['Aurora Over Finland, Dec. 28, 2010', 'Space Station Science Highlights: Week of December 28, 2009', 'This Week in NASA History: A Launch &#8211; Dec. 28, 1968', 'Dec. 28, 1976: A Lander Lands', 'This Week in NASA History: Other &#8211; Dec. 29, 1968', 'This Week in NASA History: New &#8211; Dec. 28, 2024']
+    const page = JSON.stringify(titles.map((title) => ({ title, url: title })))
+    expect(LISTS.find((l) => l.topic === 'This day in history')!.read(page, 12, 28).map((h) => h.title)).toEqual(['This Week in NASA History: A Launch - Dec. 28, 1968', 'Dec. 28, 1976: A Lander Lands'])
+  })
   test('reads a feed, with or without CDATA', () => {
     const xml = '<item><title><![CDATA[A &amp; B]]></title><link>https://news.un.org/1</link><pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate></item>'
     expect(parseFeed(xml)).toEqual([{ title: 'A & B', url: 'https://news.un.org/1', posted: '2026-12-24' }])

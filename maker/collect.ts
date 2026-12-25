@@ -33,12 +33,12 @@ export const parsePib = (html: string): Headline[] =>
     .map(([, id, title]) => ({ title: plain(title), url: `https://www.pib.gov.in/PressReleasePage.aspx?PRID=${id}`, posted: null }))
 
 // No jokes about harm or loss, so these stories never reach the drafting step.
-const SAD = /\b(dead|dies|died|death|deaths|deadly|kill|killed|killing|attack|attacks|war|war-torn|wars|conflict|terror\w*|blast|crash\w*|shoot\w*|assassin\w*|war-ravaged|accident|tragedy|disaster|famine|hunger|starv\w*|rape|abuse|assault|violence|victims?|martyr\w*|condol\w*|mourn\w*|tributes?|suicide|displace\w*|refugees?|genocide|massacre|hostage|ebola|outbreak|crackdown|repression|riot\w*)\b/i
+const SAD = /\b(dead|dies|died|death|deaths|deadly|kill|killed|killing|attack|attacks|war|war-torn|frontlines?|troops|militar\w*|ceasefire|humanitarian|wars|conflict|terror\w*|blast|crash\w*|shoot\w*|assassin\w*|war-ravaged|accident|tragedy|disaster|famine|hunger|starv\w*|rape|abuse|assault|violence|victims?|martyr\w*|condol\w*|mourn\w*|tributes?|suicide|displace\w*|refugees?|genocide|massacre|hostage|ebola|outbreak|crackdown|repression|riot\w*)\b/i
 /** Ministers greeting people isn't news, and named figures can't appear in the game. */
 export const keep = (title: string): boolean => !SAD.test(title) && !BANNED.test(title) && !/^PM\b|\bgreets?\b|\bgreetings\b/i.test(title)
 
 // Office notices with nothing to ask about.
-const DULL = /\b(auctions?|statistical supplement|money market|reserve money|treasury bills?|government stock|underwriting|bulletin|cut-off|imposes monetary penalty|directions under section)\b/i
+const DULL = /\b((vice-)?president|ministers?|governor|secretary-general|dignitaries|inaugurat\w*|felicitat\w*|presides|appoints|samaroha|conclave|mou|year end review|declaration of result|auctions?|statistical supplement|money market|reserve money|treasury bills?|government stock|underwriting|bulletin|cut-off|imposes monetary penalty|directions under section)\b/i
 export const isDull = (title: string): boolean => DULL.test(title)
 
 /** Everyday RBI pages, checked by hand on 25 December 2026. RBI's news is mostly notices for banks. */
@@ -62,7 +62,7 @@ export const LISTS: { name: string; topic: Topic; urls: (month: number, day: num
     read: (page) => links(page, /^https:\/\/www\.constitutionofindia\.net\/articles\//).filter((h) => !CARE.test(h.title)) },
   { name: 'NASA history', topic: 'This day in history',
     urls: (month, day) => ['', 'This Week in NASA History '].flatMap((start) => [MONTHS[month - 1], `${MONTHS[month - 1].slice(0, 3)}.`].map((m) => `https://www.nasa.gov/wp-json/wp/v2/search?per_page=100&_fields=title,url&search=${encodeURIComponent(`${start}${m} ${day}`)}`)),
-    // The title must name this very day and an old year. Weekly reports name a day too, but nothing happened on it.
+    // The title must name this very day and an old year. Photos and weekly reports name a day too, but nothing happened on it.
     read: (page, month, day) => (JSON.parse(page) as { title: string; url: string }[]).map((h) => ({ title: plain(h.title), url: h.url, posted: null }))
-      .filter((h) => Number(new RegExp(`\\b${MONTHS[month - 1].slice(0, 3)}[a-z]*\\.? ${day},? ((?:19|20)\\d\\d)\\b`, 'i').exec(h.title)?.[1] ?? 9999) < 2016 && !/week of|marshall star|top news|highlights/i.test(h.title)) },
+      .filter((h) => Number(new RegExp(`\\b${MONTHS[month - 1].slice(0, 3)}[a-z]*\\.? ${day},? ((?:19|20)\\d\\d)\\b`, 'i').exec(h.title)?.[1] ?? 9999) < 2016 && /^this week in nasa history|^[a-z]+\.? \d{1,2}, \d{4}:/i.test(h.title)) },
 ]
