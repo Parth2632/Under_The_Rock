@@ -22,6 +22,9 @@ export const PROVIDERS: Provider[] = [
  */
 export const WRITERS: Provider[] = [{ ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }, PROVIDERS[1]]
 type Item = { id: string }
+/** The service answered, but with nothing usable. Another story may still work, so this doesn't stop the day. */
+export class BadReply extends Error {}
+const BAD_TRIES = 3
 export interface Tools { get: typeof fetch; sleep: (ms: number) => Promise<void>; keys: Record<string, string | undefined>
   budget: Budget
   /** Good replies, by the fingerprint of exactly what was asked. */
@@ -88,7 +91,7 @@ function prepare(p: Provider, instructions: string, schema: Schema, items: Item[
 
 async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get, sleep, keys, budget, last: finishing }: Tools): Promise<Item[]> {
   const key = keys[p.keyName]!
-  let last = ''
+  let last = '', bad = 0
   for (let attempt = 1; attempt <= TRIES; attempt++) {
     if (!budget.allows(p, guess, finishing)) throw new Error(FULL)
     let wait = 2 ** attempt, cost: number | null = guess // a lost reply may still have been counted
@@ -101,13 +104,15 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
         const asked = new Set(items.map((i) => i.id)), got = new Set(replies.map((r) => r.id))
         if (replies.length === asked.size && got.size === asked.size && [...got].every((id) => asked.has(id)) && replies.every((r) => fits(r, schema))) return replies
         last = 'left out, repeated or misshaped some items'
+        if (++bad === BAD_TRIES) break
       } else {
         const said = await res.text(), cutOff = said.includes('json_validate_failed') // it did write something, and that counts
         if (res.status < 500 && !cutOff) cost = 0 // turned away before any work was done
         // Never print a key, even if the service repeats it back.
         last = `status ${res.status} ${said.replaceAll(key, '[key]').slice(0, 200)}`
         if (/request too large/i.test(said)) break // it can never fit, however long we wait
-        if (cutOff ? attempt > 1 : res.status !== 429 && res.status < 500) break // asking again won't help
+        if (cutOff) bad++
+        if (cutOff ? bad > 1 : res.status !== 429 && res.status < 500) break // asking again won't help
         wait = Math.max(wait, Number(res.headers.get('retry-after')) || 0)
         if (wait > LONGEST_WAIT) { last = 'the free limit is used up for now'; break }
       }
@@ -121,20 +126,21 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
     } finally { if (cost !== null) budget.spend(p, cost) }
     if (attempt < TRIES) await sleep(wait * 1000)
   }
-  throw new Error(last)
+  throw bad ? new BadReply(last) : new Error(last)
 }
 
 /** The first provider that answers every item wins. Each one starts the packet from the beginning. */
-export async function askAll(instructions: string, schema: Schema, items: Item[], tools: Tools, providers = PROVIDERS): Promise<{ by: string; replies: Item[] }> {
+export async function askAll(instructions: string, schema: Schema, items: Item[], tools: Tools, providers = PROVIDERS): Promise<{ by: string; model: string; replies: Item[] }> {
   const problems: string[] = []
+  let onlyBad = providers.some((p) => tools.keys[p.keyName])
   const packetFor = (p: Provider) => pieces(items, p.effort === 'medium' ? PIECE_WHEN_THINKING : PIECE).map((piece) => prepare(p, instructions, schema, piece))
   // Someone may have finished this exact packet before. Asking another model again would be paying for a second opinion.
   for (const p of providers) {
     const done = packetFor(p).map((piece) => tools.saved.get(piece.print))
-    if (done.every((d) => d !== undefined)) return { by: `${p.name} ${p.model}`, replies: done.flat() as Item[] }
+    if (done.every((d) => d !== undefined)) return { by: `${p.name} ${p.model}`, model: p.model, replies: done.flat() as Item[] }
   }
   for (const p of providers) {
-    if (!tools.keys[p.keyName]) { problems.push(`${p.name}: no ${p.keyName} in .env.local`); continue }
+    if (!tools.keys[p.keyName]) { problems.push(`${p.name}: no ${p.keyName} in .env.local`); continue } // says nothing about the reply itself
     try {
       const all = packetFor(p)
       const missing = all.filter((piece) => !tools.saved.get(piece.print))
@@ -150,8 +156,9 @@ export async function askAll(instructions: string, schema: Schema, items: Item[]
         tools.saved.set(piece.print, answer)
         replies.push(...answer)
       }
-      return { by: `${p.name} ${p.model}`, replies }
-    } catch (e) { problems.push(`${p.name}: ${(e as Error).message}`) }
+      return { by: `${p.name} ${p.model}`, model: p.model, replies }
+    } catch (e) { problems.push(`${p.name}: ${(e as Error).message}`); onlyBad &&= e instanceof BadReply }
   }
-  throw new Error(`Nobody could answer.\n${problems.join('\n')}`)
+  const why = `Nobody could answer.\n${problems.join('\n')}`
+  throw onlyBad ? new BadReply(why) : new Error(why)
 }

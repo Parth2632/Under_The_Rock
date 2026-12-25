@@ -1,6 +1,6 @@
 import type { Question, Topic } from '../src/day/types'
 import { PICTURES, TOPICS } from '../src/day/types'
-import { askAll, list, WRITERS, type Tools } from './ask'
+import { askAll, BadReply, list, WRITERS, type Tools } from './ask'
 import type { Kind } from './collect'
 import type { Draft, PastDay, SavedPage } from './gate'
 import { shuffle, random } from './packet'
@@ -36,12 +36,15 @@ const styles = ['pinball', 'smash', 'drill', 'meteor'] as const
 const days = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000
 
 /** Stories that could still be used for this day. Lists that never change are shuffled by the date, so each day sees different ones. */
-export function choices(pool: Candidate[], topic: Topic, { date, seed, past }: { date: string; seed: number; past: PastDay[] }): Candidate[] {
-  const used = new Set(past.filter((p) => Math.abs(days(p.date, date)) <= REUSE_DAYS).flatMap((p) => p.urls))
+export function choices(pool: Candidate[], topic: Topic, { date, seed, past, dropped = [] }: { date: string; seed: number; past: PastDay[]; /** Links that already failed for this day. */ dropped?: string[] }): Candidate[] {
+  const used = new Set(past.filter((p) => Math.abs(days(p.date, date)) <= REUSE_DAYS).flatMap((p) => p.urls).concat(dropped))
   const open = pool.filter((c) => c.topic === topic && !used.has(c.url) && (c.kind !== 'news' || !c.posted || days(c.posted, date) <= NEWS_DAYS))
   const news = open.filter((c) => c.kind === 'news'), always = shuffle(open.filter((c) => c.kind !== 'news'), random(seed))
   return [...news.slice(0, OFFERED - Math.min(always.length, 6)), ...always].slice(0, OFFERED)
 }
+
+/** News needs a date that is still fresh. Checked before writing, because the writer can't fix a date. */
+export const isFresh = (from: Candidate, page: SavedPage, date: string) => from.kind !== 'news' || (!!page.posted && days(page.posted, date) <= NEWS_DAYS)
 
 /** One small request for all topics. The numbers must come from our own list. */
 export async function pick(offers: Partial<Record<Topic, Candidate[]>>, tools: Tools): Promise<Record<string, Candidate[]>> {
@@ -69,7 +72,7 @@ const site = (url: string) => {
   return { 'pib.gov.in': 'PIB', 'rbi.org.in': 'RBI', 'news.un.org': 'UN News', 'oceanservice.noaa.gov': 'NOAA', 'constitutionofindia.net': 'Constitution of India' }[host] ?? (host.endsWith('nasa.gov') ? 'NASA' : host)
 }
 
-function toDraft(r: Raw, from: Candidate): Draft {
+function toDraft(r: Raw, from: Candidate, writers: string[]): Draft {
   const source = (quote: string) => ({ title: `${site(from.url)}: ${from.title}`, url: from.url, quote })
   const proof = site(from.url) === 'PIB' ? 'The government says' as const : 'Official record' as const
   return {
@@ -77,7 +80,7 @@ function toDraft(r: Raw, from: Candidate): Draft {
     text: r.text, freeHint: r.freeHint, hints: r.hints as [string, string], fact: r.fact, factSource: source(r.factQuote),
     story: r.story.map((l) => ({ text: l.text, source: source(l.quote) })),
     accepted: r.accepted.map((a) => ({ name: a.name, match: a.match, why: a.why, proof, sources: [source(a.quote)] })),
-    wrong: r.wrong.map((w) => ({ match: w.match, why: w.why, sources: [source(w.quote)] })), jokes: r.jokes,
+    wrong: r.wrong.map((w) => ({ match: w.match, why: w.why, sources: [source(w.quote)] })), jokes: r.jokes, writers,
   }
 }
 const toRaw = (q: Draft): Raw => ({
@@ -87,22 +90,29 @@ const toRaw = (q: Draft): Raw => ({
   wrong: q.wrong.map((w) => ({ match: w.match, why: w.why, quote: w.sources[0].quote })), jokes: q.jokes ?? [],
 })
 
-async function write(from: Candidate, page: SavedPage, rules: string, tools: Tools, more: object = {}): Promise<Draft> {
-  const { replies } = await askAll(rules, DRAFTS, [{ id: ids[from.topic], topic: from.topic, title: from.title, page: bestPart(page.text), ...more } as { id: string }], tools, WRITERS)
-  return toDraft(replies[0] as unknown as Raw, from)
+async function write(from: Candidate, page: SavedPage, rules: string, tools: Tools, more: object = {}, writers: string[] = []): Promise<Draft> {
+  const { replies, model } = await askAll(rules, DRAFTS, [{ id: ids[from.topic], topic: from.topic, title: from.title, page: bestPart(page.text), ...more } as { id: string }], tools, WRITERS)
+  return toDraft(replies[0] as unknown as Raw, from, [...new Set([...writers, model])])
 }
 export const draftTopic = (from: Candidate, page: SavedPage, rules: string, tools: Tools) => write(from, page, rules, tools)
 
 /** Sends a draft back with exactly what was wrong. */
 export function repair(q: Draft, problems: string[], page: SavedPage, rules: string, tools: Tools): Promise<Draft> {
   const from = { topic: q.topic, kind: q.kind as Kind, url: page.url, posted: page.posted, title: q.factSource.title.replace(/^[^:]*: /, '') }
-  return write(from, page, rules, tools, { draft: toRaw(q), problems })
+  return write(from, page, rules, tools, { draft: toRaw(q), problems }, q.writers)
+}
+
+/** A reply nobody can use means this story is given up, not the day. Limits and lost connections still stop everything. */
+async function orNull<T>(job: Promise<T>): Promise<T | null> {
+  try { return await job } catch (e) { if (e instanceof BadReply) return null; throw e }
 }
 
 /** Repairs until the code checks pass, a few times at most. */
 export async function mend(q: Draft, problems: string[], page: SavedPage, rules: string, check: (q: Draft) => string[], tools: Tools): Promise<Draft | null> {
   for (let i = 0; problems.length && i < REPAIRS; i++) {
-    q = await repair(q, problems, page, rules, tools)
+    const next = await orNull(repair(q, problems, page, rules, tools))
+    if (!next) return null
+    q = next
     problems = check(q)
   }
   return problems.length ? null : q
@@ -111,8 +121,8 @@ export async function mend(q: Draft, problems: string[], page: SavedPage, rules:
 /** Takes stories off the queue until one gives a draft that passes the code checks. Null when none does. */
 export async function fillTopic(queue: Story[], rules: string, check: (q: Draft) => string[], tools: Tools): Promise<Draft | null> {
   for (let next = queue.shift(); next; next = queue.shift()) {
-    const q = await draftTopic(next.from, next.page, rules, tools)
-    const good = await mend(q, check(q), next.page, rules, check, tools)
+    const q = await orNull(draftTopic(next.from, next.page, rules, tools))
+    const good = q && await mend(q, check(q), next.page, rules, check, tools)
     if (good) return good
   }
   return null

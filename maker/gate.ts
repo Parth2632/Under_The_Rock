@@ -6,7 +6,7 @@ import { isOfficial, plain } from './page'
 
 /** How long the story stays good, in days. */
 export const FRESH = { news: 7, price: 7, law: 90, always: Infinity } as const
-export type Draft = Question & { kind: keyof typeof FRESH; /** Other jokes for the line under each answer, for Parth to pick from. */ jokes?: string[] }
+export type Draft = Question & { kind: keyof typeof FRESH; /** Other jokes for the line under each answer, for Parth to pick from. */ jokes?: string[]; /** The models that wrote it. Empty when a person or Claude did. */ writers?: string[] }
 export interface SavedPage { url: string; posted: string | null; text: string }
 export interface PastDay { date: string; urls: string[]; texts: string[] }
 
@@ -75,6 +75,7 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
   const says = (text: string, phrase: string) => ` ${clean(text)} `.includes(` ${clean(phrase)} `)
   const phrases = q.accepted.flatMap((a) => a.match)
   const choices = q.wrong.some((w) => w.match.some((m) => says(q.text, m)))
-  for (const m of phrases) if (says(q.freeHint, m) || (!choices && says(q.text, m))) out.push(`"${m}" gives away the answer in the question or free hint`)
+  // Paid hints get easier, but a free model likes to simply say it: "It is 20,000." A person may get close on purpose.
+  for (const m of phrases) if (says(q.freeHint, m) || (q.writers?.length && q.hints.some((h) => says(h, m))) || (!choices && says(q.text, m))) out.push(`"${m}" gives away the answer in the question or a hint`)
   return out
 }

@@ -33,17 +33,18 @@ export const parsePib = (html: string): Headline[] =>
     .map(([, id, title]) => ({ title: plain(title), url: `https://www.pib.gov.in/PressReleasePage.aspx?PRID=${id}`, posted: null }))
 
 // No jokes about harm or loss, so these stories never reach the drafting step.
-const SAD = /\b(dead|dies|died|death|deaths|deadly|kill|killed|killing|attack|attacks|war|war-torn|frontlines?|troops|militar\w*|ceasefire|humanitarian|wars|conflict|terror\w*|blast|crash\w*|shoot\w*|assassin\w*|war-ravaged|accident|tragedy|disaster|famine|hunger|starv\w*|rape|abuse|assault|violence|victims?|martyr\w*|condol\w*|mourn\w*|tributes?|suicide|displace\w*|refugees?|genocide|massacre|hostage|ebola|outbreak|crackdown|repression|riot\w*)\b/i
+const SAD = /\b(dead|dies|died|death|deaths|deadly|kill|killed|killing|attack|attacks|war|war-torn|frontlines?|troops|militar\w*|ceasefire|humanitarian|wars|conflict|terror\w*|blast|crash\w*|shoot\w*|assassin\w*|war-ravaged|accident|tragedy|disaster|famine|hunger|starv\w*|rape|abuse|assault|violence|victims?|martyr\w*|condol\w*|mourn\w*|tributes?|suicide|displace\w*|refugees?|genocide|massacre|hostage|ebola|outbreak|cyclones?|floods?|flooding|earthquakes?|landslides?|tsunami|crackdown|repression|riot\w*)\b/i
 /** Ministers greeting people isn't news, and named figures can't appear in the game. */
 export const keep = (title: string): boolean => !SAD.test(title) && !BANNED.test(title) && !/^PM\b|\bgreets?\b|\bgreetings\b/i.test(title)
 
 // Office notices with nothing to ask about.
-const DULL = /\b((vice-)?president|ministers?|governor|secretary-general|dignitaries|inaugurat\w*|felicitat\w*|presides|appoints|samaroha|conclave|mou|year end review|declaration of result|auctions?|statistical supplement|money market|reserve money|treasury bills?|government stock|underwriting|bulletin|cut-off|imposes monetary penalty|directions under section)\b/i
+const DULL = /\b((vice-)?president|ministers?|governor|secretary-general|dignitaries|inaugurat\w*|felicitat\w*|presides|appoints|samaroha|conclave|mou|year[- ]end review|declaration of result|auctions?|statistical supplement|money market|reserve money|treasury bills?|government stock|underwriting|bulletin|cut-off|imposes monetary penalty|directions under section)\b/i
 export const isDull = (title: string): boolean => DULL.test(title)
 
 /** Everyday RBI pages, checked by hand on 25 December 2026. RBI's news is mostly notices for banks. */
 const RBI_FAQS: Headline[] = [
-  ['60', 'How NEFT money transfers work'], ['65', 'How RTGS money transfers work'], ['126', 'Prepaid wallets and cards'], ['157', 'What happened to the 2,000 rupee note'],
+  ['60', 'How NEFT money transfers work'], ['65', 'How RTGS money transfers work'], ['126', 'Prepaid wallets and cards'],
+  // Not 157, about the 2,000 rupee note: branches stopped swapping them in 2023, but the page still tells you to go there.
 ].map(([id, title]) => ({ title, url: `https://www.rbi.org.in/Scripts/FAQView.aspx?Id=${id}`, posted: null }))
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']

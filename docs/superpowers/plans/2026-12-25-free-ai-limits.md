@@ -132,12 +132,12 @@ test('the real token count from the reply is what gets spent', () => { expect(sp
 - Consumes: `askAll` and `Budget`, `checkDraft(q, { pages, past, date }): string[]` from `maker/gate.ts`.
 - Produces: `draftTopic(topic: Topic, pages: SavedPage[], tools: Tools): Promise<Draft>`, `repair(q: Draft, problems: string[], tools: Tools): Promise<Draft>`, and `npm run day draft <date>`.
 
-- [ ] **Step 1:** Write `writer.md` from the "Writing rules" in `SKILL.md`, word for word, plus two approved questions as examples.
-- [ ] **Step 2: Write the failing tests:** `one topic is one request`, `a draft that fails a code check is repaired with the exact problems, at most twice`, `a topic that still fails is left empty and named`, `a page telling the AI to ignore its rules changes nothing, because the draft still fails the code checks`.
-- [ ] **Step 3:** Run them. Expected: FAIL.
-- [ ] **Step 4:** Implement. Pages come from links already picked by `collect`. A page is cut to 6,000 letters. One draft per topic, and a spare only for a topic that fails.
-- [ ] **Step 5:** Run `npx vitest run maker`. Expected: all pass. Commit.
-- [ ] **Step 6:** Make one real trial day. Parth reads it beside the 27 December day. If the questions or jokes are clearly weaker, Claude keeps writing and the free models only check.
+- [x] **Step 1:** Write `writer.md` from the "Writing rules" in `SKILL.md`, word for word, plus two approved questions as examples.
+- [x] **Step 2: Write the failing tests:** `one topic is one request`, `a draft that fails a code check is repaired with the exact problems, at most twice`, `a topic that still fails is left empty and named`, `a page telling the AI to ignore its rules changes nothing, because the draft still fails the code checks`.
+- [x] **Step 3:** Run them. Expected: FAIL.
+- [x] **Step 4:** Implement. Pages come from links already picked by `collect`. A page is cut to 6,000 letters. One draft per topic, and a spare only for a topic that fails.
+- [x] **Step 5:** Run `npx vitest run maker`. Expected: all pass. Commit.
+- [ ] **Step 6 (started, writing was weak):** Make one real trial day. Parth reads it beside the 27 December day. If the questions or jokes are clearly weaker, Claude keeps writing and the free models only check.
 
 ### Task 5: One command
 
@@ -145,9 +145,9 @@ test('the real token count from the reply is what gets spent', () => { expect(sp
 
 **Interfaces:** Produces `npm run day make <date>`: collect, read, draft, check, ask, score, review. It never publishes.
 
-- [ ] **Step 1: Write the failing tests:** `make stops at the review and never writes to public/days`, `make names the empty topics when it can't fill all 7`, `running make again continues where it stopped`.
-- [ ] **Step 2:** Run them. Expected: FAIL. Implement, and run again. Expected: all pass.
-- [ ] **Step 3:** Run `npm test`, `npm run build` and `npm run check-quotes` at the same time. Expected: all pass. Commit.
+- [x] **Step 1: Write the failing tests:** `make stops at the review and never writes to public/days`, `make names the empty topics when it can't fill all 7`, `running make again continues where it stopped`.
+- [x] **Step 2:** Run them. Expected: FAIL. Implement, and run again. Expected: all pass.
+- [x] **Step 3:** Run `npm test`, `npm run build` and `npm run check-quotes` at the same time. Expected: all pass. Commit.
 
 ## Not in this plan
 

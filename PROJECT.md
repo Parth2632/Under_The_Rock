@@ -115,6 +115,17 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 26. **The score graph compares you with your own days.** Seven layers, from Bedrock to Sky, 100 points each, plus topic averages after 3 days. Only the first go at a day file counts. Reason: there is no server, and made-up players would be a lie.
 27. **Groq checks, with Gemini as the backup.** Reason: Parth doesn't want making a day to need Claude. If Groq can't finish, Gemini redoes the whole packet, because the traps only prove the model that saw them. Neither is trusted until it passes a trial on the 58-line answer key. This replaces decision 24 once one passes. Plan: `docs/superpowers/plans/2026-12-25-free-ai-limits.md`.
 28. **Free AI tokens have a budget.** Our caps are 80% of Groq's daily limit, and a fifth of that is kept for the last check. Every good reply is saved, so nothing is paid for twice, and the blind player, the costliest step, only gets questions whose lines all passed. Reason: the free limit must never run out one step before the end. Gemini's cap is a guess until Parth reads the real one in their account.
+29. **`npm run day make <date>` does everything up to the review, and never publishes.** Only a service that passes the 58-line test may check a day, and never one that wrote part of it. The blind player's own answer is never added to a question, or a wrong answer could prove itself right. Running it again goes on from where it stopped.
+30. **Hugging Face isn't used.** Its free accounts get no credits (its pricing page, 25 December 2026). Groq gives each model its own free limit, so a second Groq model can write instead.
+
+**First real scores on the 58 known lines, 25 December 2026** (pass mark: 0 lies, at most 1 overreach accepted, at most 2 true lines rejected)
+
+| Checker | Right | Lies accepted | Overreaches accepted | True lines rejected | Passed |
+|---|---|---|---|---|---|
+| Groq gpt-oss-120b, little thinking | 54 | 0 of 16 | 2 of 19 | 2 of 23 | no |
+| Groq gpt-oss-120b, medium thinking | 54 | 0 of 16 | 1 of 19 | 3 of 23 | no |
+
+**First real writing by Groq's qwen3.8-27b, 25 December 2026:** clearly weaker than the approved questions. Five questions read: mostly "how many" trivia, hints that say the answer, an out-of-date RBI fact and a joke about a cyclone. A whole real day has not been finished yet.
 
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 

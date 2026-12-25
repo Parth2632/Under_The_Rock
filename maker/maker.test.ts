@@ -53,6 +53,7 @@ describe('collect', () => {
   test.each(['Vice-President participates in Pinchi Parivartan Samaroha in Bengaluru', 'Year End Review 2026- Ministry of Ayush', 'UN General Assembly appoints Catherine Pollard as Caretaker Secretary-General',
     'Union Minister inaugurates a new hall', 'Auction of State Government Securities', 'Scheme for writing books originally in Hindi - Declaration of Result'])('a notice makes no question: %s', (title) => expect(isDull(title)).toBe(true))
   test.each(['UN urges ratification of cybercrime treaty as threat grows', 'India Post lets students be a postman for a day', 'NASA\u2019s Curiosity Mars Rover Becomes Longest-Operating Surface Mission'])('news stays: %s', (title) => expect(isDull(title)).toBe(false))
+  test('storms are left out, and so is a year end review with a dash', () => { expect(keep('Tropical cyclone strikes islands')).toBe(false); expect(isDull('Year-End Review 2026: Ministry of New Energy')).toBe(true) })
   test('stories from a war zone are left out', () => expect(keep("Making Christmas miracles possible in Ukraine's frontline communities")).toBe(false))
   test('history needs something that happened on this day, not a photo or a weekly report', () => {
     const titles = ['Aurora Over Finland, Dec. 28, 2010', 'Space Station Science Highlights: Week of December 28, 2009', 'This Week in NASA History: A Launch &#8211; Dec. 28, 1968', 'Dec. 28, 1976: A Lander Lands', 'This Week in NASA History: Other &#8211; Dec. 29, 1968', 'This Week in NASA History: New &#8211; Dec. 28, 2024']
@@ -91,6 +92,8 @@ describe('the code checks', () => {
   test('an older story can come back', () => expect(problems(undefined, pages, [{ date: '2026-11-01', urls: [url], texts: [] }])).toBe(''))
   test('the same question again', () => expect(problems(undefined, pages, [{ date: 'backup', urls: [], texts: ['What do many cars in the towns drink?'] }])).toContain('same question'))
   test('a phrase that does not reach its own answer', () => expect(problems((d) => { d.block = ['petrol'] })).toContain('"petrol"'))
+  test('a paid hint from a free model just says the answer', () => expect(problems((d) => { d.writers = ['m']; d.hints = ['It smells.', 'It is petrol.'] })).toContain('gives away'))
+  test('a person may get close in a paid hint', () => expect(problems((d) => { d.hints = ['It smells.', 'It is petrol.'] })).not.toContain('gives away'))
   test('the question or its free hint gives the answer away', () => expect(problems((d) => { d.freeHint = 'It is petrol.' })).toContain('gives away'))
   test('a broken draft is reported, not a crash', () => expect(problems((d) => { delete (d as Partial<Draft>).story })).not.toBe(''))
 })

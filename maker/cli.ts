@@ -5,7 +5,7 @@ import { validateDay } from '../src/day/validateDay'
 import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
 import { FEEDS, isDull, keep, LISTS, parseFeed, parsePib, type Headline } from './collect'
-import { choices, fillTopic, mend, pick, type Candidate, type Story } from './draft'
+import { choices, fillTopic, isFresh, mend, pick, type Candidate, type Story } from './draft'
 import { checkDraft, claims, type Draft, type PastDay, type SavedPage } from './gate'
 import { buildPackets, scoreSolve, scoreSupport, solveMark, notPassed, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
 import { grade, type Known, type Reply } from './grade'
@@ -130,7 +130,11 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     return all
   }
   const problems = (qs: Draft[]) => qs.map((q) => ({ q, bad: checkDraft(q, { pages: pages(), past: past(date, root), date }) }))
-  const settled = () => read<Settled>(at('settled'), {})
+  /** In make, a yes only counts from a checker that passes today's test. A no always stays. */
+  const settled = (): Settled => {
+    const all = read<Settled>(at('settled'), {}), trusted = outside?.checkers?.map(exam)
+    return trusted ? Object.fromEntries(Object.entries(all).filter(([, v]) => !v.ok || trusted.includes(v.by ?? ''))) : all
+  }
   /** Changes with the drafts, and with the pages they use. */
   const stamp = (qs: Draft[]) => {
     const used = new Set(qs.flatMap((q) => claims(q).flatMap((c) => c.urls)))
@@ -143,8 +147,9 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   const rules = () => readFileSync(`${root}/${WRITER}`, 'utf8')
   const codeCheck = (q: Draft) => checkDraft(q, { pages: pages(), past: past(date, root), date })
   /** Drafts written by a person or by Claude are never overwritten. */
-  const byHand = () => existsSync(at('drafts')) && read<string>(at('written'), '') !== print(read(at('drafts')))
-  const saveDrafts = (qs: Draft[]) => { save(at('written'), print(qs)); save(at('drafts'), qs) }
+  const byHand = () => existsSync(at('drafts')) && !read<string[]>(at('written'), []).includes(print(read(at('drafts'))))
+  // The mark of the old drafts stays too, in case the computer stops between these two saves.
+  const saveDrafts = (qs: Draft[]) => { save(at('written'), [...read<string[]>(at('written'), []).slice(-1), print(qs)]); save(at('drafts'), qs) }
 
   if (command === 'make') { // npm run day make <date>: everything up to the review. Safe to run again: it goes on from where it stopped, because every reply is saved.
     if (existsSync(`${root}/public/days/${date}.json`)) throw new Error(`${date} is already published.`)
@@ -160,18 +165,29 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       if (passed()) checkers.push(p)
     }
     if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing was checked. Look at the WRONG lines above.')
-    out.checkers = checkers
+
+    // A topic that ended empty last time starts over with new stories, without the ones that failed.
+    const dropped = read<Record<string, string[]>>(at('dropped'), {}), picks = read<Record<string, Candidate[]>>(at('picks'), {})
+    for (const t of read<string[]>(at('empty'), [])) {
+      dropped[t] = [...new Set([...(dropped[t] ?? []), ...(picks[t] ?? []).map((c) => c.url)])]
+      delete picks[t]
+    }
+    save(at('dropped'), dropped); save(at('picks'), picks)
+    save(at('pool'), stories().filter((c) => picks[c.topic])); save(at('empty'), [])
 
     if (TOPICS.some((t) => !stories().some((c) => c.topic === t))) await step('collect')
-    const seed = seedFor(date, 0), picks = read<Record<string, Candidate[]>>(at('picks'), {})
-    const offers = Object.fromEntries(TOPICS.filter((t) => !picks[t]).map((t) => [t, choices(stories(), t, { date, seed, past: past(date, root) })]))
+    const seed = seedFor(date, 0)
+    const offers = Object.fromEntries(TOPICS.filter((t) => !picks[t]).map((t) => [t, choices(stories(), t, { date, seed, past: past(date, root), dropped: dropped[t] })]))
     Object.assign(picks, await withTools(root, out, last, (t) => pick(offers, t)))
     save(at('picks'), picks)
     const wanted = Object.values(picks).flat().map((c) => c.url).filter((u) => !pages().some((p) => p.url === u))
     if (wanted.length) await step('read', ...wanted)
 
     const saved = new Map(pages().map((p) => [p.url, p]))
-    const queue = Object.fromEntries(TOPICS.map((t) => [t, (picks[t] ?? []).flatMap((from): Story[] => (saved.has(from.url) ? [{ from, page: saved.get(from.url)! }] : []))]))
+    const queue = Object.fromEntries(TOPICS.map((t) => [t, (picks[t] ?? []).flatMap((from): Story[] => {
+      const page = saved.get(from.url)
+      return page && isFresh(from, page, date) ? [{ from, page }] : []
+    })]))
     const now = new Map<string, Draft>()
     const fill = (topics: readonly string[]) => withTools(root, out, last, async (t) => {
       for (const topic of topics) {
@@ -182,10 +198,17 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     await fill(TOPICS)
     for (let round = 1; round <= ROUNDS && now.size; round++) {
       saveDrafts([...now.values()])
+      const wrote = new Set([...now.values()].flatMap((q) => q.writers ?? []))
+      out.checkers = checkers.filter((p) => !wrote.has(p.model))
+      if (!out.checkers.length) throw new Error('The only checker left also wrote some of these questions, and nobody checks their own work. Run it again when the other service has room.')
       const final = last || round === ROUNDS ? ['last'] : []
-      await step('packets')
-      let found = await step('ask', ...final)
-      if (!found) { await step('packets', '1'); found = await step('ask', ...final) } // fell for a trap: a new packet, once
+      let found: Outcome | null = null
+      for (let tries = 0; !found && tries < 2; tries++) { // fell for a trap: a new packet, once a run
+        const attempt = read<number>(at('attempt'), 0)
+        await step('packets', String(attempt))
+        found = await step('ask', ...final) ?? null
+        if (!found) save(at('attempt'), attempt + 1)
+      }
       if (!found) throw new Error('The checker fell for a trap twice, so nothing it said counts. Try again tomorrow.')
       process.exitCode = 0
       if (!found.failed.length) break
@@ -194,13 +217,15 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
         const q = [...now.values()].find((x) => x.id === f.id)!
         // The blind player's own answer is never added, or a wrong answer could prove itself right. That question is replaced.
         const fixed = round < ROUNDS && f.lines.length ? await withTools(root, out, last, (t) => mend(q, f.lines, saved.get(q.factSource.url)!, rules(), codeCheck, t)) : null
-        if (fixed) now.set(q.topic, fixed)
+        // Sent back with the same bad line: more rounds won't help, so the next story gets its turn.
+        if (fixed && !stillRejected([fixed], settled()).length) now.set(q.topic, fixed)
         else { now.delete(q.topic); if (round < ROUNDS) replace.push(q.topic) }
       }
       await fill(replace)
     }
     const empty = TOPICS.filter((t) => !now.has(t))
-    if (empty.length) return console.log(`\nNo good question yet for: ${empty.join(', ')}. The other ${now.size} are saved. Nothing is published.`)
+    save(at('empty'), empty)
+    if (empty.length) return console.log(`\nNo good question yet for: ${empty.join(', ')}. The other ${now.size} are saved. Run it again for new stories. Nothing is published.`)
     await step('review')
     console.log('Read it, then say yes or no. Nothing is published.')
   } else if (command === 'collect') {
@@ -239,7 +264,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     } catch (e) { console.log(`\nOn this day: COULD NOT OPEN (${(e as Error).message})`) }
   } else if (command === 'read') {
     const have = new Map(pages().map((p) => [p.url, p]))
-    const dated = new Map(read<Headline[]>(at('headlines'), []).map((h) => [h.url, h.posted]))
+    const dated = new Map([...read<Headline[]>(at('headlines'), []), ...Object.values(read<Record<string, Candidate[]>>(at('picks'), {})).flat()].map((h) => [h.url, h.posted]))
     if (new Set([...have.keys(), ...rest]).size > MAX_PAGES) throw new Error(`Up to ${MAX_PAGES} pages a day`)
     await Promise.all(rest.map(async (url) => {
       if (!isOfficial(url)) return console.log(`NOT AN OFFICIAL SITE ${url}`)
@@ -312,11 +337,12 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       }
       if (support.length) console.log(`The checker caught all ${said.traps} traps.`)
       const now = settled()
-      for (const k of Object.values(key).filter((x) => !x.trap)) { const f = said.failed.find((x) => x.mark === k.mark); if (f?.verdict !== 'no reply' && now[k.mark]?.ok !== false) now[k.mark] = { ok: !f, problem: f?.problem ?? '' } } // a rejected line stays rejected until it changes
+      const who = PROVIDERS.find((p) => checker.endsWith(p.model)), by = who && exam(who)
+      for (const k of Object.values(key).filter((x) => !x.trap)) { const f = said.failed.find((x) => x.mark === k.mark); if (f?.verdict !== 'no reply' && now[k.mark]?.ok !== false) now[k.mark] = { ok: !f, problem: f?.problem ?? '', by } } // a rejected line stays rejected until it changes
       save(at('settled'), now)
       const rejected = notPassed(good, now)
       for (const f of rejected) console.log(`FAIL ${f.question}, ${f.where}: "${f.line}"\n     ${f.verdict}: ${f.problem}`)
-      return { rejected, log }
+      return { rejected, log, checker }
     }
 
     function finish(lines: ReturnType<typeof checkLines>): Outcome | null {
@@ -335,27 +361,30 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
         if (s.unlisted.length) console.log(`note ${s.id}, other answers it tried: ${s.unlisted.join(' | ')}`)
       }
       const passed = good.filter((q) => !failed.has(q.id))
-      save(at('passed'), { made, ids: passed.map((q) => q.id) })
+      const checkers = [...new Set([...(existsSync(at('passed')) ? read<{ checkers?: string[] }>(at('passed')).checkers ?? [] : []), ...(support.length ? [lines.checker] : [])])]
+      save(at('passed'), { made, ids: passed.map((q) => q.id), checkers, tried: Object.fromEntries(played.map((s) => [s.id, s.unlisted])) })
       console.log(`${passed.length} of ${good.length} passed everything. Topics still empty: ${TOPICS.filter((t) => !passed.some((q) => q.topic === t)).join(', ') || 'none'}`)
       return { failed: [...failed].map((id) => ({
         id, lines: lines.rejected.filter((f) => f.question === id).map((f) => `${f.where}: "${f.line}" is not fully proved by its quote. ${f.problem}`), player: played.find((s) => s.id === id && !s.ok)?.problem ?? '',
       })) }
     }
   } else if (command === 'review') {
-    const good = passing(), { made, ids } = read<{ made: string; ids: string[] }>(at('passed'))
+    const good = passing(), { made, ids, checkers = [], tried = {} } = read<{ made: string; ids: string[]; checkers?: string[]; tried?: Record<string, string[]> }>(at('passed'))
     if (made !== stamp(good)) throw new Error('The drafts or pages changed after they were scored. Score them again.')
     // The ids can name the choice; otherwise the first passing draft of each topic wins.
     const ok = good.filter((q) => ids.includes(q.id))
     const chosen = TOPICS.map((t) => ok.find((q) => q.topic === t && rest.includes(q.id)) ?? ok.find((q) => q.topic === t))
     if (chosen.some((q) => !q)) throw new Error(`No question for: ${TOPICS.filter((_, i) => !chosen[i]).join(', ')}`)
-    const day: Day = { date, questions: (chosen as Draft[]).map(({ kind: _kind, jokes: _jokes, ...q }, i) => ({ ...q, id: `${date}-${i + 1}` })) }
+    const day: Day = { date, questions: (chosen as Draft[]).map(({ kind: _kind, jokes: _jokes, writers: _writers, ...q }, i) => ({ ...q, id: `${date}-${i + 1}` })) }
     const wrong = validateDay(day)
     if (wrong.length) throw new Error(wrong.join('\n'))
     save(at('day'), { made: print(day), day })
-    const lines = [`# ${date}: ready for your yes`]
+    const writers = [...new Set((chosen as Draft[]).flatMap((q) => q.writers ?? []))]
+    const lines = [`# ${date}: ready for your yes`, `\nWritten by: ${writers.join(', ') || 'a person or Claude'}. Lines checked by: ${checkers.join(', ') || 'not named'}.`]
     ;(chosen as Draft[]).forEach((q, i) => {
-      lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**: ${a.why}\n  - Counts as right: ${a.match.join(', ')}`), ...q.wrong.map((w) => `- Known wrong: ${w.match.join(', ')}. ${w.why}`), `\nHints: ${[q.freeHint, ...q.hints].join(' / ')}\n`)
-      if (q.jokes?.length) lines.push(`Other jokes: ${q.jokes.join(' / ')}\n`)
+      lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**: ${a.why}\n  - Counts as right: ${a.match.join(', ')}\n  - Proof: “${a.sources[0].quote}”`), ...q.wrong.map((w) => `- Known wrong: ${w.match.join(', ')}. ${w.why}`), `\nHints, NOT CHECKED: ${[q.freeHint, ...q.hints].join(' / ')}\n`, `Picture: ${q.picture}. Source shown to players: ${q.accepted[0].sources[0].title}\n`)
+      if (tried[q.id]?.length) lines.push(`Other answers the blind player tried. Are any right? ${tried[q.id].join(', ')}\n`)
+      if (q.jokes?.length) lines.push(`Other jokes, NOT CHECKED: ${q.jokes.join(' / ')}\n`)
       for (const c of claims(q).filter((x) => !x.where.startsWith('answer'))) lines.push(`- ${c.text}\n  - “${c.quotes.join('” “')}” [page](${c.urls[0]})`)
       const spare = ok.filter((x) => x.topic === q.topic && x !== q)
       if (spare.length) lines.push(`\nSpare: ${spare.map((s) => `${s.text} (${s.id})`).join(' / ')}`)

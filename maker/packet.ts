@@ -13,7 +13,7 @@ export type Trap = '' | 'lie' | 'too far' | 'true'
 /** Kept away from the checker. */
 export type Key = Record<string, { question: string; where: string; line: string; trap: Trap; mark: string }>
 /** What a trusted checker already said about a line, by its mark. */
-export type Settled = Record<string, { ok: boolean; problem: string }>
+export type Settled = Record<string, { ok: boolean; problem: string; /** The exam this checker passed or failed: its model, instructions and test. */ by?: string }>
 /** Changes when the line or its quote changes. */
 const markOf = (line: string, quote: string) => createHash('sha256').update(`${line}|${quote}`).digest('hex').slice(0, 16)
 /** Changes when anything the blind player reads changes. The answers aren't part of it, because it never sees them. */

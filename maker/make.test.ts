@@ -23,7 +23,7 @@ const web: Record<string, string> = {
 const history = JSON.stringify([{ title: 'This Week in NASA History: A Launch &#8211; Dec. 28, 1968', url: 'https://www.nasa.gov/h1' }])
 const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie', 'too far', 'true'][i % 3], line: `Known line ${i}`, quote: `Known quote ${i}`, right: '' }))
 
-let root: string, sent: string[], traps: 'caught' | 'missed', badLine: (line: string) => boolean, answers: (q: string) => string, down: string[], stop: string, fields: (t: Topic, n: number) => Partial<Raw>, wrote: Record<string, number>
+let root: string, sent: string[], traps: 'caught' | 'missed', badLine: (line: string) => boolean, answers: (q: string) => string, down: string[], stop: string, fields: (t: Topic, n: number) => Partial<Raw>, wrote: Record<string, number>, models: string[], service: (job: string, model: string, items: { id: string; topic?: string; title?: string }[]) => Response | undefined
 const raw = (t: Topic, id: string, n: number): Raw => ({
   id, text: `What do cars in ${town[t]} drink?`, picture: 'coin', freeHint: 'Not chai.', hints: ['It smells.', 'It is sold at a pump.'],
   fact: `It covers 500 towns near ${town[t]}.`, factQuote: `It covers 500 towns near ${town[t]} this year.`,
@@ -36,10 +36,12 @@ const get = (async (url: string, init?: RequestInit) => {
     const html = web[url]
     return html && !down.includes(url) ? Object.defineProperty(new Response(html), 'url', { value: url }) : new Response('', { status: 404 })
   }
-  const { messages } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content)
+  const { messages, model } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content)
   const job = ['writer', 'checker', 'player'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
-  sent.push(job)
+  sent.push(job); models.push(`${job} ${model}`)
   if (stop === job) return new Response('', { status: 400 })
+  const forced = service(job, model, items)
+  if (forced) return forced
   const verdict = (i: { line: string }) => {
     const k = known.find((x) => x.line === i.line)
     if (traps === 'missed') return 'full'
@@ -55,7 +57,8 @@ const get = (async (url: string, init?: RequestInit) => {
   })
   return new Response(JSON.stringify({ usage: { total_tokens: 1000 }, choices: [{ message: { content: JSON.stringify({ replies }) } }] }))
 }) as unknown as typeof fetch
-const make = () => run(['make', date], root, { get, sleep: async () => {}, keys: { GROQ_API_KEY: 'g' } })
+const withKeys = (keys: Record<string, string>, command = 'make') => run([command, date], root, { get, sleep: async () => {}, keys })
+const make = () => withKeys({ GROQ_API_KEY: 'g' })
 const file = (n: string) => join(root, 'work', date, n)
 const printed = () => vi.mocked(console.log).mock.calls.join('\n')
 
@@ -65,7 +68,7 @@ beforeEach(() => {
   for (const d of ['public/days', 'maker', '.claude/skills/make-tomorrow']) mkdirSync(join(root, d), { recursive: true })
   for (const f of ['writer', 'checker', 'player']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
   writeFileSync(join(root, 'maker/answer-key.json'), JSON.stringify(known))
-  sent = []; traps = 'caught'; badLine = () => false; answers = () => 'petrol'; down = []; stop = ''; fields = () => ({}); wrote = {}
+  sent = []; traps = 'caught'; badLine = () => false; answers = () => 'petrol'; down = []; stop = ''; fields = () => ({}); wrote = {}; models = []; service = () => undefined
 })
 afterEach(() => { vi.restoreAllMocks(); process.exitCode = 0; rmSync(root, { recursive: true, force: true }) })
 
@@ -133,4 +136,72 @@ test('the review shows every phrase that counts as right', async () => {
   fields = (t) => ({ accepted: [{ name: 'Petrol', match: ['petrol', 'motor fuel'], why: `Yes, ${town[t]}.`, quote: sentence(t) }] })
   await make()
   expect(readFileSync(file('review.md'), 'utf8')).toContain('motor fuel')
+})
+
+const both = { GROQ_API_KEY: 'g', GEMINI_API_KEY: 'm' }
+const cutOff = () => new Response('{"error":{"code":"json_validate_failed"}}', { status: 400 })
+const busy = () => new Response('', { status: 429, headers: { 'retry-after': '3000' } })
+test('a yes from a checker that failed the test never counts in make', async () => {
+  let groqGone = false
+  // Gemini says yes to everything in the test, then behaves inside the packet.
+  service = (job, model, items) => {
+    if (groqGone && model.includes('120b')) return busy()
+    if (job === 'checker' && model.includes('gemini') && items.some((i) => i.id.startsWith('K'))) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i) => ({ id: i.id, verdict: 'full', problem: '' })) }) } }] }))
+    if (model.includes('120b') && job === 'checker' && !items.some((i) => i.id.startsWith('K'))) { groqGone = true; return busy() }
+  }
+  await expect(withKeys(both)).rejects.toThrow('Nobody could answer')
+  await withKeys(both, 'ask')
+  await expect(withKeys(both)).rejects.toThrow('Nobody could answer')
+  expect(existsSync(file('review.md'))).toBe(false)
+})
+test('the model that wrote a question never checks it', async () => {
+  await expect(withKeys({ GEMINI_API_KEY: 'm' })).rejects.toThrow('also wrote')
+  expect(existsSync(file('settled.json'))).toBe(false)
+})
+test('falling for a trap twice does not block the date for good', async () => {
+  let tricked = true
+  service = (job, _, items) => (tricked && job === 'checker' && !items.some((i) => i.id.startsWith('K')) ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i) => ({ id: i.id, verdict: 'full', problem: '' })) }) } }] })) : undefined)
+  await expect(make()).rejects.toThrow('fell for a trap twice')
+  tricked = false
+  await make()
+  expect(existsSync(file('review.md'))).toBe(true)
+})
+test('a rejected line sent back unchanged gives way to the next story', async () => {
+  fields = (t, n) => (t === 'India' && n < 3 ? { fact: 'It covers 500 towns, the most ever.' } : {})
+  badLine = (l) => l.includes('most ever')
+  await make()
+  expect(JSON.parse(readFileSync(file('drafts.json'), 'utf8')).find((d: { topic: string }) => d.topic === 'India').accepted[0].sources[0].url).toContain('PRID=2')
+})
+test('a topic whose stories all failed gets new stories next time', async () => {
+  fields = (t) => (t === 'World' ? { factQuote: 'this is nowhere on the page' } : {})
+  await make()
+  expect(printed()).toContain('No good question yet for: World')
+  fields = () => ({})
+  web['https://news.un.org/w2'] = body('World').replace('It is a long', 'It is a very long')
+  const feed = 'https://news.un.org/feed/subscribe/en/news/all/rss.xml', before = web[feed]
+  web[feed] = rss('https://news.un.org/w1', 'A new ocean plan').replace('</rss>', '') + rss('https://news.un.org/w2', 'Another ocean plan').replace('<rss>', '')
+  await make()
+  web[feed] = before
+  expect(existsSync(file('review.md'))).toBe(true)
+  expect(readFileSync(file('review.md'), 'utf8')).toContain('news.un.org/w2')
+})
+test('one story the writer cannot answer does not stop the day', async () => {
+  service = (job, _, items) => (job === 'writer' && items[0].title === 'A new fuel plan for hills' ? cutOff() : undefined)
+  await make()
+  expect(existsSync(file('review.md'))).toBe(true)
+})
+test('the review shows what nobody checked, who did the work, the proof, the picture and the other answers tried', async () => {
+  fields = (t) => ({ freeHint: `Not chai in ${town[t]}.`, jokes: ['The first car had 90 wheels.'] })
+  service = (job, _, items) => (job === 'player' ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i) => ({ id: i.id, answer: 'petrol', also: ['diesel'], twoMeanings: null })) }) } }] })) : undefined)
+  await make()
+  const review = readFileSync(file('review.md'), 'utf8')
+  for (const part of ['NOT CHECKED', 'diesel', 'Picture: coin', sentence('Fun'), 'NOAA: Why is the sea salty?', 'qwen', 'gpt-oss-120b']) expect(review).toContain(part)
+})
+test('news without a date is never sent to the writer', async () => {
+  const url = 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=1', before = web[url]
+  web[url] = before.replace('28 DEC 2026 5:00PM by PIB Delhi', '')
+  await make()
+  web[url] = before
+  expect(wrote.India).toBe(1)
+  expect(existsSync(file('review.md'))).toBe(true)
 })

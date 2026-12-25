@@ -25,6 +25,8 @@ Use the date Parth gives, or else the first day after the newest file in `public
 7. **Review.** `npm run day review <date>`, with draft ids if you want to choose. Show Parth the questions, answers, sources and anything you are unsure of. Then stop and wait.
 8. **Publish.** Only after Parth says yes to this exact day: `npm run day publish <date>`, then `npm run real-words`, `npm run check-quotes` and `npm test`. A fix after the yes needs a new review and a new yes.
 
+**Without Claude:** `npm run day make <date>` does steps 1 to 7 with Groq and Gemini, then stops at the review. It needs a service that passed the trial. It leaves drafts written by hand alone. Run it again if it stops, or if a topic is still empty.
+
 If a topic has no good question, say so. Never fill a gap with a weak one: the game already uses the backup day when a day is missing.
 
 ## Writing rules
