@@ -1,0 +1,64 @@
+import type { Judged } from '../judge/judge'
+
+export interface Result {
+  points: number
+  solved: boolean
+  /** Name of the accepted answer, if solved. */
+  answer?: string
+}
+export interface Game {
+  phase: 'asking' | 'told' | 'out'
+  index: number
+  wrongs: number
+  unlisted: number
+  paidHints: 0 | 1 | 2
+  freeHint: boolean
+  /** Cleaned answers already used on this question. */
+  tried: string[]
+  results: Result[]
+}
+export type Action = { type: 'answer'; judged: Judged; text: string } | { type: 'hint' } | { type: 'skip' } | { type: 'next' }
+
+export const QUESTIONS = 7
+export const TRIES = 3
+const UNLISTED_FOR_FREE_HINT = 2
+const POINTS = [100, 70, 40]
+
+const freshQuestion = { wrongs: 0, unlisted: 0, paidHints: 0 as const, freeHint: false, tried: [] }
+
+export const newGame = (): Game => ({ phase: 'asking', index: 0, ...freshQuestion, results: [] })
+
+const openHint = (n: Game['paidHints']) => Math.min(2, n + 1) as Game['paidHints']
+const finish = (g: Game, result: Result): Game => ({ ...g, phase: 'told', results: [...g.results, result] })
+
+function answer(g: Game, judged: Judged, text: string): Game {
+  if (judged.kind === 'right') {
+    return finish(g, { points: POINTS[g.paidHints], solved: true, answer: judged.answer.name })
+  }
+  // Repeating an answer is never punished, and doesn't earn a free hint.
+  if (judged.kind === 'ask' || judged.kind === 'empty' || g.tried.includes(text)) return g
+
+  const tried = [...g.tried, text]
+  if (judged.kind === 'unlisted') {
+    const unlisted = g.unlisted + 1
+    return { ...g, tried, unlisted, freeHint: unlisted >= UNLISTED_FOR_FREE_HINT }
+  }
+  const after = { ...g, tried, wrongs: g.wrongs + 1, paidHints: openHint(g.paidHints) }
+  return after.wrongs >= TRIES ? finish(after, { points: 0, solved: false }) : after
+}
+
+/** The next state of the game. Returns the same object if the action does nothing. */
+export function play(g: Game, a: Action): Game {
+  if (a.type === 'next') {
+    if (g.phase !== 'told') return g
+    if (g.index === QUESTIONS - 1) return { ...g, phase: 'out' }
+    return { ...g, ...freshQuestion, phase: 'asking', index: g.index + 1 }
+  }
+  if (g.phase !== 'asking') return g
+  if (a.type === 'skip') return finish(g, { points: 0, solved: false })
+  if (a.type === 'hint') return g.paidHints === 2 ? g : { ...g, paidHints: openHint(g.paidHints) }
+  return answer(g, a.judged, a.text)
+}
+
+export const score = (g: Game): number => g.results.reduce((sum, r) => sum + r.points, 0)
+export const cracked = (g: Game): number => g.results.filter((r) => r.solved).length
