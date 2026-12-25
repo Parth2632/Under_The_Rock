@@ -55,6 +55,11 @@ describe('collect', () => {
   test.each(['UN urges ratification of cybercrime treaty as threat grows', 'India Post lets students be a postman for a day', 'NASA\u2019s Curiosity Mars Rover Becomes Longest-Operating Surface Mission'])('news stays: %s', (title) => expect(isDull(title)).toBe(false))
   test('storms are left out, and so is a year end review with a dash', () => { expect(keep('Tropical cyclone strikes islands')).toBe(false); expect(isDull('Year-End Review 2026: Ministry of New Energy')).toBe(true) })
   test('stories from a war zone are left out', () => expect(keep("Making Christmas miracles possible in Ukraine's frontline communities")).toBe(false))
+  test('nobel birthdays fill the days NASA misses, without peace winners', () => {
+    const one = (name: string, date: string, category: string) => ({ knownName: { en: name }, fileName: name.toLowerCase(), birth: { date }, nobelPrizes: [{ awardYear: '1993', category: { en: category }, motivation: { en: 'for a method' } }] })
+    const page = JSON.stringify({ laureates: [one('Ann', '1944-12-28', 'Physiology or Medicine'), one('Bo', '1944-12-28', 'Peace'), one('Cy', '1944-12-29', 'Chemistry'), { id: '1', orgName: { en: 'A group' }, nobelPrizes: [] }] })
+    expect(LISTS.find((l) => l.name.startsWith('Nobel'))!.read(page, 12, 28)).toEqual([{ title: '28 December 1944: Ann was born, who won the 1993 Nobel Prize for Physiology or Medicine for a method', url: 'https://www.nobelprize.org/prizes/medicine/1993/ann/facts/', posted: null }])
+  })
   test('history needs something that happened on this day, not a photo or a weekly report', () => {
     const titles = ['Aurora Over Finland, Dec. 28, 2010', 'Space Station Science Highlights: Week of December 28, 2009', 'This Week in NASA History: A Launch &#8211; Dec. 28, 1968', 'Dec. 28, 1976: A Lander Lands', 'This Week in NASA History: Other &#8211; Dec. 29, 1968', 'This Week in NASA History: New &#8211; Dec. 28, 2024']
     const page = JSON.stringify(titles.map((title) => ({ title, url: title })))
@@ -93,6 +98,12 @@ describe('the code checks', () => {
   test('the same question again', () => expect(problems(undefined, pages, [{ date: 'backup', urls: [], texts: ['What do many cars in the towns drink?'] }])).toContain('same question'))
   test('a phrase that does not reach its own answer', () => expect(problems((d) => { d.block = ['petrol'] })).toContain('"petrol"'))
   test('a paid hint from a free model just says the answer', () => expect(problems((d) => { d.writers = ['m']; d.hints = ['It smells.', 'It is petrol.'] })).toContain('gives away'))
+  test('a free model writing or joking about a sad story', () => {
+    expect(problems((d) => { d.writers = ['m']; d.jokes = ['150 years without a cyclone, then one shows up for the party.'] })).toContain('sad story')
+    expect(problems((d) => { d.writers = ['m']; d.story[0].text = 'No casualties were reported.' })).toContain('sad story')
+    expect(problems((d) => { d.writers = ['m'] })).not.toContain('sad story')
+    expect(problems((d) => { d.jokes = ['A cyclone of paperwork.'] })).not.toContain('sad story')
+  })
   test('a person may get close in a paid hint', () => expect(problems((d) => { d.hints = ['It smells.', 'It is petrol.'] })).not.toContain('gives away'))
   test('the question or its free hint gives the answer away', () => expect(problems((d) => { d.freeHint = 'It is petrol.' })).toContain('gives away'))
   test('a broken draft is reported, not a crash', () => expect(problems((d) => { delete (d as Partial<Draft>).story })).not.toBe(''))

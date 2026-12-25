@@ -2,6 +2,7 @@ import { BANNED } from '../src/day/banned'
 import type { Question } from '../src/day/types'
 import { questionProblems } from '../src/day/validateDay'
 import { clean, judge } from '../src/judge/judge'
+import { SAD } from './collect'
 import { isOfficial, plain } from './page'
 
 /** How long the story stays good, in days. */
@@ -75,6 +76,9 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
   const says = (text: string, phrase: string) => ` ${clean(text)} `.includes(` ${clean(phrase)} `)
   const phrases = q.accepted.flatMap((a) => a.match)
   const choices = q.wrong.some((w) => w.match.some((m) => says(q.text, m)))
+  // A headline can hide a sad story, so the finished question is read too. A person decides this alone.
+  const sad = q.writers?.length ? shown.map((t) => SAD.exec(t)?.[0]).find(Boolean) : undefined
+  if (sad) out.push(`"${sad}" sounds like a sad story, and the game never jokes about those. Use another story`)
   // Paid hints get easier, but a free model likes to simply say it: "It is 20,000." A person may get close on purpose.
   for (const m of phrases) if (says(q.freeHint, m) || (q.writers?.length && q.hints.some((h) => says(h, m))) || (!choices && says(q.text, m))) out.push(`"${m}" gives away the answer in the question or a hint`)
   return out

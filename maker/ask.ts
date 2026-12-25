@@ -6,21 +6,21 @@ import { HELD_BACK, type Budget, type Limit } from './budget'
  * One model answers the whole packet. The traps only prove the model that saw them, so answers are never mixed.
  * Good replies are saved, so a stopped run goes on from there and nothing is paid for twice.
  */
-export interface Provider extends Limit { url: string; model: string; keyName: string; /** How long it thinks first. */ effort: 'none' | 'low' | 'medium'; /** The longest reply, thinking included. */ answer: number }
+export interface Provider extends Limit { url: string; model: string; keyName: string; /** How long it thinks first. */ effort: 'none' | 'low' | 'medium'; /** The longest reply, thinking included. */ answer: number; /** Seconds to wait for a reply. */ patience: number }
 /**
  * The caps are ours, set below the real limits. Groq's page lists 200,000 tokens and 100 requests a day for this model (25 December 2026).
  * Google shows Gemini's limits only inside the account, so its numbers are a guess until Parth reads them there.
  */
 export const PROVIDERS: Provider[] = [
-  { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', effort: 'medium', answer: 2800, keyName: 'GROQ_API_KEY', dayTokens: 160_000, dayRequests: 80 },
-  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-helium', effort: 'medium', answer: 2800, keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 80 },
+  { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', patience: 60, effort: 'medium', answer: 2800, keyName: 'GROQ_API_KEY', dayTokens: 160_000, dayRequests: 80 },
+  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-4-helium', patience: 180, effort: 'medium', answer: 2800, keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 80 },
 ]
 /**
- * Writing uses another Groq model, because each model has its own free limit there. So writing never eats the checker's tokens,
- * and no model checks its own work. Our account may only get 1,000 tokens a minute out of it, so it writes without thinking first.
- * If Groq can't finish, Gemini writes.
+ * Gemini writes, because its questions were better in the first real test, and Groq checks. No model checks its own work.
+ * The backup is another Groq model, because each model has its own free limit there, so it never eats the checker's tokens.
+ * Our account may only get 1,000 tokens a minute out of it, so it writes without thinking first.
  */
-export const WRITERS: Provider[] = [{ ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }, PROVIDERS[1]]
+export const WRITERS: Provider[] = [{ ...PROVIDERS[1], answer: 8000 }, { ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }]
 type Item = { id: string }
 /** The service answered, but with nothing usable. Another story may still work, so this doesn't stop the day. */
 export class BadReply extends Error {}
@@ -35,7 +35,7 @@ export interface Tools { get: typeof fetch; sleep: (ms: number) => Promise<void>
 
 // Letters per request. Groq's free plan allows 8,000 tokens a minute, answer included. More thinking leaves less room to answer.
 const PIECE = 5000, PIECE_WHEN_THINKING = 2500
-const TRIES = 6, WAIT_MS = 60_000
+const TRIES = 6
 /** A longer wait means the day's free limit is used up, not the minute's. */
 const LONGEST_WAIT = 90
 /** The request never left this computer, so it can't have cost anything. */
@@ -96,7 +96,7 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
     if (!budget.allows(p, guess, finishing)) throw new Error(FULL)
     let wait = 2 ** attempt, cost: number | null = guess // a lost reply may still have been counted
     try {
-      const res = await get(p.url, { method: 'POST', signal: AbortSignal.timeout(WAIT_MS), headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body })
+      const res = await get(p.url, { method: 'POST', signal: AbortSignal.timeout(p.patience * 1000), headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body })
       if (res.ok) {
         const data = await res.json() as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } }
         cost = data.usage?.total_tokens ?? guess
@@ -107,7 +107,7 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
         if (++bad === BAD_TRIES) break
       } else {
         const said = await res.text(), cutOff = said.includes('json_validate_failed') // it did write something, and that counts
-        if (res.status < 500 && !cutOff) cost = 0 // turned away before any work was done
+        if ((res.status < 500 || res.status === 503) && !cutOff) cost = 0 // turned away before any work was done
         // Never print a key, even if the service repeats it back.
         last = `status ${res.status} ${said.replaceAll(key, '[key]').slice(0, 200)}`
         if (/request too large/i.test(said)) break // it can never fit, however long we wait

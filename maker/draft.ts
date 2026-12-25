@@ -48,13 +48,14 @@ export const isFresh = (from: Candidate, page: SavedPage, date: string) => from.
 
 /** One small request for all topics. The numbers must come from our own list. */
 export async function pick(offers: Partial<Record<Topic, Candidate[]>>, tools: Tools): Promise<Record<string, Candidate[]>> {
-  const topics = TOPICS.filter((t) => offers[t]?.length)
-  if (!topics.length) return {}
+  const few = Object.fromEntries(TOPICS.filter((t) => offers[t]?.length && offers[t].length <= PICKS).map((t) => [t, offers[t]!])) // nothing to choose
+  const topics = TOPICS.filter((t) => (offers[t]?.length ?? 0) > PICKS)
+  if (!topics.length) return few
   const { replies } = await askAll(PICKER, PICKED, topics.map((id) => ({ id, titles: offers[id]!.map((c, i) => `${i + 1}. ${c.title.slice(0, 140)}`) })), tools, WRITERS)
-  return Object.fromEntries((replies as { id: Topic; best: string[] }[]).map(({ id, best }) => {
+  return { ...few, ...Object.fromEntries((replies as { id: Topic; best: string[] }[]).map(({ id, best }) => {
     const list = offers[id]!
     return [id, [...new Set([...best.map((n) => list[Number(n) - 1]).filter(Boolean), ...list])].slice(0, PICKS)]
-  }))
+  })) }
 }
 
 /** The part of a page with the most real sentences, because many pages start with a long menu. */
@@ -67,13 +68,26 @@ export function bestPart(page: string): string {
   return best
 }
 
+/** How far a proof may grow, in letters each way. Pages with menus have no sentence ends for a long time. */
+const GROW = 300
+/** A proof cut from the middle of a sentence often loses who or what it is about, so the checker rightly says no. */
+export function wholeSentence(quote: string, page: string): string {
+  const at = page.indexOf(quote)
+  if (at < 0) return quote
+  const end = at + quote.length, before = page.slice(Math.max(0, at - GROW), at), after = page.slice(end, end + GROW)
+  const starts = [...before.matchAll(/[.!?]["”)]?\s+(?=["“(]?[A-Z]|$)/g)].at(-1)
+  const start = starts ? at - before.length + starts.index + starts[0].length : at <= GROW ? 0 : at
+  const stop = /[.!?]["”)]?$/.test(quote) ? 0 : /[.!?]["”)]?(?=\s|$)/.exec(after)
+  return page.slice(start, stop ? end + stop.index + stop[0].length : end)
+}
+
 const site = (url: string) => {
   const host = new URL(url).hostname.replace(/^www\./, '')
   return { 'pib.gov.in': 'PIB', 'rbi.org.in': 'RBI', 'news.un.org': 'UN News', 'oceanservice.noaa.gov': 'NOAA', 'constitutionofindia.net': 'Constitution of India' }[host] ?? (host.endsWith('nasa.gov') ? 'NASA' : host)
 }
 
-function toDraft(r: Raw, from: Candidate, writers: string[]): Draft {
-  const source = (quote: string) => ({ title: `${site(from.url)}: ${from.title}`, url: from.url, quote })
+function toDraft(r: Raw, from: Candidate, page: string, writers: string[]): Draft {
+  const source = (quote: string) => ({ title: `${site(from.url)}: ${from.title}`, url: from.url, quote: wholeSentence(quote, page) })
   const proof = site(from.url) === 'PIB' ? 'The government says' as const : 'Official record' as const
   return {
     id: ids[from.topic], topic: from.topic, kind: from.kind, style: styles[TOPICS.indexOf(from.topic) % styles.length], picture: r.picture as Question['picture'],
@@ -92,7 +106,7 @@ const toRaw = (q: Draft): Raw => ({
 
 async function write(from: Candidate, page: SavedPage, rules: string, tools: Tools, more: object = {}, writers: string[] = []): Promise<Draft> {
   const { replies, model } = await askAll(rules, DRAFTS, [{ id: ids[from.topic], topic: from.topic, title: from.title, page: bestPart(page.text), ...more } as { id: string }], tools, WRITERS)
-  return toDraft(replies[0] as unknown as Raw, from, [...new Set([...writers, model])])
+  return toDraft(replies[0] as unknown as Raw, from, page.text, [...new Set([...writers, model])])
 }
 export const draftTopic = (from: Candidate, page: SavedPage, rules: string, tools: Tools) => write(from, page, rules, tools)
 

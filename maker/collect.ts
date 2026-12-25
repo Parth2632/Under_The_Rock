@@ -33,7 +33,7 @@ export const parsePib = (html: string): Headline[] =>
     .map(([, id, title]) => ({ title: plain(title), url: `https://www.pib.gov.in/PressReleasePage.aspx?PRID=${id}`, posted: null }))
 
 // No jokes about harm or loss, so these stories never reach the drafting step.
-const SAD = /\b(dead|dies|died|death|deaths|deadly|kill|killed|killing|attack|attacks|war|war-torn|frontlines?|troops|militar\w*|ceasefire|humanitarian|wars|conflict|terror\w*|blast|crash\w*|shoot\w*|assassin\w*|war-ravaged|accident|tragedy|disaster|famine|hunger|starv\w*|rape|abuse|assault|violence|victims?|martyr\w*|condol\w*|mourn\w*|tributes?|suicide|displace\w*|refugees?|genocide|massacre|hostage|ebola|outbreak|cyclones?|floods?|flooding|earthquakes?|landslides?|tsunami|crackdown|repression|riot\w*)\b/i
+export const SAD = /\b(dead|dies|died|death|deaths|deadly|kill|killed|killing|attack|attacks|war|war-torn|frontlines?|troops|militar\w*|ceasefire|humanitarian|wars|conflict|terror\w*|blast|crash\w*|shoot\w*|assassin\w*|war-ravaged|accident|tragedy|disaster|famine|hunger|starv\w*|rape|abuse|assault|violence|victims?|martyr\w*|condol\w*|mourn\w*|tributes?|suicide|displace\w*|refugees?|genocide|massacre|hostage|ebola|outbreak|cyclones?|typhoons?|casualt\w*|floods?|flooding|earthquakes?|landslides?|tsunami|crackdown|repression|riot\w*)\b/i
 /** Ministers greeting people isn't news, and named figures can't appear in the game. */
 export const keep = (title: string): boolean => !SAD.test(title) && !BANNED.test(title) && !/^PM\b|\bgreets?\b|\bgreetings\b/i.test(title)
 
@@ -66,4 +66,14 @@ export const LISTS: { name: string; topic: Topic; urls: (month: number, day: num
     // The title must name this very day and an old year. Photos and weekly reports name a day too, but nothing happened on it.
     read: (page, month, day) => (JSON.parse(page) as { title: string; url: string }[]).map((h) => ({ title: plain(h.title), url: h.url, posted: null }))
       .filter((h) => Number(new RegExp(`\\b${MONTHS[month - 1].slice(0, 3)}[a-z]*\\.? ${day},? ((?:19|20)\\d\\d)\\b`, 'i').exec(h.title)?.[1] ?? 9999) < 2016 && /^this week in nasa history|^[a-z]+\.? \d{1,2}, \d{4}:/i.test(h.title)) },
+  { name: 'Nobel Prize birthdays', topic: 'This day in history', urls: () => ['https://api.nobelprize.org/2.1/laureates?limit=1200'],
+    // Covers 333 of 366 dates. Peace winners are left out, because many are political figures.
+    read: (page, month, day) => (JSON.parse(page) as { laureates: Laureate[] }).laureates.flatMap((l) => {
+      const [year, m, d] = (l.birth?.date ?? '').split('-').map(Number), prize = l.nobelPrizes[0]
+      if (m !== month || d !== day || !l.knownName || !l.fileName || l.nobelPrizes.some((p) => p.category.en === 'Peace')) return []
+      const kind = { 'Physiology or Medicine': 'medicine', 'Economic Sciences': 'economic-sciences' }[prize.category.en] ?? prize.category.en.toLowerCase()
+      return [{ title: `${day} ${MONTHS[month - 1]} ${year}: ${l.knownName.en} was born, who won the ${prize.awardYear} Nobel Prize for ${prize.category.en} ${prize.motivation?.en ?? ''}`.trim(),
+        url: `https://www.nobelprize.org/prizes/${kind}/${prize.awardYear}/${l.fileName}/facts/`, posted: null }]
+    }) },
 ]
+interface Laureate { knownName?: { en: string }; fileName?: string; birth?: { date: string }; nobelPrizes: { awardYear: string; category: { en: string }; motivation?: { en: string } }[] }

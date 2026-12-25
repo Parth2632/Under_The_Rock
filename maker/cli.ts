@@ -93,7 +93,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   if (command === 'usage') { // npm run day usage
     const uses = readUses(usageFile(root))
     const n = (v: number) => v.toLocaleString('en-IN')
-    for (const p of [PROVIDERS[0], WRITERS[0], PROVIDERS[1]]) {
+    for (const p of [PROVIDERS[0], PROVIDERS[1], WRITERS[1]]) {
       const left = leftOf(uses, p, Date.now())
       console.log(`${p.name}: ${n(left.tokens)} tokens and ${n(left.requests)} requests left in this 24 hours. The last ${n(p.dayTokens * HELD_BACK)} tokens are kept for the last check.`)
     }
@@ -162,7 +162,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     for (const p of PROVIDERS.filter((x) => out.keys[x.keyName])) {
       const passed = () => read<Record<string, string>>(`${root}/work/trusted.json`, {})[p.name] === exam(p)
       try { if (!passed()) await run(['trial', p.name], root, out) } catch (e) { console.log(`${p.name} could not be tested: ${(e as Error).message}`) }
-      if (passed()) checkers.push(p)
+      if (passed()) { checkers.push(p); break } // one is enough. Testing the writer too would only use up its limit
     }
     if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing was checked. Look at the WRONG lines above.')
 
@@ -382,7 +382,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const writers = [...new Set((chosen as Draft[]).flatMap((q) => q.writers ?? []))]
     const lines = [`# ${date}: ready for your yes`, `\nWritten by: ${writers.join(', ') || 'a person or Claude'}. Lines checked by: ${checkers.join(', ') || 'not named'}.`]
     ;(chosen as Draft[]).forEach((q, i) => {
-      lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**: ${a.why}\n  - Counts as right: ${a.match.join(', ')}\n  - Proof: “${a.sources[0].quote}”`), ...q.wrong.map((w) => `- Known wrong: ${w.match.join(', ')}. ${w.why}`), `\nHints, NOT CHECKED: ${[q.freeHint, ...q.hints].join(' / ')}\n`, `Picture: ${q.picture}. Source shown to players: ${q.accepted[0].sources[0].title}\n`)
+      lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**: ${a.why}\n  - Counts as right: ${a.match.join(', ')}\n  - Proof: “${a.sources[0].quote}”`), ...q.wrong.map((w) => `- Known wrong: ${w.match.join(', ')}. ${w.why}`), `\nHints, NOT CHECKED: ${[q.freeHint, ...q.hints].join(' / ')}\n`, `${q.writers?.length ? `Written by ${q.writers.join(' and ')}. ` : ''}Picture: ${q.picture}. Source shown to players: ${q.accepted[0].sources[0].title}\n`)
       if (tried[q.id]?.length) lines.push(`Other answers the blind player tried. Are any right? ${tried[q.id].join(', ')}\n`)
       if (q.jokes?.length) lines.push(`Other jokes, NOT CHECKED: ${q.jokes.join(' / ')}\n`)
       for (const c of claims(q).filter((x) => !x.where.startsWith('answer'))) lines.push(`- ${c.text}\n  - “${c.quotes.join('” “')}” [page](${c.urls[0]})`)

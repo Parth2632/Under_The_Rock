@@ -156,8 +156,17 @@ test('the writer never asks for more than its minute allows, and a request that 
   const { sent, tools } = setup(() => new Response(JSON.stringify({ error: { message: 'Request too large for model on output tokens per minute (OTPM): Limit 1000, Requested 1400' } }), { status: 429, headers: { 'retry-after': '5' } }))
   const get = tools.get
   tools.get = ((u: string, init: RequestInit) => { bodies.push(JSON.parse(String(init.body))); return get(u, init) }) as typeof fetch
-  await expect(askAll('Write.', VERDICTS, items.slice(0, 1), tools, [WRITERS[0]])).rejects.toThrow('too large')
+  await expect(askAll('Write.', VERDICTS, items.slice(0, 1), tools, [WRITERS[1]])).rejects.toThrow('too large')
   expect(sent).toHaveLength(1)
   expect(bodies[0].max_completion_tokens).toBeLessThanOrEqual(1000)
   expect(bodies[0].reasoning_effort).toBe('none')
+})
+test('a service too busy to start costs no tokens, only a request', async () => {
+  const { spent, tools } = setup((_, n) => (n < 3 ? new Response('', { status: 503 }) : 'ok'))
+  await askAll('Check these.', VERDICTS, items.slice(0, 1), tools, [PROVIDERS[1]])
+  expect(spent).toEqual([0, 0, 1234])
+})
+test('gemini gets longer to answer than groq, because it is slow when busy', () => {
+  expect(PROVIDERS[1].patience).toBeGreaterThanOrEqual(150)
+  expect(PROVIDERS[0].patience).toBe(60)
 })

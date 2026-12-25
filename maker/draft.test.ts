@@ -1,6 +1,6 @@
 import { checkDraft, type SavedPage } from './gate'
 import { WRITERS, type Tools } from './ask'
-import { bestPart, choices, draftTopic, fillTopic, pick, repair, type Candidate, type Raw } from './draft'
+import { bestPart, choices, draftTopic, fillTopic, pick, repair, type Candidate, type Raw, wholeSentence } from './draft'
 
 const url = 'https://news.un.org/en/story/1'
 const date = '2026-12-27'
@@ -37,12 +37,11 @@ test('one topic is one request, and code fills in the link, so the AI cannot inv
   expect(q.accepted[0].sources[0].url).toBe(url)
   expect(q).toMatchObject({ topic: 'World', kind: 'news' })
   expect(check()(q)).toEqual([])
-  expect(models).toEqual([WRITERS[0].model])
+  expect(models).toEqual([WRITERS[1].model])
 })
 test('the writer has its own model, so it never marks its own work or uses the checker\'s tokens', async () => {
   const { PROVIDERS } = await import('./ask')
-  expect(WRITERS[0].model).not.toBe(PROVIDERS[0].model)
-  expect(WRITERS[0].name).not.toBe(PROVIDERS[0].name)
+  for (const w of WRITERS) { expect(w.model).not.toBe(PROVIDERS[0].model); expect(w.name).not.toBe(PROVIDERS[0].name) }
 })
 test('a government page is only ever "the government says"', async () => {
   const { tools } = setup(() => raw({ id: 'india' }))
@@ -89,8 +88,21 @@ test('old news and stories already used are not offered', () => {
   const pool = [from, { ...from, url: 'old', posted: '2026-12-01' }, { ...from, url: 'used' }, { ...from, url: 'no date', posted: null }]
   expect(choices(pool, 'World', { date, seed: 1, past: [{ date: '2026-12-20', urls: ['used'], texts: [] }] }).map((c) => c.url)).toEqual([url, 'no date'])
 })
+test('three stories or fewer need no picking', async () => {
+  const { asked, tools } = setup(() => ({}))
+  expect((await pick({ World: [from] }, tools)).World).toEqual([from])
+  expect(asked).toEqual([])
+})
 test('the picker can only pick from the list, and a bad pick falls back to the first ones', async () => {
   const pool = Array.from({ length: 5 }, (_, i) => ({ ...from, url: `u${i}` }))
   const good = setup(() => ({ id: 'World', best: ['3', '3', '99', 'https://evil.example', '1'] }))
   expect((await pick({ World: pool }, good.tools)).World.map((c) => c.url)).toEqual(['u2', 'u0', 'u1'])
+})
+test('a proof that starts in the middle of a sentence grows to the whole sentence', () => {
+  const page = 'It was calm. The robot sub made deep dives and its sonars could map the seabed over three days. More trials are planned.'
+  expect(wholeSentence('its sonars could map the seabed', page)).toBe('The robot sub made deep dives and its sonars could map the seabed over three days.')
+  expect(wholeSentence('It was calm.', page)).toBe('It was calm.')
+  expect(wholeSentence('words that are not there', page)).toBe('words that are not there')
+  const menu = `${'menu '.repeat(200)}The end is here`
+  expect(wholeSentence('The end is here', menu)).toBe('The end is here')
 })

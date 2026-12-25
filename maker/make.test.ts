@@ -195,7 +195,7 @@ test('the review shows what nobody checked, who did the work, the proof, the pic
   service = (job, _, items) => (job === 'player' ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i) => ({ id: i.id, answer: 'petrol', also: ['diesel'], twoMeanings: null })) }) } }] })) : undefined)
   await make()
   const review = readFileSync(file('review.md'), 'utf8')
-  for (const part of ['NOT CHECKED', 'diesel', 'Picture: coin', sentence('Fun'), 'NOAA: Why is the sea salty?', 'qwen', 'gpt-oss-120b']) expect(review).toContain(part)
+  for (const part of ['NOT CHECKED', 'diesel', 'Picture: coin', sentence('Fun'), 'NOAA: Why is the sea salty?', 'Written by qwen', 'gpt-oss-120b']) expect(review).toContain(part)
 })
 test('news without a date is never sent to the writer', async () => {
   const url = 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=1', before = web[url]

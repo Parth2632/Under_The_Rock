@@ -127,6 +127,15 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 **First real writing by Groq's qwen3.8-27b, 25 December 2026:** clearly weaker than the approved questions. Five questions read: mostly "how many" trivia, hints that say the answer, an out-of-date RBI fact and a joke about a cyclone. A whole real day has not been finished yet.
 
+31. **Gemini writes and Groq checks** (`gemini-4-helium`, because `gemini-helium` took almost a minute for one line). Its questions were clearly better than the Groq writer's, which is now only the backup.
+32. **A finished question from a free model is read for sad news too, not only its headline.** The backup writer joked about a real cyclone whose headline said nothing sad.
+33. **Proofs grow to the whole sentence in code.** Half sentences lost who or what they were about, so the checker rightly said no.
+34. **Nobel birthdays fill "This day in history"** (333 of 366 dates), without Peace winners, because many are political figures.
+
+**First whole real run, 28 December 2026's questions, made on 25 December 2026: not finished.** It wrote all 7 topics, checked them, repaired them and threw out one check that fell for 2 planted lies. After two rounds 2 of 6 had passed everything, then it stopped at our own daily cap. The fixes in 32 and 33 and the new writer rules came after this run, so they are not proven yet.
+
+**News APIs, read on 25 December 2026:** only for finding stories, never as proof. Currents: 250 requests a day, no delay, small commercial use allowed with credit. GNews: 100 a day, 12 hours late, non-commercial only. NewsAPI's free plan is for development only. None of their price pages says how well they cover India. Not added yet.
+
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
