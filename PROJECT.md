@@ -99,6 +99,7 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 18. **Cave paintings.** Each question has a chalk drawing on the wall. Cracking it lights the drawing in its topic's colour and adds it to a mural of the day. Reason: the wall was empty, and curiosity about what comes next kept people playing in the best study we found. `picture` in the day file picks the drawing, and it must never give the answer away.
 19. **One colour per topic**, on the question card and in the torchlight. Reason: every question looked the same.
 20. **Small effects for taps, big ones only for right answers.** Reason: in the same study, louder feedback on everything made the game worse.
+21. **The cave is drawn as stacked sheets**, and a quiet cave redraws 30 times a second. Reason: it lagged on Parth's phone, because every small movement redrew about 1,000 shapes. Keep still things and moving things on separate sheets in `scene.svg.txt`. On a computer slowed down 6 times, work per picture fell from 32 to 11 ms when still, 63 to 33 in a throw and 48 to 35 in the launch.
 
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 

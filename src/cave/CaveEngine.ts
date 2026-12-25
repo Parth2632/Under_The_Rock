@@ -1,7 +1,7 @@
 import type { HitStyle, PictureName } from '../day/types'
 import cracksData from './cracks.json'
 import { drawLaunch, findLaunchParts, LAUNCH_SECONDS, type LaunchParts } from './launch'
-import { clamp, F, set, smooth } from './math'
+import { clamp, css, F, fade, set, smooth } from './math'
 import { PICTURE_ART } from './pictures'
 
 /**
@@ -60,6 +60,7 @@ const inside = (x: number) => Math.max(130, Math.min(260, x))
 export class CaveEngine {
   private clock = 0
   private last = 0
+  private unpainted = 0 // seconds since the last picture
   private raf = 0
   private still: boolean
   private queue: { t: number; fn: () => void }[] = []
@@ -106,8 +107,8 @@ export class CaveEngine {
       if (!el) throw new Error(`The cave drawing has no data-${name}`)
       return el
     }
-    this.one = Object.fromEntries(['cam', 'rays', 'wall', 'cracks', 'dark', 'tint', 'mural', 'flash', 'drip', 'ripple', 'slab', 'block', 'batbox', 'base'].map((k) => [k, first(k)]))
-    this.many = Object.fromEntries(['near', 'wave', 'glow', 'crack', 'beam', 'sprout', 'poptext', 'head', 'painting', 'lamp', 'lampstop'].map((k) => [k, all(k)]))
+    this.one = Object.fromEntries(['cam', 'rays', 'wall', 'cracks', 'dark', 'tint', 'marks', 'behind', 'flash', 'drip', 'ripple', 'slab', 'block', 'batbox', 'base'].map((k) => [k, first(k)]))
+    this.many = Object.fromEntries(['near', 'wave', 'glow', 'crack', 'beam', 'sprout', 'poptext', 'head', 'painting'].map((k) => [k, all(k)]))
     this.launchParts = findLaunchParts(first, all)
 
     this.shards = all('shard').map((n) => {
@@ -125,6 +126,8 @@ export class CaveEngine {
       n, wing: n.querySelector('[data-wing]')!, eyes: n.querySelector('[data-eyes]')!,
       hx: i ? 350 : 46, hy: i ? 292 : 340, dir: i ? -1 : 1, fly: 9,
     }))
+
+    for (const q of [...this.chips, ...this.puffs, ...this.trails]) fade(q.n, 0)
 
     if (this.still) this.settle()
     else {
@@ -155,7 +158,7 @@ export class CaveEngine {
   lookAt(current: number): void {
     this.current = current
     const light = this.looks[current]?.light
-    if (light) for (const n of this.many.lampstop) set(n, 'stop-color', light)
+    if (light) css(this.one.tint, '--light', light)
     // The next painting starts in the middle, a little small, and grows into place.
     if (this.art[current]) this.art[current] = { ...BIG, s: BIG.s * 0.85, o: 0 }
     if (this.still) this.settle()
@@ -448,8 +451,23 @@ export class CaveEngine {
     const steps = Math.max(1, Math.ceil(passed / 0.034))
     this.last = now
     for (let i = 0; i < steps; i++) this.step(passed / steps)
-    this.paint(passed)
+    this.unpainted += passed
+    // With nothing going on, half as many pictures look the same and leave the phone free for typing.
+    if (!this.calm() || this.unpainted > 0.03) {
+      this.paint(this.unpainted)
+      this.unpainted = 0
+    }
     this.raf = requestAnimationFrame(this.tick)
+  }
+
+  /** True when only the dust, bats at rest and torchlight are moving. */
+  private calm(): boolean {
+    const s = this.sign, near = (a: number, b: number, by: number) => Math.abs(a - b) < by
+    return !this.block.on && this.shake < 0.05 && this.flash < 0.01 && this.clock > this.hand.until + 1.5
+      && (this.fall < 0 || this.fall === OPEN) && near(s.y, s.goal, 0.5) && near(s.v, 0, 2) && near(s.a, 0, 0.002) && near(s.av, 0, 0.01)
+      && near(this.cam.z, this.camGoal.z, 0.001) && this.bats.every((b) => b.fly >= 1) && this.pop.t > 1
+      && this.chips.every((c) => !c.on) && this.puffs.every((q) => q.t > 1)
+      && this.art.every((a, i) => near(a.s, this.artGoal(i).s, 0.02))
   }
 
   private step(dt: number) {
@@ -542,7 +560,7 @@ export class CaveEngine {
   }
 
   private paint(dt: number) {
-    const t = this.clock, k = this.shake, { cam, one, many } = this
+    const t = this.clock, k = this.shake < 0.05 ? 0 : this.shake, { cam, one, many } = this
     const fallen = Math.max(0, this.fall)
     const gone = this.fall < 0 ? 0 : Math.min(1, this.fall / 0.3)
     const fly = smooth((fallen - 0.9) / 1.2)
@@ -555,48 +573,51 @@ export class CaveEngine {
     })
 
     // Camera, and the near rocks that slide past as we leave the cave.
-    set(one.cam, 'transform', `translate(${F(195 + Math.sin(t * 71) * k * 0.5)} ${F(460 + Math.cos(t * 57) * k * 0.4)}) scale(${cam.z.toFixed(4)}) translate(${F(-195 - (cam.x - 195) * (cam.z - 1) * 3)} ${F(-460 - (cam.y - 460) * (cam.z - 1) * 3)})`)
-    const near = `translate(${F(195 + Math.sin(t * 0.55) * 3 - (cam.x - 195) * (cam.z - 1))} ${F(460 + Math.sin(t * 0.8) * 1.5)}) scale(${F(1 + 2.4 * fly * fly)}) translate(-195 -460)`
+    css(one.cam, 'transform', `translate(${F(195 + Math.sin(t * 71) * k * 0.5)}px,${F(460 + Math.cos(t * 57) * k * 0.4)}px) scale(${cam.z.toFixed(4)}) translate(${F(-195 - (cam.x - 195) * (cam.z - 1) * 3)}px,${F(-460 - (cam.y - 460) * (cam.z - 1) * 3)}px)`)
+    const near = `translate(${F(195 + Math.sin(t * 0.55) * 3 - (cam.x - 195) * (cam.z - 1))}px,${F(460 + Math.sin(t * 0.8) * 1.5)}px) scale(${F(1 + 2.4 * fly * fly)}) translate(-195px,-460px)`
     for (const n of many.near) {
-      set(n, 'transform', near)
-      set(n, 'opacity', F(1 - smooth(fly * 1.6 - 0.6)))
-      set(n, 'visibility', fly > 0.99 ? 'hidden' : 'visible')
+      css(n, 'transform', near)
+      css(n, 'opacity', F(1 - smooth(fly * 1.6 - 0.6)))
+      css(n, 'visibility', fly > 0.99 ? 'hidden' : 'visible')
     }
     set(one.batbox, 'opacity', F(1 - fly))
     set(one.base, 'transform', `translate(0 ${F(150 * fly)})`)
-    for (const n of many.head) (n as HTMLElement).style.opacity = F(1 - fly)
+    for (const n of many.head) css(n, 'opacity', F(1 - fly))
 
     // Light and the wall.
-    set(one.cracks, 'opacity', 1 - gone)
-    many.beam.forEach((b, i) => set(b, 'opacity', F(this.open[i] * (0.4 + 0.09 * Math.sin(t * 0.9 + i * 2)) * (1 - gone))))
-    set(one.dark, 'opacity', F((1 - 0.6 * this.light) * (1 - gone)))
-    set(one.tint, 'opacity', F((0.86 + (this.still ? 0 : 0.05 * Math.sin(t * 7) + 0.05 * Math.sin(t * 2.3))) * (1 - gone)))
-    for (const n of many.lamp) { set(n, 'cx', F(this.lamp.x)); set(n, 'cy', F(this.lamp.y)) }
-    set(one.mural, 'opacity', 1 - gone)
+    css(one.behind, 'visibility', this.fall < 0 ? 'hidden' : 'visible') // the wall covers it until it falls
+    css(one.marks, 'visibility', gone < 1 ? 'visible' : 'hidden')
+    css(one.marks, 'opacity', F(1 - gone))
+    many.beam.forEach((b, i) => fade(b, this.open[i] * (0.4 + 0.09 * Math.sin(t * 0.9 + i * 2))))
+    css(one.dark, 'opacity', F((1 - 0.6 * this.light) * (1 - gone)))
+    css(one.tint, 'opacity', F((0.43 + (this.still ? 0 : 0.025 * Math.sin(t * 7) + 0.025 * Math.sin(t * 2.3))) * (1 - gone)))
+    const lamp = `translate(${F(this.lamp.x - BIG.x)}px,${F(this.lamp.y - BIG.y)}px)`
+    css(one.tint, 'transform', lamp)
+    css(one.dark, 'transform', `${lamp} scale(4)`)
     many.painting.forEach((n, i) => {
       const a = this.art[i], lit = this.goal[i] >= 1
       set(n, 'color', lit ? this.looks[i]?.light ?? CHALK : CHALK)
-      set(n, 'opacity', F(a.o))
+      fade(n, a.o)
       set(n, 'transform', `translate(${F(a.x)} ${F(a.y)}) rotate(${F(lit && !this.still ? Math.sin(t * 1.2 + i) * 3 : -3)}) scale(${F(a.s * (1 + 0.25 * (lit ? this.grow[i].s - 1 : 0)))})`)
     })
-    set(one.flash, 'opacity', F(this.flash))
-    const jolt = `translate(${F(Math.sin(t * 83) * k * 0.7)} ${F(Math.cos(t * 67) * k * 0.4)})`
-    set(one.wall, 'transform', jolt)
-    set(one.cracks, 'transform', jolt)
-    set(one.mural, 'transform', jolt)
+    css(one.flash, 'opacity', F(this.flash))
+    const jolt = `translate(${F(Math.sin(t * 83) * k * 0.7)}px,${F(Math.cos(t * 67) * k * 0.4)}px)`
+    css(one.wall, 'transform', jolt)
+    css(one.marks, 'transform', jolt)
 
     if (this.fall !== this.fallDrawn) {
       this.fallDrawn = this.fall
       for (const s of this.shards) {
         const f = this.fall < 0 ? 0 : Math.max(0, this.fall - s.delay), y = 620 * f * f
         set(s.n, 'visibility', y > 780 ? 'hidden' : 'visible')
-        set(s.n, 'transform', f && y < 800 ? `translate(${F(s.vx * f)} ${F(y)}) rotate(${F(s.spin * f)} ${s.x} ${s.y})` : 'translate(0 0)')
+        set(s.n, 'transform', f && y < 800 ? `translate(${F(s.vx * f)} ${F(y)}) rotate(${F(s.spin * f)} ${s.x} ${s.y})` : '')
       }
     }
-    drawLaunch(this.launchParts, fallen, t)
-
-    set(one.rays, 'transform', `rotate(${F(t * 5)} 300 230)`)
-    many.wave.forEach((n, i) => set(n, 'transform', `translate(${F(Math.sin(t * 0.9 + i * 2) * 12)} ${F(Math.sin(t * 1.3 + i) * 2)})`))
+    if (this.fall >= 0) {
+      drawLaunch(this.launchParts, fallen, t)
+      set(one.rays, 'transform', `rotate(${F(t * 5)} 300 230)`)
+      many.wave.forEach((n, i) => set(n, 'transform', `translate(${F(Math.sin(t * 0.9 + i * 2) * 12)} ${F(Math.sin(t * 1.3 + i) * 2)})`))
+    }
     many.sprout.forEach((n, i) => set(n, 'transform', `rotate(${F(Math.sin(t * 1.4 + i) * 4)}) scale(${F(Math.max(0, this.grow[i].s))})`))
 
     this.paintBats(t)
@@ -604,14 +625,14 @@ export class CaveEngine {
     this.paintBits(dt)
     for (const m of this.motes) {
       const h = (t * m.v + m.s * 90) % 460
-      set(m.n, 'opacity', F(this.light * (1 - gone) * 0.85 * Math.sin((Math.PI * h) / 460)))
+      fade(m.n, this.light * 0.85 * Math.sin((Math.PI * h) / 460))
       set(m.n, 'cx', F(m.x + Math.sin(t * 0.6 + m.s) * 12))
       set(m.n, 'cy', F(700 - h))
     }
 
     const slab = one.slab as HTMLElement, block = one.block as HTMLElement, b = this.block
-    slab.style.transform = `translateY(${F(this.sign.y)}px) rotate(${this.sign.a.toFixed(4)}rad)`
-    block.style.visibility = b.on ? 'visible' : 'hidden'
+    css(slab, 'transform', `translateY(${F(this.sign.y)}px) rotate(${this.sign.a.toFixed(4)}rad)`)
+    css(block, 'visibility', b.on ? 'visible' : 'hidden')
     if (b.on) {
       block.style.opacity = String(b.o)
       block.style.transform = `translate(${F(b.x)}px,${F(b.y)}px) translate(-50%,-50%) rotate(${F(b.r)}deg) scale(${F(b.s)})`
@@ -648,7 +669,7 @@ export class CaveEngine {
   /** Flying chips, dust, the word's tail and the number that pops up. */
   private paintBits(dt: number) {
     for (const c of this.chips) {
-      if (!c.on) { set(c.n, 'opacity', 0); continue }
+      if (!c.on) continue
       if (c.wait > 0) { c.wait -= dt; continue }
       c.vy += 1000 * dt
       c.x += c.vx * dt
@@ -663,18 +684,20 @@ export class CaveEngine {
         c.vr *= 0.4
       }
       if (c.hits > 3) { c.vx = c.vy = c.vr = 0; c.rest += dt }
-      set(c.n, 'opacity', F(Math.max(0, 1 - c.rest * 1.5)))
+      fade(c.n, Math.max(0, 1 - c.rest * 1.5))
       set(c.n, 'transform', `translate(${F(c.x)} ${F(c.y)}) rotate(${F(c.r)})`)
-      if (c.rest > 0.7) c.on = false
+      if (c.rest > 0.7) { c.on = false; fade(c.n, 0) }
     }
     for (const q of this.puffs) {
-      if (q.t > 1) { set(q.n, 'opacity', 0); continue }
+      if (q.t === 9) continue
+      if (q.t > 1) { q.t = 9; fade(q.n, 0); continue }
       q.t += dt * 1.6
-      set(q.n, 'opacity', F(0.45 * Math.max(0, 1 - q.t)))
+      fade(q.n, 0.45 * Math.max(0, 1 - q.t))
       set(q.n, 'transform', `translate(${F(q.x)} ${F(q.y - q.t * 14)}) scale(${F(q.size * (0.4 + q.t * 1.8))})`)
     }
     for (const q of this.trails) {
-      set(q.n, 'opacity', q.t < 1 ? F(0.6 * (1 - q.t)) : 0)
+      if (q.t === 9) continue
+      fade(q.n, q.t < 1 ? 0.6 * (1 - q.t) : 0)
       if (q.t >= 1) { q.t = 9; continue }
       q.t += dt * 2.6
       set(q.n, 'cx', F(q.x))

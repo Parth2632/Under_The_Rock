@@ -148,3 +148,29 @@ test('a tall sign leaves the screen completely', async () => {
   await vi.advanceTimersByTimeAsync(2000)
   expect(parseFloat(slab.style.transform.replace('translateY(', ''))).toBeLessThan(-700)
 })
+
+test('parts nobody can see are left out of the drawing', async () => {
+  const shown = (name: string) => [...root.querySelectorAll(`[data-${name}]`)].filter((n) => n.getAttribute('display') !== 'none').length
+  const behind = root.querySelector<HTMLElement>('[data-behind]')!
+  await vi.advanceTimersByTimeAsync(100)
+  expect([shown('chip'), shown('puff'), shown('trail'), behind.style.visibility]).toEqual([0, 0, 0, 'hidden'])
+  await finish(e.launch())
+  expect(behind.style.visibility).toBe('visible')
+})
+test('a quiet cave redraws about 30 times a second, a busy one every frame', async () => {
+  const redraws = async () => {
+    let n = 0, was = ''
+    for (let i = 0; i < 60; i++) {
+      await vi.advanceTimersByTimeAsync(16)
+      const now = root.querySelector<HTMLElement>('[data-tint]')!.style.opacity + root.querySelector('[data-drip]')!.getAttribute('transform') + root.querySelector<HTMLElement>('[data-near]')!.style.transform + root.querySelector<HTMLElement>('[data-block]')!.style.transform
+      if (now !== was) n++
+      was = now
+    }
+    return n
+  }
+  await vi.advanceTimersByTimeAsync(4000)
+  expect(await redraws()).toBeLessThan(36)
+  const p = e.throwAnswer(base)
+  expect(await redraws()).toBeGreaterThan(50)
+  await finish(p)
+})
