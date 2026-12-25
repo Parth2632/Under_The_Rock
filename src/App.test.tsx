@@ -179,3 +179,17 @@ test('a message on the sign is laid out as a line of text, not as a full page', 
     style.remove()
   }
 })
+
+test('a new hint is scrolled into view, and the next question starts at the top', async () => {
+  const tall = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400)
+  try {
+    await open()
+    const sign = () => document.querySelector('.sign')!
+    await press('Hint (70 points)')
+    expect(sign().scrollTop).toBe(400)
+    await solve()
+    expect(sign().scrollTop).toBe(0)
+  } finally {
+    tall.mockRestore()
+  }
+})

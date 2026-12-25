@@ -21,7 +21,10 @@ export function useStage(frame: RefObject<HTMLElement | null>): void {
       if (!el) return
       const typing = document.activeElement instanceof HTMLInputElement
       // Some browsers shrink the page for the keyboard. Keep the size from before it opened.
-      if (!typing || window.innerWidth !== width) full = window.innerHeight
+      // On a phone, a big sudden drop is the keyboard, even if the box has just lost focus.
+      const phone = window.matchMedia?.('(pointer: coarse)').matches ?? false
+      const keyboardUp = typing || (phone && window.innerHeight < full * 0.8)
+      if (!keyboardUp || window.innerWidth !== width) full = window.innerHeight
       width = window.innerWidth
 
       const visible = Math.min(view?.height ?? full, window.innerHeight)

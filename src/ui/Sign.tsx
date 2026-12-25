@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { Question } from '../day/types'
 import type { Game } from '../game/game'
 import { QUESTIONS } from '../game/game'
@@ -11,8 +12,14 @@ const HEADS: Record<number, string> = { 100: 'No help needed', 70: 'Solid', 40: 
 export function Sign({ question, game, message, repeat }: SignProps) {
   const told = game.phase !== 'asking'
   const result = game.results[game.index]
+  const sign = useRef<HTMLElement>(null)
+  // On a small screen the sign can be taller than its space. New lines arrive at the bottom, so show them.
+  useEffect(() => {
+    const el = sign.current
+    if (el) el.scrollTop = !told && (message || game.paidHints > 0) ? el.scrollHeight : 0
+  }, [told, message, game.paidHints, game.index])
   return (
-    <section className={`sign ${told && result?.solved ? `won-${result.points}` : ''}`} aria-live="polite">
+    <section ref={sign} className={`sign ${told && result?.solved ? `won-${result.points}` : ''}`} aria-live="polite">
       {told && result ? <Told question={question} game={game} message={message} /> : (
         <>
           <p className="topic"><span>{question.topic}</span><span>{game.index + 1} of {QUESTIONS}</span></p>
