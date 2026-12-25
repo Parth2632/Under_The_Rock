@@ -12,7 +12,7 @@
         "Rain helps move it.",
         "Most of it starts on land, in something hard. Some comes from cracks under the sea."
       ],
-      "fact": "Rivers do carry salt, just a little. The sea keeps it.",
+      "fact": "Not all sea salt comes from land. Some comes out of openings in the seafloor.",
       "factSource": {
         "title": "NOAA: Why is the ocean salty?",
         "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
@@ -589,7 +589,7 @@
             "legislative assembly",
             "member of legislative assembly"
           ],
-          "why": "So every state gets a say, not just Delhi.",
+          "why": "So the states get a say too.",
           "proof": "Official record",
           "sources": [
             {
@@ -642,11 +642,11 @@
           }
         },
         {
-          "text": "The second is the elected MLAs of the states.",
+          "text": "The second is the elected MLAs of the states, plus those of Delhi and Puducherry.",
           "source": {
             "title": "Constitution, Article 54",
             "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
-            "quote": "the elected members of the Legislative Assemblies of the States"
+            "quote": "includes the National Capital Territory of Delhi and the Union territory of Puducherry"
           }
         }
       ]
@@ -879,7 +879,7 @@
           }
         },
         {
-          "text": "India became a republic that day. The court opened two days later, on 28 January at 9:45 in the morning.",
+          "text": "India became a republic that day. The court opened two days later, on 28 January.",
           "source": {
             "title": "Supreme Court of India: history",
             "url": "https://www.sci.gov.in/history/",

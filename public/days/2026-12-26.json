@@ -121,7 +121,7 @@
       "topic": "India",
       "style": "smash",
       "picture": "monument",
-      "text": "Private companies will get to jazz up India’s old monuments. Which of these did we make up: guided tours, museums, sleepovers or dance shows?",
+      "text": "Private companies will get to jazz up India’s old monuments. Which of these did we make up: guided tours, museums, sleepovers or cultural shows?",
       "freeHint": "Which one would the ghosts complain about?",
       "hints": [
         "You’d want to bring a toothbrush.",
@@ -210,11 +210,11 @@
           }
         },
         {
-          "text": "India has more than 3,600 protected monuments and sites, but only 144 sell tickets. The plan is to take that to 500, in steps.",
+          "text": "India has more than 3,600 protected monuments and sites. Only 144 sell tickets, and the plan is to take that to 500, in steps.",
           "source": {
             "title": "PIB: Heritage policy",
             "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
-            "quote": "The policy envisages expanding the number of ticketed monuments from 144 to 500 in phases to enhance visitor experience."
+            "quote": "India is home to more than 3,600 Centrally Protected Monuments and archaeological sites"
           }
         },
         {
@@ -376,11 +376,11 @@
           "source": {
             "title": "RBI: December minutes",
             "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
-            "quote": "Food prices recorded a broad-based increase for items such as cereals and pulses as prevailing El Niño conditions continued to impact farm productivity."
+            "quote": "The pickup was primarily driven by higher food inflation, but core inflation also registered an increase. Food prices recorded a broad-based increase for items such as cereals and pulses as prevailing El Niño conditions continued to impact farm productivity."
           }
         },
         {
-          "text": "The RBI expects inflation to stay near or above 6% for the next three quarters. It says it doesn’t yet know how far rates will go.",
+          "text": "The RBI expects inflation to stay near or above 6% for the next three quarters.",
           "source": {
             "title": "RBI: December minutes",
             "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
@@ -505,7 +505,7 @@
             "training",
             "knowledge"
           ],
-          "why": "So more countries can study the deep sea, not just a few.",
+          "why": "A group project, but for the whole ocean.",
           "proof": "The government says",
           "sources": [
             {
@@ -547,7 +547,7 @@
           "source": {
             "title": "PIB: High Seas Treaty",
             "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
-            "quote": "Its first Conference of the Parties (COP-1) is scheduled to be held at United Nations Headquarters in New York from 11 to 22 January 2027."
+            "quote": "The BBNJ Agreement has entered into force internationally on 17 January 2026, 120 days after the ratification by 60 countries. Its first Conference of the Parties (COP-1) is scheduled to be held at United Nations Headquarters in New York from 11 to 22 January 2027."
           }
         }
       ]
@@ -621,7 +621,7 @@
       ],
       "story": [
         {
-          "text": "Changing the Constitution is made hard on purpose. In each House, more than half of all members must vote for it, and at least two-thirds of those present.",
+          "text": "Changing the Constitution takes more than a normal vote. In each House, more than half of all members must vote for it, and at least two-thirds of those present.",
           "source": {
             "title": "Constitution, Article 368",
             "url": "https://www.constitutionofindia.net/articles/article-368-power-of-parliament-to-amend-the-constitution-and-procedure-therefor/",
@@ -771,7 +771,7 @@
           }
         },
         {
-          "text": "The rocket for that first flight is being put together, and more than 8,000 tests are done. They include dropping the crew module from the air to try its parachutes.",
+          "text": "More than 8,000 tests are done, and the rocket for that first flight is being put together.",
           "source": {
             "title": "PIB: Gaganyaan",
             "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
@@ -898,7 +898,7 @@
             "scar",
             "hurt"
           ],
-          "why": "Ten hours against an arm left a wound like a burn. This is why it’s handled with such care today.",
+          "why": "Ten hours against an arm left a wound like a burn.",
           "proof": "Official record",
           "sources": [
             {
@@ -936,11 +936,11 @@
           }
         },
         {
-          "text": "Nobody knew yet how harmful it was. Their notebooks are still radioactive, and you have to sign a form to read them.",
+          "text": "They had no idea yet that it could harm them.",
           "source": {
             "title": "Nobel Prize: the Curies",
             "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
-            "quote": "you have to sign a certificate that you do so at your own risk"
+            "quote": "They evidently had no idea that radiation could have a detrimental effect on their general state of health."
           }
         }
       ]
