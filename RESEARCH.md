@@ -88,3 +88,28 @@
 **Reading log:** full: Peggle Blast (two articles), Chrome's sound rules, MDN, WCAG, WebKit bug 237322. In part: Hicks, Parviainen, Souza and Barbosa 2023, Vasilev. Abstract only: Worrall's 2025 thesis on repetition in game music. Could not open: "That Sound's Juicy", the TapResearch survey, Audiokinetic's site.
 
 **Later:** a small vibration on Android for the crack.
+
+---
+
+**Question, date and size:** Normal, 25 December 2026. What does psychology say makes people finish, enjoy and return to a short daily game, and how much of that can sound do?
+
+**Answer:** visible progress makes people want to go on, and sound effects make play more pleasant. No good proof says sound brings people back. A streak can, but losing it hurts, so count days played instead of days in a row.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Show that the player is getting closer | B | [Dixon and others, Scientific Reports 2024](https://doi.org/10.1038/s41598-024-74450-0), key sections read | 66 players of Wordle: getting closer felt better and more motivating than being blocked | How they felt in a lab, not whether they came back | Used: cracks, and one more note each time |
+| People tend to go back to a task that was interrupted | B | [Ghibellini and Meier 2025](https://doi.org/10.1057/s41599-025-05000-w), abstract only | A review of many studies found a general tendency to resume | About tasks, not tunes. The page was down | Used with care: the unfinished tune is our own guess |
+| "Unfinished things stick in your memory" (Zeigarnik) | Rejected | Same review | No memory advantage found | | Don't claim it anywhere |
+| Sound effects make play more pleasant | B | [Heikkilä and others, PLoS ONE, October 2026](https://doi.org/10.1371/journal.pone.0361519), key sections read | Effects g = 0.46. Any sound against silence g = 0.48. Music on top of effects was uncertain | 6 small lab studies. The effects result is exploratory | Used: effects matter more than music |
+| Pleasant music mixes the expected with small surprises | B | [Gold and others 2023](https://doi.org/10.3389/fnins.2023.1209398), key sections read. Cheung and others 2019, summary only | Same pattern in both studies | Listening to music, not playing a game | Used: fixed notes, changing order |
+| Don't punish a missed day | B | [Silverman and Barasch 2023](https://doi.org/10.1093/jcr/ucac029), abstract only | 7 studies: people did less after seeing a broken streak | Mostly not games | Used: we count days played, and never reset to 0 |
+| Keep the daily minimum small | C | [Duolingo 2020](https://blog.duolingo.com/improving-the-streak), read in part | 3.3% more people still active after 14 days (relative) | The company's own claim | Used: seven questions, no daily target |
+| Happy sounds for a loss | Rejected | Dixon's slot machine studies, search summary only | Players remembered more wins than they had when sound was on | Gambling | Never use: it misleads players |
+
+**Strongest evidence against us:** [Andersen and others 2011](https://grail.cs.washington.edu/projects/game-abtesting/chi2011/chi2011.pdf), read in full. In two casual puzzle games, about 3,900 to 5,000 players per test, music and effects made no significant difference to play time or return. Some may have had sound off. Extra coins to collect made people play **less**: in one game they played about 50% longer without them. So no coins, badges or extra goals.
+
+**A gap this shows in our game:** one missed question means the tune can never finish that day. The player hears it left hanging on the end page, which is closer to being blocked than to getting closer.
+
+**Our own test:** none yet. To try: a few friends play one day with sound and one without, in mixed order, and say which they'd rather play again. That finds annoyance, not proof about returning.
+
+**Could not open or find:** Nature's page for Ghibellini (error), the endowed progress paper, and a 2025 goal gradient study. No study found on whether an unfinished tune makes players continue.
