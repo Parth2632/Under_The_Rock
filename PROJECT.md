@@ -4,13 +4,36 @@
 
 **Full plan:** `Under the Rock.pdf` on the Desktop (25 December 2026). Where this file differs, this file wins.
 
-**Current step:** Step 5 of 7, Build. Phase 1, Task 1 of 9 is done. Plan: `docs/superpowers/plans/2026-12-25-phase-1-the-game.md`
+**Current step:** Step 5 of 7, Build. Phase 1 is built and in its final check. Plan: `docs/superpowers/plans/2026-12-25-phase-1-the-game.md`
 
 **Design:** `design/reference/paper-cave.dc.html`, the working prototype from 24 December
 
 **Ship date:** none. Parth sets the pace
 
 **Main mechanic:** the proof gate. Each question is built backwards from sourced facts, and is published only if it passes the checks.
+
+**Tech stack**
+- Vite, React and TypeScript: Parth's prototype was already a web page, and types catch broken question files. Rejected: a server and database, because everyone gets the same questions.
+- Plain CSS and SVG with one small animation class. Rejected: an animation library, because the prototype already had its own motion.
+- One JSON file per day. Rejected: a content system, until daily running needs it.
+
+**Look and motion:** cosy, funny, handmade. The special moment is the rocket launch, only when all 7 are cracked. Text and buttons stay still. With reduced motion, the shaking and flying are removed.
+
+**Research:** `RESEARCH.md`, 25 December 2026.
+
+**Quality items**
+- Now: works on phones, loading and error screens, keyboard use, saved progress, 8-second timeout with a backup day, no known problems in packages.
+- Later: share preview picture, saving typed answers, error tracking once it is live.
+- Skipped: login, database, cache, scaling. There is no server.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Play it on this computer |
+| `npm test` | All tests |
+| `npm run check-quotes` | Opens every source and checks that the quoted line is really there |
+| `npm run real-words` | Run after adding a day, so real words aren't mistaken for typos |
 
 ## Order
 
@@ -62,7 +85,9 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 8. **Start with 40 hand-checked facts, 20 kept unseen**, with one overall score. Reason: checking 100 by hand is a lot before the checker exists. Grow it later. Even 0 mistakes in 20 could hide an error rate of about 14%.
 9. **Work in parallel with FrictionLabs.** Reason: Parth has the time now.
 10. **Build Phase 1 before the friends test.** Reason: Parth wants to start, and the prototype already does most of it. Phase 2 still waits for the silent day.
-11. **No schedule.** Reason: Parth wants to work at his own pace.
+11. **No schedule.** Reason: Parth wants to work at their own pace.
+12. **Claude wrote `editDistance`.** Reason: Parth asked Claude to do everything. Parth should still be able to explain it.
+13. **The fact at the end of each question needs its own source too.** Reason: the proof gate covers everything a player is told.
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
 
@@ -73,4 +98,6 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 
 ## Next action
 
-Task 2: Parth writes `editDistance`. Tasks 4, 5 and 6 can be done before it.
+1. Parth opens the source links and approves the 14 questions in `public/days`.
+2. Parth plays it on a phone (Gate 3).
+3. Parth decides about putting it online (Gate 4).
