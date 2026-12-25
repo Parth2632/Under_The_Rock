@@ -2,11 +2,11 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { TOPICS, type Day } from '../src/day/types'
 import { validateDay } from '../src/day/validateDay'
-import { ANSWERS, askAll, PROVIDERS, VERDICTS, type Tools } from './ask'
+import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, type Tools } from './ask'
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
 import { FEEDS, keep, parseFeed, parsePib, type Headline } from './collect'
 import { checkDraft, claims, type Draft, type PastDay, type SavedPage } from './gate'
-import { buildPackets, scoreSolve, scoreSupport, solveMark, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
+import { buildPackets, scoreSolve, scoreSupport, solveMark, notPassed, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
 import { grade, type Known, type Reply } from './grade'
 import { isOfficial, isRealPage, plain, postedOn } from './page'
 
@@ -63,6 +63,8 @@ function replies<T extends { id: string }>(file: string): T[] {
   if (!Array.isArray(list) || !list.every((r) => typeof r?.id === 'string')) throw new Error(`${file} must be a list, and each entry needs an id`)
   return list as T[]
 }
+/** A blank or broken reply isn't remembered, so the question can be played again. */
+const isPlayed = (r: Solved) => typeof r.answer === 'string' && r.answer.trim() !== '' && Array.isArray(r.also) && (r.twoMeanings === null || typeof r.twoMeanings === 'string')
 /** The date is the seed, so any night can be replayed exactly. A second try on the same night adds 1. */
 const seedFor = (date: string, attempt: number) => Number(date.replace(/-/g, '')) * 10 + attempt
 
@@ -117,6 +119,11 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   }
   const problems = (qs: Draft[]) => qs.map((q) => ({ q, bad: checkDraft(q, { pages: pages(), past: past(date, root), date }) }))
   const settled = () => read<Settled>(at('settled'), {})
+  /** Changes with the drafts, and with the pages they use. */
+  const stamp = (qs: Draft[]) => {
+    const used = new Set(qs.flatMap((q) => claims(q).flatMap((c) => c.urls)))
+    return print([qs, pages().filter((p) => used.has(p.url))])
+  }
   const solved = () => read<Record<string, Solved>>(at('solved'), {})
   const passing = () => problems(drafts()).filter((r) => r.bad.length === 0).map((r) => r.q)
 
@@ -168,16 +175,24 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       if (existsSync(at(`${name}-replies`)) && JSON.stringify(read(at(name), null)) !== JSON.stringify(items)) renameSync(at(`${name}-replies`), at(`${name}-replies-old`))
       save(at(name), items)
     }
-    save(at('key'), { made: print(good), key })
+    save(at('key'), { made: stamp(good), key })
     console.log(`${support.length} lines to check in ${at('support')}, ${toPlay.length} questions to play in ${at('solve')}`)
   } else if (command === 'ask' || command === 'score') {
     const good = passing(), { made, key } = read<{ made: string; key: Key }>(at('key'))
-    if (made !== print(good)) throw new Error('The drafts or pages changed after the packets were made. Run packets again.')
+    if (made !== stamp(good)) throw new Error('The drafts or pages changed after the packets were made. Run packets again.')
     const support = read<SupportItem[]>(at('support')), toPlay = read<SolveItem[]>(at('solve'))
     if (command === 'score') { finish(checkLines(rest.join(' ') || 'not named')); return }
     await withTools(root, outside ?? real(root), rest[0] === 'last', async (t) => {
       const put = async (name: 'support' | 'solve', instructions: string, schema: typeof VERDICTS, items: { id: string }[]) => {
-        const { by, replies: said } = items.length ? await askAll(readFileSync(`${root}/${instructions}`, 'utf8'), schema, items, t) : { by: 'nobody, nothing new to ask', replies: [] }
+        const said: { id: string }[] = [], names = new Set<string>()
+        // The line packet stays whole, because its traps prove one model. The player has no traps, so each piece stands alone
+        // and a day that is too big for today can be finished tomorrow.
+        for (const part of name === 'support' ? [items].filter((x) => x.length) : pieces(items)) {
+          const got = await askAll(readFileSync(`${root}/${instructions}`, 'utf8'), schema, part, t)
+          said.push(...got.replies)
+          names.add(got.by)
+        }
+        const by = [...names].join(' and ') || 'nobody, nothing new to ask'
         save(at(`${name}-replies`), said)
         console.log(`${name}: ${said.length} answered by ${by}`)
         return by
@@ -205,9 +220,9 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       }
       if (support.length) console.log(`The checker caught all ${said.traps} traps.`)
       const now = settled()
-      for (const k of Object.values(key).filter((x) => !x.trap)) { const f = said.failed.find((x) => x.mark === k.mark); if (f?.verdict !== 'no reply') now[k.mark] = { ok: !f, problem: f?.problem ?? '' } }
+      for (const k of Object.values(key).filter((x) => !x.trap)) { const f = said.failed.find((x) => x.mark === k.mark); if (f?.verdict !== 'no reply' && now[k.mark]?.ok !== false) now[k.mark] = { ok: !f, problem: f?.problem ?? '' } } // a rejected line stays rejected until it changes
       save(at('settled'), now)
-      const rejected = [...said.failed.filter((f) => f.verdict === 'no reply'), ...stillRejected(good, now)]
+      const rejected = notPassed(good, now)
       for (const f of rejected) console.log(`FAIL ${f.question}, ${f.where}: "${f.line}"\n     ${f.verdict}: ${f.problem}`)
       return { rejected, log }
     }
@@ -215,7 +230,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     function finish(lines: ReturnType<typeof checkLines>) {
       if (!lines) return
       const have = solved(), asked = new Map(toPlay.map((i) => [i.id, solveMark(i)]))
-      for (const reply of toPlay.length ? replies<Solved>(at('solve-replies')) : []) if (asked.has(reply.id)) have[asked.get(reply.id)!] = reply
+      for (const reply of toPlay.length ? replies<Solved>(at('solve-replies')) : []) if (asked.has(reply.id) && isPlayed(reply)) have[asked.get(reply.id)!] = reply
       save(at('solved'), have)
       const failed = new Set(lines.rejected.map((f) => f.question))
       // Old replies are judged again against today's answer list, so an answer we add later counts.
@@ -233,7 +248,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     }
   } else if (command === 'review') {
     const good = passing(), { made, ids } = read<{ made: string; ids: string[] }>(at('passed'))
-    if (made !== print(good)) throw new Error('The drafts changed after they were scored. Score them again.')
+    if (made !== stamp(good)) throw new Error('The drafts or pages changed after they were scored. Score them again.')
     // The ids can name the choice; otherwise the first passing draft of each topic wins.
     const ok = good.filter((q) => ids.includes(q.id))
     const chosen = TOPICS.map((t) => ok.find((q) => q.topic === t && rest.includes(q.id)) ?? ok.find((q) => q.topic === t))

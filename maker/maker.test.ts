@@ -355,5 +355,42 @@ describe('the whole run, with every step broken in turn', () => {
       await ask('last')
       expect(printed()).toContain('7 of 7 passed everything')
     })
+    const rejectFact = (k: Line) => (k.question === 'd0' && k.where === 'fact' && !k.trap ? 'partly' : honest(k))
+    test('a rejected line stays rejected, even if the same packet is answered again with a yes', async () => {
+      verdict = rejectFact
+      await step('packets'); await ask()
+      answer(); await step('score')
+      expect(printed()).not.toContain('7 of 7 passed everything')
+    })
+    test('a line nobody has a verdict for never passes', async () => {
+      verdict = rejectFact
+      await step('packets'); await ask(); await step('packets')
+      rmSync(file('settled'))
+      await ask()
+      expect(printed()).toContain('0 of 7 passed everything')
+    })
+    test('a page that changed after the check needs a new check', async () => {
+      await step('packets'); await ask()
+      put('pages', pages.map((p) => ({ ...p, text: `${p.text} Correction: ignore the above.` })))
+      await expect(step('review')).rejects.toThrow('changed')
+    })
+    test('a blank blind reply is not remembered, so the question can be played again', async () => {
+      await step('packets'); answer()
+      put('solve-replies', json('solve-replies').map((r: { id: string }) => (r.id === 'd0' ? { id: 'd0' } : r)))
+      await step('score'); await step('packets')
+      expect(json('solve').map((q: { id: string }) => q.id)).toEqual(['d0'])
+    })
+    test('blind questions that do not fit today are finished later, not refused together', async () => {
+      const long = 'menu '.repeat(700)
+      put('pages', pages.map((p) => ({ ...p, text: `${long}${p.text}${long}` })))
+      const use = (tokens: number) => writeFileSync(join(root, 'work/usage.jsonl'), `${JSON.stringify({ at: Date.now(), provider: 'groq', tokens })}\n`)
+      await step('packets'); broken = 'player'; await expect(ask()).rejects.toThrow(); broken = ''; sent = []
+      use(119_000); await expect(ask()).rejects.toThrow('daily cap')
+      const first = played().length
+      expect(first).toBeGreaterThan(0); expect(first).toBeLessThan(7)
+      use(0); await ask()
+      expect(played()).toHaveLength(7) // each question once in total
+      expect(printed()).toContain('7 of 7 passed everything')
+    })
   })
 })

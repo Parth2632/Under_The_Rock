@@ -82,11 +82,16 @@ export function buildPackets(questions: Question[], pages: SavedPage[], seed: nu
   return { support, solve, key }
 }
 
-/** Lines of these questions that a checker rejected and nobody has changed since. */
-export function stillRejected(questions: Question[], settled: Settled) {
-  return Object.values(buildPackets(questions, [], 0).key).filter((k) => !k.trap && settled[k.mark]?.ok === false)
-    .map((k) => ({ question: k.question, where: k.where, line: k.line, verdict: 'rejected before and not changed', problem: settled[k.mark].problem }))
+/** Every line of these questions without a clear yes from a trusted checker. A line nobody judged is not a yes. */
+export function notPassed(questions: Question[], settled: Settled) {
+  return Object.values(buildPackets(questions, [], 0).key).filter((k) => !k.trap && settled[k.mark]?.ok !== true)
+    .map((k) => ({
+      question: k.question, where: k.where, line: k.line, rejected: k.mark in settled,
+      verdict: k.mark in settled ? 'rejected, and not changed since' : 'no reply', problem: settled[k.mark]?.problem ?? 'nobody has checked it. Run packets again',
+    }))
 }
+/** Only the ones a checker said no to. */
+export const stillRejected = (questions: Question[], settled: Settled) => notPassed(questions, settled).filter((f) => f.rejected)
 
 /** Only "full" passes. If the checker falls for a trap, or rejects most lines known to be fine, none of its replies count. */
 export function scoreSupport(key: Key, replies: Verdict[]) {

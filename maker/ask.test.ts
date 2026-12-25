@@ -113,3 +113,27 @@ test('retries stop when the budget runs out', async () => {
   await expect(ask(tools)).rejects.toThrow(/daily cap/)
   expect(sent).toHaveLength(1)
 })
+
+test('a packet gemini already finished is not asked again when groq comes back', async () => {
+  let limited = true
+  const { sent, tools } = setup((s) => (limited && s.url === 'groq' ? stop() : 'ok'))
+  await ask(tools); limited = false; sent.length = 0
+  expect((await ask(tools)).by).toMatch(/^gemini/)
+  expect(sent).toEqual([])
+})
+test('being offline costs nothing and is not tried for long', async () => {
+  const { sent, spent, tools } = setup(() => { throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } }) })
+  await expect(ask(tools)).rejects.toThrow(/no connection/)
+  expect(spent).toEqual([])
+  expect(sent.length).toBeLessThanOrEqual(6)
+})
+test('a packet bigger than a whole day says so, instead of "tomorrow"', async () => {
+  const { room, tools } = setup(() => 'ok')
+  room.yes = false
+  const huge = Array.from({ length: 60 }, (_, i) => ({ id: `L${i}`, line: 'x'.repeat(5000) }))
+  await expect(askAll('Check these.', VERDICTS, huge, tools)).rejects.toThrow(/fewer drafts/)
+})
+test.each([{ verdict: 'maybe', problem: '' }, { problem: '' }, { verdict: 'full', problem: 4 }])('a reply of the wrong shape is asked again: %o', async (bad) => {
+  const { tools } = setup((s, n) => (n === 1 ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: [{ id: s.ids[0], ...bad }] }) } }] })) : 'ok'))
+  expect((await ask(tools)).replies[0]).toEqual({ id: 'L0', verdict: 'full', problem: '' })
+})
