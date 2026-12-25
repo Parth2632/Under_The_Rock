@@ -1,4 +1,4 @@
-import { askAll, pieces, VERDICTS, type Tools } from './ask'
+import { askAll, pieces, PROVIDERS, VERDICTS, type Tools } from './ask'
 
 const items = Array.from({ length: 4 }, (_, i) => ({ id: `L${i}`, line: 'x'.repeat(3000) }))
 type Sent = { url: string; ids: string[] }
@@ -136,4 +136,18 @@ test('a packet bigger than a whole day says so, instead of "tomorrow"', async ()
 test.each([{ verdict: 'maybe', problem: '' }, { problem: '' }, { verdict: 'full', problem: 4 }])('a reply of the wrong shape is asked again: %o', async (bad) => {
   const { tools } = setup((s, n) => (n === 1 ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: [{ id: s.ids[0], ...bad }] }) } }] })) : 'ok'))
   expect((await ask(tools)).replies[0]).toEqual({ id: 'L0', verdict: 'full', problem: '' })
+})
+test('a reply cut off halfway counts its tokens, and is tried only once more', async () => {
+  const { sent, spent, tools } = setup(() => new Response(JSON.stringify({ error: { code: 'json_validate_failed', message: 'Failed to generate JSON' } }), { status: 400 }))
+  await expect(askAll('Check these.', VERDICTS, items.slice(0, 1), tools, [PROVIDERS[0]])).rejects.toThrow('Failed to generate JSON')
+  expect(sent).toHaveLength(2)
+  expect(spent.every((n) => n > 2800)).toBe(true)
+})
+test('a service that thinks longer gets fewer lines at a time, so its reply fits', async () => {
+  const short = Array.from({ length: 12 }, (_, i) => ({ id: `L${i}`, line: 'x'.repeat(400) }))
+  const { sent, tools } = setup(() => 'ok')
+  await askAll('Check these.', VERDICTS, short, tools, [{ ...PROVIDERS[0], effort: 'medium' }])
+  const medium = sent.length
+  await askAll('Check these.', VERDICTS, short, tools, [{ ...PROVIDERS[0], effort: 'low' }])
+  expect(medium).toBeGreaterThan(sent.length - medium)
 })

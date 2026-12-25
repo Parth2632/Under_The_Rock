@@ -83,7 +83,7 @@ const print = (qs: unknown) => createHash('sha256').update(JSON.stringify(qs)).d
 export async function run([command, date, ...rest]: string[], root = '.', outside?: Outside): Promise<Outcome | null | void> {
   const known = () => read<Known[]>(`${root}/maker/answer-key.json`)
   /** Changes with the model, its instructions or the test, so an old pass never counts for something new. */
-  const exam = (p: Provider) => print([p.model, readFileSync(`${root}/${CHECKER}`, 'utf8'), known()])
+  const exam = (p: Provider) => print([p.model, p.effort, readFileSync(`${root}/${CHECKER}`, 'utf8'), known()])
   if (command === 'grade') { // npm run day grade <replies file>
     const g = grade(known(), replies<Reply>(date))
     console.log(`${g.right} of ${g.all} right. Lies accepted: ${g.liesAccepted.length} of ${g.lies}. Overreaches accepted: ${g.tooFarAccepted.length} of ${g.tooFar}. True lines rejected: ${g.trueRejected.length} of ${g.trueLines}.`)
