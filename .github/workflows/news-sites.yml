@@ -1,0 +1,33 @@
+# Do the official news sites open from GitHub's computers? Uses no keys and publishes nothing.
+# Runs from the Actions page, or when one of these files changes.
+name: news sites
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/news-sites.yml, scripts/check-sites.mjs, maker/reach.ts, maker/collect.ts]
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Open each site's list and one story
+        run: node scripts/check-sites.mjs
+      - name: Find every saved quote on its page
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          code=0
+          npm run --silent check-quotes > quotes.txt || code=$?
+          cat quotes.txt
+          grep -E '^(COULD NOT OPEN|QUOTE NOT FOUND)' quotes.txt | head -9 | sed 's/^/::warning title=Saved quotes::/' || true
+          echo "::notice title=Saved quotes::$(tail -n 1 quotes.txt)"
+          exit $code

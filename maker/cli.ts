@@ -22,7 +22,7 @@ const read = <T>(file: string, fallback?: T): T => {
 }
 const save = (file: string, data: unknown) => writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`)
 
-async function open(url: string, get: typeof fetch = fetch): Promise<{ html: string; url: string }> {
+export async function open(url: string, get: typeof fetch = fetch): Promise<{ html: string; url: string }> {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await get(url, { signal: AbortSignal.timeout(WAIT_MS), headers: { 'user-agent': 'Mozilla/5.0' } })
