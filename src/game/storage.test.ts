@@ -1,0 +1,37 @@
+import { newGame, play } from './game'
+import { makeStore } from './storage'
+
+const g = play(newGame(), { type: 'hint' })
+beforeEach(() => localStorage.clear())
+const boxWith = (text: string) => { localStorage.setItem('utr:v1', text); return localStorage }
+const blocked = { getItem() { throw new Error('blocked') }, setItem() { throw new Error('blocked') } } as unknown as Storage
+
+test('progress comes back after a refresh', () => {
+  makeStore(localStorage).save('2026-12-26', g)
+  expect(makeStore(localStorage).load('2026-12-26')).toEqual(g)
+})
+test('a new date starts fresh', () => {
+  const s = makeStore(localStorage)
+  s.save('2026-12-26', g)
+  expect(s.load('2026-12-27')).toBeNull()
+})
+test('a day counts once, and missed days take nothing', () => {
+  const s = makeStore(localStorage)
+  s.finish('2026-12-26'); s.finish('2026-12-26'); s.finish('2026-12-30')
+  expect(makeStore(localStorage).daysPlayed()).toBe(2)
+})
+test('saving a game keeps the days played', () => {
+  const s = makeStore(localStorage)
+  s.finish('2026-12-26'); s.save('2026-12-27', g)
+  expect(s.daysPlayed()).toBe(1)
+})
+test('blocked storage still remembers this visit', () => {
+  const s = makeStore(blocked)
+  expect(s.load('x')).toBeNull()
+  s.finish('2026-12-26')
+  expect(s.daysPlayed()).toBe(1)
+})
+test.each(['{oops', 'null', '[]', '{"days":5,"game":7}', '{"days":[],"key":"x","game":{"phase":"asking"}}'])('damaged storage is ignored: %s', (text) => {
+  expect(makeStore(boxWith(text)).daysPlayed()).toBe(0)
+  expect(makeStore(boxWith(text)).load('x')).toBeNull()
+})
