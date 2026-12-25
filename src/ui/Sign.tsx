@@ -1,0 +1,51 @@
+import type { Question } from '../day/types'
+import type { Game } from '../game/game'
+import { QUESTIONS } from '../game/game'
+import { Proof } from './Proof'
+import type { Message } from './useRound'
+
+interface SignProps { question: Question; game: Game; message: Message | null; repeat: boolean }
+
+const HEADS: Record<number, string> = { 100: 'No help needed', 70: 'Solid', 40: 'Got there' }
+
+export function Sign({ question, game, message, repeat }: SignProps) {
+  const told = game.phase !== 'asking'
+  const result = game.results[game.index]
+  return (
+    <section className={`sign ${told && result?.solved ? `won-${result.points}` : ''}`} aria-live="polite">
+      {told && result ? <Told question={question} game={game} message={message} /> : (
+        <>
+          <p className="topic"><span>{question.topic}</span><span>{game.index + 1} of {QUESTIONS}</span></p>
+          {repeat && game.index === 0 && <p className="repeat">A day from our backup, not today's news</p>}
+          <label htmlFor="answer" className="question">{question.text}</label>
+          {message && (
+            <div className="message">
+              <p><strong className={message.tone}>{message.head}</strong> {message.text}</p>
+              {message.sources && <Proof sources={message.sources} />}
+            </div>
+          )}
+          {game.freeHint && <p className="hint"><strong>Free hint:</strong> {question.freeHint}</p>}
+          {question.hints.slice(0, game.paidHints).map((h, i) => (
+            <p className="hint" key={h}><strong>Hint {i + 1}:</strong> {h}</p>
+          ))}
+        </>
+      )}
+    </section>
+  )
+}
+
+function Told({ question, game, message }: Omit<SignProps, 'repeat'>) {
+  const result = game.results[game.index]
+  const answer = question.accepted.find((a) => a.name === result.answer) ?? question.accepted[0]
+  return (
+    <>
+      <p className="points">
+        <strong>{result.solved ? `+${result.points}` : '0'}</strong>
+        <span>{result.solved ? HEADS[result.points] : 'One answer was…'}</span>
+      </p>
+      <p className="why"><b>{answer.name}</b>. {answer.why}</p>
+      {message && <p className="note">{message.head} {message.text}</p>}
+      <Proof label={answer.proof} sources={answer.sources} />
+    </>
+  )
+}

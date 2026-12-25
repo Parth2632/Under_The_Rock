@@ -1,0 +1,84 @@
+import { useRef, useState } from 'react'
+import type { Day } from '../day/types'
+import { cracked, QUESTIONS, score, type Game } from '../game/game'
+import { daysOut, shareText } from '../game/share'
+import { Proof } from './Proof'
+
+interface ResultsProps { day: Day; game: Game; daysPlayed: number; repeat: boolean }
+
+function headline(n: number, points: number): [string, string] {
+  if (n === QUESTIONS) {
+    return [points >= 600 ? 'Local genius leaves rock, tells everyone' : 'Local person finally crawls out from under rock',
+      'Family confused after subject brings up the news at dinner. Voluntarily.']
+  }
+  return [n >= 5 ? 'Person nearly out of rock, wants five more minutes' : 'Rock wins again, refuses to comment',
+    'The rock says it is not worried. A rematch is set for tomorrow.']
+}
+
+export function Results({ day, game, daysPlayed, repeat }: ResultsProps) {
+  const [back, setBack] = useState(false)
+  const [shared, setShared] = useState('')
+  const paper = useRef<HTMLDivElement>(null)
+  const n = cracked(game)
+  const [head, story] = headline(n, score(game))
+
+  const share = async () => {
+    const text = shareText(game, daysPlayed)
+    try {
+      if (navigator.share) { await navigator.share({ text }); return }
+      await navigator.clipboard.writeText(text)
+      setShared('Copied, now paste it')
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return // they closed the share menu
+      setShared('Sharing is blocked here')
+    }
+    setTimeout(() => setShared(''), 2200)
+  }
+  const flip = () => { setBack(!back); paper.current?.scrollTo?.(0, 0) }
+
+  return (
+    <main className="results">
+      <div className="paper" ref={paper} tabIndex={0} aria-label="Your day">
+        <p className="masthead">The Daily Rock</p>
+        <p className="edition"><span>{daysOut(daysPlayed)}</span><span>{n} of {QUESTIONS} cracked, {score(game)} points</span></p>
+        {repeat && <p className="repeat">A day from our backup, not today's news</p>}
+        {back ? (
+          <>
+            <h2>Every accepted answer</h2>
+            {day.questions.map((q) => (
+              <section key={q.id} className="answers">
+                <h3>{q.text}</h3>
+                {q.accepted.map((a) => (
+                  <div key={a.name}><b>{a.name}</b><Proof label={a.proof} sources={a.sources} /></div>
+                ))}
+              </section>
+            ))}
+          </>
+        ) : (
+          <>
+            <h2>{head}</h2>
+            <p>{story}</p>
+            <h3>What you know now</h3>
+            <ul>
+              {day.questions.map((q, i) => (
+                <li key={q.id}><b>{game.results[i]?.points ?? 0}</b><span>{q.fact}</span></li>
+              ))}
+            </ul>
+            {day.biasGap && (
+              <>
+                <h3>Same story, different gaps</h3>
+                <p>{day.biasGap.story}</p>
+                {day.biasGap.reports.map((r) => (
+                  <p key={r.url}><a href={r.url} target="_blank" rel="noreferrer">{r.name}</a> left out {r.leftOut}.</p>
+                ))}
+              </>
+            )}
+            <p className="tomorrow">The next day opens at midnight, India time.</p>
+          </>
+        )}
+      </div>
+      <button type="button" className="main wide" onClick={share}>{shared || 'Share my day'}</button>
+      <button type="button" className="wide" onClick={flip}>{back ? 'Front page' : 'Accepted answers'}</button>
+    </main>
+  )
+}

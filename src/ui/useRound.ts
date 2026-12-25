@@ -1,0 +1,107 @@
+import { useCallback, useRef, useState } from 'react'
+import type { CaveMotion } from '../cave/CaveEngine'
+import type { Day, Source } from '../day/types'
+import { newGame, play, QUESTIONS, TRIES, type Action, type Game } from '../game/game'
+import type { Store } from '../game/storage'
+import { clean, judge, type Judged } from '../judge/judge'
+
+export interface Message { tone: 'bad' | 'plain'; head: string; text: string; sources?: Source[] }
+export interface Ask { typed: string; suggestions: string[] }
+
+const solvedList = (g: Game) => Array.from({ length: QUESTIONS }, (_, i) => g.results[i]?.solved ?? false)
+
+function messageFor(judged: Judged, after: Game): Message | null {
+  const readAs = 'readAs' in judged && judged.readAs ? `We read that as “${judged.readAs}”.` : ''
+  if (judged.kind === 'unlisted') return { tone: 'plain', head: 'Not on our list yet.', text: 'That one was free, so try another.' }
+  if (judged.kind === 'wrong') {
+    const left = TRIES - after.wrongs
+    const tries = left === 0 ? 'No tries left.' : `${left} ${left === 1 ? 'try' : 'tries'} left.`
+    return { tone: 'bad', head: 'Not that one.', text: [readAs, judged.answer.why, tries].filter(Boolean).join(' '), sources: judged.answer.sources }
+  }
+  return readAs ? { tone: 'plain', head: readAs, text: '' } : null
+}
+
+/** Plays one day: connects the rules, the cave and saved progress. */
+export function useRound(day: Day, today: string, store: Store) {
+  // The day file's own date is part of the key, so backup progress never lands on real questions.
+  const key = `${today}|${day.date}`
+  const [game, setGame] = useState<Game>(() => store.load(key) ?? newGame())
+  const [message, setMessage] = useState<Message | null>(null)
+  const [ask, setAsk] = useState<Ask | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [launching, setLaunching] = useState(false)
+  const lock = useRef(false) // state updates too late to stop a double tap
+  const engine = useRef<CaveMotion | null>(null)
+
+  const save = (next: Game) => {
+    store.save(key, next)
+    if (next.phase === 'out') store.finish(today)
+  }
+
+  const onReady = useCallback((e: CaveMotion) => {
+    engine.current = e
+    const g = store.load(key) ?? newGame()
+    const solved = solvedList(g)
+    if (g.phase === 'out') e.hideSign()
+    e.setSolved(solved, g.phase === 'out' && solved.every(Boolean))
+  }, [store, key])
+
+  /** Runs one animation at a time and ignores taps until it ends. */
+  const during = async (work: () => Promise<void>) => {
+    if (lock.current) return
+    lock.current = true
+    setBusy(true)
+    try { await work() } finally { lock.current = false; setBusy(false) }
+  }
+
+  const submit = (raw: string, asTyped = false) => {
+    if (lock.current || game.phase !== 'asking') return
+    const question = day.questions[game.index]
+    const judged = judge(raw, question, { asTyped })
+    if (judged.kind === 'empty') return
+    if (judged.kind === 'ask') { setMessage(null); setAsk({ typed: raw, suggestions: judged.suggestions }); return }
+    setAsk(null)
+
+    const next = play(game, { type: 'answer', judged, text: clean(raw) })
+    if (next === game) { setMessage({ tone: 'plain', head: 'You already tried that.', text: 'It cost nothing.' }); return }
+    save(next) // before the animation, so closing the page can't lose it
+    setMessage(null)
+    void during(async () => {
+      const points = next.results[game.index]?.points ?? 0
+      await engine.current?.throwAnswer({ word: raw.trim(), kind: judged.kind, crack: game.index, style: question.style, points })
+      setGame(next)
+      setMessage(messageFor(judged, next))
+    })
+  }
+
+  const act = (type: Exclude<Action['type'], 'answer'>) => {
+    if (lock.current) return
+    const next = play(game, { type })
+    if (next === game) return
+    save(next)
+    setAsk(null)
+    if (type === 'hint') { setGame(next); return }
+    void during(async () => {
+      if (next.phase !== 'out') {
+        await engine.current?.swapSign(() => { setGame(next); setMessage(null) })
+        return
+      }
+      if (solvedList(next).every(Boolean)) {
+        setLaunching(true)
+        await engine.current?.launch()
+        setLaunching(false)
+      } else engine.current?.hideSign()
+      setGame(next)
+    })
+  }
+
+  return {
+    game, message, ask, busy, launching, onReady, submit,
+    hint: () => act('hint'),
+    skip: () => act('skip'),
+    next: () => act('next'),
+    dismissAsk: () => setAsk(null),
+    skipLaunch: () => engine.current?.skipLaunch(),
+    solved: solvedList(game),
+  }
+}

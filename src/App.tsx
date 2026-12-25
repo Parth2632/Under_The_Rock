@@ -1,3 +1,80 @@
-export default function App() {
-  return <h1>Under the Rock</h1>
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Cave, makeCaveEngine } from './cave/Cave'
+import type { CaveMotion } from './cave/CaveEngine'
+import { loadDay, todayInIndia } from './day/loadDay'
+import type { Day } from './day/types'
+import { score } from './game/game'
+import { makeStore, type Store } from './game/storage'
+import { AnswerBar } from './ui/AnswerBar'
+import { Results } from './ui/Results'
+import { Sign } from './ui/Sign'
+import { useRound } from './ui/useRound'
+import { useStage } from './ui/useStage'
+
+export interface AppProps {
+  load?: typeof loadDay
+  store?: Store
+  makeEngine?: (root: HTMLElement) => CaveMotion
+}
+type Loaded = { day: Day; repeat: boolean; today: string }
+
+export default function App({ load = loadDay, store: given, makeEngine = makeCaveEngine }: AppProps) {
+  const store = useMemo(() => given ?? makeStore(), [given])
+  const [loaded, setLoaded] = useState<Loaded | 'failed' | null>(null)
+
+  const start = useCallback(() => {
+    let current = true
+    const now = new Date()
+    setLoaded(null)
+    load(now).then(
+      (result) => { if (current) setLoaded({ ...result, today: todayInIndia(now) }) },
+      () => { if (current) setLoaded('failed') },
+    )
+    return () => { current = false }
+  }, [load])
+  useEffect(() => start(), [start])
+
+  if (loaded === null) return <p className="plain" role="status">Digging up today's questions…</p>
+  if (loaded === 'failed') {
+    return (
+      <main className="plain" role="alert">
+        <p>Today's questions didn't load.</p>
+        <button type="button" className="main" onClick={start}>Try again</button>
+      </main>
+    )
+  }
+  return <Round {...loaded} store={store} makeEngine={makeEngine} />
+}
+
+function Round({ day, repeat, today, store, makeEngine }: Loaded & { store: Store; makeEngine: (root: HTMLElement) => CaveMotion }) {
+  const round = useRound(day, today, store)
+  const { game, solved, busy, launching } = round
+  const frame = useRef<HTMLDivElement>(null)
+  useStage(frame)
+  const out = game.phase === 'out'
+
+  const header = (
+    <>
+      <h1>Under the Rock</h1>
+      <div className="stones" role="img" aria-label={`${solved.filter(Boolean).length} of 7 cracked`}>
+        {solved.map((s, i) => <i key={i} className={s ? 'done' : i === game.index ? 'now' : ''} />)}
+      </div>
+      <span>{score(game)} points</span>
+    </>
+  )
+  return (
+    <div className="frame" ref={frame}>
+      <Cave makeEngine={makeEngine} onReady={round.onReady} header={header}>
+        {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} />}
+      </Cave>
+      {launching && <button type="button" className="skip-launch" onClick={round.skipLaunch}>Skip</button>}
+      {!out && !launching && (
+        <AnswerBar
+          game={game} ask={round.ask} busy={busy} allSolved={solved.every(Boolean)}
+          onSubmit={round.submit} onHint={round.hint} onSkip={round.skip} onNext={round.next}
+        />
+      )}
+      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} repeat={repeat} />}
+    </div>
+  )
 }

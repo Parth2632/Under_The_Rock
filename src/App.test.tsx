@@ -1,0 +1,165 @@
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import App, { type AppProps } from './App'
+import { makeDay } from './day/fixture'
+import { todayInIndia } from './day/loadDay'
+import { makeStore } from './game/storage'
+
+function fakeEngine() {
+  return {
+    setSolved: vi.fn(), hideSign: vi.fn(), skipLaunch: vi.fn(), destroy: vi.fn(),
+    throwAnswer: vi.fn(() => Promise.resolve()),
+    swapSign: vi.fn((change: () => void) => { change(); return Promise.resolve() }),
+    launch: vi.fn(() => Promise.resolve()),
+  }
+}
+let engine: ReturnType<typeof fakeEngine>
+let user: ReturnType<typeof userEvent.setup>
+
+const day = () => {
+  const d = makeDay()
+  d.questions.forEach((q) => { q.accepted[0].match.push('loan') })
+  return d
+}
+async function open(props: Partial<AppProps> = {}) {
+  render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} {...props} />)
+  await screen.findByRole('textbox')
+}
+const type = async (text: string) => { await user.type(await screen.findByRole('textbox'), `${text}{Enter}`) }
+const press = async (name: string | RegExp) => user.click(await screen.findByRole('button', { name }))
+const solve = async () => { await type('petrol'); await press(/Next question|Bring it down|See my day/) }
+
+beforeEach(() => { localStorage.clear(); engine = fakeEngine(); user = userEvent.setup() })
+afterEach(cleanup)
+
+test('plays a whole day to the results', async () => {
+  await open()
+  for (let i = 0; i < 7; i++) await solve()
+  expect(await screen.findByText(/7 of 7 cracked, 700 points/)).toBeVisible()
+  expect(screen.getByText('1 day out of the rock')).toBeVisible()
+  expect(engine.launch).toHaveBeenCalledTimes(1)
+})
+test('one missed question skips the launch', async () => {
+  await open()
+  await press('Skip'); await press('Next question')
+  for (let i = 0; i < 6; i++) await solve()
+  expect(await screen.findByText(/6 of 7 cracked, 600 points/)).toBeVisible()
+  expect(engine.launch).not.toHaveBeenCalled()
+})
+test('shows the proof label and link after a right answer', async () => {
+  await open()
+  await type('petrol')
+  expect(await screen.findByText('Official record')).toBeVisible()
+  expect(screen.getByRole('link', { name: /Test source 1/ })).toHaveAttribute('href', 'https://site1.example/page')
+})
+test('says how it read a typo', async () => {
+  await open(); await type('petrl')
+  expect(await screen.findByText(/We read that as “petrol”/)).toBeVisible()
+})
+test('a skipped question shows an answer and its proof', async () => {
+  await open(); await press('Skip')
+  expect(await screen.findByText(/Petrol/)).toBeVisible()
+  expect(screen.getByText('Official record')).toBeVisible()
+})
+test('Did you mean: yes uses the suggestion', async () => {
+  await open(); await type('load')
+  expect(await screen.findByText('Did you mean loan?')).toBeVisible()
+  expect(engine.throwAnswer).not.toHaveBeenCalled()
+  await press('Yes')
+  expect(await screen.findByText('Official record')).toBeVisible()
+})
+test('Did you mean: no uses the typed word', async () => {
+  await open(); await type('load'); await press('No')
+  expect(await screen.findByText(/Not on our list yet/)).toBeVisible()
+})
+test('an unlisted answer is free, and two open the free hint', async () => {
+  await open()
+  await type('pizza')
+  expect(await screen.findByText(/That one was free/)).toBeVisible()
+  expect(screen.queryByText(/A free hint\./)).toBeNull()
+  await type('burger')
+  expect(await screen.findByText(/A free hint\./)).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Hint (70 points)' })).toBeVisible()
+})
+test('a known-wrong answer says why, how many tries are left, and shows its source', async () => {
+  await open(); await type('fixed deposit')
+  expect(await screen.findByText(/2 tries left/)).toBeVisible()
+  expect(screen.getByRole('link', { name: /Test source 2/ })).toBeVisible()
+  expect(screen.getByText(/First paid hint\./)).toBeVisible()
+})
+test('repeating an answer throws nothing', async () => {
+  await open(); await type('pizza'); await type('Pizza!')
+  expect(await screen.findByText(/already tried/)).toBeVisible()
+  expect(engine.throwAnswer).toHaveBeenCalledTimes(1)
+})
+test('a double tap during the animation counts once', async () => {
+  let land = () => {}
+  engine.throwAnswer.mockImplementation(() => new Promise((r) => { land = () => r(undefined) }))
+  await open()
+  await user.type(screen.getByRole('textbox'), 'petrol')
+  await user.dblClick(screen.getByRole('button', { name: 'Crack it' }))
+  expect(engine.throwAnswer).toHaveBeenCalledTimes(1)
+  land()
+  await screen.findByText('Official record')
+})
+test('an answer still counts if the page closes during its animation', async () => {
+  engine.throwAnswer.mockImplementation(() => new Promise(() => {}))
+  await open(); await type('petrol'); cleanup()
+  render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} />)
+  expect(await screen.findByText('Official record')).toBeVisible()
+})
+test('refreshing keeps the question, hints and points', async () => {
+  await open(); await solve(); await press('Hint (70 points)'); cleanup()
+  await open()
+  expect(screen.getByText('2 of 7')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Hint (40 points)' })).toBeVisible()
+  expect(screen.getByText(/First paid hint\./)).toBeVisible()
+  expect(screen.getByText('100 points')).toBeVisible()
+  expect(engine.setSolved).toHaveBeenLastCalledWith([true, false, false, false, false, false, false], false)
+})
+test('refreshing on the results stays there', async () => {
+  await open(); for (let i = 0; i < 7; i++) await solve(); await screen.findByText(/7 of 7/); cleanup()
+  render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} />)
+  expect(await screen.findByText(/7 of 7 cracked, 700 points/)).toBeVisible()
+  expect(screen.getByText('1 day out of the rock')).toBeVisible()
+})
+test('progress on the backup does not carry over to the real day', async () => {
+  const backup = { ...day(), date: '2026-01-01' }
+  await open({ load: async () => ({ day: backup, repeat: true }) })
+  expect(screen.getByText(/A day from our backup, not today's news/)).toBeVisible()
+  await solve(); cleanup()
+  await open()
+  expect(screen.getByText('1 of 7')).toBeVisible()
+})
+test('a failed load offers Try again, which works', async () => {
+  const load = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ day: day(), repeat: false })
+  render(<App load={load} store={makeStore(localStorage)} makeEngine={() => engine} />)
+  expect(await screen.findByText("Today's questions didn't load.")).toBeVisible()
+  await press('Try again')
+  expect(await screen.findByRole('textbox')).toBeVisible()
+})
+test('share falls back to copying', async () => {
+  await open(); for (let i = 0; i < 7; i++) await solve()
+  const writeText = vi.spyOn(navigator.clipboard, 'writeText')
+  await press('Share my day')
+  expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Under the Rock\n🟨'))
+  expect(await screen.findByText(/Copied/)).toBeVisible()
+})
+test('the flip side lists every accepted answer with its proof', async () => {
+  await open(); for (let i = 0; i < 7; i++) await solve()
+  await press('Accepted answers')
+  expect(screen.getAllByText('Petrol')).toHaveLength(7)
+  expect(screen.getAllByRole('link', { name: /Test source 1/ })).toHaveLength(7)
+})
+test('the bias gap shows both reports', async () => {
+  const d = day()
+  d.biasGap = { story: 'A new bridge', reports: [
+    { name: 'Report A', url: 'https://a.example', leftOut: 'the delay' }, { name: 'Report B', url: 'https://b.example', leftOut: 'the cost' }] }
+  await open({ load: async () => ({ day: d, repeat: false }) }); for (let i = 0; i < 7; i++) await solve()
+  expect(await screen.findByRole('link', { name: 'Report A' })).toBeVisible()
+  expect(screen.getByText(/left out the cost/)).toBeVisible()
+})
+test('finishing counts the day once, under the date in India', async () => {
+  await open(); for (let i = 0; i < 7; i++) await solve()
+  await waitFor(() => expect(JSON.parse(localStorage.getItem('utr:v1')!).days).toEqual([todayInIndia(new Date())]))
+})
