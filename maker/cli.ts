@@ -4,6 +4,7 @@ import { TOPICS, type Day } from '../src/day/types'
 import { validateDay } from '../src/day/validateDay'
 import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
+import { bigHeadlines, isBig } from './currents'
 import { FEEDS, isDull, keep, LISTS, parseFeed, parsePib, type Headline } from './collect'
 import { choices, fillTopic, isFresh, mend, pick, type Candidate, type Story } from './draft'
 import { checkDraft, claims, type Draft, type PastDay, type SavedPage } from './gate'
@@ -254,6 +255,14 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       } catch (e) { console.log(`\n${l.name}: COULD NOT OPEN (${(e as Error).message})`); return [] }
     }))
     const found = [...lists.flatMap((l, i) => l.filter((h) => !isDull(h.title)).map((h): Candidate => ({ ...h, topic: FEEDS[i].topic, kind: 'news' }))), ...always.flat()]
+    const { keys } = outside ?? real(root)
+    if (keys.CURRENTS_API_KEY) {
+      try {
+        const headlines = await bigHeadlines(keys.CURRENTS_API_KEY, web)
+        for (const c of found) if (c.kind === 'news' && isBig(c.title, headlines)) c.big = true
+        console.log(`\nCurrents: ${headlines.length} headlines from India, ${found.filter((c) => c.big).length} of our official stories are in the news`)
+      } catch (e) { console.log(`\nCurrents: COULD NOT USE (${(e as Error).message}). The day goes on without it.`) }
+    }
     // A topic that already had stories keeps them, so running again doesn't change what was picked.
     const before = stories()
     save(at('pool'), TOPICS.flatMap((t) => { const had = before.filter((c) => c.topic === t); return had.length ? had : found.filter((c) => c.topic === t) }))

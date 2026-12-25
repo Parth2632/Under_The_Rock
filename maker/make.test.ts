@@ -205,3 +205,19 @@ test('news without a date is never sent to the writer', async () => {
   expect(wrote.India).toBe(1)
   expect(existsSync(file('review.md'))).toBe(true)
 })
+test('currents marks big stories, and its own headlines are never saved or sent to an AI', async () => {
+  const bodies: string[] = []
+  const spy = (async (link: string, init?: RequestInit) => {
+    if (init?.body) bodies.push(String(init.body))
+    return link.includes('currentsapi') ? new Response(JSON.stringify({ news: [{ title: 'Paper says fuel plan reaches hills' }] })) : get(link, init)
+  }) as unknown as typeof fetch
+  await run(['make', date], root, { get: spy, sleep: async () => {}, keys: { ...both, CURRENTS_API_KEY: 'c' } })
+  const pool = readFileSync(join(root, 'work', date, 'pool.json'), 'utf8')
+  expect((JSON.parse(pool) as { title: string; big?: boolean }[]).filter((c) => c.big).map((c) => c.title)).toEqual(['A new fuel plan for hills', 'A second fuel plan for hills'])
+  expect(pool + bodies.join()).not.toContain('Paper says')
+})
+test('currents being down never stops a day', async () => {
+  const broken = (async (link: string, init?: RequestInit) => (link.includes('currentsapi') ? new Response('', { status: 429 }) : get(link, init))) as unknown as typeof fetch
+  await run(['make', date], root, { get: broken, sleep: async () => {}, keys: { ...both, CURRENTS_API_KEY: 'c' } })
+  expect(existsSync(join(root, 'work', date, 'review.md'))).toBe(true)
+})

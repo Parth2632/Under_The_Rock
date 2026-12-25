@@ -106,3 +106,12 @@ test('a proof that starts in the middle of a sentence grows to the whole sentenc
   const menu = `${'menu '.repeat(200)}The end is here`
   expect(wholeSentence('The end is here', menu)).toBe('The end is here')
 })
+test('stories in the news come first and are marked for the picker, and nothing else about them is sent', async () => {
+  const pool = Array.from({ length: 40 }, (_, i): Candidate => ({ ...from, title: `Story ${i}`, url: `${url}${i}`, ...(i === 35 ? { big: true } : {}) }))
+  const offered = choices(pool, 'World', { date, seed: 1, past: [] })
+  expect(offered[0].title).toBe('Story 35')
+  expect(offered[1].title).toBe('Story 0')
+  const { asked, tools } = setup((i) => ({ id: i.id, best: ['1'] }))
+  await pick({ World: offered }, tools)
+  expect((asked[0].titles as string[]).slice(0, 2)).toEqual(['1. Story 35 [in the news today]', '2. Story 0'])
+})

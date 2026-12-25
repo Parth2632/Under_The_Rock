@@ -134,7 +134,9 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 **First whole real run, 28 December 2026's questions, made on 25 December 2026: not finished.** It wrote all 7 topics, checked them, repaired them and threw out one check that fell for 2 planted lies. After two rounds 2 of 6 had passed everything, then it stopped at our own daily cap. The fixes in 32 and 33 and the new writer rules came after this run, so they are not proven yet.
 
-**News APIs, read on 25 December 2026:** only for finding stories, never as proof. Currents: 250 requests a day, no delay, small commercial use allowed with credit. GNews: 100 a day, 12 hours late, non-commercial only. NewsAPI's free plan is for development only. None of their price pages says how well they cover India. Not added yet.
+**News APIs, read on 25 December 2026:** only for finding stories, never as proof. Currents: 250 requests a day, no delay, small commercial use allowed with credit. GNews: 100 a day, 12 hours late, non-commercial only. NewsAPI's free plan is for development only. Currents lists India as a country.
+
+35. **Currents marks big stories, and does nothing else.** Plain code compares its headlines with our official stories, then throws them away. Its docs say AI summaries need separate terms, so its headlines never go to Gemini or Groq. If it is down or has no key, the day goes on without it. Not tried with a real key yet, and its terms page could not be opened.
 
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
