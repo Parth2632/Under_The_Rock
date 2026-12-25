@@ -1,0 +1,92 @@
+import { HIT_STYLES, PROOF_LABELS, TOPICS } from './types'
+
+// A day comes from a JSON file, so nothing about its shape can be trusted yet.
+type Unknown = Record<string, unknown>
+
+const asObject = (v: unknown): Unknown => (typeof v === 'object' && v !== null ? (v as Unknown) : {})
+const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
+const hasText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== ''
+
+/** The site name of an https link, or null for anything else. */
+function httpsSite(url: unknown): string | null {
+  if (!hasText(url) || !URL.canParse(url)) return null
+  const { protocol, hostname } = new URL(url)
+  return protocol === 'https:' ? hostname.replace(/^www\./, '') : null
+}
+
+function phrases(answer: Unknown): string[] {
+  return asList(answer.match).filter(hasText).map((p) => p.trim().toLowerCase())
+}
+
+/** Checks shared by accepted and known-wrong answers: phrases, a reason and proof. */
+function answerProblems(answer: Unknown, where: string): string[] {
+  const problems: string[] = []
+  if (phrases(answer).length === 0) problems.push(`${where}: no phrases to match`)
+  if (!hasText(answer.why)) problems.push(`${where}: no reason given`)
+
+  const sources = asList(answer.sources).map(asObject)
+  if (sources.length === 0) problems.push(`${where}: no source`)
+  for (const s of sources) {
+    if (!hasText(s.title)) problems.push(`${where}: a source has no title`)
+    if (!hasText(s.quote)) problems.push(`${where}: a source has no quote`)
+    if (!httpsSite(s.url)) problems.push(`${where}: a source link must start with https://`)
+  }
+  return problems
+}
+
+function questionProblems(q: Unknown, where: string): string[] {
+  const problems: string[] = []
+  for (const field of ['id', 'text', 'freeHint', 'fact']) {
+    if (!hasText(q[field])) problems.push(`${where}: ${field} is missing`)
+  }
+  if (!HIT_STYLES.includes(q.style as never)) problems.push(`${where}: unknown hit style`)
+  if (asList(q.hints).filter(hasText).length !== 2) problems.push(`${where}: needs exactly 2 paid hints`)
+
+  const accepted = asList(q.accepted).map(asObject)
+  const wrong = asList(q.wrong).map(asObject)
+  if (accepted.length === 0) problems.push(`${where}: no accepted answer`)
+
+  accepted.forEach((a, i) => {
+    const here = `${where}, accepted ${i + 1}`
+    if (!hasText(a.name)) problems.push(`${here}: no name`)
+    if (!PROOF_LABELS.includes(a.proof as never)) problems.push(`${here}: unknown proof label`)
+    problems.push(...answerProblems(a, here))
+    const sites = new Set(asList(a.sources).map((s) => httpsSite(asObject(s).url)).filter(Boolean))
+    if (a.proof === 'Reported by 2 or more' && sites.size < 2) {
+      problems.push(`${here}: "Reported by 2 or more" needs 2 different sites`)
+    }
+  })
+  wrong.forEach((w, i) => problems.push(...answerProblems(w, `${where}, wrong ${i + 1}`)))
+
+  const right = new Set(accepted.flatMap(phrases))
+  for (const phrase of new Set(wrong.flatMap(phrases))) {
+    if (right.has(phrase)) problems.push(`${where}: "${phrase}" is both right and wrong`)
+  }
+  return problems
+}
+
+function biasGapProblems(gap: Unknown): string[] {
+  const problems: string[] = []
+  const reports = asList(gap.reports).map(asObject)
+  if (!hasText(gap.story)) problems.push('bias gap: no story')
+  if (reports.length !== 2) problems.push('bias gap: needs exactly 2 reports')
+  for (const r of reports) {
+    if (!hasText(r.name) || !hasText(r.leftOut)) problems.push('bias gap: a report needs a name and what it left out')
+    if (!httpsSite(r.url)) problems.push('bias gap: a report link must start with https://')
+  }
+  return problems
+}
+
+/** Everything wrong with a day. An empty list means it can be played. */
+export function validateDay(day: unknown): string[] {
+  const d = asObject(day)
+  const problems: string[] = []
+  if (!hasText(d.date) || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) problems.push('date must look like 2026-12-26')
+
+  const questions = asList(d.questions).map(asObject)
+  if (questions.length !== TOPICS.length) problems.push(`needs 7 questions, found ${questions.length}`)
+  if (questions.some((q, i) => q.topic !== TOPICS[i])) problems.push(`questions must be in topic order: ${TOPICS.join(', ')}`)
+  questions.forEach((q, i) => problems.push(...questionProblems(q, `question ${i + 1}`)))
+  if (d.biasGap !== undefined) problems.push(...biasGapProblems(asObject(d.biasGap)))
+  return problems
+}

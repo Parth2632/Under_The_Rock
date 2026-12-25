@@ -1,0 +1,76 @@
+import { makeDay } from './fixture'
+import type { Day } from './types'
+import { validateDay } from './validateDay'
+
+/** Problems found after making one change to a valid day. */
+function problemsAfter(change: (d: Day) => void): string {
+  const d = makeDay()
+  change(d)
+  return validateDay(d).join('\n')
+}
+
+test('a full sourced day has no problems', () => expect(validateDay(makeDay())).toEqual([]))
+
+test('needs 7 questions in topic order', () =>
+  expect(problemsAfter((d) => d.questions.reverse())).toContain('topic order'))
+
+test('a missing question is a problem', () =>
+  expect(problemsAfter((d) => d.questions.pop())).toContain('7 questions'))
+
+test('an accepted answer needs a source', () =>
+  expect(problemsAfter((d) => { d.questions[0].accepted[0].sources = [] })).toContain('no source'))
+
+test('a known-wrong answer needs a source', () =>
+  expect(problemsAfter((d) => { d.questions[0].wrong[0].sources = [] })).toContain('no source'))
+
+test('a source needs the exact supporting line', () =>
+  expect(problemsAfter((d) => { d.questions[0].accepted[0].sources[0].quote = '  ' })).toContain('quote'))
+
+test.each(['http://site.example', 'javascript:alert(1)', 'not a link'])('rejects the source link %s', (url) =>
+  expect(problemsAfter((d) => { d.questions[0].accepted[0].sources[0].url = url })).toContain('https'))
+
+test('"Reported by 2 or more" needs 2 different sites', () =>
+  expect(problemsAfter((d) => {
+    const a = d.questions[0].accepted[0]
+    a.proof = 'Reported by 2 or more'
+    a.sources = [a.sources[0], { ...a.sources[0], url: 'https://www.site1.example/other' }]
+  })).toContain('2 different sites'))
+
+test('"Reported by 2 or more" passes with 2 sites', () =>
+  expect(problemsAfter((d) => {
+    const a = d.questions[0].accepted[0]
+    a.proof = 'Reported by 2 or more'
+    a.sources.push({ ...a.sources[0], url: 'https://other.example' })
+  })).toBe(''))
+
+test('only known proof labels are allowed', () =>
+  expect(problemsAfter((d) => { d.questions[0].accepted[0].proof = 'Reports disagree' as never })).toContain('proof label'))
+
+test('one phrase cannot be both right and wrong', () =>
+  expect(problemsAfter((d) => { d.questions[0].wrong[0].match = [' PETROL '] })).toContain('both right and wrong'))
+
+test('a question needs an accepted answer', () =>
+  expect(problemsAfter((d) => { d.questions[0].accepted = [] })).toContain('no accepted answer'))
+
+test('a question needs its hints', () =>
+  expect(problemsAfter((d) => { d.questions[0].hints = ['Only one'] as never })).toContain('hints'))
+
+const reports = () => [
+  { name: 'A', url: 'https://a.example', leftOut: 'the delay' },
+  { name: 'B', url: 'https://b.example', leftOut: 'the cost' },
+]
+
+test('a complete bias gap passes', () =>
+  expect(problemsAfter((d) => { d.biasGap = { story: 'A bridge', reports: reports() as never } })).toBe(''))
+
+test('a bias gap needs two reports', () =>
+  expect(problemsAfter((d) => { d.biasGap = { story: 'A bridge', reports: reports().slice(1) as never } })).toContain('2 reports'))
+
+test('bias gap links must be https', () =>
+  expect(problemsAfter((d) => {
+    d.biasGap = { story: 'A bridge', reports: reports() as never }
+    d.biasGap.reports[0].url = 'http://a.example'
+  })).toContain('bias gap: a report link'))
+
+test.each([['<!doctype html>'], [null], [{}], [{ date: '2026-12-26', questions: [null] }]])(
+  'something that is not a day is reported, not a crash: %j', (bad) => expect(validateDay(bad)).not.toEqual([]))

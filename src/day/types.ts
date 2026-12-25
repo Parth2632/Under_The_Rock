@@ -1,0 +1,66 @@
+export const TOPICS = [
+  'Fun',
+  'India',
+  'Money and you',
+  'World',
+  'Politics and civics',
+  'Science and tech',
+  'This day in history',
+] as const
+export type Topic = (typeof TOPICS)[number]
+
+export const PROOF_LABELS = ['Official record', 'The government says', 'Reported by 2 or more'] as const
+export type ProofLabel = (typeof PROOF_LABELS)[number]
+
+export const HIT_STYLES = ['smash', 'pinball', 'meteor', 'drill'] as const
+export type HitStyle = (typeof HIT_STYLES)[number]
+
+export interface Source {
+  title: string
+  url: string
+  /** The exact line on the page that supports the fact. */
+  quote: string
+}
+
+export interface Accepted {
+  name: string
+  match: string[]
+  why: string
+  proof: ProofLabel
+  sources: Source[]
+}
+
+export interface KnownWrong {
+  match: string[]
+  why: string
+  sources: Source[]
+}
+
+export interface Question {
+  id: string
+  topic: Topic
+  style: HitStyle
+  text: string
+  freeHint: string
+  hints: [string, string]
+  fact: string
+  accepted: Accepted[]
+  wrong: KnownWrong[]
+}
+
+export interface Report {
+  name: string
+  url: string
+  leftOut: string
+}
+
+export interface BiasGap {
+  story: string
+  reports: [Report, Report]
+}
+
+export interface Day {
+  date: string
+  questions: Question[]
+  biasGap?: BiasGap
+}

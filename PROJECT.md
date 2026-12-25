@@ -4,7 +4,7 @@
 
 **Full plan:** `Under the Rock.pdf` on the Desktop (25 December 2026). Where this file differs, this file wins.
 
-**Current step:** Step 4 of 7, Plan. The Phase 1 plan is waiting for Parth's approval: `docs/superpowers/plans/2026-12-25-phase-1-the-game.md`
+**Current step:** Step 5 of 7, Build. Phase 1, Task 1 of 9 is done. Plan: `docs/superpowers/plans/2026-12-25-phase-1-the-game.md`
 
 **Design:** `design/reference/paper-cave.dc.html`, the working prototype from 24 December
 
@@ -73,4 +73,4 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 
 ## Next action
 
-Parth approves the Phase 1 plan, then Task 1 starts.
+Task 2: Parth writes `editDistance`. Tasks 4, 5 and 6 can be done before it.
