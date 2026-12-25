@@ -75,7 +75,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound) {
     setAsk(null)
 
     const next = play(game, { type: 'answer', judged, text: clean(raw) })
-    if (next === game) { setMessage({ tone: 'plain', head: 'You already tried that.', text: 'It cost nothing.' }); return }
+    if (next === game) { setMessage({ tone: 'plain', head: game.tried.includes(clean(raw)) ? 'You already tried that.' : 'Same answer, new words.', text: 'It cost nothing.' }); return }
     save(next) // before the animation, so closing the page can't lose it
     setMessage(null)
     sound.progress(solvedList(next).filter(Boolean).length) // before the crack, which plays the tune so far

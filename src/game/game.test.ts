@@ -4,7 +4,7 @@ import { newGame, play, score, type Action } from './game'
 
 const q = makeDay().questions[0]
 const right = (): Action => ({ type: 'answer', text: 'petrol', judged: { kind: 'right', answer: q.accepted[0] } })
-const wrong = (text: string): Action => ({ type: 'answer', text, judged: { kind: 'wrong', answer: q.wrong[0] } })
+const wrong = (text: string): Action => ({ type: 'answer', text, judged: { kind: 'wrong', answer: { ...q.wrong[0], match: [text] } } })
 const unlisted = (text: string): Action => ({ type: 'answer', text, judged: { kind: 'unlisted', text } })
 const hint: Action = { type: 'hint' }
 const skip: Action = { type: 'skip' }
@@ -28,6 +28,10 @@ test('unlisted answers never cost anything', () => {
 test('the free hint needs two different unlisted answers', () => {
   expect(run(unlisted('a'), unlisted('a')).freeHint).toBe(false)
   expect(run(unlisted('a'), unlisted('b')).freeHint).toBe(true)
+})
+test('the same wrong answer in other words counts once', () => {
+  const said = (text: string): Action => ({ type: 'answer', text, judged: { kind: 'wrong', answer: q.wrong[0] } })
+  expect(run(said('fd'), said('fixed deposit'))).toMatchObject({ wrongs: 1, paidHints: 1 })
 })
 test('the same wrong answer counts once', () => expect(run(wrong('a'), wrong('a')).wrongs).toBe(1))
 test('a right answer is remembered by name', () => expect(run(right()).results).toEqual([{ points: 100, solved: true, answer: 'Petrol' }]))

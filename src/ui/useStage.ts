@@ -35,7 +35,8 @@ export function useStage(frame: RefObject<HTMLElement | null>): void {
       el.dataset.typing = String(keyboard)
       const l = layoutFor({ width, full, height, keyboard, big: full >= ROOMY_HEIGHT })
       el.dataset.view = l.view
-      el.toggleAttribute('data-roomy', l.view !== 'phone')
+      el.toggleAttribute('data-roomy', l.view === 'roomy')
+      el.toggleAttribute('data-one-row', l.oneRow)
       const px = (name: string, v: number) => el.style.setProperty(name, `${Math.round(v)}px`)
       el.style.setProperty('--scale', l.scale.toFixed(4))
       el.style.setProperty('--text', l.text.toFixed(4))
@@ -53,6 +54,8 @@ export function useStage(frame: RefObject<HTMLElement | null>): void {
       px('--head', l.width / l.scale + 1)
       px('--slab-x', (l.columnX - l.stageX) / l.scale)
       px('--slab', l.columnWidth / l.scale)
+      px('--slab-top', l.signTop)
+      px('--to-middle', (l.width - 390 * l.scale) / 2 - l.stageX)
       if (!keyboard) window.scrollTo(0, 0)
     }
     // Leaving the box fires before the browser moves on, so look again just after.

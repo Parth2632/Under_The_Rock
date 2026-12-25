@@ -6,6 +6,7 @@ const STAGE_HEIGHT = 800
 const HEADER = 60
 const SIGN_TOP = 68
 export const BAR = 128
+const ONE_ROW = 74, SIDE_LETTERS = 18 // px
 const QUESTION_SIZE = 22 // px, on a phone at its normal size
 
 export interface Room {
@@ -19,8 +20,8 @@ export interface Room {
   big: boolean
 }
 export interface Layout {
-  /** phone: one strip. roomy: the same order, centred in a scene that fills the window. */
-  view: 'phone' | 'roomy'
+  /** phone: one strip. side: a phone on its side, with the question beside the cave. roomy: the same order, centred in a scene that fills the window. */
+  view: 'phone' | 'side' | 'roomy'
   scale: number
   width: number
   stageX: number
@@ -33,6 +34,10 @@ export interface Layout {
   toldMax: number
   /** Extra text size on the sign, so words stay a good size when the cave is small or huge. */
   text: number
+  /** Top of the sign, in the drawing's units. */
+  signTop: number
+  /** The answer box and all its buttons fit on one line. */
+  oneRow: boolean
 }
 
 const between = (low: number, v: number, high: number) => Math.min(high, Math.max(low, v))
@@ -40,9 +45,17 @@ const between = (low: number, v: number, high: number) => Math.min(high, Math.ma
 export function layoutFor({ width, full, height, keyboard, big }: Room): Layout {
   const scale = Math.min(width / STAGE_WIDTH, full / STAGE_HEIGHT)
   const cave = STAGE_WIDTH * scale
+  if (!big && width >= 560 && width > full) {
+    const edge = width >= 780 ? 52 : 24 // long phones have a camera or rounded corners here
+    const columnX = Math.round(edge + cave + 20), columnWidth = width - edge - columnX
+    const text = SIDE_LETTERS / (QUESTION_SIZE * scale), top = keyboard ? 6 : 48
+    const oneRow = keyboard || columnWidth >= 480
+    const room = (bar: number) => Math.round((height - bar - top - 10) / (scale * text))
+    return { view: 'side', scale, width, stageX: edge, columnX, columnWidth, barTop: height - (oneRow ? ONE_ROW : BAR), signMax: room(oneRow ? ONE_ROW : BAR), toldMax: room(ONE_ROW), text, signTop: top / scale, oneRow }
+  }
   if (!big || width < 560) {
     const signMax = Math.round((height - BAR) / scale - HEADER - 12)
-    return { view: 'phone', scale, width: Math.round(cave), stageX: 0, columnX: 0, columnWidth: Math.round(cave), barTop: height - BAR, signMax, toldMax: signMax, text: 1 }
+    return { view: 'phone', scale, width: Math.round(cave), stageX: 0, columnX: 0, columnWidth: Math.round(cave), barTop: height - BAR, signMax, toldMax: signMax, text: 1, signTop: SIGN_TOP, oneRow: false }
   }
 
   const letters = between(20, 23 * scale, 28)
@@ -52,6 +65,6 @@ export function layoutFor({ width, full, height, keyboard, big }: Room): Layout 
   const room = (bottom: number) => Math.round((bottom - SIGN_TOP * scale - 20) / (scale * text))
   return {
     view: 'roomy', scale, width, stageX: (width - cave) / 2, columnX: (width - columnWidth) / 2, columnWidth,
-    barTop, signMax: room(barTop), toldMax: room(height - 84), text,
+    barTop, signMax: room(barTop), toldMax: room(height - 84), text, signTop: SIGN_TOP, oneRow: false,
   }
 }

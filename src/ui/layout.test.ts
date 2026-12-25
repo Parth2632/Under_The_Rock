@@ -14,10 +14,25 @@ test.each([[1440, 900], [1920, 1080], [1366, 768], [1366, 650], [1280, 720], [10
   expect(22 * l.scale * l.text).toBeGreaterThanOrEqual(19) // the question stays readable
   expect(22 * l.scale * l.text).toBeLessThanOrEqual(30)
 })
-test.each([[390, 844], [360, 640], [844, 390]])('a %i x %i phone keeps its own layout', (w, h) => {
+test.each([[390, 844], [360, 640]])('a %i x %i phone keeps its own layout', (w, h) => {
   const l = at(w, h, false)
   expect(l).toMatchObject({ view: 'phone', stageX: 0, text: 1 })
   expect(l.width).toBe(Math.round(390 * Math.min(w / 390, h / 800)))
+})
+test.each([[844, 390], [932, 430], [740, 360], [640, 360], [568, 320]])('a %i x %i phone on its side puts the question beside the cave', (w, h) => {
+  const l = at(w, h, false)
+  expect(l.view).toBe('side')
+  expect(l.width).toBe(w)
+  expect(l.columnX).toBeGreaterThanOrEqual(l.stageX + 390 * l.scale) // beside, not on top
+  expect(l.columnX + l.columnWidth).toBeLessThanOrEqual(w - 24)
+  expect(l.columnWidth).toBeGreaterThanOrEqual(300) // room for the answer box and its button
+  expect(l.signMax * l.scale * l.text).toBeGreaterThanOrEqual(120)
+  expect(22 * l.scale * l.text).toBeCloseTo(18, 5)
+})
+test('with the keyboard up on its side, some of the question still shows', () => {
+  const l = at(844, 390, false, 170)
+  expect(l.view).toBe('side')
+  expect(l.signMax * l.scale * l.text).toBeGreaterThanOrEqual(75)
 })
 test('a narrow window on a computer gets the phone layout', () => expect(at(420, 900).view).toBe('phone'))
 test('a tablet keyboard moves the answer box up and leaves the cave its size', () => {

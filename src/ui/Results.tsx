@@ -22,6 +22,7 @@ function headline(n: number, points: number): [string, string] {
 export function Results({ day, game, daysPlayed, history, repeat }: ResultsProps) {
   const [back, setBack] = useState(false)
   const [shared, setShared] = useState('')
+  const [byHand, setByHand] = useState('')
   const paper = useRef<HTMLDivElement>(null)
   const n = cracked(game)
   const [head, story] = headline(n, score(game))
@@ -34,11 +35,20 @@ export function Results({ day, game, daysPlayed, history, repeat }: ResultsProps
       setShared('Copied, now paste it')
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return // they closed the share menu
-      setShared('Sharing is blocked here')
+      setShared('Copy it from the box')
+      setByHand(text)
     }
     setTimeout(() => setShared(''), 2200)
   }
-  const toFact = (id: string) => paper.current?.querySelector(`[data-fact="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  // The fact also gets focus, so its tint shows which one opened and a screen reader reads it.
+  const toFact = (id: string) => {
+    const page = paper.current, fact = page?.querySelector<HTMLElement>(`[data-fact="${id}"]`)
+    if (!page || !fact) return
+    fact.focus({ preventScroll: true })
+    // scrollIntoView would scroll the whole game too, and push the header off the screen.
+    const at = fact.getBoundingClientRect(), view = page.getBoundingClientRect()
+    page.scrollTo?.({ top: page.scrollTop + at.top - view.top - (view.height - at.height) / 2, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
   const flip = () => { setBack(!back); paper.current?.scrollTo?.(0, 0) }
 
   return (
@@ -80,7 +90,7 @@ export function Results({ day, game, daysPlayed, history, repeat }: ResultsProps
             <h3>What you know now</h3>
             <ul>
               {day.questions.map((q, i) => (
-                <li key={q.id} data-fact={q.id} className={game.results[i]?.solved ? '' : 'missed'}><b style={{ color: TOPIC_LOOKS[q.topic].band }}><Picture name={q.picture} />{game.results[i]?.points ?? 0}</b><span>{q.fact} <a href={q.factSource.url} target="_blank" rel="noreferrer">{q.factSource.title}</a></span></li>
+                <li key={q.id} data-fact={q.id} tabIndex={-1} className={game.results[i]?.solved ? '' : 'missed'}><b style={{ color: TOPIC_LOOKS[q.topic].band }}><Picture name={q.picture} />{game.results[i]?.points ?? 0}</b><span>{q.fact} <a href={q.factSource.url} target="_blank" rel="noreferrer">{q.factSource.title}</a></span></li>
               ))}
             </ul>
             {day.biasGap && (
@@ -96,6 +106,7 @@ export function Results({ day, game, daysPlayed, history, repeat }: ResultsProps
           </>
         )}
       </div>
+      {byHand && <textarea className="by-hand" readOnly autoFocus rows={4} aria-label="Your day, to copy" value={byHand} onFocus={(e) => e.target.select()} />}
       <button type="button" className="main wide" onClick={share}>{shared || 'Share my day'}</button>
       <button type="button" className="wide" onClick={flip}>{back ? 'Front page' : 'Accepted answers'}</button>
     </main>

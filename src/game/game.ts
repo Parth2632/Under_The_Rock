@@ -13,7 +13,7 @@ export interface Game {
   unlisted: number
   paidHints: 0 | 1 | 2
   freeHint: boolean
-  /** Cleaned answers already used on this question. */
+  /** Cleaned answers already used on this question, and a mark for each known-wrong answer they matched. */
   tried: string[]
   results: Result[]
 }
@@ -35,10 +35,13 @@ function answer(g: Game, judged: Judged, text: string): Game {
   if (judged.kind === 'right') {
     return finish(g, { points: POINTS[g.paidHints], solved: true, answer: judged.answer.name })
   }
-  // Repeating an answer is never punished, and doesn't earn a free hint.
-  if (judged.kind === 'ask' || judged.kind === 'empty' || g.tried.includes(text)) return g
+  if (judged.kind === 'ask' || judged.kind === 'empty') return g
+  // Repeating an answer is never punished, even in other words, and doesn't earn a free hint.
+  // Cleaned answers have no "=", so a mark can't be mistaken for one.
+  const marks = judged.kind === 'wrong' ? [text, `=${judged.answer.match[0]}`] : [text]
+  if (marks.some((m) => g.tried.includes(m))) return g
 
-  const tried = [...g.tried, text]
+  const tried = [...g.tried, ...marks]
   if (judged.kind === 'unlisted') {
     const unlisted = g.unlisted + 1
     return { ...g, tried, unlisted, freeHint: unlisted >= UNLISTED_FOR_FREE_HINT }

@@ -21,7 +21,8 @@ export function AnswerBar({ game, ask, busy, allSolved, onSubmit, onHint, onSkip
   const nextButton = useRef<HTMLButtonElement>(null)
   const told = game.phase === 'told'
 
-  useEffect(() => setText(''), [game])
+  // Only an answer or a new question empties the box. A hint keeps what was typed.
+  useEffect(() => setText(''), [game.index, game.phase, game.tried])
   // Keep the keyboard user's place. Phones don't get focus, because it would open the keyboard.
   useEffect(() => {
     if (busy) return
@@ -75,7 +76,7 @@ export function AnswerBar({ game, ask, busy, allSolved, onSubmit, onHint, onSkip
         {game.paidHints < 2 && (
           <button type="button" disabled={busy} onClick={onHint}>Hint ({NEXT_HINT_POINTS[game.paidHints]} points)</button>
         )}
-        <button type="button" disabled={busy} onClick={onSkip}>Skip</button>
+        <button type="button" className="quiet" disabled={busy} onClick={onSkip}>Skip</button>
       </div>
     </form>
   )

@@ -56,6 +56,7 @@ function Told({ question, game, message }: Omit<SignProps, 'repeat'>) {
       </p>
       <p className="why"><b>{answer.name}</b>. {answer.why}</p>
       {message && <p className="note">{message.head} {message.text}</p>}
+      {message?.sources && <Proof sources={message.sources} />}
       <div className="story">
         <h2>The full story</h2>
         {question.story.map((line) => <p key={line.text}>{line.text}</p>)}

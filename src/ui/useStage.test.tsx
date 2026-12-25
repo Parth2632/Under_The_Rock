@@ -32,7 +32,8 @@ test('on a computer, a shorter window makes the cave smaller', () => {
 test('turning the phone fits the new shape', () => {
   touch(true); view = render(<Frame />)
   size(640, 360)
-  expect(width()).toBe('176px')
+  expect(width()).toBe('640px')
+  expect(view.getByTestId('frame').dataset.view).toBe('side')
 })
 
 test('opening the keyboard shows the question again', () => {

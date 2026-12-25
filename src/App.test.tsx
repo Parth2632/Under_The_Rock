@@ -102,6 +102,33 @@ test('repeating an answer throws nothing', async () => {
   expect(await screen.findByText(/already tried/)).toBeVisible()
   expect(engine.throwAnswer).toHaveBeenCalledTimes(1)
 })
+test('the same wrong answer in other words costs nothing', async () => {
+  const d = day(); d.questions[0].wrong[0].match.push('bank fd')
+  await open({ load: async () => ({ day: d, repeat: false }) }); await type('fixed deposit'); await type('bank fd')
+  expect(await screen.findByText(/Same answer, new words/)).toBeVisible()
+  expect(engine.throwAnswer).toHaveBeenCalledTimes(1)
+})
+test('taking a hint keeps what was being typed', async () => {
+  await open(); await user.type(screen.getByRole('textbox'), 'pet'); await press('Hint (70 points)')
+  expect(await screen.findByText(/First paid hint\./)).toBeVisible()
+  expect(screen.getByRole('textbox')).toHaveValue('pet')
+})
+test('the third wrong answer still shows where its reason comes from', async () => {
+  const d = day()
+  d.questions[0].wrong = [1, 2, 3].map((n) => ({ match: [`wrong answer ${n}`], why: 'Test reason.', sources: [{ title: `Why ${n}`, url: `https://why${n}.example/page`, quote: 'A line.' }] }))
+  await open({ load: async () => ({ day: d, repeat: false }) })
+  for (const n of [1, 2, 3]) await type(`wrong answer ${n}`)
+  expect(await screen.findByText(/No tries left/)).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Why 3' })).toBeVisible()
+})
+test('when sharing is blocked, the text is there to copy by hand', async () => {
+  vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('blocked'))
+  await open(); for (let i = 0; i < 7; i++) await solve()
+  await press('Share my day')
+  const box = await screen.findByRole('textbox', { name: 'Your day, to copy' }) as HTMLTextAreaElement
+  expect(box.value).toContain('Under the Rock')
+  expect(box.selectionEnd).toBe(box.value.length)
+})
 test('a double tap during the animation counts once', async () => {
   let land = () => {}
   engine.throwAnswer.mockImplementation(() => new Promise((r) => { land = () => r(undefined) }))
@@ -295,8 +322,9 @@ test('each topic has its own room, and the end page goes back to the plain cave'
   expect(room()).toBe('')
 })
 test('the end page shows all seven topics at once, and each one leads to its fact', async () => {
-  const jump = vi.fn()
-  Element.prototype.scrollIntoView = jump
+  const jump = vi.fn(), wide = vi.fn()
+  Element.prototype.scrollTo = jump
+  Element.prototype.scrollIntoView = wide
   await open()
   await press('Skip'); await press('Next question')
   for (let i = 0; i < 6; i++) await solve()
@@ -305,7 +333,9 @@ test('the end page shows all seven topics at once, and each one leads to its fac
   expect(tiles[0]).toHaveAccessibleName(`${day().questions[0].topic}: missed. Read the fact`)
   expect(tiles[1]).toHaveAccessibleName(`${day().questions[1].topic}: 100 points. Read the fact`)
   await user.click(tiles[6])
-  expect(jump.mock.contexts[0]).toHaveTextContent(day().questions[6].fact)
+  expect(document.activeElement).toHaveAttribute('data-fact', day().questions[6].id)
+  expect(jump.mock.contexts.at(-1)).toHaveAccessibleName('Your day')
+  expect(wide).not.toHaveBeenCalled() // it would scroll the whole game too, and push the header off the screen
 })
 test('one button turns the music off, then the effects, then all of it back on', async () => {
   const set = vi.fn()

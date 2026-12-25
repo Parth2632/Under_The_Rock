@@ -149,7 +149,10 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 42. **A day with a missed question gets a soft ending that finishes the tune.** Before, the tune was left hanging, which feels like being blocked. The rocket and the high last note stay for 7 of 7. Research: `RESEARCH.md`.
 
-**Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
+43. **A phone on its side gets its own layout, and the end page scrolls only its paper.** Sideways, Skip was cut off and the answer box showed one word. Now the cave sits on the left with the question and answer box beside it, and the rocket moves to the middle. Tapping a topic on the end page used to push the header off the screen on laptops and small phones. Skip is quieter than Hint, because it gives the question up.
+44. **The same wrong answer in other words is free.** A hint keeps what was being typed, the third wrong answer keeps its source, and blocked sharing shows the text to copy by hand. Checked on 26 December 2026 by playing whole days in Edge, in seven sizes and modes. Not tried on a real phone yet.
+
+**Later, small things from the review:** the cave keeps drawing when idle, which uses battery; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
 
@@ -172,7 +175,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 - Done: the official news sites open from GitHub's computers. First run, 26 December 2026, 12:22 am in India: all 9 sources worked and all 79 saved quotes were found. PIB had no releases yet that day, so only an older PIB story was opened. That is one run. GitHub's computers change, so a site could still block a later one. Run "news sites" from the Actions page to check again.
 - PIB's list is empty just after midnight in India, so the daily run must start later in the day.
 - Read the result of the 6:41 pm run for 28 December's questions.
-- Then plan the daily run, where the keys go, and how Parth approves a day from a phone.
+- The daily run is planned in `docs/superpowers/plans/2026-12-26-daily-run.md`: Parth approves for 14 days, then good days publish by themselves. Parth reads it first. Nothing in it is built.
 
 **Also waiting:**
 
