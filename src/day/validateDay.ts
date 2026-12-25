@@ -50,6 +50,13 @@ function questionProblems(q: Unknown, where: string): string[] {
 
   problems.push(...sourceProblems(q.factSource, `${where}, fact`))
 
+  const story = asList(q.story).map(asObject)
+  if (story.length < 2) problems.push(`${where}, story: needs at least 2 lines`)
+  story.forEach((line, i) => {
+    if (!hasText(line.text)) problems.push(`${where}, story ${i + 1}: no text`)
+    problems.push(...sourceProblems(line.source, `${where}, story ${i + 1}`))
+  })
+
   const accepted = asList(q.accepted).map(asObject)
   const wrong = asList(q.wrong).map(asObject)
   if (accepted.length === 0) problems.push(`${where}: no accepted answer`)

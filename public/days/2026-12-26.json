@@ -5,13 +5,13 @@
       "id": "2026-12-26-1",
       "topic": "Fun",
       "style": "pinball",
-      "text": "India Post is letting students be a dakiya for a day. Name one thing each student gets.",
-      "freeHint": "Think about what makes a postman look like a postman.",
+      "text": "India Post is letting students be a dakiya for one day. No official word on the dogs. Name one thing each student gets.",
+      "freeHint": "What makes a postman look like a postman?",
       "hints": [
         "One of them is something you wear.",
-        "The other two are pieces of paper. One proves they did it, one saves money."
+        "One proves to your parents that you did something. One saves you money."
       ],
-      "fact": "India Post has 150 students at 150 places trying out life as a postman.",
+      "fact": "150 students have been a dakiya for a day, at 150 places.",
       "factSource": {
         "title": "PIB: One Day Dakiya",
         "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
@@ -47,7 +47,7 @@
             "certificate",
             "praman patra"
           ],
-          "why": "Proof for your parents that you did some work.",
+          "why": "Finally, a certificate for actually doing something.",
           "proof": "The government says",
           "sources": [
             {
@@ -64,7 +64,7 @@
             "voucher",
             "500"
           ],
-          "why": "It’s for posting letters and parcels. Very on brand.",
+          "why": "You can only spend it on more post. Well played, India Post.",
           "proof": "The government says",
           "sources": [
             {
@@ -79,17 +79,51 @@
       "block": [
         "t shirt",
         "tshirt"
+      ],
+      "story": [
+        {
+          "text": "India Post has launched “One Day Dakiya”. Students walk a delivery round with a real postman and learn how a letter reaches your door.",
+          "source": {
+            "title": "PIB: One Day Dakiya",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
+            "quote": "students accompany a Postman on his delivery beat"
+          }
+        },
+        {
+          "text": "150 students have taken part so far, at 150 places across the country.",
+          "source": {
+            "title": "PIB: One Day Dakiya",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
+            "quote": "The initiative has engaged 150 students at 150 locations across 23 Circles of the Department of Posts."
+          }
+        },
+        {
+          "text": "It’s voluntary, and students are picked with the help of their colleges and schools.",
+          "source": {
+            "title": "PIB: One Day Dakiya",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
+            "quote": "Participation is voluntary, with students selected in coordination with educational institutions."
+          }
+        },
+        {
+          "text": "Each student gets a uniform, a certificate and a ₹500 coupon for sending letters and parcels.",
+          "source": {
+            "title": "PIB: One Day Dakiya",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
+            "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500, redeemable for booking letters and parcels at the issuing Post Office"
+          }
+        }
       ]
     },
     {
       "id": "2026-12-26-2",
       "topic": "India",
       "style": "smash",
-      "text": "A new government plan lets private companies improve visits to India’s old monuments. Name one thing it wants to add.",
-      "freeHint": "You reach an old fort and there’s only a board you can’t read. What’s missing?",
+      "text": "Private companies will get to jazz up India’s old monuments. Which of these did we make up: guided tours, museums, sleepovers or dance shows?",
+      "freeHint": "Which one would the ghosts complain about?",
       "hints": [
-        "Some of it helps you understand what you’re looking at.",
-        "Some of it is a show. Some of it helps people who can’t climb stairs."
+        "You’d want to bring a toothbrush.",
+        "You’d need a pillow."
       ],
       "fact": "Only 144 of India’s protected monuments sell tickets. The plan is to make that 500.",
       "factSource": {
@@ -99,113 +133,16 @@
       },
       "accepted": [
         {
-          "name": "Guided tours",
+          "name": "Sleepovers",
           "match": [
-            "tour",
-            "guide",
-            "guided tour",
-            "audio guide"
+            "sleepover",
+            "sleep over",
+            "sleeping",
+            "sleep",
+            "night stay",
+            "pajama party"
           ],
-          "why": "So someone can finally explain what that pillar is for.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Heritage policy",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
-              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
-            }
-          ]
-        },
-        {
-          "name": "Museums",
-          "match": [
-            "museum",
-            "sangrahalaya",
-            "exhibition"
-          ],
-          "why": "The old things get their own room.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Heritage policy",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
-              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
-            }
-          ]
-        },
-        {
-          "name": "Cultural performances",
-          "match": [
-            "performance",
-            "dance",
-            "music",
-            "concert",
-            "show",
-            "cultural program",
-            "cultural programme",
-            "light and sound"
-          ],
-          "why": "The fort gets a stage again.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Heritage policy",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
-              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
-            }
-          ]
-        },
-        {
-          "name": "Digital experiences",
-          "match": [
-            "digital",
-            "app",
-            "vr",
-            "ar",
-            "virtual reality",
-            "augmented reality",
-            "hologram"
-          ],
-          "why": "History, now with a charger.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Heritage policy",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
-              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
-            }
-          ]
-        },
-        {
-          "name": "Better access",
-          "match": [
-            "access",
-            "accessibility",
-            "ramp",
-            "wheelchair",
-            "lift"
-          ],
-          "why": "Forts were built to keep people out. This is the opposite.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Heritage policy",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
-              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
-            }
-          ]
-        },
-        {
-          "name": "Information centres",
-          "match": [
-            "information centre",
-            "information center",
-            "interpretation centre",
-            "interpretation center",
-            "visitor centre",
-            "visitor center"
-          ],
-          "why": "A place that tells you the story before you walk in.",
+          "why": "We made that up. The announcement lists the other three. The ghosts can relax.",
           "proof": "The government says",
           "sources": [
             {
@@ -216,19 +153,97 @@
           ]
         }
       ],
-      "wrong": []
+      "wrong": [
+        {
+          "match": [
+            "guided tour",
+            "tour"
+          ],
+          "why": "That one’s real. Someone will finally explain the pillar.",
+          "sources": [
+            {
+              "title": "PIB: Heritage policy",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
+            }
+          ]
+        },
+        {
+          "match": [
+            "museum"
+          ],
+          "why": "Museums are in the plan.",
+          "sources": [
+            {
+              "title": "PIB: Heritage policy",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
+            }
+          ]
+        },
+        {
+          "match": [
+            "dance show",
+            "dance",
+            "cultural show",
+            "cultural performance"
+          ],
+          "why": "Cultural performances are in the plan. The fort gets its stage back.",
+          "sources": [
+            {
+              "title": "PIB: Heritage policy",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
+            }
+          ]
+        }
+      ],
+      "story": [
+        {
+          "text": "The Cabinet has approved a policy that lets private companies build and run visitor services at protected monuments.",
+          "source": {
+            "title": "PIB: Heritage policy",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+            "quote": "structured private-sector participation in the development of visitor infrastructure and services at Centrally Protected Monuments"
+          }
+        },
+        {
+          "text": "India has more than 3,600 protected monuments and sites, but only 144 sell tickets. The plan is to take that to 500, in steps.",
+          "source": {
+            "title": "PIB: Heritage policy",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+            "quote": "The policy envisages expanding the number of ticketed monuments from 144 to 500 in phases to enhance visitor experience."
+          }
+        },
+        {
+          "text": "The government wants about ₹10,000 crore of private money over three years. Companies would earn from tickets and paid services for 15 years.",
+          "source": {
+            "title": "PIB: Heritage policy",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+            "quote": "mobilise approximately Rs.10,000 crore in private investment over a period of three years by leveraging revenue from tickets and commercial amenities over concession periods of 15 years"
+          }
+        },
+        {
+          "text": "Protecting and repairing the monuments stays the government’s job.",
+          "source": {
+            "title": "PIB: Heritage policy",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+            "quote": "the conservation, preservation and regulatory functions remain with the Government"
+          }
+        }
+      ]
     },
     {
       "id": "2026-12-26-3",
       "topic": "Money and you",
       "style": "drill",
-      "text": "This month the RBI raised its main interest rate to 6%. Why?",
-      "freeHint": "Think about your last trip to buy groceries.",
+      "text": "I make ₹500 disappear faster every year. This month I also made the RBI raise its main interest rate to 6%. What am I?",
+      "freeHint": "I live in your grocery bill.",
       "hints": [
-        "Something was going up faster than the RBI likes.",
-        "It has a limit of 6% for this, and October went past it."
+        "I’m the reason your parents start sentences with “in our time, this cost…”",
+        "It’s what you call it when prices keep going up."
       ],
-      "fact": "Prices rose 6.1% in October, over the RBI’s upper limit for the first time in two years.",
+      "fact": "Inflation hit 6.1% in October, over the RBI’s upper limit for the first time in two years.",
       "factSource": {
         "title": "RBI: December minutes",
         "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
@@ -236,7 +251,7 @@
       },
       "accepted": [
         {
-          "name": "Prices were rising too fast",
+          "name": "Inflation",
           "match": [
             "inflation",
             "price",
@@ -254,7 +269,7 @@
             "costly",
             "महंगाई"
           ],
-          "why": "A higher rate is the RBI’s way of slowing price rises down.",
+          "why": "Mehngai, the one guest who never leaves.",
           "proof": "Official record",
           "sources": [
             {
@@ -265,7 +280,7 @@
           ]
         },
         {
-          "name": "Food got costlier",
+          "name": "Food prices",
           "match": [
             "food",
             "food price",
@@ -279,7 +294,7 @@
             "groceries",
             "sabzi"
           ],
-          "why": "Food pushed prices up most, with things like cereals and pulses.",
+          "why": "Close enough. Food pushed prices up the most.",
           "proof": "Official record",
           "sources": [
             {
@@ -335,19 +350,53 @@
         "cheap",
         "increase inflation",
         "raise inflation"
+      ],
+      "story": [
+        {
+          "text": "The RBI’s rate committee raised the repo rate by half a point, to 6%. That’s the main rate it uses to steer the cost of loans.",
+          "source": {
+            "title": "RBI: December minutes",
+            "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+            "quote": "the MPC voted to increase the policy repo rate under the liquidity adjustment facility (LAF) by 50 bps to 6.00 per cent"
+          }
+        },
+        {
+          "text": "The reason is inflation. It went from 5.5% in September to 6.1% in October, over the RBI’s upper limit for the first time in two years.",
+          "source": {
+            "title": "RBI: December minutes",
+            "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+            "quote": "Headline CPI inflation increased from 5.5 per cent in September to 6.1 per cent in October, exceeding the upper tolerance level for the first time in two years."
+          }
+        },
+        {
+          "text": "Food did most of it, including cereals and pulses. El Niño weather is still hurting farms.",
+          "source": {
+            "title": "RBI: December minutes",
+            "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+            "quote": "Food prices recorded a broad-based increase for items such as cereals and pulses as prevailing El Niño conditions continued to impact farm productivity."
+          }
+        },
+        {
+          "text": "The RBI expects inflation to stay near or above 6% for the next three quarters. It says it doesn’t yet know how far rates will go.",
+          "source": {
+            "title": "RBI: December minutes",
+            "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+            "quote": "Headline inflation is now projected to remain above or close to 6 per cent over the next three quarters."
+          }
+        }
       ]
     },
     {
       "id": "2026-12-26-4",
       "topic": "World",
       "style": "meteor",
-      "text": "India’s Cabinet has approved joining the High Seas Treaty, for ocean that no country owns. Name one thing it covers.",
+      "text": "Most of the ocean belongs to no country, like the last samosa on the plate. India’s Cabinet has approved a treaty to look after it. Name one thing the treaty covers.",
       "freeHint": "What would you want to protect out there?",
       "hints": [
         "Think of what lives there, and who gets to use it.",
-        "It includes no-go zones for harm, checks before big projects, and sharing know-how."
+        "It includes no-harm zones, checks before big projects, and sharing know-how."
       ],
-      "fact": "The high seas are nearly 65% of the world’s ocean, and belong to nobody.",
+      "fact": "Nearly 65% of the world’s ocean belongs to no country.",
       "factSource": {
         "title": "PIB: High Seas Treaty",
         "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
@@ -377,7 +426,7 @@
             "machli",
             "ecosystem"
           ],
-          "why": "That’s the whole point: protect what lives there.",
+          "why": "The fish were not asked, but they’d probably vote yes.",
           "proof": "The government says",
           "sources": [
             {
@@ -416,7 +465,7 @@
             "genetic resources",
             "dna"
           ],
-          "why": "Sea genes can be useful, so the treaty says share the benefits.",
+          "why": "Not jeans. Those would get wet.",
           "proof": "The government says",
           "sources": [
             {
@@ -463,23 +512,57 @@
           ]
         }
       ],
-      "wrong": []
+      "wrong": [],
+      "story": [
+        {
+          "text": "The Cabinet has approved India joining the High Seas Treaty, a UN agreement India first signed in September 2024.",
+          "source": {
+            "title": "PIB: High Seas Treaty",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+            "quote": "India had earlier signed the BBNJ Agreement in September 2024 with due approval of the Cabinet."
+          }
+        },
+        {
+          "text": "The high seas start where every country’s own zone ends. They cover nearly 65% of the world’s ocean.",
+          "source": {
+            "title": "PIB: High Seas Treaty",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+            "quote": "the areas of the ocean which are beyond national jurisdictions and cover nearly 65% of the global oceans"
+          }
+        },
+        {
+          "text": "The treaty covers four things: sharing the benefits of sea genes, protected areas, checks before projects that could do harm, and sharing technology.",
+          "source": {
+            "title": "PIB: High Seas Treaty",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+            "quote": "The Agreement addresses four key areas: marine genetic resources, including the fair and equitable sharing of benefits; area-based management tools (ABMT), including marine protected areas (MPAs); environmental impact assessments (EIA); and capacity-building and the transfer of marine technology (CBTMT)."
+          }
+        },
+        {
+          "text": "It has been in force since 17 January 2026. The first big meeting of its members is in New York in January 2027.",
+          "source": {
+            "title": "PIB: High Seas Treaty",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+            "quote": "Its first Conference of the Parties (COP-1) is scheduled to be held at United Nations Headquarters in New York from 11 to 22 January 2027."
+          }
+        }
+      ]
     },
     {
       "id": "2026-12-26-5",
       "topic": "Politics and civics",
       "style": "smash",
-      "text": "Changing the Constitution takes more than the Lok Sabha and Rajya Sabha. Who else may also have to say yes?",
-      "freeHint": "India isn’t only run from Delhi.",
+      "text": "The Lok Sabha says yes. The Rajya Sabha says yes. The Constitution still hasn’t changed. Whose yes is missing?",
+      "freeHint": "India isn’t only run from Delhi. But one answer does live there.",
       "hints": [
         "One is a person with a very big house. The other is a group of places.",
-        "For some changes, at least half of these must agree. There are elections for them too."
+        "The person has to sign. For some changes, at least half of the group must agree too."
       ],
-      "fact": "The Lok Sabha discussed the 132nd Constitution amendment and two linked bills for 20 hours and 38 minutes.",
+      "fact": "Some changes to the Constitution need at least half the states to agree.",
       "factSource": {
-        "title": "PIB: Lok Sabha session",
-        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345322",
-        "quote": "WERE PASSED AFTER DISCUSSION FOR 20 HOURS AND 38 MINUTES"
+        "title": "Constitution, Article 368",
+        "url": "https://www.constitutionofindia.net/articles/article-368-power-of-parliament-to-amend-the-constitution-and-procedure-therefor/",
+        "quote": "the amendment shall also require to be ratified by the Legislatures of not less than one-half of the States"
       },
       "accepted": [
         {
@@ -495,7 +578,7 @@
             "vidhan sabha",
             "mla"
           ],
-          "why": "For some changes, at least half the state legislatures must agree.",
+          "why": "Not for every change, but for some you need half of them. Try getting half a WhatsApp group to agree.",
           "proof": "Official record",
           "sources": [
             {
@@ -512,7 +595,7 @@
             "rashtrapati",
             "राष्ट्रपति"
           ],
-          "why": "The President has to sign it. For these bills, the Constitution says “shall”.",
+          "why": "The last signature. No signature, no change.",
           "proof": "Official record",
           "sources": [
             {
@@ -530,177 +613,190 @@
         "uprashtrapati",
         "united state",
         "state bank"
+      ],
+      "story": [
+        {
+          "text": "Changing the Constitution is made hard on purpose. In each House, more than half of all members must vote for it, and at least two-thirds of those present.",
+          "source": {
+            "title": "Constitution, Article 368",
+            "url": "https://www.constitutionofindia.net/articles/article-368-power-of-parliament-to-amend-the-constitution-and-procedure-therefor/",
+            "quote": "by a majority of the total membership of that House and by a majority of not less than two-thirds of the members of that House present and voting"
+          }
+        },
+        {
+          "text": "Then it goes to the President, who has to sign it.",
+          "source": {
+            "title": "Constitution, Article 368",
+            "url": "https://www.constitutionofindia.net/articles/article-368-power-of-parliament-to-amend-the-constitution-and-procedure-therefor/",
+            "quote": "it shall be presented to the President who shall give his assent to the Bill"
+          }
+        },
+        {
+          "text": "Some changes also need at least half the states to agree first, such as how many seats states get in Parliament.",
+          "source": {
+            "title": "Constitution, Article 368",
+            "url": "https://www.constitutionofindia.net/articles/article-368-power-of-parliament-to-amend-the-constitution-and-procedure-therefor/",
+            "quote": "the amendment shall also require to be ratified by the Legislatures of not less than one-half of the States"
+          }
+        },
+        {
+          "text": "It’s in the news because the Lok Sabha passed the 132nd amendment bill, along with two linked bills, after about 20 hours of debate.",
+          "source": {
+            "title": "PIB: Lok Sabha session",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345322",
+            "quote": "These Bills were passed by the House after a discussion lasting approximately twenty hours and thirty-eight minutes."
+          }
+        }
       ]
     },
     {
       "id": "2026-12-26-6",
       "topic": "Science and tech",
       "style": "meteor",
-      "text": "ISRO wants to fly people on Gaganyaan by 2028. Name one thing it has already got ready.",
-      "freeHint": "What would you want before sitting on top of a rocket?",
+      "text": "Gaganyaan is India’s first mission to send people to space. How many people will be on its first test flight?",
+      "freeHint": "It’s a trick question. We’re sorry. We’re not that sorry.",
       "hints": [
-        "You need a way up, a place to sit, and a way out.",
-        "And something to slow you down on the way home."
+        "Would you go first?",
+        "The seats are very available."
       ],
-      "fact": "Gaganyaan’s first test flight, with nobody on board, is planned for early 2027.",
+      "fact": "Three Gaganyaan flights with nobody on board come before the one with people.",
       "factSource": {
         "title": "PIB: Gaganyaan",
         "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
-        "quote": "the first uncrewed experimental mission G1 targeted for the first quarter of 2027"
+        "quote": "two subsequent uncrewed missions, G2 and G3, in identical configuration, will precede the first crewed mission H1"
       },
       "accepted": [
         {
-          "name": "An escape system",
+          "name": "Zero",
           "match": [
-            "escape",
-            "escape system",
-            "crew escape",
-            "ejection",
-            "emergency exit",
-            "abort"
+            "zero",
+            "0",
+            "none",
+            "nobody",
+            "no one",
+            "noone",
+            "no body",
+            "no people",
+            "no human",
+            "no humans",
+            "no astronaut",
+            "no person",
+            "nil",
+            "shunya",
+            "koi nahi",
+            "empty",
+            "uncrewed",
+            "unmanned",
+            "not a single person",
+            "शून्य"
           ],
-          "why": "If the rocket misbehaves, this pulls the crew away.",
+          "why": "Best legroom in the history of space travel.",
           "proof": "The government says",
           "sources": [
             {
               "title": "PIB: Gaganyaan",
               "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
-              "quote": "Major development activities completed include the Human Rated Launch Vehicle, Crew Escape System, Crew Module and Service Module for the experimental mission"
-            }
-          ]
-        },
-        {
-          "name": "Parachutes",
-          "match": [
-            "parachute",
-            "chute"
-          ],
-          "why": "Tested by dropping the crew module from the air. Twice.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Gaganyaan",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
-              "quote": "two integrated air-drop tests have been conducted to establish the functional performance of the parachute-based Crew Module deceleration system"
-            }
-          ]
-        },
-        {
-          "name": "A service module",
-          "match": [
-            "service module"
-          ],
-          "why": "The other half of the spacecraft, already joined up and being tested.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Gaganyaan",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
-              "quote": "The Crew Module and Service Module systems have also been integrated"
-            }
-          ]
-        },
-        {
-          "name": "Trained astronauts",
-          "match": [
-            "astronaut",
-            "astronaut training",
-            "training",
-            "gaganyatri",
-            "gaganyatris",
-            "pilot",
-            "crew training"
-          ],
-          "why": "They trained in Russia, and are still training in India.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Gaganyaan",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
-              "quote": "the Gaganyatris have undergone spaceflight training in Russia and completed two of the three semesters of training for the Gaganyaan mission in India"
-            }
-          ]
-        },
-        {
-          "name": "A crew module",
-          "match": [
-            "crew module",
-            "capsule",
-            "module",
-            "cabin",
-            "spacecraft",
-            "spaceship"
-          ],
-          "why": "The small room where the astronauts sit.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Gaganyaan",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
-              "quote": "Major development activities completed include the Human Rated Launch Vehicle, Crew Escape System, Crew Module and Service Module for the experimental mission"
-            }
-          ]
-        },
-        {
-          "name": "A rocket safe for people",
-          "match": [
-            "rocket",
-            "launch vehicle",
-            "lvm3",
-            "hlvm3",
-            "booster",
-            "engine"
-          ],
-          "why": "A normal rocket isn’t enough. This one has to be rated for humans.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Gaganyaan",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
-              "quote": "Major development activities completed include the Human Rated Launch Vehicle, Crew Escape System, Crew Module and Service Module for the experimental mission"
-            }
-          ]
-        },
-        {
-          "name": "Ground stations",
-          "match": [
-            "ground station",
-            "ground infrastructure",
-            "communication",
-            "telemetry",
-            "tracking",
-            "launch pad",
-            "control room",
-            "radio"
-          ],
-          "why": "Someone has to pick up when they call.",
-          "proof": "The government says",
-          "sources": [
-            {
-              "title": "PIB: Gaganyaan",
-              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
-              "quote": "ground infrastructure and telemetry and telecommand network"
+              "quote": "with the first uncrewed experimental mission G1 targeted for the first quarter of 2027"
             }
           ]
         }
       ],
-      "wrong": []
+      "wrong": [
+        {
+          "match": [
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "one person",
+            "two people",
+            "three people",
+            "four people",
+            "1 person",
+            "2 people",
+            "3 people",
+            "4 people",
+            "two astronauts",
+            "three astronauts",
+            "four astronauts",
+            "2 astronauts",
+            "3 astronauts",
+            "4 astronauts",
+            "ek",
+            "do",
+            "teen",
+            "char"
+          ],
+          "why": "Nobody’s on the first one. It’s a test flight.",
+          "sources": [
+            {
+              "title": "PIB: Gaganyaan",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+              "quote": "with the first uncrewed experimental mission G1 targeted for the first quarter of 2027"
+            }
+          ]
+        }
+      ],
+      "story": [
+        {
+          "text": "Gaganyaan, India’s first human space mission, is planned for 2028.",
+          "source": {
+            "title": "PIB: Gaganyaan",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+            "quote": "India’s first human space mission, Gaganyaan, is scheduled for 2028"
+          }
+        },
+        {
+          "text": "Before that come three flights with nobody on board. The first is planned for early 2027.",
+          "source": {
+            "title": "PIB: Gaganyaan",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+            "quote": "two subsequent uncrewed missions, G2 and G3, in identical configuration, will precede the first crewed mission H1"
+          }
+        },
+        {
+          "text": "The rocket for that first flight is being put together, and more than 8,000 tests are done. They include dropping the crew module from the air to try its parachutes.",
+          "source": {
+            "title": "PIB: Gaganyaan",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+            "quote": "more than 8,000 qualification tests have been completed under the Gaganyaan Programme so far"
+          }
+        },
+        {
+          "text": "The astronauts have trained in Russia and finished two of three semesters in India.",
+          "source": {
+            "title": "PIB: Gaganyaan",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+            "quote": "the Gaganyatris have undergone spaceflight training in Russia and completed two of the three semesters of training for the Gaganyaan mission in India"
+          }
+        }
+      ]
     },
     {
       "id": "2026-12-26-7",
       "topic": "This day in history",
       "style": "pinball",
-      "text": "On 26 December 1898, Marie and Pierre Curie announced a new element: radium. Name one strange thing it did.",
-      "freeHint": "Why do we wear badges near X-ray machines?",
+      "text": "On 26 December 1898, the Curies announced radium. Pierre carried some in his pocket to show friends. Please don’t. Name one strange thing it did.",
+      "freeHint": "Why do people wear badges near X-ray machines?",
       "hints": [
-        "You could notice it in the dark, or by holding it.",
-        "It could also mark photo film through paper, and hurt your skin."
+        "You could notice it in the dark, or by touching it.",
+        "It could mark photo film through paper, and hurt your skin."
       ],
-      "fact": "Pierre Curie tied radium to his arm for ten hours. 52 days later, the scar was still there.",
+      "fact": "The Curies’ notebooks are still radioactive. You sign a form before you can read them.",
       "factSource": {
         "title": "Nobel Prize: the Curies",
         "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
-        "quote": "After 52 days a permanent grey scar remained."
+        "quote": "you have to sign a certificate that you do so at your own risk"
       },
       "accepted": [
         {
@@ -736,13 +832,13 @@
             "luminous",
             "chamak"
           ],
-          "why": "It could light up a special screen in the dark, with no power source.",
+          "why": "Marie kept some by her bed. The world’s worst night light.",
           "proof": "Official record",
           "sources": [
             {
-              "title": "The Curies’ 1898 paper (AIP)",
-              "url": "https://history.aip.org/exhibits/curie/discover.htm",
-              "quote": "In this manner a source of light is obtained"
+              "title": "Nobel Prize: the Curies",
+              "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
+              "quote": "Marie liked to have a little radium salt by her bed that shone in the darkness."
             }
           ]
         },
@@ -795,18 +891,52 @@
             "scar",
             "hurt"
           ],
-          "why": "Pierre tested it on his own arm. Please don’t.",
+          "why": "Pierre strapped it to his arm for ten hours to check. He was thorough.",
           "proof": "Official record",
           "sources": [
             {
               "title": "Nobel Prize: the Curies",
               "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
-              "quote": "the wound, which resembled a burn"
+              "quote": "He had wrapped a sample of radium salts in a thin rubber covering and bound it to his arm for ten hours, then had studied the wound, which resembled a burn, day by day."
             }
           ]
         }
       ],
-      "wrong": []
+      "wrong": [],
+      "story": [
+        {
+          "text": "On 26 December 1898, the Curies said a new element was hiding in their samples, and suggested the name radium.",
+          "source": {
+            "title": "The Curies’ 1898 paper (AIP)",
+            "url": "https://history.aip.org/exhibits/curie/discover.htm",
+            "quote": "the new radio-active substance contains a new element to which we propose"
+          }
+        },
+        {
+          "text": "Proving it took years. Marie stirred boiling material in a shed, 20 kilos at a time.",
+          "source": {
+            "title": "Nobel Prize: the Curies",
+            "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
+            "quote": "She processed 20 kilos of raw material at a time."
+          }
+        },
+        {
+          "text": "From several tons, she got a tenth of a gram of almost pure radium salt.",
+          "source": {
+            "title": "Nobel Prize: the Curies",
+            "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
+            "quote": "isolated one decigram of almost pure radium chloride"
+          }
+        },
+        {
+          "text": "They didn’t know it was harming them. Their notebooks are still radioactive, and you have to sign a form to read them.",
+          "source": {
+            "title": "Nobel Prize: the Curies",
+            "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
+            "quote": "you have to sign a certificate that you do so at your own risk"
+          }
+        }
+      ]
     }
   ]
 }

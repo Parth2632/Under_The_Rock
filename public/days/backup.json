@@ -5,8 +5,8 @@
       "id": "backup-1",
       "topic": "Fun",
       "style": "pinball",
-      "text": "Rivers taste fine. So why is the sea salty?",
-      "freeHint": "The salt had to come from somewhere. What do rivers run over?",
+      "text": "Rivers pour into the sea all day, and it’s still salty about something. Where does the salt come from?",
+      "freeHint": "The rivers aren’t as innocent as they look. What do they run over?",
       "hints": [
         "Rain helps move it.",
         "Most of it starts on land, in something hard. Some comes from cracks under the sea."
@@ -35,7 +35,7 @@
             "nadi",
             "baarish"
           ],
-          "why": "Rain wears down rocks, and rivers carry the salt to the sea.",
+          "why": "Rivers have been quietly delivering salt this whole time.",
           "proof": "Official record",
           "sources": [
             {
@@ -58,7 +58,7 @@
             "magma",
             "hydrothermal"
           ],
-          "why": "Hot water comes up through cracks and brings salts with it.",
+          "why": "The sea has its own hot water supply. Better than most hostels.",
           "proof": "Official record",
           "sources": [
             {
@@ -69,23 +69,57 @@
           ]
         }
       ],
-      "wrong": []
+      "wrong": [],
+      "story": [
+        {
+          "text": "Rain is slightly acidic, so it slowly eats away at rocks on land.",
+          "source": {
+            "title": "NOAA: Why is the ocean salty?",
+            "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
+            "quote": "Rainwater that falls on land is slightly acidic, so it erodes rocks."
+          }
+        },
+        {
+          "text": "That frees tiny bits of salt, and streams and rivers carry them to the sea.",
+          "source": {
+            "title": "NOAA: Why is the ocean salty?",
+            "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
+            "quote": "This releases ions that are carried away to streams and rivers that eventually feed into the ocean."
+          }
+        },
+        {
+          "text": "Sea creatures use up some of it. The rest stays, so it builds up over time.",
+          "source": {
+            "title": "NOAA: Why is the ocean salty?",
+            "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
+            "quote": "Others are not removed, so their concentrations increase over time."
+          }
+        },
+        {
+          "text": "The other source is hot water coming out of openings in the seafloor.",
+          "source": {
+            "title": "NOAA: Why is the ocean salty?",
+            "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
+            "quote": "Another source of salts in the ocean is hydrothermal fluids, which come from vents in the seafloor"
+          }
+        }
+      ]
     },
     {
       "id": "backup-2",
       "topic": "India",
       "style": "smash",
-      "text": "The Supreme Court building in Delhi was shaped to look like an object. What is it?",
+      "text": "Your sabziwala had one. The Supreme Court building in Delhi is shaped like one. What is it?",
       "freeHint": "What do you picture when someone says “justice”?",
       "hints": [
-        "A shopkeeper might own one too.",
-        "It has two sides, and they should balance."
+        "It’s useless with only one side.",
+        "Add one more tomato and it moves."
       ],
-      "fact": "The Supreme Court’s dome is 27.6 metres high.",
+      "fact": "In its early years, all the Supreme Court’s judges sat together to hear every case.",
       "factSource": {
         "title": "Supreme Court of India: history",
         "url": "https://www.sci.gov.in/history/",
-        "quote": "It has a 27.6 metre high dome"
+        "quote": "In the early years, all the Judges of the Supreme Court sat together (en banc) to hear the cases presented before them."
       },
       "accepted": [
         {
@@ -101,7 +135,7 @@
             "tarazoo",
             "तराजू"
           ],
-          "why": "Tarazu, but with judges.",
+          "why": "A tarazu, but the haggling is done by lawyers.",
           "proof": "Official record",
           "sources": [
             {
@@ -112,19 +146,53 @@
           ]
         }
       ],
-      "wrong": []
+      "wrong": [],
+      "story": [
+        {
+          "text": "The Supreme Court’s building in Delhi was designed to look like the scales of justice.",
+          "source": {
+            "title": "Supreme Court of India: history",
+            "url": "https://www.sci.gov.in/history/",
+            "quote": "The building is shaped to project the image of scales of justice."
+          }
+        },
+        {
+          "text": "The court is older than the building. It began on 26 January 1950, and first worked from the old Parliament House.",
+          "source": {
+            "title": "Supreme Court of India: history",
+            "url": "https://www.sci.gov.in/history/",
+            "quote": "The Supreme Court initially functioned from the old Parliament House"
+          }
+        },
+        {
+          "text": "It moved in 1958. Rajendra Prasad, India’s first President, opened the new building that August.",
+          "source": {
+            "title": "Supreme Court of India: history",
+            "url": "https://www.sci.gov.in/history/",
+            "quote": "The first President of India Dr. Rajendra Prasad inaugurated the present building of the Supreme Court of India on 4 August 1958."
+          }
+        },
+        {
+          "text": "In the early years, all the judges sat together to hear each case. As the work grew, more judges were added.",
+          "source": {
+            "title": "Supreme Court of India: history",
+            "url": "https://www.sci.gov.in/history/",
+            "quote": "In the early years, all the Judges of the Supreme Court sat together (en banc) to hear the cases presented before them. Considering the increase in workload, Parliament increased the number of Judges"
+          }
+        }
+      ]
     },
     {
       "id": "backup-3",
       "topic": "Money and you",
       "style": "drill",
-      "text": "Your bank shuts down. Name one kind of account where your money is insured.",
-      "freeHint": "Which one do you probably have already?",
+      "text": "Your bank shuts down with ₹8 lakh of yours inside. Deep breaths. How much of it is insured?",
+      "freeHint": "Not all of it, sadly. Not nothing, happily.",
       "hints": [
-        "One is for everyday money. Another locks it away for years.",
-        "Another is where you put in a little every month."
+        "It’s more than half.",
+        "Count the fingers on one hand. Now say “lakh”."
       ],
-      "fact": "If a bank fails, up to ₹5 lakh of your money in it is insured, including interest.",
+      "fact": "If a bank fails, up to ₹5 lakh of your money there is insured, including interest.",
       "factSource": {
         "title": "DICGC: deposit insurance",
         "url": "https://www.dicgc.org.in/faqs",
@@ -132,90 +200,150 @@
       },
       "accepted": [
         {
-          "name": "Savings account",
+          "name": "₹5 lakh",
           "match": [
-            "saving",
-            "salary account",
-            "zero balance",
-            "zero balance account",
-            "jan dhan",
-            "savings account",
-            "saving account",
-            "bachat",
-            "bachat khata"
+            "5 lakh",
+            "five lakh",
+            "5 lac",
+            "five lac",
+            "5lakh",
+            "5l",
+            "5 l",
+            "500000",
+            "5 00 000",
+            "500 000",
+            "500k",
+            "paanch lakh",
+            "panch lakh",
+            "5",
+            "five"
           ],
-          "why": "The one most people have.",
+          "why": "The other ₹3 lakh becomes a life lesson.",
           "proof": "Official record",
           "sources": [
             {
               "title": "DICGC: deposit insurance",
               "url": "https://www.dicgc.org.in/faqs",
-              "quote": "The DICGC insures all deposits such as savings, fixed, current, recurring, etc."
-            }
-          ]
-        },
-        {
-          "name": "Fixed deposit",
-          "match": [
-            "fd",
-            "fixed deposit",
-            "fixed"
-          ],
-          "why": "Locked away, but still insured.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "DICGC: deposit insurance",
-              "url": "https://www.dicgc.org.in/faqs",
-              "quote": "The DICGC insures all deposits such as savings, fixed, current, recurring, etc."
-            }
-          ]
-        },
-        {
-          "name": "Recurring deposit",
-          "match": [
-            "rd",
-            "recurring",
-            "recurring deposit"
-          ],
-          "why": "A little every month, all of it counted.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "DICGC: deposit insurance",
-              "url": "https://www.dicgc.org.in/faqs",
-              "quote": "The DICGC insures all deposits such as savings, fixed, current, recurring, etc."
-            }
-          ]
-        },
-        {
-          "name": "Current account",
-          "match": [
-            "current",
-            "current account"
-          ],
-          "why": "Covered as well.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "DICGC: deposit insurance",
-              "url": "https://www.dicgc.org.in/faqs",
-              "quote": "The DICGC insures all deposits such as savings, fixed, current, recurring, etc."
+              "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
             }
           ]
         }
       ],
-      "wrong": []
+      "wrong": [
+        {
+          "match": [
+            "8 lakh",
+            "eight lakh",
+            "800000",
+            "8 00 000",
+            "all",
+            "all of it",
+            "everything",
+            "full amount",
+            "the whole amount",
+            "sab",
+            "poora"
+          ],
+          "why": "We wish. It stops at ₹5 lakh.",
+          "sources": [
+            {
+              "title": "DICGC: deposit insurance",
+              "url": "https://www.dicgc.org.in/faqs",
+              "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
+            }
+          ]
+        },
+        {
+          "match": [
+            "nothing",
+            "zero",
+            "0",
+            "none",
+            "kuch nahi"
+          ],
+          "why": "It’s not that bad. Some of it is insured.",
+          "sources": [
+            {
+              "title": "DICGC: deposit insurance",
+              "url": "https://www.dicgc.org.in/faqs",
+              "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
+            }
+          ]
+        },
+        {
+          "match": [
+            "1 lakh",
+            "one lakh",
+            "2 lakh",
+            "two lakh",
+            "3 lakh",
+            "three lakh",
+            "4 lakh",
+            "four lakh"
+          ],
+          "why": "Good news: it’s more than that.",
+          "sources": [
+            {
+              "title": "DICGC: deposit insurance",
+              "url": "https://www.dicgc.org.in/faqs",
+              "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
+            }
+          ]
+        }
+      ],
+      "story": [
+        {
+          "text": "If a bank in India fails, a public body called DICGC pays you back, up to ₹5 lakh.",
+          "source": {
+            "title": "DICGC: deposit insurance",
+            "url": "https://www.dicgc.org.in/faqs",
+            "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
+          }
+        },
+        {
+          "text": "That limit is for each person at each bank, and it includes your interest.",
+          "source": {
+            "title": "DICGC: deposit insurance",
+            "url": "https://www.dicgc.org.in/faqs",
+            "quote": "Each depositor in a bank is insured upto a maximum of ₹ 5,00,000 (Rupees Five Lakhs) for both principal and interest amount"
+          }
+        },
+        {
+          "text": "Savings, fixed, current and recurring deposits all count. Spreading it over branches of the same bank doesn’t help, because they’re added together.",
+          "source": {
+            "title": "DICGC: deposit insurance",
+            "url": "https://www.dicgc.org.in/faqs",
+            "quote": "The deposits kept in different branches of a bank are aggregated for the purpose of insurance cover and a maximum amount of upto Rupees five lakhs is paid."
+          }
+        },
+        {
+          "text": "Money in a different bank gets its own ₹5 lakh limit.",
+          "source": {
+            "title": "DICGC: deposit insurance",
+            "url": "https://www.dicgc.org.in/faqs",
+            "quote": "If you have deposits with more than one bank, deposit insurance coverage limit is applied separately to the deposits in each bank."
+          }
+        }
+      ],
+      "block": [
+        "5 crore",
+        "five crore",
+        "5 thousand",
+        "five thousand",
+        "5 percent",
+        "5 hundred",
+        "five hundred"
+      ]
     },
     {
       "id": "backup-4",
       "topic": "World",
       "style": "meteor",
-      "text": "The United Nations has six official languages. Name one.",
-      "freeHint": "You’re reading one of them.",
+      "text": "The United Nations has six official languages. Hindi isn’t one. Yes, we checked twice. Name one that is.",
+      "freeHint": "Think of languages spoken in many countries at once.",
       "hints": [
-        "Think of languages spoken in many countries at once.",
-        "Paris, Moscow, Madrid, Beijing, Cairo. Pick a city."
+        "Paris, Moscow, Madrid, Beijing, Cairo. Pick a city.",
+        "You’ve been reading one of them this whole time."
       ],
       "fact": "You can speak Hindi at the UN, but you have to bring your own interpreter or a written translation.",
       "factSource": {
@@ -230,7 +358,7 @@
             "english",
             "angrezi"
           ],
-          "why": "You’re soaking in it.",
+          "why": "It was right there.",
           "proof": "Official record",
           "sources": [
             {
@@ -246,7 +374,7 @@
             "french",
             "francais"
           ],
-          "why": "Bonjour, three pieces of wall.",
+          "why": "Oui. Now say it with a shrug.",
           "proof": "Official record",
           "sources": [
             {
@@ -278,7 +406,7 @@
             "arabic",
             "arbi"
           ],
-          "why": "Not everyone gets this one.",
+          "why": "Respect. Most people forget this one.",
           "proof": "Official record",
           "sources": [
             {
@@ -294,7 +422,7 @@
             "chinese",
             "mandarin"
           ],
-          "why": "A very safe guess.",
+          "why": "With that many speakers, it would be rude not to.",
           "proof": "Official record",
           "sources": [
             {
@@ -310,7 +438,7 @@
             "russian",
             "rusi"
           ],
-          "why": "On the list, along with five others.",
+          "why": "Da.",
           "proof": "Official record",
           "sources": [
             {
@@ -352,13 +480,47 @@
             }
           ]
         }
+      ],
+      "story": [
+        {
+          "text": "The UN’s six official languages are Arabic, Chinese, English, French, Russian and Spanish.",
+          "source": {
+            "title": "UN: official languages",
+            "url": "https://www.un.org/en/our-work/official-languages",
+            "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+          }
+        },
+        {
+          "text": "A delegate can speak in any of them, and it’s translated live into the other five.",
+          "source": {
+            "title": "UN: official languages",
+            "url": "https://www.un.org/en/our-work/official-languages",
+            "quote": "The speech is interpreted simultaneously into the other official languages of the UN."
+          }
+        },
+        {
+          "text": "You can still give a speech in Hindi. Your team just has to bring an interpreter or a written translation.",
+          "source": {
+            "title": "UN: official languages",
+            "url": "https://www.un.org/en/our-work/official-languages",
+            "quote": "In such cases, the delegation must provide either an interpretation or a written text of the statement in one of the official languages."
+          }
+        },
+        {
+          "text": "Each of the six also has its own day in the year. Arabic’s is 18 December.",
+          "source": {
+            "title": "UN: official languages",
+            "url": "https://www.un.org/en/our-work/official-languages",
+            "quote": "established language days for each of the UN's six official languages"
+          }
+        }
       ]
     },
     {
       "id": "backup-5",
       "topic": "Politics and civics",
       "style": "smash",
-      "text": "You don’t vote for the President of India. Who does?",
+      "text": "You can vote for a singer on TV, but not for the President of India. So who does vote for the President?",
       "freeHint": "People you did vote for.",
       "hints": [
         "Some sit in Delhi, and some sit in your state.",
@@ -400,7 +562,7 @@
             "sansad",
             "saansad"
           ],
-          "why": "Elected members of both Houses vote.",
+          "why": "You voted for the voters. It’s very layered.",
           "proof": "Official record",
           "sources": [
             {
@@ -422,7 +584,7 @@
             "legislative assembly",
             "member of legislative assembly"
           ],
-          "why": "Elected members of the state assemblies vote too.",
+          "why": "Your local MLA has a say in this. Be nice to them.",
           "proof": "Official record",
           "sources": [
             {
@@ -456,147 +618,59 @@
             }
           ]
         }
+      ],
+      "story": [
+        {
+          "text": "The President is chosen by a group called the electoral college, not directly by the public.",
+          "source": {
+            "title": "Constitution, Article 54",
+            "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
+            "quote": "The President shall be elected by the members of an electoral college"
+          }
+        },
+        {
+          "text": "It has two parts. The first is the elected MPs of the Lok Sabha and Rajya Sabha.",
+          "source": {
+            "title": "Constitution, Article 54",
+            "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
+            "quote": "the elected members of both Houses of Parliament"
+          }
+        },
+        {
+          "text": "The second is the elected MLAs of the states.",
+          "source": {
+            "title": "Constitution, Article 54",
+            "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
+            "quote": "the elected members of the Legislative Assemblies of the States"
+          }
+        }
       ]
     },
     {
       "id": "backup-6",
       "topic": "Science and tech",
       "style": "meteor",
-      "text": "Name a planet you can see without a telescope.",
-      "freeHint": "People named days of the week after some of them.",
+      "text": "You can see every planet with just your eyes, except one. Which one is hiding?",
+      "freeHint": "Shanivar and Mangalvar are in the clear.",
       "hints": [
-        "Say the Hindi days of the week out loud. Several are planets.",
-        "Mangalvar and Shanivar are clues."
+        "It’s big, it’s blue, and it’s very far away.",
+        "It’s the last planet from the Sun."
       ],
-      "fact": "Neptune is the only planet you can’t see with just your eyes.",
+      "fact": "Galileo saw Neptune more than 200 years before it was discovered, and thought it was a star.",
       "factSource": {
         "title": "NASA: Neptune facts",
         "url": "https://science.nasa.gov/neptune/neptune-facts/",
-        "quote": "Neptune is the only planet in our solar system not visible to the naked eye"
+        "quote": "Galileo recorded Neptune as a fixed star during observations with his small telescope in 1612 and 1613. More than 200 years later"
       },
       "accepted": [
         {
-          "name": "Venus",
-          "match": [
-            "venus",
-            "shukra"
-          ],
-          "why": "Shukra, as in Shukravar.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NASA: Venus facts",
-              "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
-            }
-          ]
-        },
-        {
-          "name": "Mars",
-          "match": [
-            "mars",
-            "mangal"
-          ],
-          "why": "Mangal, as in Mangalvar.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NASA: Venus facts",
-              "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
-            }
-          ]
-        },
-        {
-          "name": "Jupiter",
-          "match": [
-            "jupiter",
-            "guru",
-            "brihaspati"
-          ],
-          "why": "Guru, as in Guruvar.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NASA: Venus facts",
-              "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
-            }
-          ]
-        },
-        {
-          "name": "Saturn",
-          "match": [
-            "saturn",
-            "shani"
-          ],
-          "why": "Shani, as in Shanivar.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NASA: Venus facts",
-              "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
-            }
-          ]
-        },
-        {
-          "name": "Mercury",
-          "match": [
-            "mercury",
-            "budh"
-          ],
-          "why": "Budh, as in Budhvar.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NASA: Venus facts",
-              "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
-            }
-          ]
-        },
-        {
-          "name": "Earth",
-          "match": [
-            "earth",
-            "dharti",
-            "prithvi"
-          ],
-          "why": "Look down. Technically correct.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NASA: Earth facts",
-              "url": "https://science.nasa.gov/earth/facts/",
-              "quote": "Earth – our home planet – is the third planet from the Sun"
-            }
-          ]
-        },
-        {
-          "name": "Uranus",
-          "match": [
-            "uranus",
-            "arun"
-          ],
-          "why": "Only just. You need sharp eyes and a very dark sky.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NASA: Neptune facts",
-              "url": "https://science.nasa.gov/neptune/neptune-facts/",
-              "quote": "Uranus is just barely visible for those with excellent eyesight under dark-sky conditions"
-            }
-          ]
-        }
-      ],
-      "wrong": [
-        {
+          "name": "Neptune",
           "match": [
             "neptune",
             "varun"
           ],
-          "why": "That’s the only one you can’t.",
+          "why": "The planet that has read your message and won’t reply.",
+          "proof": "Official record",
           "sources": [
             {
               "title": "NASA: Neptune facts",
@@ -605,14 +679,99 @@
             }
           ]
         }
+      ],
+      "wrong": [
+        {
+          "match": [
+            "uranus",
+            "arun"
+          ],
+          "why": "So close. You can just about see Uranus from a very dark place.",
+          "sources": [
+            {
+              "title": "NASA: Neptune facts",
+              "url": "https://science.nasa.gov/neptune/neptune-facts/",
+              "quote": "Uranus is just barely visible for those with excellent eyesight under dark-sky conditions"
+            }
+          ]
+        },
+        {
+          "match": [
+            "pluto"
+          ],
+          "why": "Sorry, Pluto. It hasn’t counted as a planet since 2006.",
+          "sources": [
+            {
+              "title": "NASA: Pluto facts",
+              "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+              "quote": "Pluto was reclassified as a dwarf planet in 2006 by the International Astronomical Union"
+            }
+          ]
+        },
+        {
+          "match": [
+            "mercury",
+            "venus",
+            "mars",
+            "jupiter",
+            "saturn",
+            "budh",
+            "shukra",
+            "mangal",
+            "guru",
+            "shani"
+          ],
+          "why": "People could see that one long before telescopes.",
+          "sources": [
+            {
+              "title": "NASA: Venus facts",
+              "url": "https://science.nasa.gov/venus/facts/",
+              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
+            }
+          ]
+        }
+      ],
+      "story": [
+        {
+          "text": "Neptune is the only planet you can’t see without help. It’s more than 30 times as far from the Sun as Earth is.",
+          "source": {
+            "title": "NASA: Neptune facts",
+            "url": "https://science.nasa.gov/neptune/neptune-facts/",
+            "quote": "ice giant Neptune is more than 30 times as far from the Sun as Earth"
+          }
+        },
+        {
+          "text": "Uranus is just about visible, if your eyes are sharp, the sky is very dark and you know where to look.",
+          "source": {
+            "title": "NASA: Neptune facts",
+            "url": "https://science.nasa.gov/neptune/neptune-facts/",
+            "quote": "Uranus is just barely visible for those with excellent eyesight under dark-sky conditions"
+          }
+        },
+        {
+          "text": "Galileo saw Neptune in 1612 and 1613, but wrote it down as a star.",
+          "source": {
+            "title": "NASA: Neptune facts",
+            "url": "https://science.nasa.gov/neptune/neptune-facts/",
+            "quote": "Galileo recorded Neptune as a fixed star during observations with his small telescope in 1612 and 1613."
+          }
+        },
+        {
+          "text": "It was finally found with maths. Uranus was moving oddly, and someone worked out where the planet causing it must be.",
+          "source": {
+            "title": "NASA: Neptune facts",
+            "url": "https://science.nasa.gov/neptune/neptune-facts/",
+            "quote": "the ice giant became the first planet located through mathematical predictions rather than through regular observations of the sky"
+          }
+        }
       ]
     },
     {
       "id": "backup-7",
       "topic": "This day in history",
       "style": "drill",
-      "text": "26 January 1950. Name something India got that day.",
-      "freeHint": "We still have a parade for it.",
+      "text": "26 January 1950 was a big unboxing day. India got several new things at once. Name one.",
+      "freeHint": "We still hold a parade for it.",
       "hints": [
         "One is a very long rulebook.",
         "One is a job with a big house in Delhi. One is a court."
@@ -632,7 +791,7 @@
             "sanvidhan",
             "संविधान"
           ],
-          "why": "The rulebook came into force that day.",
+          "why": "The one manual we should all actually read.",
           "proof": "Official record",
           "sources": [
             {
@@ -650,7 +809,7 @@
             "ganatantra",
             "republic day"
           ],
-          "why": "That’s why it’s called Republic Day.",
+          "why": "Hence the parade, and the holiday you check for every year.",
           "proof": "Official record",
           "sources": [
             {
@@ -666,7 +825,7 @@
             "supreme court",
             "court"
           ],
-          "why": "It opened two days later, on 28 January.",
+          "why": "Born on a holiday, opened two days later. Very relatable.",
           "proof": "Official record",
           "sources": [
             {
@@ -702,6 +861,32 @@
       "wrong": [],
       "block": [
         "high court"
+      ],
+      "story": [
+        {
+          "text": "On 26 January 1950 the Constitution came into force, and the Supreme Court came into being with it.",
+          "source": {
+            "title": "Supreme Court of India: history",
+            "url": "https://www.sci.gov.in/history/",
+            "quote": "The Supreme Court came into existence on 26 January 1950 with the coming into force of the Constitution."
+          }
+        },
+        {
+          "text": "India became a republic that day. The court opened two days later, on 28 January at 9:45 in the morning.",
+          "source": {
+            "title": "Supreme Court of India: history",
+            "url": "https://www.sci.gov.in/history/",
+            "quote": "On 28 January 1950, two days after India became a Sovereign Democratic Republic, the Supreme Court was inaugurated."
+          }
+        },
+        {
+          "text": "Rajendra Prasad became the first President. US President Harry Truman sent his greetings the same day.",
+          "source": {
+            "title": "Letters of 26 January 1950",
+            "url": "https://www.trumanlibrary.gov/library/public-papers/20/exchange-messages-president-prasad-india",
+            "quote": "As first President of the Republic of India it shall be my constant endeavor to uphold the traditions of democratic government"
+          }
+        }
       ]
     }
   ]

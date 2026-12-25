@@ -219,3 +219,21 @@ test('coming back the next day in the middle of a game leaves it alone', async (
     expect(load).toHaveBeenCalledTimes(1)
   } finally { vi.useRealTimers() }
 })
+
+test('after an answer, the full story shows with a link for every source, once each', async () => {
+  await open()
+  expect(screen.queryByText('Story line one of 1.')).toBeNull()
+  await type('petrol')
+  expect(await screen.findByText('Story line one of 1.')).toBeVisible()
+  expect(screen.getByText('Story line two of 1.')).toBeVisible()
+  expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Test source 1', 'Test source 3', 'Test source 4'])
+})
+test('a skipped question shows the full story too', async () => {
+  await open(); await press('Skip')
+  expect(await screen.findByText('Story line two of 1.')).toBeVisible()
+})
+test('the backup does not call its history question "this day"', async () => {
+  await open({ load: async () => ({ day: day(), repeat: true }) })
+  for (let i = 0; i < 6; i++) { await press('Skip'); await press('Next question') }
+  expect(await screen.findByText('A day in history')).toBeVisible()
+})

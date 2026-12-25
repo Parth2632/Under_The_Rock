@@ -53,11 +53,12 @@ test.each([
     'MPs elected by the public', 'mps and mlas elected by the people', 'electoral college', 'M.P.', 'm.l.a', 'legislators', 'elected leaders'),
   ...real('backup-5', 'unlisted', 'mps, not the public', 'janta nahi, MP'),
   ...real('backup-5', 'wrong', 'the people', 'citizens', 'janta'),
-  ...real('backup-6', 'right', 'earth', 'venus', 'shani'),
-  ...real('backup-6', 'unlisted', 'all except neptune', 'anything but neptune'),
-  ...real('backup-6', 'wrong', 'Neptune'),
-  ...real('backup-3', 'right', 'f.d.', 'salary account', 'jan dhan'),
-  ...real('backup-3', 'unlisted', 'not savings'),
+  ...real('backup-6', 'right', 'neptune', 'I think Neptune'),
+  ...real('backup-6', 'unlisted', 'not neptune'),
+  ...real('backup-6', 'wrong', 'pluto', 'uranus', 'venus'),
+  ...real('backup-3', 'right', '5 lakh', '₹5,00,000', '5 lakhs', 'five lakh rupees', 'only 5 lakh', '5L'),
+  ...real('backup-3', 'unlisted', '5 crore'),
+  ...real('backup-3', 'wrong', 'all of it', '8 lakh', 'nothing', '1 lakh'),
   ...real('backup-7', 'unlisted', 'not the constitution', 'high court'),
   ...real('2026-12-26-1', 'unlisted', 't-shirt'),
   ...real('2026-12-26-3', 'right', 'inflation', 'inflation not weak rupee'.replace('not ', 'and '), 'to control inflation', 'to bring inflation down', 'to reduce prices', 'things got costlier', 'vegetables'),
@@ -66,13 +67,12 @@ test.each([
   ...real('2026-12-26-4', 'right', 'sharks', 'dolphins', 'no fishing zone'),
   ...real('2026-12-26-5', 'right', 'president', 'the states'),
   ...real('2026-12-26-5', 'unlisted', 'vice president', 'up rashtrapati', 'the united states', 'state bank'),
-  ...real('2026-12-26-6', 'right', 'astronaut training', 'service module', 'parachutes'),
+  ...real('2026-12-26-2', 'right', 'sleepovers', 'sleepover is fake', 'the sleepovers'),
+  ...real('2026-12-26-2', 'wrong', 'museums', 'guided tours', 'dance shows'),
+  ...real('2026-12-26-6', 'right', 'zero', '0', 'nobody', 'no one', 'none', 'no humans', 'koi nahi'),
+  ...real('2026-12-26-6', 'wrong', '3', 'three', '3 people'),
   ...real('2026-12-26-7', 'unlisted', 'did not glow'),
 ])('%s: %s: %s', (id, kind, text) => {
   const q = files.flatMap((f) => read(f).questions).find((x) => x.id === id)!
   expect(judge(text, q).kind).toBe(kind)
-})
-test('a service module gets its own reason', () => {
-  const q = read('2026-12-26.json').questions[5]
-  expect(judge('service module', q)).toMatchObject({ answer: { name: 'A service module' } })
 })

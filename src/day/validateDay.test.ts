@@ -86,3 +86,8 @@ test('works on phones without URL.canParse', () => {
 })
 test('a block list must be a list of words', () =>
   expect(problemsAfter((d) => { d.questions[0].block = [''] })).toContain('block'))
+
+test('every line of the full story needs a source', () =>
+  expect(problemsAfter((d) => { d.questions[0].story[1].source.quote = '' })).toContain('story 2: a source has no quote'))
+test('the full story needs at least 2 lines', () =>
+  expect(problemsAfter((d) => { d.questions[0].story.pop() })).toContain('story: needs at least 2 lines'))

@@ -17,7 +17,7 @@ const plain = (html) => html
 const quotes = new Map() // link -> quotes, so each page is opened once
 for (const file of readdirSync('public/days')) {
   for (const q of JSON.parse(readFileSync(`public/days/${file}`, 'utf8')).questions) {
-    for (const s of [q.factSource, ...[...q.accepted, ...q.wrong].flatMap((a) => a.sources)]) {
+    for (const s of [q.factSource, ...q.story.map((line) => line.source), ...[...q.accepted, ...q.wrong].flatMap((a) => a.sources)]) {
       if (!quotes.has(s.url)) quotes.set(s.url, new Set())
       quotes.get(s.url).add(s.quote)
     }

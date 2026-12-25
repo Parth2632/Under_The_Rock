@@ -91,6 +91,8 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 
 14. **A known-wrong answer costs a try only if it is the whole answer.** Reason: "MPs elected by the public" is true, but holds the word "public".
 15. **Answers with "not", "except" or a reversed meaning are free and never score.** Reason: a true answer must not be punished, and a false one must not win.
+16. **Every answer shows the full story in plain lines, and each line has its own quote.** Reason: Parth wants the complete news, with nothing invented. Jokes stay in the question and the line under the answer, never in the story.
+17. **Questions change form:** riddles, a trick question, spot the made-up one, guess the amount. Reason: "Name one..." seven times was dull.
 
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 

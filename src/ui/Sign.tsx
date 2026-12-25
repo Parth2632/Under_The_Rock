@@ -22,7 +22,7 @@ export function Sign({ question, game, message, repeat }: SignProps) {
     <section ref={sign} className={`sign ${told && result?.solved ? `won-${result.points}` : ''}`} aria-live="polite">
       {told && result ? <Told question={question} game={game} message={message} /> : (
         <>
-          <p className="topic"><span>{question.topic}</span><span>{game.index + 1} of {QUESTIONS}</span></p>
+          <p className="topic"><span>{repeat && question.topic === 'This day in history' ? 'A day in history' : question.topic}</span><span>{game.index + 1} of {QUESTIONS}</span></p>
           {repeat && game.index === 0 && <p className="repeat">A day from our backup, not today's news</p>}
           <label htmlFor="answer" className="question">{question.text}</label>
           {message && (
@@ -52,7 +52,11 @@ function Told({ question, game, message }: Omit<SignProps, 'repeat'>) {
       </p>
       <p className="why"><b>{answer.name}</b>. {answer.why}</p>
       {message && <p className="note">{message.head} {message.text}</p>}
-      <Proof label={answer.proof} sources={answer.sources} />
+      <div className="story">
+        <h2>The full story</h2>
+        {question.story.map((line) => <p key={line.text}>{line.text}</p>)}
+      </div>
+      <Proof label={answer.proof} sources={[...answer.sources, ...question.story.map((line) => line.source)]} />
     </>
   )
 }

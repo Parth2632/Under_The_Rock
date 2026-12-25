@@ -36,6 +36,11 @@ export interface KnownWrong {
   sources: Source[]
 }
 
+export interface StoryLine {
+  text: string
+  source: Source
+}
+
 export interface Question {
   id: string
   topic: Topic
@@ -46,6 +51,8 @@ export interface Question {
   /** One line worth telling a friend, and where it comes from. */
   fact: string
   factSource: Source
+  /** The full story, shown after the answer. Plain facts only: every line has its own proof. */
+  story: StoryLine[]
   accepted: Accepted[]
   wrong: KnownWrong[]
   /** Phrases that hold a right word but mean something else, like "vice president". They are free and never score. */
