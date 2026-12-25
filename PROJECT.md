@@ -118,12 +118,12 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 29. **`npm run day make <date>` does everything up to the review, and never publishes.** Only a service that passes the 58-line test may check a day, and never one that wrote part of it. The blind player's own answer is never added to a question, or a wrong answer could prove itself right. Running it again goes on from where it stopped.
 30. **Hugging Face isn't used.** Its free accounts get no credits (its pricing page, 25 December 2026). Groq gives each model its own free limit, so a second Groq model can write instead.
 
-**First real scores on the 58 known lines, 25 December 2026** (pass mark: 0 lies, at most 1 overreach accepted, at most 2 true lines rejected)
+**First real scores on the 58 known lines, 25 December 2026** (pass mark: 0 lies, at most 1 overreach accepted, at most 3 true lines rejected. Parth raised the last one from 2 to 3 after seeing these scores, because a rejected true line only gets rewritten)
 
 | Checker | Right | Lies accepted | Overreaches accepted | True lines rejected | Passed |
 |---|---|---|---|---|---|
 | Groq gpt-oss-120b, little thinking | 54 | 0 of 16 | 2 of 19 | 2 of 23 | no |
-| Groq gpt-oss-120b, medium thinking | 54 | 0 of 16 | 1 of 19 | 3 of 23 | no |
+| Groq gpt-oss-120b, medium thinking | 54 | 0 of 16 | 1 of 19 | 3 of 23 | **yes, in use** |
 
 **First real writing by Groq's qwen3.8-27b, 25 December 2026:** clearly weaker than the approved questions. Five questions read: mostly "how many" trivia, hints that say the answer, an out-of-date RBI fact and a joke about a cyclone. A whole real day has not been finished yet.
 

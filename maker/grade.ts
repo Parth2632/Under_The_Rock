@@ -14,3 +14,6 @@ export function grade(known: Known[], replies: Reply[]) {
     right: known.filter((k) => (bad.includes(k) ? caught(k) : said.get(k.id) === 'full')).length, all: known.length,
   }
 }
+
+/** Parth raised the last limit from 2 to 3 on 25 December 2026: a true line turned down only gets rewritten. The first two let false lines through, so they stay. */
+export const passes = (g: ReturnType<typeof grade>): boolean => g.liesAccepted.length === 0 && g.tooFarAccepted.length <= 1 && g.trueRejected.length <= 3

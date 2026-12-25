@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { TOPICS } from '../src/day/types'
 import { run } from './cli'
-import { grade, type Known } from './grade'
+import { grade, passes, type Known } from './grade'
 import { isOfficial, isRealPage, plain, postedOn } from './page'
 import { plantLie } from './plantLie'
 
@@ -406,4 +406,10 @@ describe('the whole run, with every step broken in turn', () => {
       expect(printed()).toContain('7 of 7 passed everything')
     })
   })
+})
+
+describe('the pass mark for a checker', () => {
+  const key = ['lie', 'too far', 'true'].flatMap((group) => Array.from({ length: 6 }, (_, i) => ({ id: `${group}${i}`, group, line: '', quote: '' })))
+  const marks = (wrong: Record<string, number>) => passes(grade(key, key.map((k) => ({ id: k.id, verdict: (Number(k.id.at(-1)) < (wrong[k.group] ?? 0)) === (k.group === 'true') ? 'no' : 'full' }))))
+  test.each([[{}, true], [{ true: 3 }, true], [{ true: 4 }, false], [{ 'too far': 1, true: 3 }, true], [{ 'too far': 2 }, false], [{ lie: 1 }, false]])('%o gives %s', (wrong, ok) => expect(marks(wrong)).toBe(ok))
 })

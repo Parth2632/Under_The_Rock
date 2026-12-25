@@ -36,7 +36,7 @@ Groq's page lists 10 requests and 8,000 tokens a minute, 100 requests and 200,00
 - Keys live only in `.env.local`. They are never printed, saved in logs or put in the game's code.
 - Free plans only. No billing is turned on. Only public page text and our own drafts are sent, because Google may use free-plan text to improve its products.
 - One model answers a whole packet. Replies from two models are never mixed, because the traps only prove the model that saw them.
-- A provider may check lines only after its trial on the 58-line answer key: 0 lies accepted, at most 1 overreach accepted, at most 2 true lines rejected.
+- A provider may check lines only after its trial on the 58-line answer key: 0 lies accepted, at most 1 overreach accepted, at most 3 true lines rejected (raised from 2 by Parth on 25 December 2026, after Groq's first scores).
 - The model that writes a day never checks it.
 - No political figures or parties. News sites give only headlines and links. Nothing is published without Parth's yes to that exact day.
 - Daily caps: 160,000 tokens and 80 requests on Groq. Gemini's caps are 80% of what Parth's account shows.

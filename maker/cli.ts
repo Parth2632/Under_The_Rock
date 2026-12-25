@@ -8,7 +8,7 @@ import { FEEDS, isDull, keep, LISTS, parseFeed, parsePib, type Headline } from '
 import { choices, fillTopic, isFresh, mend, pick, type Candidate, type Story } from './draft'
 import { checkDraft, claims, type Draft, type PastDay, type SavedPage } from './gate'
 import { buildPackets, scoreSolve, scoreSupport, solveMark, notPassed, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
-import { grade, type Known, type Reply } from './grade'
+import { grade, passes, type Known, type Reply } from './grade'
 import { isOfficial, isRealPage, plain, postedOn } from './page'
 
 const CHECKER = '.claude/skills/make-tomorrow/checker.md'
@@ -108,7 +108,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const file = `${root}/work/trial-${date}.json`
     save(file, said)
     console.log(by)
-    const g = grade(known(), said as Reply[]), passed = !g.liesAccepted.length && g.tooFarAccepted.length <= 1 && g.trueRejected.length <= 2
+    const g = grade(known(), said as Reply[]), passed = passes(g)
     const trust = read<Record<string, string>>(`${root}/work/trusted.json`, {})
     trust[date] = passed ? exam(only[0]) : ''
     save(`${root}/work/trusted.json`, trust)
