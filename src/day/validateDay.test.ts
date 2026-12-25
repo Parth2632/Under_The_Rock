@@ -78,3 +78,11 @@ test('bias gap links must be https', () =>
 
 test.each([['<!doctype html>'], [null], [{}], [{ date: '2026-12-26', questions: [null] }]])(
   'something that is not a day is reported, not a crash: %j', (bad) => expect(validateDay(bad)).not.toEqual([]))
+
+test('works on phones without URL.canParse', () => {
+  const real = URL.canParse
+  Reflect.deleteProperty(URL, 'canParse')
+  try { expect(validateDay(makeDay())).toEqual([]) } finally { URL.canParse = real }
+})
+test('a block list must be a list of words', () =>
+  expect(problemsAfter((d) => { d.questions[0].block = [''] })).toContain('block'))

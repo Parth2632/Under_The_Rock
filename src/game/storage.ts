@@ -9,7 +9,8 @@ export interface Store {
 }
 
 const KEY = 'utr:v1'
-interface Saved { key?: string; game?: Game; days: string[] }
+/** Keys look like "today|date of the day file", so the backup and the real day can both be saved. */
+interface Saved { games: Record<string, Game>; days: string[] }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const isCount = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max
@@ -24,9 +25,11 @@ function isGame(g: unknown): g is Game {
 
 function read(text: string | null): Saved {
   const v: unknown = JSON.parse(text ?? '{}')
-  if (!isObject(v)) return { days: [] }
+  if (!isObject(v)) return { games: {}, days: [] }
   const days = Array.isArray(v.days) ? v.days.filter((d) => typeof d === 'string') : []
-  return typeof v.key === 'string' && isGame(v.game) ? { key: v.key, game: v.game, days } : { days }
+  const games: Record<string, Game> = {}
+  if (isObject(v.games)) for (const [key, game] of Object.entries(v.games)) if (isGame(game)) games[key] = game
+  return { games, days }
 }
 
 const browserStorage = (): Storage | undefined => {
@@ -35,17 +38,32 @@ const browserStorage = (): Storage | undefined => {
 
 /** Progress on this device. If storage is blocked, it lasts until the page closes. */
 export function makeStore(box: Storage | undefined = browserStorage()): Store {
-  let saved: Saved = { days: [] }
-  try { saved = read(box?.getItem(KEY) ?? null) } catch { /* blocked or damaged: start fresh */ }
+  let saved: Saved = { games: {}, days: [] }
+  // Another tab may have saved since, so read again before every change.
+  const refresh = () => {
+    try {
+      const disk = read(box?.getItem(KEY) ?? null)
+      saved = { games: { ...saved.games, ...disk.games }, days: [...new Set([...disk.days, ...saved.days])] }
+    } catch { /* blocked or damaged: keep what we have */ }
+  }
+  refresh()
 
-  const write = (change: Partial<Saved>) => {
-    saved = { ...saved, ...change }
+  const write = (next: Saved) => {
+    saved = next
     try { box?.setItem(KEY, JSON.stringify(saved)) } catch { /* blocked or full: keep playing */ }
   }
   return {
-    load: (key) => (saved.key === key && saved.game ? saved.game : null),
-    save: (key, game) => write({ key, game }),
-    finish: (date) => { if (!saved.days.includes(date)) write({ days: [...saved.days, date] }) },
+    load: (key) => saved.games[key] ?? null,
+    save: (key, game) => {
+      refresh()
+      const today = key.split('|')[0]
+      const current = Object.entries(saved.games).filter(([k]) => k.split('|')[0] === today)
+      write({ ...saved, games: { ...Object.fromEntries(current), [key]: game } })
+    },
+    finish: (date) => {
+      refresh()
+      if (!saved.days.includes(date)) write({ ...saved, days: [...saved.days, date] })
+    },
     daysPlayed: () => saved.days.length,
   }
 }

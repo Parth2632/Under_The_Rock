@@ -26,13 +26,25 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
     let current = true
     const now = new Date()
     setLoaded(null)
-    load(now).then(
-      (result) => { if (current) setLoaded({ ...result, today: todayInIndia(now) }) },
+    const today = todayInIndia(now)
+    load(now, undefined, store.load(`${today}|${today}`) !== null).then(
+      (result) => { if (current) setLoaded({ ...result, today }) },
       () => { if (current) setLoaded('failed') },
     )
     return () => { current = false }
-  }, [load])
+  }, [load, store])
   useEffect(() => start(), [start])
+
+  // A tab left open overnight: once that day is finished, coming back opens the new one.
+  useEffect(() => {
+    if (!loaded || loaded === 'failed') return
+    const check = () => {
+      if (document.visibilityState === 'hidden' || todayInIndia(new Date()) === loaded.today) return
+      if (store.load(`${loaded.today}|${loaded.day.date}`)?.phase === 'out') start()
+    }
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [loaded, store, start])
 
   if (loaded === null) return <p className="full-page" role="status">Digging up today's questions…</p>
   if (loaded === 'failed') {
@@ -43,7 +55,7 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
       </main>
     )
   }
-  return <Round {...loaded} store={store} makeEngine={makeEngine} />
+  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} />
 }
 
 function Round({ day, repeat, today, store, makeEngine }: Loaded & { store: Store; makeEngine: (root: HTMLElement) => CaveMotion }) {

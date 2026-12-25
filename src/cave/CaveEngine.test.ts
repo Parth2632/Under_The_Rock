@@ -69,3 +69,23 @@ test('reduced motion needs no frames', async () => {
   expect(vi.getTimerCount()).toBe(0)
 })
 test('destroy stops the frames', () => { e.destroy(); expect(vi.getTimerCount()).toBe(0) })
+
+test('a slow phone plays at the same speed', async () => {
+  e.destroy(); vi.useRealTimers()
+  let frame: FrameRequestCallback = () => {}
+  let t = 1000
+  vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => { frame = f; return 1 })
+  try {
+    const seconds = async (gap: number) => {
+      e = build(false)
+      let done = false
+      void e.throwAnswer(base).then(() => { done = true })
+      const from = t
+      while (!done && t - from < 30_000) { t += gap; frame(t); await Promise.resolve(); await Promise.resolve() }
+      e.destroy()
+      return (t - from) / 1000
+    }
+    const fast = await seconds(16), slow = await seconds(120)
+    expect(slow).toBeLessThan(fast * 1.2)
+  } finally { vi.unstubAllGlobals() }
+})

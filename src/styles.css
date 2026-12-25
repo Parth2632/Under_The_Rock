@@ -11,7 +11,7 @@ button.wide { width: 100%; min-height: 52px; }
 :focus-visible { outline: 3px solid #7fd6ee; outline-offset: 2px; }
 a { color: #5b2f9e; font-weight: 700; }
 
-.full-page { display: grid; place-content: center; justify-items: center; gap: 16px; height: 100dvh; padding: 24px; color: #fff; font-size: 20px; font-weight: 600; text-align: center; }
+.full-page { display: grid; place-content: center; justify-items: center; gap: 16px; height: 100vh; height: 100dvh; padding: 24px; color: #fff; font-size: 20px; font-weight: 600; text-align: center; }
 
 /* The frame follows the visible part of the screen. useStage sets these variables. */
 .frame { position: fixed; top: var(--top, 0); left: 50%; width: var(--width, 390px); height: var(--height, 100dvh); margin-left: calc(var(--width, 390px) / -2); overflow: hidden; background: var(--ink); color: #fff; }
@@ -34,6 +34,9 @@ a { color: #5b2f9e; font-weight: 700; }
 .topic { display: flex; justify-content: space-between; color: #5b3a88; font-size: 15px; font-weight: 700; }
 .repeat { color: #5b3a88; font-size: 14px; }
 .question { display: block; margin-top: 4px; font-size: 22px; font-weight: 700; line-height: 1.18; }
+/* Less room while the keyboard is open. */
+[data-typing='true'] .sign { min-height: 0; padding: 10px 24px 14px; }
+[data-typing='true'] .question { font-size: 18px; }
 .message, .hint { margin-top: 8px; font-size: 16px; }
 .message .bad { color: #a3231a; }
 .points { display: flex; align-items: baseline; gap: 12px; color: #4a2c74; font-size: 18px; font-weight: 700; }

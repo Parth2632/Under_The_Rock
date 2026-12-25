@@ -135,6 +135,10 @@
           "name": "Savings account",
           "match": [
             "saving",
+            "salary account",
+            "zero balance",
+            "zero balance account",
+            "jan dhan",
             "savings account",
             "saving account",
             "bachat",
@@ -375,6 +379,20 @@
             "elected people",
             "elected representative",
             "member of parliament",
+            "electoral college",
+            "elected leader",
+            "elected politician",
+            "legislator",
+            "lawmaker",
+            "politician",
+            "neta",
+            "people we elected",
+            "people we voted for",
+            "people who won election",
+            "representative of the people",
+            "representatives of the people",
+            "people s representative",
+            "peoples representative",
             "members of parliament",
             "parliament",
             "lok sabha",
@@ -423,7 +441,11 @@
             "citizen",
             "voter",
             "janta",
-            "everyone"
+            "everyone",
+            "people of india",
+            "citizens of india",
+            "indian people",
+            "indian citizen"
           ],
           "why": "That’s the trick. You choose the people who choose the President.",
           "sources": [
@@ -443,7 +465,7 @@
       "text": "Name a planet you can see without a telescope.",
       "freeHint": "People named days of the week after some of them.",
       "hints": [
-        "One is red. One is the brightest thing up there after the Moon.",
+        "Say the Hindi days of the week out loud. Several are planets.",
         "Mangalvar and Shanivar are clues."
       ],
       "fact": "Neptune is the only planet you can’t see with just your eyes.",
@@ -459,13 +481,13 @@
             "venus",
             "shukra"
           ],
-          "why": "The brightest one.",
+          "why": "Shukra, as in Shukravar.",
           "proof": "Official record",
           "sources": [
             {
               "title": "NASA: Venus facts",
               "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
             }
           ]
         },
@@ -475,13 +497,13 @@
             "mars",
             "mangal"
           ],
-          "why": "The reddish one.",
+          "why": "Mangal, as in Mangalvar.",
           "proof": "Official record",
           "sources": [
             {
               "title": "NASA: Venus facts",
               "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
             }
           ]
         },
@@ -492,13 +514,13 @@
             "guru",
             "brihaspati"
           ],
-          "why": "The biggest planet, and it shows.",
+          "why": "Guru, as in Guruvar.",
           "proof": "Official record",
           "sources": [
             {
               "title": "NASA: Venus facts",
               "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
             }
           ]
         },
@@ -508,13 +530,13 @@
             "saturn",
             "shani"
           ],
-          "why": "You can see it, but not its rings.",
+          "why": "Shani, as in Shanivar.",
           "proof": "Official record",
           "sources": [
             {
               "title": "NASA: Venus facts",
               "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
             }
           ]
         },
@@ -524,13 +546,30 @@
             "mercury",
             "budh"
           ],
-          "why": "It stays close to the Sun, so it’s easy to miss.",
+          "why": "Budh, as in Budhvar.",
           "proof": "Official record",
           "sources": [
             {
               "title": "NASA: Venus facts",
               "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
+            }
+          ]
+        },
+        {
+          "name": "Earth",
+          "match": [
+            "earth",
+            "dharti",
+            "prithvi"
+          ],
+          "why": "Look down. Technically correct.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "NASA: Earth facts",
+              "url": "https://science.nasa.gov/earth/facts/",
+              "quote": "Earth – our home planet – is the third planet from the Sun"
             }
           ]
         },
@@ -644,18 +683,26 @@
             "rashtrapati",
             "rajendra prasad"
           ],
-          "why": "Rajendra Prasad. The US President wrote to congratulate him that day.",
+          "why": "Rajendra Prasad. The US President sent a message that day.",
           "proof": "Official record",
           "sources": [
             {
               "title": "Letters of 26 January 1950",
               "url": "https://www.trumanlibrary.gov/library/public-papers/20/exchange-messages-president-prasad-india",
-              "quote": "As first President of the Republic of India"
+              "quote": "The inauguration of India's new form of government and of its new Constitution, and the assumption of office by the first President"
+            },
+            {
+              "title": "Letters of 26 January 1950",
+              "url": "https://www.trumanlibrary.gov/library/public-papers/20/exchange-messages-president-prasad-india",
+              "quote": "ON THIS memorable day in India's history, I send my greetings"
             }
           ]
         }
       ],
-      "wrong": []
+      "wrong": [],
+      "block": [
+        "high court"
+      ]
     }
   ]
 }

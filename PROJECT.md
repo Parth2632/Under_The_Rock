@@ -89,6 +89,11 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 12. **Claude wrote `editDistance`.** Reason: Parth asked Claude to do everything. Parth should still be able to explain it.
 13. **The fact at the end of each question needs its own source too.** Reason: the proof gate covers everything a player is told.
 
+14. **A known-wrong answer costs a try only if it is the whole answer.** Reason: "MPs elected by the public" is true, but holds the word "public".
+15. **Answers with "not", "except" or a reversed meaning are free and never score.** Reason: a true answer must not be punished, and a false one must not win.
+
+**Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
+
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
 
 ## Rejected ideas, each with its reason

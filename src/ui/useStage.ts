@@ -31,6 +31,10 @@ export function useStage(frame: RefObject<HTMLElement | null>): void {
       const keyboard = typing && visible < full * 0.8
       // Only trust the viewport's offset while the keyboard is open: iOS can leave it wrong afterwards.
       const height = keyboard ? visible : window.innerHeight
+      // The question comes first when typing starts, even if the sign was scrolled to a hint.
+      const sign = el.querySelector('.sign')
+      if (sign && keyboard && el.dataset.typing !== 'true') sign.scrollTop = 0
+      el.dataset.typing = String(keyboard)
       const scale = Math.min(width / STAGE_WIDTH, full / STAGE_HEIGHT)
       el.style.setProperty('--scale', scale.toFixed(4))
       el.style.setProperty('--width', `${Math.round(STAGE_WIDTH * scale)}px`)

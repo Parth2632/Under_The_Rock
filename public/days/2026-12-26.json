@@ -37,7 +37,7 @@
             {
               "title": "PIB: One Day Dakiya",
               "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
-              "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500"
+              "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500, redeemable for booking letters and parcels at the issuing Post Office"
             }
           ]
         },
@@ -53,7 +53,7 @@
             {
               "title": "PIB: One Day Dakiya",
               "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
-              "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500"
+              "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500, redeemable for booking letters and parcels at the issuing Post Office"
             }
           ]
         },
@@ -64,30 +64,34 @@
             "voucher",
             "500"
           ],
-          "why": "It only works for posting letters and parcels. Very on brand.",
+          "why": "It’s for posting letters and parcels. Very on brand.",
           "proof": "The government says",
           "sources": [
             {
               "title": "PIB: One Day Dakiya",
               "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
-              "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500"
+              "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500, redeemable for booking letters and parcels at the issuing Post Office"
             }
           ]
         }
       ],
-      "wrong": []
+      "wrong": [],
+      "block": [
+        "t shirt",
+        "tshirt"
+      ]
     },
     {
       "id": "2026-12-26-2",
       "topic": "India",
       "style": "smash",
       "text": "A new government plan lets private companies improve visits to India’s old monuments. Name one thing it wants to add.",
-      "freeHint": "Picture a fort on a hot day. What would make the visit better?",
+      "freeHint": "You reach an old fort and there’s only a board you can’t read. What’s missing?",
       "hints": [
         "Some of it helps you understand what you’re looking at.",
         "Some of it is a show. Some of it helps people who can’t climb stairs."
       ],
-      "fact": "Only 144 of India’s 3,600-plus centrally protected monuments sell tickets. The plan is to make that 500.",
+      "fact": "Only 144 of India’s protected monuments sell tickets. The plan is to make that 500.",
       "factSource": {
         "title": "PIB: Heritage policy",
         "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
@@ -236,6 +240,8 @@
           "match": [
             "inflation",
             "price",
+            "costlier",
+            "got costlier",
             "price rise",
             "price hike",
             "rising price",
@@ -254,7 +260,7 @@
             {
               "title": "RBI: December minutes",
               "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
-              "quote": "Accordingly, the MPC voted to increase the policy repo rate by 50 basis points to 6.00 per cent."
+              "quote": "This altered growth-inflation dynamics requires the MPC to act decisively to rein in inflation and anchor inflation expectations. Accordingly, the MPC voted to increase the policy repo rate by 50 basis points to 6.00 per cent."
             }
           ]
         },
@@ -267,15 +273,24 @@
             "pulses",
             "dal",
             "anaaj",
-            "grain"
+            "grain",
+            "vegetable",
+            "grocery",
+            "groceries",
+            "sabzi"
           ],
-          "why": "Food did most of the damage, mainly cereals and pulses.",
+          "why": "Food pushed prices up most, with things like cereals and pulses.",
           "proof": "Official record",
           "sources": [
             {
               "title": "RBI: December minutes",
               "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
-              "quote": "The pickup was primarily driven by higher food inflation"
+              "quote": "The pickup was primarily driven by higher food inflation, but core inflation also registered an increase. Food prices recorded a broad-based increase for items such as cereals and pulses"
+            },
+            {
+              "title": "RBI: December minutes",
+              "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+              "quote": "requires the MPC to act decisively to rein in inflation"
             }
           ]
         }
@@ -300,6 +315,26 @@
             }
           ]
         }
+      ],
+      "block": [
+        "low inflation",
+        "inflation is low",
+        "inflation was low",
+        "inflation low",
+        "inflation went down",
+        "inflation fell",
+        "inflation falling",
+        "inflation is falling",
+        "price falling",
+        "prices falling",
+        "prices are falling",
+        "prices fell",
+        "prices went down",
+        "price drop",
+        "cheaper",
+        "cheap",
+        "increase inflation",
+        "raise inflation"
       ]
     },
     {
@@ -329,6 +364,12 @@
             "animal",
             "biodiversity",
             "whale",
+            "shark",
+            "dolphin",
+            "turtle",
+            "octopus",
+            "jellyfish",
+            "plankton",
             "coral",
             "sea creature",
             "creature",
@@ -428,7 +469,7 @@
       "id": "2026-12-26-5",
       "topic": "Politics and civics",
       "style": "smash",
-      "text": "Changing the Constitution takes more than the Lok Sabha and Rajya Sabha. Who else can have to say yes?",
+      "text": "Changing the Constitution takes more than the Lok Sabha and Rajya Sabha. Who else may also have to say yes?",
       "freeHint": "India isn’t only run from Delhi.",
       "hints": [
         "One is a person with a very big house. The other is a group of places.",
@@ -482,13 +523,20 @@
           ]
         }
       ],
-      "wrong": []
+      "wrong": [],
+      "block": [
+        "vice president",
+        "up rashtrapati",
+        "uprashtrapati",
+        "united state",
+        "state bank"
+      ]
     },
     {
       "id": "2026-12-26-6",
       "topic": "Science and tech",
       "style": "meteor",
-      "text": "ISRO wants to fly people on Gaganyaan by 2028. Name one thing it has already built or tested for that.",
+      "text": "ISRO wants to fly people on Gaganyaan by 2028. Name one thing it has already got ready.",
       "freeHint": "What would you want before sitting on top of a rocket?",
       "hints": [
         "You need a way up, a place to sit, and a way out.",
@@ -534,6 +582,42 @@
               "title": "PIB: Gaganyaan",
               "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
               "quote": "two integrated air-drop tests have been conducted to establish the functional performance of the parachute-based Crew Module deceleration system"
+            }
+          ]
+        },
+        {
+          "name": "A service module",
+          "match": [
+            "service module"
+          ],
+          "why": "The other half of the spacecraft, already joined up and being tested.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Gaganyaan",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+              "quote": "The Crew Module and Service Module systems have also been integrated"
+            }
+          ]
+        },
+        {
+          "name": "Trained astronauts",
+          "match": [
+            "astronaut",
+            "astronaut training",
+            "training",
+            "gaganyatri",
+            "gaganyatris",
+            "pilot",
+            "crew training"
+          ],
+          "why": "They trained in Russia, and are still training in India.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Gaganyaan",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+              "quote": "the Gaganyatris have undergone spaceflight training in Russia and completed two of the three semesters of training for the Gaganyaan mission in India"
             }
           ]
         },

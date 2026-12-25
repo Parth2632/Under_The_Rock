@@ -9,9 +9,11 @@ const hasText = (v: unknown): v is string => typeof v === 'string' && v.trim() !
 
 /** The site name of an https link, or null for anything else. */
 function httpsSite(url: unknown): string | null {
-  if (!hasText(url) || !URL.canParse(url)) return null
-  const { protocol, hostname } = new URL(url)
-  return protocol === 'https:' ? hostname.replace(/^www\./, '') : null
+  if (!hasText(url)) return null
+  try {
+    const { protocol, hostname } = new URL(url)
+    return protocol === 'https:' ? hostname.replace(/^www\./, '') : null
+  } catch { return null } // URL.canParse is missing on older phones
 }
 
 function phrases(answer: Unknown): string[] {
@@ -63,6 +65,8 @@ function questionProblems(q: Unknown, where: string): string[] {
     }
   })
   wrong.forEach((w, i) => problems.push(...answerProblems(w, `${where}, wrong ${i + 1}`)))
+
+  if (q.block !== undefined && (!Array.isArray(q.block) || !q.block.every(hasText))) problems.push(`${where}: block must be a list of phrases`)
 
   const right = new Set(accepted.flatMap(phrases))
   for (const phrase of new Set(wrong.flatMap(phrases))) {

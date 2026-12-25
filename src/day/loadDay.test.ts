@@ -33,3 +33,18 @@ test('no internet for the first file still tries the backup', async () => {
   expect((await loadDay(now, flaky)).repeat).toBe(true)
 })
 test('throws when both fail', async () => { await expect(loadDay(now, host({}))).rejects.toThrow() })
+
+test('works on phones without AbortSignal.timeout', async () => {
+  const real = AbortSignal.timeout
+  Reflect.deleteProperty(AbortSignal, 'timeout')
+  try { expect((await loadDay(now, host({ '2026-12-26.json': good, 'backup.json': good }))).repeat).toBe(false) } finally { AbortSignal.timeout = real }
+})
+const dropsToday = (async (url: string) => {
+  if (String(url).includes('2026-12-26')) throw new TypeError('offline')
+  return new Response(good)
+}) as unknown as typeof fetch
+test('a weak connection does not swap a started day for the backup', async () => {
+  await expect(loadDay(now, dropsToday, true)).rejects.toThrow('offline')
+})
+test('a started day whose file is gone still uses the backup', async () =>
+  expect((await loadDay(now, host({ 'backup.json': good }), true)).repeat).toBe(true))

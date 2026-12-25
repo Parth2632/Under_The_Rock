@@ -387,9 +387,17 @@ export class CaveEngine {
   // ---- Every frame: change the numbers, then draw them ----
 
   private tick = (now: number) => {
-    const dt = Math.min(0.034, this.last ? (now - this.last) / 1000 : 0.016)
-    const ease = (rate: number) => Math.min(1, dt * rate)
+    // A slow phone gets several small steps per picture, so it plays at the same speed as a fast one.
+    const passed = Math.min(0.27, this.last ? (now - this.last) / 1000 : 0.016)
+    const steps = Math.max(1, Math.ceil(passed / 0.034))
     this.last = now
+    for (let i = 0; i < steps; i++) this.step(passed / steps)
+    this.paint(passed)
+    this.raf = requestAnimationFrame(this.tick)
+  }
+
+  private step(dt: number) {
+    const ease = (rate: number) => Math.min(1, dt * rate)
     this.clock += dt
 
     const due = this.queue.filter((e) => e.t <= this.clock).sort((a, b) => a.t - b.t)
@@ -426,8 +434,6 @@ export class CaveEngine {
       }
       if (this.fall > LAUNCH_SECONDS) this.fall = OPEN
     }
-    this.paint(dt)
-    this.raf = requestAnimationFrame(this.tick)
   }
 
   private stepBlock(dt: number) {

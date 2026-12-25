@@ -193,3 +193,29 @@ test('a new hint is scrolled into view, and the next question starts at the top'
     tall.mockRestore()
   }
 })
+
+test('coming back the next day to a finished game loads the new day', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-26T06:00:00Z') })
+  try {
+    const load = vi.fn(async () => ({ day: day(), repeat: false }))
+    await open({ load })
+    for (let i = 0; i < 7; i++) { await press('Skip'); await press(/Next question|See my day/) }
+    await screen.findByText('The Daily Rock')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(load).toHaveBeenCalledTimes(1)
+    vi.setSystemTime(new Date('2026-12-27T06:00:00Z'))
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(await screen.findByText('1 of 7')).toBeVisible()
+    expect(load).toHaveBeenCalledTimes(2)
+  } finally { vi.useRealTimers() }
+})
+test('coming back the next day in the middle of a game leaves it alone', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-26T06:00:00Z') })
+  try {
+    const load = vi.fn(async () => ({ day: day(), repeat: false }))
+    await open({ load }); await press('Skip')
+    vi.setSystemTime(new Date('2026-12-27T06:00:00Z'))
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(load).toHaveBeenCalledTimes(1)
+  } finally { vi.useRealTimers() }
+})

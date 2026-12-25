@@ -48,6 +48,8 @@ export interface Question {
   factSource: Source
   accepted: Accepted[]
   wrong: KnownWrong[]
+  /** Phrases that hold a right word but mean something else, like "vice president". They are free and never score. */
+  block?: string[]
 }
 
 export interface Report {

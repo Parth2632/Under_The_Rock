@@ -35,3 +35,20 @@ test.each(['{oops', 'null', '[]', '{"days":5,"game":7}', '{"days":[],"key":"x","
   expect(makeStore(boxWith(text)).daysPlayed()).toBe(0)
   expect(makeStore(boxWith(text)).load('x')).toBeNull()
 })
+
+test('playing the backup keeps the real day saved', () => {
+  const s = makeStore(localStorage)
+  s.save('2026-12-26|2026-12-26', g)
+  s.save('2026-12-26|2000-01-01', newGame())
+  expect(makeStore(localStorage).load('2026-12-26|2026-12-26')).toEqual(g)
+})
+test('games from older days are cleared', () => {
+  const s = makeStore(localStorage)
+  s.save('2026-12-26|2026-12-26', g); s.save('2026-12-27|2026-12-27', g)
+  expect(makeStore(localStorage).load('2026-12-26|2026-12-26')).toBeNull()
+})
+test('a second tab never loses a played day', () => {
+  const a = makeStore(localStorage), b = makeStore(localStorage)
+  a.finish('2026-12-26'); b.finish('2026-12-27')
+  expect(makeStore(localStorage).daysPlayed()).toBe(2)
+})

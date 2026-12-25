@@ -5,7 +5,7 @@ import { useStage } from './useStage'
 function Frame() {
   const ref = useRef<HTMLDivElement>(null)
   useStage(ref)
-  return <div ref={ref} data-testid="frame"><input /></div>
+  return <div ref={ref} data-testid="frame"><section className="sign" /><input /></div>
 }
 const size = (width: number, height: number) => act(() => {
   Object.assign(window, { innerWidth: width, innerHeight: height })
@@ -33,4 +33,14 @@ test('turning the phone fits the new shape', () => {
   touch(true); view = render(<Frame />)
   size(640, 360)
   expect(width()).toBe('176px')
+})
+
+test('opening the keyboard shows the question again', () => {
+  touch(true); view = render(<Frame />)
+  const sign = view.container.querySelector('.sign')!
+  sign.scrollTop = 90
+  view.container.querySelector('input')!.focus()
+  size(360, 340)
+  expect(sign.scrollTop).toBe(0)
+  expect(view.getByTestId('frame').dataset.typing).toBe('true')
 })

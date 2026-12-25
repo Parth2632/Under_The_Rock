@@ -45,3 +45,34 @@ test.each(files)('%s: a dropped letter never turns a right answer into a wrong o
     }
   }
 })
+
+// Things a player might really type, and how they must be read.
+const real = (id: string, kind: string, ...answers: string[]) => answers.map((a) => [id, kind, a] as const)
+test.each([
+  ...real('backup-5', 'right', 'people we voted for', 'the people we elected', 'people who won elections', "people's representatives", 'representatives of the people',
+    'MPs elected by the public', 'mps and mlas elected by the people', 'electoral college', 'M.P.', 'm.l.a', 'legislators', 'elected leaders'),
+  ...real('backup-5', 'unlisted', 'mps, not the public', 'janta nahi, MP'),
+  ...real('backup-5', 'wrong', 'the people', 'citizens', 'janta'),
+  ...real('backup-6', 'right', 'earth', 'venus', 'shani'),
+  ...real('backup-6', 'unlisted', 'all except neptune', 'anything but neptune'),
+  ...real('backup-6', 'wrong', 'Neptune'),
+  ...real('backup-3', 'right', 'f.d.', 'salary account', 'jan dhan'),
+  ...real('backup-3', 'unlisted', 'not savings'),
+  ...real('backup-7', 'unlisted', 'not the constitution', 'high court'),
+  ...real('2026-12-26-1', 'unlisted', 't-shirt'),
+  ...real('2026-12-26-3', 'right', 'inflation', 'inflation not weak rupee'.replace('not ', 'and '), 'to control inflation', 'to bring inflation down', 'to reduce prices', 'things got costlier', 'vegetables'),
+  ...real('2026-12-26-3', 'unlisted', 'inflation is low', 'inflation went down', 'prices are falling', 'prices not rising', 'to increase inflation', 'food is cheaper'),
+  ...real('2026-12-26-3', 'wrong', 'weak rupee', 'because of the falling rupee'),
+  ...real('2026-12-26-4', 'right', 'sharks', 'dolphins', 'no fishing zone'),
+  ...real('2026-12-26-5', 'right', 'president', 'the states'),
+  ...real('2026-12-26-5', 'unlisted', 'vice president', 'up rashtrapati', 'the united states', 'state bank'),
+  ...real('2026-12-26-6', 'right', 'astronaut training', 'service module', 'parachutes'),
+  ...real('2026-12-26-7', 'unlisted', 'did not glow'),
+])('%s: %s: %s', (id, kind, text) => {
+  const q = files.flatMap((f) => read(f).questions).find((x) => x.id === id)!
+  expect(judge(text, q).kind).toBe(kind)
+})
+test('a service module gets its own reason', () => {
+  const q = read('2026-12-26.json').questions[5]
+  expect(judge('service module', q)).toMatchObject({ answer: { name: 'A service module' } })
+})
