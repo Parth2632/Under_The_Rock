@@ -1,10 +1,8 @@
 import { useLayoutEffect, type RefObject } from 'react'
+import { layoutFor } from './layout'
 
-const STAGE_WIDTH = 390
-/** The drawing is 844 tall, but its last 44 are plain rock that the answer bar can cover. */
-const STAGE_HEIGHT = 800
-const HEADER = 60
-const BAR = 128
+/** Phones on their side are shorter than this, and small tablets are taller. */
+const ROOMY_HEIGHT = 500
 
 /**
  * Fits the drawing to the screen and keeps the answer bar above the phone keyboard.
@@ -35,12 +33,26 @@ export function useStage(frame: RefObject<HTMLElement | null>): void {
       const sign = el.querySelector('.sign')
       if (sign && keyboard && el.dataset.typing !== 'true') sign.scrollTop = 0
       el.dataset.typing = String(keyboard)
-      const scale = Math.min(width / STAGE_WIDTH, full / STAGE_HEIGHT)
-      el.style.setProperty('--scale', scale.toFixed(4))
-      el.style.setProperty('--width', `${Math.round(STAGE_WIDTH * scale)}px`)
-      el.style.setProperty('--height', `${Math.round(height)}px`)
-      el.style.setProperty('--top', `${keyboard ? Math.round(view?.offsetTop ?? 0) : 0}px`)
-      el.style.setProperty('--sign-max', `${Math.round((height - BAR) / scale - HEADER - 12)}px`)
+      const l = layoutFor({ width, full, height, keyboard, big: full >= ROOMY_HEIGHT })
+      el.dataset.view = l.view
+      el.toggleAttribute('data-roomy', l.view !== 'phone')
+      const px = (name: string, v: number) => el.style.setProperty(name, `${Math.round(v)}px`)
+      el.style.setProperty('--scale', l.scale.toFixed(4))
+      el.style.setProperty('--text', l.text.toFixed(4))
+      px('--width', l.width)
+      px('--height', height)
+      px('--top', keyboard ? view?.offsetTop ?? 0 : 0)
+      px('--sign-max', l.signMax)
+      px('--told-max', l.toldMax)
+      px('--stage-x', l.stageX)
+      px('--column-x', l.columnX)
+      px('--column', l.columnWidth)
+      px('--bar-bottom', height - l.barTop - 128)
+      // The header and the sign are part of the drawing, so they need its units.
+      px('--head-x', -l.stageX / l.scale)
+      px('--head', l.width / l.scale + 1)
+      px('--slab-x', (l.columnX - l.stageX) / l.scale)
+      px('--slab', l.columnWidth / l.scale)
       if (!keyboard) window.scrollTo(0, 0)
     }
     // Leaving the box fires before the browser moves on, so look again just after.

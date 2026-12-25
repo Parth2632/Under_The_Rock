@@ -1,10 +1,15 @@
-import { memo, useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import { memo, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { CaveEngine, type CaveMotion } from './CaveEngine'
+import { widen } from './rockFace'
 import scene from './scene.svg.txt?raw'
 
 // Our own fixed drawing, never user text, so it is safe to insert as HTML.
 // Memoised so React never redraws over what the engine has moved.
-const Scene = memo(() => <div className="scene" dangerouslySetInnerHTML={{ __html: scene }} />)
+// Phones get the plain scene. Bigger screens also get rock and sky past its edges, even if the window starts small.
+const Scene = memo(() => {
+  const [html] = useState(() => (Math.min(window.screen.width, window.screen.height) >= 560 ? widen(scene) : scene))
+  return <div className="scene" dangerouslySetInnerHTML={{ __html: html }} />
+})
 
 export const makeCaveEngine = (root: HTMLElement): CaveMotion =>
   new CaveEngine(root, { reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches })

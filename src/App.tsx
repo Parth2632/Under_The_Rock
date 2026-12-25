@@ -75,7 +75,7 @@ function Round({ day, repeat, today, store, makeEngine }: Loaded & { store: Stor
     </>
   )
   return (
-    <div className="frame" ref={frame}>
+    <div className={`frame ${game.phase}`} ref={frame}>
       <Cave makeEngine={makeEngine} onReady={round.onReady} header={header}>
         {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} />}
       </Cave>
@@ -86,7 +86,7 @@ function Round({ day, repeat, today, store, makeEngine }: Loaded & { store: Stor
           onSubmit={round.submit} onHint={round.hint} onSkip={round.skip} onNext={round.next}
         />
       )}
-      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} repeat={repeat} />}
+      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} history={store.history()} repeat={repeat} />}
     </div>
   )
 }

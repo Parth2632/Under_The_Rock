@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { CaveMotion } from '../cave/CaveEngine'
 import type { Day, Source } from '../day/types'
 import { newGame, play, QUESTIONS, TRIES, type Action, type Game } from '../game/game'
+import { scoreByTopic } from '../game/history'
 import type { Store } from '../game/storage'
 import { TOPIC_LOOKS } from './topics'
 import { clean, judge, type Judged } from '../judge/judge'
@@ -26,7 +27,12 @@ function messageFor(judged: Judged, after: Game): Message | null {
 export function useRound(day: Day, today: string, store: Store) {
   // The day file's own date is part of the key, so backup progress never lands on real questions.
   const key = `${today}|${day.date}`
-  const [game, setGame] = useState<Game>(() => store.load(key) ?? newGame())
+  const record = (g: Game) => store.record(day.date, scoreByTopic(day.questions.map((q) => q.topic), g))
+  const [game, setGame] = useState<Game>(() => {
+    const saved = store.load(key) ?? newGame()
+    if (saved.phase === 'out') record(saved) // days finished before scores were kept
+    return saved
+  })
   const [message, setMessage] = useState<Message | null>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
   const [busy, setBusy] = useState(false)
@@ -36,7 +42,7 @@ export function useRound(day: Day, today: string, store: Store) {
 
   const save = (next: Game) => {
     store.save(key, next)
-    if (next.phase === 'out') store.finish(today)
+    if (next.phase === 'out') { store.finish(today); record(next) }
   }
 
   const onReady = useCallback((e: CaveMotion) => {

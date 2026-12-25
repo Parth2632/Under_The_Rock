@@ -263,3 +263,17 @@ test('tapping the wall knocks on it, tapping the sign does not', async () => {
   fireEvent.pointerDown(document.querySelector('.sign')!)
   expect(engine.knock).toHaveBeenCalledTimes(1)
 })
+
+test('the results show where the day landed, and topics after three days', async () => {
+  localStorage.setItem('utr:v1', JSON.stringify({ games: {}, days: [], scores: { a: { Fun: 100, India: 0 }, b: { Fun: 100, India: 40 } } }))
+  await open(); for (let i = 0; i < 7; i++) await solve()
+  expect(await screen.findByText('You landed on: Sky')).toBeVisible()
+  expect(screen.getByLabelText('Sky: 1 day, today')).toBeVisible()
+  expect(screen.getByLabelText('Bedrock: 1 day')).toBeVisible()
+  expect(screen.getByText(/Strongest: .*Needs more light: India/)).toBeVisible()
+})
+test('one day played shows no topic strengths yet', async () => {
+  await open(); for (let i = 0; i < 7; i++) await solve()
+  expect(await screen.findByText(/Your first day/)).toBeVisible()
+  expect(screen.queryByText('Your topics')).toBeNull()
+})

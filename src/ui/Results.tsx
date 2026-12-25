@@ -2,11 +2,13 @@ import { useRef, useState } from 'react'
 import type { Day } from '../day/types'
 import { cracked, QUESTIONS, score, type Game } from '../game/game'
 import { daysOut, shareText } from '../game/share'
+import { scoreByTopic, type History } from '../game/history'
+import { Landing } from './Landing'
 import { Picture } from './Picture'
 import { Proof } from './Proof'
 import { TOPIC_LOOKS } from './topics'
 
-interface ResultsProps { day: Day; game: Game; daysPlayed: number; repeat: boolean }
+interface ResultsProps { day: Day; game: Game; daysPlayed: number; history: History; repeat: boolean }
 
 function headline(n: number, points: number): [string, string] {
   if (n === QUESTIONS) {
@@ -17,7 +19,7 @@ function headline(n: number, points: number): [string, string] {
     'The rock says it is not worried. A rematch is set for tomorrow.']
 }
 
-export function Results({ day, game, daysPlayed, repeat }: ResultsProps) {
+export function Results({ day, game, daysPlayed, history, repeat }: ResultsProps) {
   const [back, setBack] = useState(false)
   const [shared, setShared] = useState('')
   const paper = useRef<HTMLDivElement>(null)
@@ -60,6 +62,7 @@ export function Results({ day, game, daysPlayed, repeat }: ResultsProps) {
           <>
             <h2>{head}</h2>
             <p>{story}</p>
+            <Landing today={history[day.date] ?? scoreByTopic(day.questions.map((q) => q.topic), game)} history={history} />
             <h3>What you know now</h3>
             <ul>
               {day.questions.map((q, i) => (

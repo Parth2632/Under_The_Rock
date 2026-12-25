@@ -1,4 +1,5 @@
 import type { Game, Result } from './game'
+import { isDayScore, type DayScore, type History } from './history'
 
 export interface Store {
   load(key: string): Game | null
@@ -6,11 +7,14 @@ export interface Store {
   /** Counts a played day. The same date counts once. */
   finish(date: string): void
   daysPlayed(): number
+  /** Keeps a finished day's points. Only the first go at a day file counts. */
+  record(dayDate: string, points: DayScore): void
+  history(): History
 }
 
 const KEY = 'utr:v1'
 /** Keys look like "today|date of the day file", so the backup and the real day can both be saved. */
-interface Saved { games: Record<string, Game>; days: string[] }
+interface Saved { games: Record<string, Game>; days: string[]; scores: History }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const isCount = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max
@@ -25,11 +29,13 @@ function isGame(g: unknown): g is Game {
 
 function read(text: string | null): Saved {
   const v: unknown = JSON.parse(text ?? '{}')
-  if (!isObject(v)) return { games: {}, days: [] }
+  if (!isObject(v)) return { games: {}, days: [], scores: {} }
   const days = Array.isArray(v.days) ? v.days.filter((d) => typeof d === 'string') : []
   const games: Record<string, Game> = {}
   if (isObject(v.games)) for (const [key, game] of Object.entries(v.games)) if (isGame(game)) games[key] = game
-  return { games, days }
+  const scores: History = {}
+  if (isObject(v.scores)) for (const [date, day] of Object.entries(v.scores)) if (isDayScore(day)) scores[date] = day
+  return { games, days, scores }
 }
 
 const browserStorage = (): Storage | undefined => {
@@ -38,12 +44,12 @@ const browserStorage = (): Storage | undefined => {
 
 /** Progress on this device. If storage is blocked, it lasts until the page closes. */
 export function makeStore(box: Storage | undefined = browserStorage()): Store {
-  let saved: Saved = { games: {}, days: [] }
+  let saved: Saved = { games: {}, days: [], scores: {} }
   // Another tab may have saved since, so read again before every change.
   const refresh = () => {
     try {
       const disk = read(box?.getItem(KEY) ?? null)
-      saved = { games: { ...saved.games, ...disk.games }, days: [...new Set([...disk.days, ...saved.days])] }
+      saved = { games: { ...saved.games, ...disk.games }, days: [...new Set([...disk.days, ...saved.days])], scores: { ...saved.scores, ...disk.scores } }
     } catch { /* blocked or damaged: keep what we have */ }
   }
   refresh()
@@ -65,5 +71,10 @@ export function makeStore(box: Storage | undefined = browserStorage()): Store {
       if (!saved.days.includes(date)) write({ ...saved, days: [...saved.days, date] })
     },
     daysPlayed: () => saved.days.length,
+    record: (dayDate, points) => {
+      refresh()
+      if (!saved.scores[dayDate]) write({ ...saved, scores: { ...saved.scores, [dayDate]: points } })
+    },
+    history: () => saved.scores,
   }
 }
