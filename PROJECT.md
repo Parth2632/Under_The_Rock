@@ -175,7 +175,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 - Done: the official news sites open from GitHub's computers. First run, 26 December 2026, 12:22 am in India: all 9 sources worked and all 79 saved quotes were found. PIB had no releases yet that day, so only an older PIB story was opened. That is one run. GitHub's computers change, so a site could still block a later one. Run "news sites" from the Actions page to check again.
 - PIB's list is empty just after midnight in India, so the daily run must start later in the day.
 - Read the result of the 6:41 pm run for 28 December's questions.
-- The daily run is planned in `docs/superpowers/plans/2026-12-26-daily-run.md`: Parth approves for 14 days, then good days publish by themselves. Parth reads it first. Nothing in it is built.
+- The daily run is planned in `docs/superpowers/plans/2026-12-26-daily-run.md`: Parth approves for 14 days, then good days publish by themselves. Parth approved the plan on 26 December 2026. Only its Task 1 has started: measure 3 days (first run 26 December, 6:41 pm), with no change to `maker/` between them. Nothing for GitHub is built until at least 2 of the 3 days pass all 7 questions within one day's free limits. The 30-day rule above stays until the plan's Task 7.
 
 **Also waiting:**
 
