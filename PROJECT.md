@@ -4,7 +4,7 @@
 
 **Full plan:** `Under the Rock.pdf` on the Desktop (25 December 2026). Where this file differs, this file wins.
 
-**Current step:** Step 5 of 7, Build. Phase 1 is built and in its final check. Plan: `docs/superpowers/plans/2026-12-25-phase-1-the-game.md`
+**Current step:** Step 5 of 7, Build. Phase 1 is built, and its questions are approved. Next is the code check, then the decision about going online. Plan: `docs/superpowers/plans/2026-12-25-phase-1-the-game.md`
 
 **Design:** `design/reference/paper-cave.dc.html`, the working prototype from 24 December
 
@@ -112,8 +112,12 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 - Charging a try for unlisted answers: it punishes players for our missing answers.
 - Waiting for FrictionLabs to ship first: Parth chose to run both.
 
+## Approvals
+
+- **25 December 2026:** Parth approved all 14 questions, in `2026-12-26.json` and `backup.json`, as they stood at commit `e0add08`. Any later change to their wording, answers or sources needs a new yes.
+- **25 December 2026:** Parth played it on a phone and said it runs smoothly.
+
 ## Next action
 
-1. Parth opens the source links and approves the 14 questions in `public/days`.
-2. Parth plays it on a phone (Gate 3).
-3. Parth decides about putting it online (Gate 4).
+1. Parth explains the main parts of the code in their own words, `editDistance` included (own-the-code check).
+2. Parth decides about putting it online (Gate 4). Nothing is pushed or public before that.
