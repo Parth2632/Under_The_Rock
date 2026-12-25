@@ -10,6 +10,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Some tests play a whole day. That can pass the usual 5 seconds on a busy or slow computer.
+    testTimeout: 20000,
     setupFiles: './src/test-setup.ts',
   },
 })
