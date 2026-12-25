@@ -63,7 +63,15 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 - Fun or boring tap after each question.
 - How many of 10 friends play on day 7 without a reminder.
 
-**Latest score:** none yet
+**Latest score, 25 December 2026, one run each on 58 lines from our own corrections:**
+
+| Checker | Right | Lies accepted | Overreaching lines accepted | True lines rejected |
+|---|---|---|---|---|
+| Plain prompt (baseline), Sonnet | 56 | 0 of 16 | 2 of 19 | 0 of 23 |
+| Our instructions, Haiku | 53 | 0 of 16 | 3 of 19 | 2 of 23 |
+| Our instructions, Sonnet | 57 | 0 of 16 | 0 of 19 | 1 of 23 |
+
+One line separates Sonnet's two scores, so this doesn't prove our instructions are better. Claude also wrote the answer key.
 
 ## Hard rules
 
@@ -100,6 +108,9 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 19. **One colour per topic**, on the question card and in the torchlight. Reason: every question looked the same.
 20. **Small effects for taps, big ones only for right answers.** Reason: in the same study, louder feedback on everything made the game worse.
 21. **The cave is drawn as stacked sheets**, and a quiet cave redraws 30 times a second. Reason: it lagged on Parth's phone, because every small movement redrew about 1,000 shapes. Keep still things and moving things on separate sheets in `scene.svg.txt`. On a computer slowed down 6 times, work per picture fell from 32 to 11 ms when still, 63 to 33 in a throw and 48 to 35 in the launch.
+22. **AI helps make each day, and players never talk to an AI.** "Make tomorrow" runs in the Claude app: Claude drafts, code checks, two fresh AIs check, Parth approves. No key, no server, no nightly runs yet. Design: `docs/superpowers/specs/2026-12-25-make-tomorrow.md`.
+23. **The checker is tested inside every packet.** Planted lies and our own past mistakes are hidden among the real lines. Miss one and its whole reply is thrown away. Reason: an AI's opinion only counts after it proves itself.
+24. **Sonnet with our instructions does the checking.** Reason: best on the 58-line answer key. Each option was scored once, so the gaps could be luck.
 
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
@@ -119,5 +130,9 @@ No dates. Each step starts when Parth feels ready. Ignore the schedule in the PD
 
 ## Next action
 
-1. Parth explains the main parts of the code in their own words, `editDistance` included (own-the-code check).
-2. Parth decides about putting it online (Gate 4). Nothing is pushed or public before that.
+1. Parth reads the day for 27 December in `work/2026-12-27/review.md` and says yes, or what to change. It isn't published before that.
+2. Parth decides about nine approved lines whose saved quote is too short for a number in the line (list below). The facts aren't known to be wrong. The proof shown is incomplete.
+3. Parth explains the main parts of the code in their own words, `editDistance` and `plantLie` included.
+4. Parth decides about putting it online (Gate 4). Nothing is pushed or public before that.
+
+**Short quotes:** 26 December: Q2 story 2, Q3 story 1, Q5 story 4, Q6 story 2, Q7 story 1. Backup: Q2 story 2, Q3 story 4, Q4 story 4, Q7 fact. Some lines without numbers also say more than their quote: 26 December Q5 story 3, Q6 story 3, Q7 stories 2 and 3; backup Q5 story 3.

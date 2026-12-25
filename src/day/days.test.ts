@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { judge } from '../judge/judge'
+import { BANNED } from './banned'
 import type { Day } from './types'
 import { validateDay } from './validateDay'
 
@@ -77,9 +78,6 @@ test.each([
   expect(judge(text, q).kind).toBe(kind)
 })
 
-// Hard rule: no political figures, parties, party symbols or slogans in anything a player reads.
-// This only catches the names listed here. Reading each day before it goes out is still the real check.
-const BANNED = /\b(modi|gandhi|nehru|ambedkar|shah|kejriwal|mamata|yogi|adityanath|prasad|murmu|vajpayee|patel|savarkar|godse|truman|trump|biden|putin|xi jinping|bjp|bharatiya janata|congress|aap|aam aadmi|tmc|trinamool|dmk|aiadmk|shiv sena|ncp|cpi|cpm|rjd|jdu|bsp|samajwadi|tdp|rss|nda|lotus|kamal|jhadu|viksit bharat|prime minister|chief minister|shri|smt)\b/i
 test.each(files)('%s names no political figure or party', (file) => {
   const day: Day = JSON.parse(readFileSync(`public/days/${file}`, 'utf8'))
   const shown = day.questions.flatMap((q) => [

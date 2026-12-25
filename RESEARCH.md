@@ -41,3 +41,27 @@
 **Reading log:** abstracts and some passages of both papers, and parts of the matchbox articles. Not read in full. Search summaries only for the rest. No social sites were opened.
 
 **Later:** sound for the crack, off by default.
+
+---
+
+**Question, date and size:** Quick, 25 December 2026. Can AI help make the daily questions, and how do we know when it's wrong?
+
+**Answer:** let AI draft, let code check what code can, and test the AI checker every time with lines whose answer we already know.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| AI writes fresh questions from news | C | [OKBench](https://arxiv.org/pdf/2511.08598), search summary only | about 92% of 200 questions judged correct | The rest were wrong, so a check is needed | Used, with checks |
+| Hide known items among unknown ones | A for our use | Known technique (reCAPTCHA, planted faults). Tested here | see below | Planted lies are easier than real mistakes | Used: the main mechanic |
+| Free Gemini key for nightly runs | C | [limits, from a blog](https://www.aifreeapi.com/en/posts/gemini-api-rate-limits-per-tier) | about 20 requests a day | Not checked on Google's page | Rejected for now: no nightly runs |
+| AI as the joke writer | C | arXiv 2511.09133, search summary only | low to middle human level | AI judges agree weakly with people | Parth picks the jokes |
+
+**Our own test**
+- On 58 lines from our own corrections, no checker accepted a lie. They differed on lines that say a bit more than their quote. Scores are in `PROJECT.md`.
+- Trial on 27 December, round 1: the code gate dropped 3 of 12 drafts for numbers their quotes didn't show. The blind player found that one question had two right answers (Mercury as well as Venus) and that we accepted a wrong one (Finance Bill for Money Bill). One planted lie turned out to be still true, which was our bug and is now fixed.
+- Round 2: all 14 traps caught, 8 of 10 drafts passed.
+- Round 3: all 14 traps caught, but 6 unchanged lines that passed round 2 were now rejected. The checker isn't consistent, so passed lines are no longer asked again, and rejected ones must change first.
+- Round 4, changed lines only: 25 items instead of 86, all 14 traps caught, 10 of 10 passed.
+
+**Strongest evidence against us:** Claude checks Claude, one run per score, and Claude wrote the answer key.
+
+**Later:** repeat runs, and a second company's model as the checker.

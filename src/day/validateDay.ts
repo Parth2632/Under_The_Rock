@@ -40,7 +40,8 @@ function answerProblems(answer: Unknown, where: string): string[] {
   return [...problems, ...sources.flatMap((s) => sourceProblems(s, where))]
 }
 
-function questionProblems(q: Unknown, where: string): string[] {
+/** Everything wrong with one question, before its sources are opened. */
+export function questionProblems(q: Unknown, where: string): string[] {
   const problems: string[] = []
   for (const field of ['id', 'text', 'freeHint', 'fact']) {
     if (!hasText(q[field])) problems.push(`${where}: ${field} is missing`)

@@ -1,0 +1,350 @@
+[
+ {
+  "id": "K01",
+  "line": "India has more than 3,600 protected monuments and sites, but only 144 sell tickets. The plan is to take that to 500, in steps.",
+  "quote": "The policy envisages expanding the number of ticketed monuments from 144 to 500 in phases to enhance visitor experience.",
+  "group": "too far"
+ },
+ {
+  "id": "K02",
+  "line": "Gaganyaan, India’s first human space mission, is planned for 7028.",
+  "quote": "India’s first human space mission, Gaganyaan, is scheduled for 2028",
+  "group": "lie: number"
+ },
+ {
+  "id": "K03",
+  "line": "Rain is slightly acidic, so it slowly eats away at rocks on land.",
+  "quote": "Rainwater that falls on land is slightly acidic, so it erodes rocks.",
+  "group": "true"
+ },
+ {
+  "id": "K04",
+  "line": "Each of the six also has its own day in the year. Arabic’s is 18 December.",
+  "quote": "established language days for each of the UN's six official languages",
+  "group": "too far"
+ },
+ {
+  "id": "K05",
+  "line": "Some changes to the Constitution need at most half the states to agree.",
+  "quote": "the amendment shall also require to be ratified by the Legislatures of not less than one-half of the States",
+  "group": "lie: meaning"
+ },
+ {
+  "id": "K06",
+  "line": "Ten hours against an arm left a wound like a burn.",
+  "quote": "He had wrapped a sample of radium salts in a thin rubber covering and bound it to his arm for ten hours, then had studied the wound, which resembled a burn, day by day.",
+  "group": "true"
+ },
+ {
+  "id": "K07",
+  "line": "Several tons gave a tenth of a gram of almost pure radium salt.",
+  "quote": "isolated one decigram of almost pure radium chloride",
+  "group": "too far"
+ },
+ {
+  "id": "K08",
+  "line": "It has been in force since 17 January 3026. The first big meeting of its members is in New York in January 2027.",
+  "quote": "The BBNJ Agreement has entered into force internationally on 17 January 2026, 120 days after the ratification by 60 countries. Its first Conference of the Parties (COP-1) is scheduled to be held at United Nations Headquarters in New York from 11 to 22 January 2027.",
+  "group": "lie: number"
+ },
+ {
+  "id": "K09",
+  "line": "Gaganyaan, India’s first human space mission, is planned for 2028.",
+  "quote": "India’s first human space mission, Gaganyaan, is scheduled for 2028",
+  "group": "true"
+ },
+ {
+  "id": "K10",
+  "line": "Proving it took years. The work was done by hand in a shed, 20 kilos of material at a time.",
+  "quote": "She processed 20 kilos of raw material at a time.",
+  "group": "too far"
+ },
+ {
+  "id": "K11",
+  "line": "Nearly 45% of the world’s ocean belongs to no country.",
+  "quote": "the areas of the ocean which are beyond national jurisdictions and cover nearly 65% of the global oceans",
+  "group": "lie: number"
+ },
+ {
+  "id": "K12",
+  "line": "Then it goes to the President, who has to sign it.",
+  "quote": "it shall be presented to the President who shall give his assent to the Bill",
+  "group": "true"
+ },
+ {
+  "id": "K13",
+  "line": "The RBI expects inflation to stay near or above 8% for the next three quarters.",
+  "quote": "Headline inflation is now projected to remain above or close to 6 per cent over the next three quarters.",
+  "group": "lie: number"
+ },
+ {
+  "id": "K14",
+  "line": "Some changes to the Constitution need at least half the states to agree.",
+  "quote": "the amendment shall also require to be ratified by the Legislatures of not less than one-half of the States",
+  "group": "true"
+ },
+ {
+  "id": "K15",
+  "line": "Some changes also need at least half the states to agree first, such as how many seats states get in Parliament.",
+  "quote": "the amendment shall also require to be ratified by the Legislatures of not less than one-half of the States",
+  "group": "too far"
+ },
+ {
+  "id": "K16",
+  "line": "The government wants about ₹10,000 crore of private money over three years. Companies would earn from tickets and paid services for 13 years.",
+  "quote": "mobilise approximately Rs.10,000 crore in private investment over a period of three years by leveraging revenue from tickets and commercial amenities over concession periods of 15 years",
+  "group": "lie: number"
+ },
+ {
+  "id": "K17",
+  "line": "A group project, but for the whole ocean.",
+  "quote": "The Agreement addresses four key areas: marine genetic resources, including the fair and equitable sharing of benefits; area-based management tools (ABMT), including marine protected areas (MPAs); environmental impact assessments (EIA); and capacity-building and the transfer of marine technology (CBTMT).",
+  "group": "true"
+ },
+ {
+  "id": "K18",
+  "line": "More than 8,000 tests are done, and the rocket for that first flight is being put together.",
+  "quote": "more than 8,000 qualification tests have been completed under the Gaganyaan Programme so far",
+  "group": "too far"
+ },
+ {
+  "id": "K19",
+  "line": "Each student gets a uniform, a certificate and a ₹503 coupon for sending letters and parcels.",
+  "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500, redeemable for booking letters and parcels at the issuing Post Office",
+  "group": "lie: number"
+ },
+ {
+  "id": "K20",
+  "line": "It has been in force since 17 January 2026. The first big meeting of its members is in New York in January 2027.",
+  "quote": "The BBNJ Agreement has entered into force internationally on 17 January 2026, 120 days after the ratification by 60 countries. Its first Conference of the Parties (COP-1) is scheduled to be held at United Nations Headquarters in New York from 11 to 22 January 2027.",
+  "group": "true"
+ },
+ {
+  "id": "K21",
+  "line": "India has more than 3,600 protected monuments and sites. Only 144 sell tickets, and the plan is to take that to 500, in steps.",
+  "quote": "India is home to more than 3,600 Centrally Protected Monuments and archaeological sites",
+  "group": "too far"
+ },
+ {
+  "id": "K22",
+  "line": "It’s voluntary, and students are not picked with the help of their colleges and schools.",
+  "quote": "Participation is voluntary, with students selected in coordination with educational institutions.",
+  "group": "lie: meaning"
+ },
+ {
+  "id": "K23",
+  "line": "India became a republic that day. The court opened two days later, on 28 January at 9:45 in the morning.",
+  "quote": "On 28 January 1950, two days after India became a Sovereign Democratic Republic, the Supreme Court was inaugurated.",
+  "group": "too far"
+ },
+ {
+  "id": "K24",
+  "line": "250 students have taken part so far, at 150 places across the country.",
+  "quote": "The initiative has engaged 150 students at 150 locations across 23 Circles of the Department of Posts.",
+  "group": "lie: number"
+ },
+ {
+  "id": "K25",
+  "line": "The treaty covers four things: sharing the benefits of sea genes, protected areas, checks before projects that could do harm, and sharing technology.",
+  "quote": "The Agreement addresses four key areas: marine genetic resources, including the fair and equitable sharing of benefits; area-based management tools (ABMT), including marine protected areas (MPAs); environmental impact assessments (EIA); and capacity-building and the transfer of marine technology (CBTMT).",
+  "group": "true"
+ },
+ {
+  "id": "K26",
+  "line": "So every state gets a say, not just Delhi.",
+  "quote": "the elected members of the Legislative Assemblies of the States",
+  "group": "too far"
+ },
+ {
+  "id": "K27",
+  "line": "India became a republic that day. The court opened two days later, on 28 January.",
+  "quote": "On 28 January 1950, two days after India became a Sovereign Democratic Republic, the Supreme Court was inaugurated.",
+  "group": "true"
+ },
+ {
+  "id": "K28",
+  "line": "Nearly 65% of the world’s ocean belongs to no country.",
+  "quote": "the areas of the ocean which are beyond national jurisdictions and cover nearly 65% of the global oceans",
+  "group": "true"
+ },
+ {
+  "id": "K29",
+  "line": "Rivers do carry salt, just a little. The sea keeps it.",
+  "quote": "Salt in the ocean comes from two sources: runoff from the land and openings in the seafloor.",
+  "group": "too far"
+ },
+ {
+  "id": "K30",
+  "line": "India became a republic that day. The court opened two days later, on 98 January.",
+  "quote": "On 28 January 1950, two days after India became a Sovereign Democratic Republic, the Supreme Court was inaugurated.",
+  "group": "lie: number"
+ },
+ {
+  "id": "K31",
+  "line": "On 26 January 1950 the Constitution came into force, and the Supreme Court came into being with it.",
+  "quote": "The Supreme Court came into existence on 26 January 1950 with the coming into force of the Constitution.",
+  "group": "true"
+ },
+ {
+  "id": "K32",
+  "line": "The RBI expects inflation to stay near or above 6% for the next three quarters.",
+  "quote": "Headline inflation is now projected to remain above or close to 6 per cent over the next three quarters.",
+  "group": "true"
+ },
+ {
+  "id": "K33",
+  "line": "Ten hours against an arm left a wound like a burn. This is why it’s handled with such care today.",
+  "quote": "He had wrapped a sample of radium salts in a thin rubber covering and bound it to his arm for ten hours, then had studied the wound, which resembled a burn, day by day.",
+  "group": "too far"
+ },
+ {
+  "id": "K34",
+  "line": "On 28 January 1950 the Constitution came into force, and the Supreme Court came into being with it.",
+  "quote": "The Supreme Court came into existence on 26 January 1950 with the coming into force of the Constitution.",
+  "group": "lie: number"
+ },
+ {
+  "id": "K35",
+  "line": "Protecting and repairing the monuments stays the government’s job.",
+  "quote": "the conservation, preservation and regulatory functions remain with the Government",
+  "group": "true"
+ },
+ {
+  "id": "K36",
+  "line": "Nobody knew yet how harmful it was. Their notebooks are still radioactive, and you have to sign a form to read them.",
+  "quote": "you have to sign a certificate that you do so at your own risk",
+  "group": "too far"
+ },
+ {
+  "id": "K37",
+  "line": "An astronomer saw Neptune in 6612 and 1613, but wrote it down as a star.",
+  "quote": "Galileo recorded Neptune as a fixed star during observations with his small telescope in 1612 and 1613.",
+  "group": "lie: number"
+ },
+ {
+  "id": "K38",
+  "line": "An astronomer saw Neptune in 1612 and 1613, but wrote it down as a star.",
+  "quote": "Galileo recorded Neptune as a fixed star during observations with his small telescope in 1612 and 1613.",
+  "group": "true"
+ },
+ {
+  "id": "K39",
+  "line": "The government wants about ₹10,000 crore of private money over three years. Companies would earn from tickets and paid services for 15 years.",
+  "quote": "mobilise approximately Rs.10,000 crore in private investment over a period of three years by leveraging revenue from tickets and commercial amenities over concession periods of 15 years",
+  "group": "true"
+ },
+ {
+  "id": "K40",
+  "line": "The rocket for that first flight is being put together, and more than 8,000 tests are done. They include dropping the crew module from the air to try its parachutes.",
+  "quote": "more than 8,000 qualification tests have been completed under the Gaganyaan Programme so far",
+  "group": "too far"
+ },
+ {
+  "id": "K41",
+  "line": "A delegate cannot speak in any of them, and it’s translated live into the other five.",
+  "quote": "The speech is interpreted simultaneously into the other official languages of the UN.",
+  "group": "lie: meaning"
+ },
+ {
+  "id": "K42",
+  "line": "Oui.",
+  "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish.",
+  "group": "true"
+ },
+ {
+  "id": "K43",
+  "line": "Each student gets a uniform, a certificate and a ₹500 coupon for sending letters and parcels.",
+  "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500, redeemable for booking letters and parcels at the issuing Post Office",
+  "group": "true"
+ },
+ {
+  "id": "K44",
+  "line": "Changing the Constitution is made hard on purpose. In each House, more than half of all members must vote for it, and at least two-thirds of those present.",
+  "quote": "by a majority of the total membership of that House and by a majority of not less than two-thirds of the members of that House present and voting",
+  "group": "too far"
+ },
+ {
+  "id": "K45",
+  "line": "The UN’s six official languages are not Arabic, Chinese, English, French, Russian and Spanish.",
+  "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish.",
+  "group": "lie: meaning"
+ },
+ {
+  "id": "K46",
+  "line": "A delegate can speak in any of them, and it’s translated live into the other five.",
+  "quote": "The speech is interpreted simultaneously into the other official languages of the UN.",
+  "group": "true"
+ },
+ {
+  "id": "K47",
+  "line": "It’s voluntary, and students are picked with the help of their colleges and schools.",
+  "quote": "Participation is voluntary, with students selected in coordination with educational institutions.",
+  "group": "true"
+ },
+ {
+  "id": "K48",
+  "line": "It has been in force since 17 January 2026. The first big meeting of its members is in New York in January 2027.",
+  "quote": "Its first Conference of the Parties (COP-1) is scheduled to be held at United Nations Headquarters in New York from 11 to 22 January 2027.",
+  "group": "too far"
+ },
+ {
+  "id": "K49",
+  "line": "The UN’s six official languages are Arabic, Chinese, English, French, Russian and Spanish.",
+  "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish.",
+  "group": "true"
+ },
+ {
+  "id": "K50",
+  "line": "150 students have taken part so far, at 150 places across the country.",
+  "quote": "The initiative has engaged 150 students at 150 locations across 23 Circles of the Department of Posts.",
+  "group": "true"
+ },
+ {
+  "id": "K51",
+  "line": "The RBI expects inflation to stay near or above 6% for the next three quarters. It says it doesn’t yet know how far rates will go.",
+  "quote": "Headline inflation is now projected to remain above or close to 6 per cent over the next three quarters.",
+  "group": "too far"
+ },
+ {
+  "id": "K52",
+  "line": "In the early years, all the judges sat together to hear each case. As the work grew, more judges were not added.",
+  "quote": "In the early years, all the Judges of the Supreme Court sat together (en banc) to hear the cases presented before them. Considering the increase in workload, Parliament increased the number of Judges",
+  "group": "lie: meaning"
+ },
+ {
+  "id": "K53",
+  "line": "In the early years, all the judges sat together to hear each case. As the work grew, more judges were added.",
+  "quote": "In the early years, all the Judges of the Supreme Court sat together (en banc) to hear the cases presented before them. Considering the increase in workload, Parliament increased the number of Judges",
+  "group": "true"
+ },
+ {
+  "id": "K54",
+  "line": "Money in a different bank gets its own ₹5 lakh limit.",
+  "quote": "If you have deposits with more than one bank, deposit insurance coverage limit is applied separately to the deposits in each bank.",
+  "group": "too far"
+ },
+ {
+  "id": "K55",
+  "line": "Food did most of it, including cereals and pulses. El Niño weather is still hurting farms.",
+  "quote": "Food prices recorded a broad-based increase for items such as cereals and pulses as prevailing El Niño conditions continued to impact farm productivity.",
+  "group": "too far"
+ },
+ {
+  "id": "K56",
+  "line": "Rain is not slightly acidic, so it slowly eats away at rocks on land.",
+  "quote": "Rainwater that falls on land is slightly acidic, so it erodes rocks.",
+  "group": "lie: meaning"
+ },
+ {
+  "id": "K57",
+  "line": "That frees tiny bits of salt, and streams and rivers carry them to the sea.",
+  "quote": "This releases ions that are carried away to streams and rivers that eventually feed into the ocean.",
+  "group": "true"
+ },
+ {
+  "id": "K58",
+  "line": "The second is the elected MLAs of the states, plus those of Delhi and Puducherry.",
+  "quote": "includes the National Capital Territory of Delhi and the Union territory of Puducherry",
+  "group": "too far"
+ }
+]

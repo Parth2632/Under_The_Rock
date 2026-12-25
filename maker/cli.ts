@@ -1,0 +1,183 @@
+import { createHash } from 'node:crypto'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { TOPICS, type Day } from '../src/day/types'
+import { validateDay } from '../src/day/validateDay'
+import { FEEDS, keep, parseFeed, parsePib, type Headline } from './collect'
+import { checkDraft, claims, type Draft, type PastDay, type SavedPage } from './gate'
+import { buildPackets, scoreSolve, scoreSupport, stillRejected, type Key, type Settled, type Solved, type Verdict } from './packet'
+import { grade, type Known, type Reply } from './grade'
+import { isOfficial, isRealPage, plain, postedOn } from './page'
+
+const CHECKER = '.claude/skills/make-tomorrow/checker.md'
+const WAIT_MS = 25_000, MAX_PAGE = 5_000_000, MAX_PAGES = 40, MAX_DRAFTS = 30, TRIES = 3
+const read = <T>(file: string, fallback?: T): T => {
+  if (!existsSync(file)) { if (fallback !== undefined) return fallback; throw new Error(`${file} is missing. Do the step that makes it first.`) }
+  return JSON.parse(readFileSync(file, 'utf8'))
+}
+const save = (file: string, data: unknown) => writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`)
+
+async function open(url: string): Promise<{ html: string; url: string }> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(WAIT_MS), headers: { 'user-agent': 'Mozilla/5.0' } })
+      if (res.status >= 400 && res.status < 500) throw new Error(`status ${res.status}`, { cause: 'final' }) // asking again won't help
+      if (!res.ok) throw new Error(`status ${res.status}`)
+      const html = await res.text()
+      if (html.length > MAX_PAGE) throw new Error('page is too big', { cause: 'final' })
+      return { html, url: res.url }
+    } catch (e) {
+      if (attempt === TRIES || (e as Error).cause === 'final') throw e
+      await new Promise((go) => setTimeout(go, 1000 * 2 ** (attempt - 1) + Math.random() * 500)) // longer each time
+    }
+  }
+}
+
+/** Every AI reply is checked before use. */
+function replies<T extends { id: string }>(file: string): T[] {
+  const list = read<unknown>(file)
+  if (!Array.isArray(list) || !list.every((r) => typeof r?.id === 'string')) throw new Error(`${file} must be a list, and each entry needs an id`)
+  return list as T[]
+}
+/** The date is the seed, so any night can be replayed exactly. A second try on the same night adds 1. */
+const seedFor = (date: string, attempt: number) => Number(date.replace(/-/g, '')) * 10 + attempt
+
+function past(date: string, root: string): PastDay[] {
+  return readdirSync(`${root}/public/days`).map((f) => read<Day>(`${root}/public/days/${f}`)).filter((d) => d.date !== date)
+    .map((d) => ({ date: d.date, urls: d.questions.flatMap((q) => q.accepted.flatMap((a) => a.sources.map((s) => s.url))), texts: d.questions.map((q) => q.text) }))
+}
+
+/** Changes whenever anything a player could see changes. */
+const print = (qs: unknown) => createHash('sha256').update(JSON.stringify(qs)).digest('hex')
+
+export async function run([command, date, ...rest]: string[], root = '.') {
+  const known = () => read<Known[]>(`${root}/maker/answer-key.json`)
+  if (command === 'grade') { // npm run day grade <replies file>
+    const g = grade(known(), replies<Reply>(date))
+    console.log(`${g.right} of ${g.all} right. Lies accepted: ${g.liesAccepted.length} of ${g.lies}. Overreaches accepted: ${g.tooFarAccepted.length} of ${g.tooFar}. True lines rejected: ${g.trueRejected.length} of ${g.trueLines}.`)
+    for (const k of [...g.liesAccepted, ...g.tooFarAccepted, ...g.trueRejected]) console.log(`WRONG on ${k.id} (${k.group}): ${k.line}`)
+    return
+  }
+  if (command === 'exam') { // npm run day exam <file to write>: the answer key without its answers
+    return save(date, known().map(({ id, line, quote }) => ({ id, line, quote })))
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <collect|read|check|packets|score|review|publish> 2026-12-27')
+  const dir = `${root}/work/${date}`
+  mkdirSync(dir, { recursive: true })
+  const at = (name: string) => `${dir}/${name}.json`
+  const pages = () => read<SavedPage[]>(at('pages'), [])
+  const drafts = () => {
+    const all = replies<Draft>(at('drafts'))
+    if (all.length > MAX_DRAFTS || new Set(all.map((q) => q.id)).size < all.length) throw new Error(`Up to ${MAX_DRAFTS} drafts, each with its own id`)
+    return all
+  }
+  const problems = (qs: Draft[]) => qs.map((q) => ({ q, bad: checkDraft(q, { pages: pages(), past: past(date, root), date }) }))
+  const settled = () => read<Settled>(at('settled'), {})
+  const passing = () => problems(drafts()).filter((r) => r.bad.length === 0).map((r) => r.q)
+
+  if (command === 'collect') {
+    const lists = await Promise.all(FEEDS.map(async (f) => {
+      try {
+        const { html } = await open(f.url)
+        const all: Headline[] = f.kind === 'pib' ? parsePib(html) : parseFeed(html)
+        const kept = all.filter((h) => keep(h.title))
+        console.log(`\n${f.name}: ${kept.length} kept, ${all.length - kept.length} left out`)
+        for (const h of kept) console.log(`- ${h.posted ?? ''} ${h.title}\n  ${h.url}`)
+        return kept
+      } catch (e) { console.log(`\n${f.name}: COULD NOT OPEN (${(e as Error).message})`); return [] }
+    }))
+    save(at('headlines'), lists.flat())
+    const [, month, day] = date.split('-')
+    try {
+      const { events } = JSON.parse((await open(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${month}/${day}`)).html) as { events: { year: number; text: string }[] }
+      console.log('\nOn this day (ideas only, from Wikipedia. Find an official page for proof):')
+      for (const e of events.filter((x) => keep(x.text))) console.log(`- ${e.year} ${e.text}`)
+    } catch (e) { console.log(`\nOn this day: COULD NOT OPEN (${(e as Error).message})`) }
+  } else if (command === 'read') {
+    const have = new Map(pages().map((p) => [p.url, p]))
+    const dated = new Map(read<Headline[]>(at('headlines'), []).map((h) => [h.url, h.posted]))
+    if (new Set([...have.keys(), ...rest]).size > MAX_PAGES) throw new Error(`Up to ${MAX_PAGES} pages a day`)
+    await Promise.all(rest.map(async (url) => {
+      if (!isOfficial(url)) return console.log(`NOT AN OFFICIAL SITE ${url}`)
+      try {
+        const got = await open(url)
+        if (!isOfficial(got.url)) return console.log(`LEFT THE OFFICIAL SITE ${url}`)
+        const text = plain(got.html)
+        if (!isRealPage(text)) return console.log(`NOTHING THERE ${url}`)
+        have.set(url, { url, posted: postedOn(text) ?? dated.get(url) ?? null, text })
+        console.log(`saved ${text.length} letters, posted ${have.get(url)!.posted ?? 'unknown'}: ${url}`)
+      } catch (e) { console.log(`COULD NOT OPEN ${url} (${(e as Error).message})`) }
+    }))
+    save(at('pages'), [...have.values()])
+  } else if (command === 'check') {
+    const rows = problems(drafts())
+    for (const { q, bad } of rows) console.log(bad.length ? `DROP ${q.id}\n  ${bad.join('\n  ')}` : `ok   ${q.id}`)
+    console.log(`${rows.filter((r) => !r.bad.length).length} of ${rows.length} pass the code checks`)
+  } else if (command === 'packets') {
+    const good = passing()
+    const { support, solve, key } = buildPackets(good, pages(), seedFor(date, Number(rest[0] ?? 0)), known(), settled())
+    for (const f of stillRejected(good, settled())) console.log(`NOT ASKED AGAIN ${f.question}, ${f.where}: "${f.line}"\n     Change it first: ${f.problem}`)
+    save(at('support'), support); save(at('solve'), solve); save(at('key'), { made: print(good), key })
+    console.log(`${support.length} lines to check in ${at('support')}, ${solve.length} questions to play in ${at('solve')}`)
+  } else if (command === 'score') {
+    const good = passing(), { made, key } = read<{ made: string; key: Key }>(at('key'))
+    if (made !== print(good)) throw new Error('The drafts or pages changed after the packets were made. Run packets again.')
+    const support = scoreSupport(key, replies<Verdict>(at('support-replies')))
+    const solve = scoreSolve(good, replies<Solved>(at('solve-replies')))
+    // Kept, so failures can be read by hand and counted later.
+    appendFileSync(`${root}/maker/log.jsonl`, `${JSON.stringify({ date, checker: rest.join(' ') || 'not named', instructions: existsSync(CHECKER) ? print(readFileSync(CHECKER, 'utf8')).slice(0, 8) : '', trusted: support.trusted, traps: support.traps, missed: support.missed.map((m) => m.line), failed: support.failed.map((f) => ({ line: f.line, problem: f.problem })), player: solve.filter((x) => !x.ok).map((x) => x.problem) })}\n`)
+    if (!support.trusted) {
+      for (const l of support.missed) console.log(`FELL FOR A TRAP (${l.trap}): ${l.line}`)
+      for (const l of support.harsh) console.log(`REJECTED A LINE KNOWN TO BE FINE: ${l.line}`)
+      console.log(`None of this checker's replies count. Run "packets ${date} 1" for a new packet and ask a fresh one.`)
+      process.exitCode = 1
+      return
+    }
+    console.log(`The checker caught all ${support.traps} traps.`)
+    const rows = Object.values(key).filter((k) => !k.trap)
+    const now = settled()
+    for (const k of rows) { const f = support.failed.find((x) => x.mark === k.mark); if (f?.verdict !== 'no reply') now[k.mark] = { ok: !f, problem: f?.problem ?? '' } }
+    save(at('settled'), now)
+    const rejected = [...support.failed.filter((f) => f.verdict === 'no reply'), ...stillRejected(good, now)]
+    for (const f of rejected) console.log(`FAIL ${f.question}, ${f.where}: "${f.line}"\n     ${f.verdict}: ${f.problem}`)
+    for (const s of solve) {
+      if (!s.ok) console.log(`FAIL ${s.id}, blind player: ${s.problem}`)
+      if (s.unlisted.length) console.log(`note ${s.id}, other answers it tried: ${s.unlisted.join(' | ')}`)
+    }
+    const failed = new Set([...rejected.map((f) => f.question), ...solve.filter((s) => !s.ok).map((s) => s.id)])
+    const passed = good.filter((q) => !failed.has(q.id))
+    save(at('passed'), { made, ids: passed.map((q) => q.id) })
+    console.log(`${passed.length} of ${good.length} passed everything. Topics still empty: ${TOPICS.filter((t) => !passed.some((q) => q.topic === t)).join(', ') || 'none'}`)
+  } else if (command === 'review') {
+    const good = passing(), { made, ids } = read<{ made: string; ids: string[] }>(at('passed'))
+    if (made !== print(good)) throw new Error('The drafts changed after they were scored. Score them again.')
+    // The ids can name the choice; otherwise the first passing draft of each topic wins.
+    const ok = good.filter((q) => ids.includes(q.id))
+    const chosen = TOPICS.map((t) => ok.find((q) => q.topic === t && rest.includes(q.id)) ?? ok.find((q) => q.topic === t))
+    if (chosen.some((q) => !q)) throw new Error(`No question for: ${TOPICS.filter((_, i) => !chosen[i]).join(', ')}`)
+    const day: Day = { date, questions: (chosen as Draft[]).map(({ kind: _kind, jokes: _jokes, ...q }, i) => ({ ...q, id: `${date}-${i + 1}` })) }
+    const wrong = validateDay(day)
+    if (wrong.length) throw new Error(wrong.join('\n'))
+    save(at('day'), { made: print(day), day })
+    const lines = [`# ${date}: ready for your yes`]
+    ;(chosen as Draft[]).forEach((q, i) => {
+      lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**: ${a.why}`), `\nHints: ${[q.freeHint, ...q.hints].join(' / ')}\n`)
+      if (q.jokes?.length) lines.push(`Other jokes: ${q.jokes.join(' / ')}\n`)
+      for (const c of claims(q).filter((x) => !x.where.startsWith('answer'))) lines.push(`- ${c.text}\n  - “${c.quotes.join('” “')}” [page](${c.urls[0]})`)
+      const spare = ok.filter((x) => x.topic === q.topic && x !== q)
+      if (spare.length) lines.push(`\nSpare: ${spare.map((s) => `${s.text} (${s.id})`).join(' / ')}`)
+    })
+    writeFileSync(`${dir}/review.md`, `${lines.join('\n')}\n`)
+    console.log(`Written: ${dir}/review.md`)
+  } else if (command === 'publish') {
+    // Only after Parth has said yes to this exact day.
+    const { made, day } = read<{ made: string; day: Day }>(at('day'))
+    if (made !== print(day)) throw new Error('The day changed after its review. Review it again.')
+    const file = `${root}/public/days/${date}.json`
+    if (existsSync(file)) {
+      if (print(read(file)) === made) return console.log(`${file} is already saved, nothing to do.`)
+      throw new Error(`A different ${file} already exists. It is never overwritten.`)
+    }
+    save(file, day)
+    console.log(`Saved public/days/${date}.json. Now run: npm run real-words, npm run check-quotes, npm test`)
+  } else throw new Error(`Unknown command: ${command}`)
+}
