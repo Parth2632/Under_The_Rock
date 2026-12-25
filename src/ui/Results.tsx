@@ -61,7 +61,7 @@ export function Results({ day, game, daysPlayed, repeat }: ResultsProps) {
             <h3>What you know now</h3>
             <ul>
               {day.questions.map((q, i) => (
-                <li key={q.id}><b>{game.results[i]?.points ?? 0}</b><span>{q.fact}</span></li>
+                <li key={q.id}><b>{game.results[i]?.points ?? 0}</b><span>{q.fact} <a href={q.factSource.url} target="_blank" rel="noreferrer">{q.factSource.title}</a></span></li>
               ))}
             </ul>
             {day.biasGap && (

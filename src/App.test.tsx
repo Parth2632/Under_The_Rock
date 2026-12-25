@@ -1,5 +1,6 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { readFileSync } from 'node:fs'
 import App, { type AppProps } from './App'
 import { makeDay } from './day/fixture'
 import { todayInIndia } from './day/loadDay'
@@ -36,6 +37,7 @@ test('plays a whole day to the results', async () => {
   await open()
   for (let i = 0; i < 7; i++) await solve()
   expect(await screen.findByText(/7 of 7 cracked, 700 points/)).toBeVisible()
+  expect(screen.getAllByRole('link', { name: 'Test source 3' })).toHaveLength(7)
   expect(screen.getByText('1 day out of the rock')).toBeVisible()
   expect(engine.launch).toHaveBeenCalledTimes(1)
 })
@@ -162,4 +164,18 @@ test('the bias gap shows both reports', async () => {
 test('finishing counts the day once, under the date in India', async () => {
   await open(); for (let i = 0; i < 7; i++) await solve()
   await waitFor(() => expect(JSON.parse(localStorage.getItem('utr:v1')!).days).toEqual([todayInIndia(new Date())]))
+})
+
+test('a message on the sign is laid out as a line of text, not as a full page', async () => {
+  const style = document.createElement('style')
+  style.textContent = readFileSync('src/styles.css', 'utf8')
+  document.head.append(style)
+  try {
+    await open()
+    await type('banana')
+    const head = await screen.findByText(/Not on our list yet/)
+    expect(getComputedStyle(head).display).not.toBe('grid')
+  } finally {
+    style.remove()
+  }
 })

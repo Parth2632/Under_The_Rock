@@ -18,6 +18,7 @@ export function makeDay(): Day {
       freeHint: 'A free hint.',
       hints: ['First paid hint.', 'Second paid hint.'],
       fact: `Test fact ${i + 1}.`,
+      factSource: source(3),
       accepted: [
         { name: 'Petrol', match: ['petrol'], why: 'Test reason.', proof: 'Official record', sources: [source(1)] },
       ],

@@ -34,10 +34,10 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
   }, [load])
   useEffect(() => start(), [start])
 
-  if (loaded === null) return <p className="plain" role="status">Digging up today's questions…</p>
+  if (loaded === null) return <p className="full-page" role="status">Digging up today's questions…</p>
   if (loaded === 'failed') {
     return (
-      <main className="plain" role="alert">
+      <main className="full-page" role="alert">
         <p>Today's questions didn't load.</p>
         <button type="button" className="main" onClick={start}>Try again</button>
       </main>

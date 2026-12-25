@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { editDistance } from './editDistance'
 
 test.each([

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { makeDay } from './fixture'
 import type { Day } from './types'
 import { validateDay } from './validateDay'
@@ -22,6 +23,9 @@ test('an accepted answer needs a source', () =>
 
 test('a known-wrong answer needs a source', () =>
   expect(problemsAfter((d) => { d.questions[0].wrong[0].sources = [] })).toContain('no source'))
+
+test('the fact to remember needs a source', () =>
+  expect(problemsAfter((d) => { delete (d.questions[0] as Partial<Day['questions'][0]>).factSource })).toContain('fact: a source'))
 
 test('a source needs the exact supporting line', () =>
   expect(problemsAfter((d) => { d.questions[0].accepted[0].sources[0].quote = '  ' })).toContain('quote'))

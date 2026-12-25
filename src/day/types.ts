@@ -43,7 +43,9 @@ export interface Question {
   text: string
   freeHint: string
   hints: [string, string]
+  /** One line worth telling a friend, and where it comes from. */
   fact: string
+  factSource: Source
   accepted: Accepted[]
   wrong: KnownWrong[]
 }

@@ -1,0 +1,47 @@
+// @vitest-environment node
+import { readdirSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { judge } from '../judge/judge'
+import type { Day } from './types'
+import { validateDay } from './validateDay'
+
+const files = readdirSync('public/days')
+const read = (f: string): Day => JSON.parse(readFileSync(`public/days/${f}`, 'utf8'))
+
+test('there is a backup and at least one real day', () => {
+  expect(files).toContain('backup.json')
+  expect(files.length).toBeGreaterThanOrEqual(2)
+})
+test.each(files)('%s has proof for everything', (f) => expect(validateDay(read(f))).toEqual([]))
+test.each(files.filter((f) => f !== 'backup.json'))('%s is named after its own date', (f) => expect(f).toBe(`${read(f).date}.json`))
+
+// Every phrase must lead to its own answer, or a player is told the wrong reason.
+test.each(files)('%s: every phrase finds its own answer', (f) => {
+  for (const q of read(f).questions) {
+    for (const a of q.accepted) for (const m of a.match) expect([m, judge(m, q)]).toEqual([m, { kind: 'right', answer: a }])
+    for (const w of q.wrong) for (const m of w.match) expect([m, judge(m, q)]).toEqual([m, { kind: 'wrong', answer: w }])
+  }
+})
+
+// The package's import version is broken, so load it the older way.
+const wordlist: Record<string, string[]> = createRequire(import.meta.url)('wordlist-english')
+
+// Planted typos. If the first fails after adding a day, run: npm run real-words
+const common = [...new Set([10, 20, 35, 40].flatMap((n) => wordlist[`english/${n}`] ?? []))].filter((w) => /^[a-z]{4,}$/.test(w))
+
+test.each(files)('%s: a real English word is never quietly changed into an answer', (f) => {
+  expect(common.length).toBeGreaterThan(20000)
+  const changed = read(f).questions.flatMap((q) =>
+    common.filter((w) => 'readAs' in judge(w, q)).map((w) => `${q.id}: ${w}`))
+  expect(changed).toEqual([])
+}, 30_000)
+test.each(files)('%s: a dropped letter never turns a right answer into a wrong one', (f) => {
+  for (const q of read(f).questions) {
+    for (const m of q.accepted.flatMap((a) => a.match).filter((p) => /^[a-z]{5,}$/.test(p))) {
+      for (let i = 1; i < m.length; i++) {
+        const typo = m.slice(0, i) + m.slice(i + 1)
+        expect([typo, judge(typo, q).kind]).not.toEqual([typo, 'wrong'])
+      }
+    }
+  }
+})

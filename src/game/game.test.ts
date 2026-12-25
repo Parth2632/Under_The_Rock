@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { makeDay } from '../day/fixture'
 import { newGame, play, score, type Action } from './game'
 

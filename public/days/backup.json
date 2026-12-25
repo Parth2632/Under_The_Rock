@@ -1,0 +1,661 @@
+{
+  "date": "2026-12-25",
+  "questions": [
+    {
+      "id": "backup-1",
+      "topic": "Fun",
+      "style": "pinball",
+      "text": "Rivers taste fine. So why is the sea salty?",
+      "freeHint": "The salt had to come from somewhere. What do rivers run over?",
+      "hints": [
+        "Rain helps move it.",
+        "Most of it starts on land, in something hard. Some comes from cracks under the sea."
+      ],
+      "fact": "Rivers do carry salt, just a little. The sea keeps it.",
+      "factSource": {
+        "title": "NOAA: Why is the ocean salty?",
+        "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
+        "quote": "Salt in the ocean comes from two sources: runoff from the land and openings in the seafloor."
+      },
+      "accepted": [
+        {
+          "name": "Rain washes it off rocks",
+          "match": [
+            "rock",
+            "stone",
+            "patthar",
+            "land",
+            "soil",
+            "mountain",
+            "erosion",
+            "river",
+            "rain",
+            "mineral",
+            "mitti",
+            "nadi",
+            "baarish"
+          ],
+          "why": "Rain wears down rocks, and rivers carry the salt to the sea.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "NOAA: Why is the ocean salty?",
+              "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
+              "quote": "Rocks on land are the major source of salts dissolved in seawater."
+            }
+          ]
+        },
+        {
+          "name": "Vents in the seafloor",
+          "match": [
+            "vent",
+            "seafloor",
+            "sea floor",
+            "seabed",
+            "sea bed",
+            "ocean floor",
+            "volcano",
+            "magma",
+            "hydrothermal"
+          ],
+          "why": "Hot water comes up through cracks and brings salts with it.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "NOAA: Why is the ocean salty?",
+              "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
+              "quote": "Another source of salts in the ocean is hydrothermal fluids, which come from vents in the seafloor"
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    },
+    {
+      "id": "backup-2",
+      "topic": "India",
+      "style": "smash",
+      "text": "The Supreme Court building in Delhi was shaped to look like an object. What is it?",
+      "freeHint": "What do you picture when someone says “justice”?",
+      "hints": [
+        "A shopkeeper might own one too.",
+        "It has two sides, and they should balance."
+      ],
+      "fact": "The Supreme Court’s dome is 27.6 metres high.",
+      "factSource": {
+        "title": "Supreme Court of India: history",
+        "url": "https://www.sci.gov.in/history/",
+        "quote": "It has a 27.6 metre high dome"
+      },
+      "accepted": [
+        {
+          "name": "The scales of justice",
+          "match": [
+            "scale",
+            "scales of justice",
+            "balance",
+            "weighing scale",
+            "weighing machine",
+            "tarazu",
+            "taraju",
+            "tarazoo",
+            "तराजू"
+          ],
+          "why": "Tarazu, but with judges.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Supreme Court of India: history",
+              "url": "https://www.sci.gov.in/history/",
+              "quote": "The building is shaped to project the image of scales of justice."
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    },
+    {
+      "id": "backup-3",
+      "topic": "Money and you",
+      "style": "drill",
+      "text": "Your bank shuts down. Name one kind of account where your money is insured.",
+      "freeHint": "Which one do you probably have already?",
+      "hints": [
+        "One is for everyday money. Another locks it away for years.",
+        "Another is where you put in a little every month."
+      ],
+      "fact": "If a bank fails, up to ₹5 lakh of your money in it is insured, including interest.",
+      "factSource": {
+        "title": "DICGC: deposit insurance",
+        "url": "https://www.dicgc.org.in/faqs",
+        "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
+      },
+      "accepted": [
+        {
+          "name": "Savings account",
+          "match": [
+            "saving",
+            "savings account",
+            "saving account",
+            "bachat",
+            "bachat khata"
+          ],
+          "why": "The one most people have.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "DICGC: deposit insurance",
+              "url": "https://www.dicgc.org.in/faqs",
+              "quote": "The DICGC insures all deposits such as savings, fixed, current, recurring, etc."
+            }
+          ]
+        },
+        {
+          "name": "Fixed deposit",
+          "match": [
+            "fd",
+            "fixed deposit",
+            "fixed"
+          ],
+          "why": "Locked away, but still insured.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "DICGC: deposit insurance",
+              "url": "https://www.dicgc.org.in/faqs",
+              "quote": "The DICGC insures all deposits such as savings, fixed, current, recurring, etc."
+            }
+          ]
+        },
+        {
+          "name": "Recurring deposit",
+          "match": [
+            "rd",
+            "recurring",
+            "recurring deposit"
+          ],
+          "why": "A little every month, all of it counted.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "DICGC: deposit insurance",
+              "url": "https://www.dicgc.org.in/faqs",
+              "quote": "The DICGC insures all deposits such as savings, fixed, current, recurring, etc."
+            }
+          ]
+        },
+        {
+          "name": "Current account",
+          "match": [
+            "current",
+            "current account"
+          ],
+          "why": "Covered as well.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "DICGC: deposit insurance",
+              "url": "https://www.dicgc.org.in/faqs",
+              "quote": "The DICGC insures all deposits such as savings, fixed, current, recurring, etc."
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    },
+    {
+      "id": "backup-4",
+      "topic": "World",
+      "style": "meteor",
+      "text": "The United Nations has six official languages. Name one.",
+      "freeHint": "You’re reading one of them.",
+      "hints": [
+        "Think of languages spoken in many countries at once.",
+        "Paris, Moscow, Madrid, Beijing, Cairo. Pick a city."
+      ],
+      "fact": "You can speak Hindi at the UN, but you have to bring your own interpreter or a written translation.",
+      "factSource": {
+        "title": "UN: official languages",
+        "url": "https://www.un.org/en/our-work/official-languages",
+        "quote": "In such cases, the delegation must provide either an interpretation or a written text of the statement in one of the official languages."
+      },
+      "accepted": [
+        {
+          "name": "English",
+          "match": [
+            "english",
+            "angrezi"
+          ],
+          "why": "You’re soaking in it.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "UN: official languages",
+              "url": "https://www.un.org/en/our-work/official-languages",
+              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+            }
+          ]
+        },
+        {
+          "name": "French",
+          "match": [
+            "french",
+            "francais"
+          ],
+          "why": "Bonjour, three pieces of wall.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "UN: official languages",
+              "url": "https://www.un.org/en/our-work/official-languages",
+              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+            }
+          ]
+        },
+        {
+          "name": "Spanish",
+          "match": [
+            "spanish",
+            "espanol"
+          ],
+          "why": "Muy bien.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "UN: official languages",
+              "url": "https://www.un.org/en/our-work/official-languages",
+              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+            }
+          ]
+        },
+        {
+          "name": "Arabic",
+          "match": [
+            "arabic",
+            "arbi"
+          ],
+          "why": "Not everyone gets this one.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "UN: official languages",
+              "url": "https://www.un.org/en/our-work/official-languages",
+              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+            }
+          ]
+        },
+        {
+          "name": "Chinese",
+          "match": [
+            "chinese",
+            "mandarin"
+          ],
+          "why": "A very safe guess.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "UN: official languages",
+              "url": "https://www.un.org/en/our-work/official-languages",
+              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+            }
+          ]
+        },
+        {
+          "name": "Russian",
+          "match": [
+            "russian",
+            "rusi"
+          ],
+          "why": "On the list, along with five others.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "UN: official languages",
+              "url": "https://www.un.org/en/our-work/official-languages",
+              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+            }
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "match": [
+            "hindi"
+          ],
+          "why": "Not one of the six, though you can still give a speech in it.",
+          "sources": [
+            {
+              "title": "UN: official languages",
+              "url": "https://www.un.org/en/our-work/official-languages",
+              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+            }
+          ]
+        },
+        {
+          "match": [
+            "german",
+            "japanese",
+            "portuguese",
+            "urdu",
+            "bengali"
+          ],
+          "why": "A big language, but not one of the six.",
+          "sources": [
+            {
+              "title": "UN: official languages",
+              "url": "https://www.un.org/en/our-work/official-languages",
+              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backup-5",
+      "topic": "Politics and civics",
+      "style": "smash",
+      "text": "You don’t vote for the President of India. Who does?",
+      "freeHint": "People you did vote for.",
+      "hints": [
+        "Some sit in Delhi, and some sit in your state.",
+        "They all won an election first."
+      ],
+      "fact": "Being in Parliament isn’t enough. Only its elected members vote for the President.",
+      "factSource": {
+        "title": "Constitution, Article 54",
+        "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
+        "quote": "the elected members of both Houses of Parliament"
+      },
+      "accepted": [
+        {
+          "name": "Elected MPs",
+          "match": [
+            "mp",
+            "elected member",
+            "elected people",
+            "elected representative",
+            "member of parliament",
+            "members of parliament",
+            "parliament",
+            "lok sabha",
+            "rajya sabha",
+            "sansad",
+            "saansad"
+          ],
+          "why": "Elected members of both Houses vote.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Constitution, Article 54",
+              "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
+              "quote": "the elected members of both Houses of Parliament"
+            }
+          ]
+        },
+        {
+          "name": "Elected MLAs",
+          "match": [
+            "mla",
+            "vidhayak",
+            "state assembly",
+            "assembly",
+            "assemblies",
+            "vidhan sabha",
+            "legislative assembly",
+            "member of legislative assembly"
+          ],
+          "why": "Elected members of the state assemblies vote too.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Constitution, Article 54",
+              "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
+              "quote": "the elected members of the Legislative Assemblies of the States"
+            }
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "match": [
+            "people",
+            "public",
+            "citizen",
+            "voter",
+            "janta",
+            "everyone"
+          ],
+          "why": "That’s the trick. You choose the people who choose the President.",
+          "sources": [
+            {
+              "title": "Constitution, Article 54",
+              "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
+              "quote": "The President shall be elected by the members of an electoral college"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backup-6",
+      "topic": "Science and tech",
+      "style": "meteor",
+      "text": "Name a planet you can see without a telescope.",
+      "freeHint": "People named days of the week after some of them.",
+      "hints": [
+        "One is red. One is the brightest thing up there after the Moon.",
+        "Mangalvar and Shanivar are clues."
+      ],
+      "fact": "Neptune is the only planet you can’t see with just your eyes.",
+      "factSource": {
+        "title": "NASA: Neptune facts",
+        "url": "https://science.nasa.gov/neptune/neptune-facts/",
+        "quote": "Neptune is the only planet in our solar system not visible to the naked eye"
+      },
+      "accepted": [
+        {
+          "name": "Venus",
+          "match": [
+            "venus",
+            "shukra"
+          ],
+          "why": "The brightest one.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "NASA: Venus facts",
+              "url": "https://science.nasa.gov/venus/facts/",
+              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+            }
+          ]
+        },
+        {
+          "name": "Mars",
+          "match": [
+            "mars",
+            "mangal"
+          ],
+          "why": "The reddish one.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "NASA: Venus facts",
+              "url": "https://science.nasa.gov/venus/facts/",
+              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+            }
+          ]
+        },
+        {
+          "name": "Jupiter",
+          "match": [
+            "jupiter",
+            "guru",
+            "brihaspati"
+          ],
+          "why": "The biggest planet, and it shows.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "NASA: Venus facts",
+              "url": "https://science.nasa.gov/venus/facts/",
+              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+            }
+          ]
+        },
+        {
+          "name": "Saturn",
+          "match": [
+            "saturn",
+            "shani"
+          ],
+          "why": "You can see it, but not its rings.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "NASA: Venus facts",
+              "url": "https://science.nasa.gov/venus/facts/",
+              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+            }
+          ]
+        },
+        {
+          "name": "Mercury",
+          "match": [
+            "mercury",
+            "budh"
+          ],
+          "why": "It stays close to the Sun, so it’s easy to miss.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "NASA: Venus facts",
+              "url": "https://science.nasa.gov/venus/facts/",
+              "quote": "the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn"
+            }
+          ]
+        },
+        {
+          "name": "Uranus",
+          "match": [
+            "uranus",
+            "arun"
+          ],
+          "why": "Only just. You need sharp eyes and a very dark sky.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "NASA: Neptune facts",
+              "url": "https://science.nasa.gov/neptune/neptune-facts/",
+              "quote": "Uranus is just barely visible for those with excellent eyesight under dark-sky conditions"
+            }
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "match": [
+            "neptune",
+            "varun"
+          ],
+          "why": "That’s the only one you can’t.",
+          "sources": [
+            {
+              "title": "NASA: Neptune facts",
+              "url": "https://science.nasa.gov/neptune/neptune-facts/",
+              "quote": "Neptune is the only planet in our solar system not visible to the naked eye"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backup-7",
+      "topic": "This day in history",
+      "style": "drill",
+      "text": "26 January 1950. Name something India got that day.",
+      "freeHint": "We still have a parade for it.",
+      "hints": [
+        "One is a very long rulebook.",
+        "One is a job with a big house in Delhi. One is a court."
+      ],
+      "fact": "The Supreme Court was born on 26 January 1950, but it opened two days later.",
+      "factSource": {
+        "title": "Supreme Court of India: history",
+        "url": "https://www.sci.gov.in/history/",
+        "quote": "On 28 January 1950, two days after India became a Sovereign Democratic Republic, the Supreme Court was inaugurated."
+      },
+      "accepted": [
+        {
+          "name": "The Constitution",
+          "match": [
+            "constitution",
+            "samvidhan",
+            "sanvidhan",
+            "संविधान"
+          ],
+          "why": "The rulebook came into force that day.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Supreme Court of India: history",
+              "url": "https://www.sci.gov.in/history/",
+              "quote": "The Supreme Court came into existence on 26 January 1950 with the coming into force of the Constitution."
+            }
+          ]
+        },
+        {
+          "name": "Became a republic",
+          "match": [
+            "republic",
+            "gantantra",
+            "ganatantra",
+            "republic day"
+          ],
+          "why": "That’s why it’s called Republic Day.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Supreme Court of India: history",
+              "url": "https://www.sci.gov.in/history/",
+              "quote": "two days after India became a Sovereign Democratic Republic"
+            }
+          ]
+        },
+        {
+          "name": "The Supreme Court",
+          "match": [
+            "supreme court",
+            "court"
+          ],
+          "why": "It opened two days later, on 28 January.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Supreme Court of India: history",
+              "url": "https://www.sci.gov.in/history/",
+              "quote": "The Supreme Court came into existence on 26 January 1950 with the coming into force of the Constitution."
+            }
+          ]
+        },
+        {
+          "name": "Its first President",
+          "match": [
+            "president",
+            "rashtrapati",
+            "rajendra prasad"
+          ],
+          "why": "Rajendra Prasad. The US President wrote to congratulate him that day.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Letters of 26 January 1950",
+              "url": "https://www.trumanlibrary.gov/library/public-papers/20/exchange-messages-president-prasad-india",
+              "quote": "As first President of the Republic of India"
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    }
+  ]
+}

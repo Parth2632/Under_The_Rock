@@ -18,20 +18,24 @@ function phrases(answer: Unknown): string[] {
   return asList(answer.match).filter(hasText).map((p) => p.trim().toLowerCase())
 }
 
+function sourceProblems(source: unknown, where: string): string[] {
+  const s = asObject(source)
+  const problems: string[] = []
+  if (!hasText(s.title)) problems.push(`${where}: a source has no title`)
+  if (!hasText(s.quote)) problems.push(`${where}: a source has no quote`)
+  if (!httpsSite(s.url)) problems.push(`${where}: a source link must start with https://`)
+  return problems
+}
+
 /** Checks shared by accepted and known-wrong answers: phrases, a reason and proof. */
 function answerProblems(answer: Unknown, where: string): string[] {
   const problems: string[] = []
   if (phrases(answer).length === 0) problems.push(`${where}: no phrases to match`)
   if (!hasText(answer.why)) problems.push(`${where}: no reason given`)
 
-  const sources = asList(answer.sources).map(asObject)
+  const sources = asList(answer.sources)
   if (sources.length === 0) problems.push(`${where}: no source`)
-  for (const s of sources) {
-    if (!hasText(s.title)) problems.push(`${where}: a source has no title`)
-    if (!hasText(s.quote)) problems.push(`${where}: a source has no quote`)
-    if (!httpsSite(s.url)) problems.push(`${where}: a source link must start with https://`)
-  }
-  return problems
+  return [...problems, ...sources.flatMap((s) => sourceProblems(s, where))]
 }
 
 function questionProblems(q: Unknown, where: string): string[] {
@@ -41,6 +45,8 @@ function questionProblems(q: Unknown, where: string): string[] {
   }
   if (!HIT_STYLES.includes(q.style as never)) problems.push(`${where}: unknown hit style`)
   if (asList(q.hints).filter(hasText).length !== 2) problems.push(`${where}: needs exactly 2 paid hints`)
+
+  problems.push(...sourceProblems(q.factSource, `${where}, fact`))
 
   const accepted = asList(q.accepted).map(asObject)
   const wrong = asList(q.wrong).map(asObject)

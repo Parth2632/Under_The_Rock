@@ -1,0 +1,728 @@
+{
+  "date": "2026-12-26",
+  "questions": [
+    {
+      "id": "2026-12-26-1",
+      "topic": "Fun",
+      "style": "pinball",
+      "text": "India Post is letting students be a dakiya for a day. Name one thing each student gets.",
+      "freeHint": "Think about what makes a postman look like a postman.",
+      "hints": [
+        "One of them is something you wear.",
+        "The other two are pieces of paper. One proves they did it, one saves money."
+      ],
+      "fact": "India Post has 150 students at 150 places trying out life as a postman.",
+      "factSource": {
+        "title": "PIB: One Day Dakiya",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
+        "quote": "The initiative has engaged 150 students at 150 locations across 23 Circles of the Department of Posts."
+      },
+      "accepted": [
+        {
+          "name": "A postman’s uniform",
+          "match": [
+            "uniform",
+            "vardi",
+            "khaki",
+            "dress",
+            "costume",
+            "clothes",
+            "shirt",
+            "cap",
+            "kapde"
+          ],
+          "why": "You can’t be a dakiya in a hoodie.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: One Day Dakiya",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
+              "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500"
+            }
+          ]
+        },
+        {
+          "name": "A certificate",
+          "match": [
+            "certificate",
+            "praman patra"
+          ],
+          "why": "Proof for your parents that you did some work.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: One Day Dakiya",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
+              "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500"
+            }
+          ]
+        },
+        {
+          "name": "A ₹500 coupon",
+          "match": [
+            "coupon",
+            "voucher",
+            "500"
+          ],
+          "why": "It only works for posting letters and parcels. Very on brand.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: One Day Dakiya",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349934",
+              "quote": "Each participant is provided with a Postman uniform, a Certificate of Voluntary Service and a coupon worth ₹500"
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    },
+    {
+      "id": "2026-12-26-2",
+      "topic": "India",
+      "style": "smash",
+      "text": "A new government plan lets private companies improve visits to India’s old monuments. Name one thing it wants to add.",
+      "freeHint": "Picture a fort on a hot day. What would make the visit better?",
+      "hints": [
+        "Some of it helps you understand what you’re looking at.",
+        "Some of it is a show. Some of it helps people who can’t climb stairs."
+      ],
+      "fact": "Only 144 of India’s 3,600-plus centrally protected monuments sell tickets. The plan is to make that 500.",
+      "factSource": {
+        "title": "PIB: Heritage policy",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+        "quote": "The policy envisages expanding the number of ticketed monuments from 144 to 500 in phases to enhance visitor experience."
+      },
+      "accepted": [
+        {
+          "name": "Guided tours",
+          "match": [
+            "tour",
+            "guide",
+            "guided tour",
+            "audio guide"
+          ],
+          "why": "So someone can finally explain what that pillar is for.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Heritage policy",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
+            }
+          ]
+        },
+        {
+          "name": "Museums",
+          "match": [
+            "museum",
+            "sangrahalaya",
+            "exhibition"
+          ],
+          "why": "The old things get their own room.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Heritage policy",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
+            }
+          ]
+        },
+        {
+          "name": "Cultural performances",
+          "match": [
+            "performance",
+            "dance",
+            "music",
+            "concert",
+            "show",
+            "cultural program",
+            "cultural programme",
+            "light and sound"
+          ],
+          "why": "The fort gets a stage again.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Heritage policy",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
+            }
+          ]
+        },
+        {
+          "name": "Digital experiences",
+          "match": [
+            "digital",
+            "app",
+            "vr",
+            "ar",
+            "virtual reality",
+            "augmented reality",
+            "hologram"
+          ],
+          "why": "History, now with a charger.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Heritage policy",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
+            }
+          ]
+        },
+        {
+          "name": "Better access",
+          "match": [
+            "access",
+            "accessibility",
+            "ramp",
+            "wheelchair",
+            "lift"
+          ],
+          "why": "Forts were built to keep people out. This is the opposite.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Heritage policy",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
+            }
+          ]
+        },
+        {
+          "name": "Information centres",
+          "match": [
+            "information centre",
+            "information center",
+            "interpretation centre",
+            "interpretation center",
+            "visitor centre",
+            "visitor center"
+          ],
+          "why": "A place that tells you the story before you walk in.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Heritage policy",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347434",
+              "quote": "including museums, interpretation centers, guided tours, cultural performances, digital experiences and improved accessibility"
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    },
+    {
+      "id": "2026-12-26-3",
+      "topic": "Money and you",
+      "style": "drill",
+      "text": "This month the RBI raised its main interest rate to 6%. Why?",
+      "freeHint": "Think about your last trip to buy groceries.",
+      "hints": [
+        "Something was going up faster than the RBI likes.",
+        "It has a limit of 6% for this, and October went past it."
+      ],
+      "fact": "Prices rose 6.1% in October, over the RBI’s upper limit for the first time in two years.",
+      "factSource": {
+        "title": "RBI: December minutes",
+        "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+        "quote": "Headline CPI inflation increased from 5.5 per cent in September to 6.1 per cent in October, exceeding the upper tolerance level for the first time in two years."
+      },
+      "accepted": [
+        {
+          "name": "Prices were rising too fast",
+          "match": [
+            "inflation",
+            "price",
+            "price rise",
+            "price hike",
+            "rising price",
+            "high price",
+            "mehngai",
+            "mehangai",
+            "mahangai",
+            "cost of living",
+            "expensive",
+            "costly",
+            "महंगाई"
+          ],
+          "why": "A higher rate is the RBI’s way of slowing price rises down.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "RBI: December minutes",
+              "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+              "quote": "Accordingly, the MPC voted to increase the policy repo rate by 50 basis points to 6.00 per cent."
+            }
+          ]
+        },
+        {
+          "name": "Food got costlier",
+          "match": [
+            "food",
+            "food price",
+            "cereal",
+            "pulses",
+            "dal",
+            "anaaj",
+            "grain"
+          ],
+          "why": "Food did most of the damage, mainly cereals and pulses.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "RBI: December minutes",
+              "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+              "quote": "The pickup was primarily driven by higher food inflation"
+            }
+          ]
+        }
+      ],
+      "wrong": [
+        {
+          "match": [
+            "weak rupee",
+            "weaker rupee",
+            "rupee fall",
+            "rupee falling",
+            "rupee fell",
+            "falling rupee",
+            "rupee down"
+          ],
+          "why": "The rupee was actually getting stronger.",
+          "sources": [
+            {
+              "title": "RBI: December minutes",
+              "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64220",
+              "quote": "despite a decline in oil prices in November and an appreciating rupee"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-4",
+      "topic": "World",
+      "style": "meteor",
+      "text": "India’s Cabinet has approved joining the High Seas Treaty, for ocean that no country owns. Name one thing it covers.",
+      "freeHint": "What would you want to protect out there?",
+      "hints": [
+        "Think of what lives there, and who gets to use it.",
+        "It includes no-go zones for harm, checks before big projects, and sharing know-how."
+      ],
+      "fact": "The high seas are nearly 65% of the world’s ocean, and belong to nobody.",
+      "factSource": {
+        "title": "PIB: High Seas Treaty",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+        "quote": "the areas of the ocean which are beyond national jurisdictions and cover nearly 65% of the global oceans"
+      },
+      "accepted": [
+        {
+          "name": "Sea life",
+          "match": [
+            "sea life",
+            "marine life",
+            "ocean life",
+            "fish",
+            "animal",
+            "biodiversity",
+            "whale",
+            "coral",
+            "sea creature",
+            "creature",
+            "species",
+            "machli",
+            "ecosystem"
+          ],
+          "why": "That’s the whole point: protect what lives there.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: High Seas Treaty",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+              "quote": "The BBNJ Agreement provides a framework for countries to work together to protect and sustainably use marine biodiversity in the high seas"
+            }
+          ]
+        },
+        {
+          "name": "Protected areas",
+          "match": [
+            "protected area",
+            "marine park",
+            "sanctuary",
+            "reserve",
+            "no fishing zone",
+            "safe zone"
+          ],
+          "why": "Like a national park, but wet.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: High Seas Treaty",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+              "quote": "The Agreement addresses four key areas: marine genetic resources, including the fair and equitable sharing of benefits; area-based management tools (ABMT), including marine protected areas (MPAs); environmental impact assessments (EIA); and capacity-building and the transfer of marine technology (CBTMT)."
+            }
+          ]
+        },
+        {
+          "name": "Genes from the sea",
+          "match": [
+            "gene",
+            "genes",
+            "genetic",
+            "genetic resources",
+            "dna"
+          ],
+          "why": "Sea genes can be useful, so the treaty says share the benefits.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: High Seas Treaty",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+              "quote": "The Agreement addresses four key areas: marine genetic resources, including the fair and equitable sharing of benefits; area-based management tools (ABMT), including marine protected areas (MPAs); environmental impact assessments (EIA); and capacity-building and the transfer of marine technology (CBTMT)."
+            }
+          ]
+        },
+        {
+          "name": "Checks before big projects",
+          "match": [
+            "environment",
+            "environmental impact",
+            "impact assessment",
+            "eia"
+          ],
+          "why": "Look before you drill.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: High Seas Treaty",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+              "quote": "The Agreement addresses four key areas: marine genetic resources, including the fair and equitable sharing of benefits; area-based management tools (ABMT), including marine protected areas (MPAs); environmental impact assessments (EIA); and capacity-building and the transfer of marine technology (CBTMT)."
+            }
+          ]
+        },
+        {
+          "name": "Sharing technology",
+          "match": [
+            "technology",
+            "tech",
+            "training",
+            "knowledge"
+          ],
+          "why": "So more countries can study the deep sea, not just a few.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: High Seas Treaty",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2347874",
+              "quote": "The Agreement addresses four key areas: marine genetic resources, including the fair and equitable sharing of benefits; area-based management tools (ABMT), including marine protected areas (MPAs); environmental impact assessments (EIA); and capacity-building and the transfer of marine technology (CBTMT)."
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    },
+    {
+      "id": "2026-12-26-5",
+      "topic": "Politics and civics",
+      "style": "smash",
+      "text": "Changing the Constitution takes more than the Lok Sabha and Rajya Sabha. Who else can have to say yes?",
+      "freeHint": "India isn’t only run from Delhi.",
+      "hints": [
+        "One is a person with a very big house. The other is a group of places.",
+        "For some changes, at least half of these must agree. There are elections for them too."
+      ],
+      "fact": "The Lok Sabha discussed the 132nd Constitution amendment and two linked bills for 20 hours and 38 minutes.",
+      "factSource": {
+        "title": "PIB: Lok Sabha session",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345322",
+        "quote": "WERE PASSED AFTER DISCUSSION FOR 20 HOURS AND 38 MINUTES"
+      },
+      "accepted": [
+        {
+          "name": "The states",
+          "match": [
+            "state",
+            "state government",
+            "state assembly",
+            "assembly",
+            "assemblies",
+            "state legislature",
+            "legislature",
+            "vidhan sabha",
+            "mla"
+          ],
+          "why": "For some changes, at least half the state legislatures must agree.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Constitution, Article 368",
+              "url": "https://www.constitutionofindia.net/articles/article-368-power-of-parliament-to-amend-the-constitution-and-procedure-therefor/",
+              "quote": "the amendment shall also require to be ratified by the Legislatures of not less than one-half of the States"
+            }
+          ]
+        },
+        {
+          "name": "The President",
+          "match": [
+            "president",
+            "rashtrapati",
+            "राष्ट्रपति"
+          ],
+          "why": "The President has to sign it. For these bills, the Constitution says “shall”.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Constitution, Article 368",
+              "url": "https://www.constitutionofindia.net/articles/article-368-power-of-parliament-to-amend-the-constitution-and-procedure-therefor/",
+              "quote": "it shall be presented to the President who shall give his assent to the Bill"
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    },
+    {
+      "id": "2026-12-26-6",
+      "topic": "Science and tech",
+      "style": "meteor",
+      "text": "ISRO wants to fly people on Gaganyaan by 2028. Name one thing it has already built or tested for that.",
+      "freeHint": "What would you want before sitting on top of a rocket?",
+      "hints": [
+        "You need a way up, a place to sit, and a way out.",
+        "And something to slow you down on the way home."
+      ],
+      "fact": "Gaganyaan’s first test flight, with nobody on board, is planned for early 2027.",
+      "factSource": {
+        "title": "PIB: Gaganyaan",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+        "quote": "the first uncrewed experimental mission G1 targeted for the first quarter of 2027"
+      },
+      "accepted": [
+        {
+          "name": "An escape system",
+          "match": [
+            "escape",
+            "escape system",
+            "crew escape",
+            "ejection",
+            "emergency exit",
+            "abort"
+          ],
+          "why": "If the rocket misbehaves, this pulls the crew away.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Gaganyaan",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+              "quote": "Major development activities completed include the Human Rated Launch Vehicle, Crew Escape System, Crew Module and Service Module for the experimental mission"
+            }
+          ]
+        },
+        {
+          "name": "Parachutes",
+          "match": [
+            "parachute",
+            "chute"
+          ],
+          "why": "Tested by dropping the crew module from the air. Twice.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Gaganyaan",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+              "quote": "two integrated air-drop tests have been conducted to establish the functional performance of the parachute-based Crew Module deceleration system"
+            }
+          ]
+        },
+        {
+          "name": "A crew module",
+          "match": [
+            "crew module",
+            "capsule",
+            "module",
+            "cabin",
+            "spacecraft",
+            "spaceship"
+          ],
+          "why": "The small room where the astronauts sit.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Gaganyaan",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+              "quote": "Major development activities completed include the Human Rated Launch Vehicle, Crew Escape System, Crew Module and Service Module for the experimental mission"
+            }
+          ]
+        },
+        {
+          "name": "A rocket safe for people",
+          "match": [
+            "rocket",
+            "launch vehicle",
+            "lvm3",
+            "hlvm3",
+            "booster",
+            "engine"
+          ],
+          "why": "A normal rocket isn’t enough. This one has to be rated for humans.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Gaganyaan",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+              "quote": "Major development activities completed include the Human Rated Launch Vehicle, Crew Escape System, Crew Module and Service Module for the experimental mission"
+            }
+          ]
+        },
+        {
+          "name": "Ground stations",
+          "match": [
+            "ground station",
+            "ground infrastructure",
+            "communication",
+            "telemetry",
+            "tracking",
+            "launch pad",
+            "control room",
+            "radio"
+          ],
+          "why": "Someone has to pick up when they call.",
+          "proof": "The government says",
+          "sources": [
+            {
+              "title": "PIB: Gaganyaan",
+              "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353829",
+              "quote": "ground infrastructure and telemetry and telecommand network"
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    },
+    {
+      "id": "2026-12-26-7",
+      "topic": "This day in history",
+      "style": "pinball",
+      "text": "On 26 December 1898, Marie and Pierre Curie announced a new element: radium. Name one strange thing it did.",
+      "freeHint": "Why do we wear badges near X-ray machines?",
+      "hints": [
+        "You could notice it in the dark, or by holding it.",
+        "It could also mark photo film through paper, and hurt your skin."
+      ],
+      "fact": "Pierre Curie tied radium to his arm for ten hours. 52 days later, the scar was still there.",
+      "factSource": {
+        "title": "Nobel Prize: the Curies",
+        "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
+        "quote": "After 52 days a permanent grey scar remained."
+      },
+      "accepted": [
+        {
+          "name": "It gave off rays",
+          "match": [
+            "radiation",
+            "radioactive",
+            "radioactivity",
+            "radiate",
+            "ray",
+            "x ray"
+          ],
+          "why": "Lots of them. They called its radioactivity “enormous”.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "The Curies’ 1898 paper (AIP)",
+              "url": "https://history.aip.org/exhibits/curie/discover.htm",
+              "quote": "The radio-activity of radium then must be enormous."
+            }
+          ]
+        },
+        {
+          "name": "It made light",
+          "match": [
+            "light",
+            "glow",
+            "glowing",
+            "glowed",
+            "shine",
+            "shiny",
+            "bright",
+            "luminous",
+            "chamak"
+          ],
+          "why": "It could light up a special screen in the dark, with no power source.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "The Curies’ 1898 paper (AIP)",
+              "url": "https://history.aip.org/exhibits/curie/discover.htm",
+              "quote": "In this manner a source of light is obtained"
+            }
+          ]
+        },
+        {
+          "name": "It gave off heat",
+          "match": [
+            "heat",
+            "hot",
+            "warm",
+            "garam",
+            "heated"
+          ],
+          "why": "Pierre showed this off to a packed hall in London.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Nobel Prize: the Curies",
+              "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
+              "quote": "how the substance gave off heat"
+            }
+          ]
+        },
+        {
+          "name": "It marked photo plates",
+          "match": [
+            "photo",
+            "photograph",
+            "film",
+            "camera",
+            "photographic plate"
+          ],
+          "why": "Even when the plates were wrapped in paper.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Nobel Prize: the Curies",
+              "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
+              "quote": "radium rapidly affected photographic plates wrapped in paper"
+            }
+          ]
+        },
+        {
+          "name": "It burned skin",
+          "match": [
+            "burn",
+            "burned",
+            "burnt",
+            "skin",
+            "wound",
+            "scar",
+            "hurt"
+          ],
+          "why": "Pierre tested it on his own arm. Please don’t.",
+          "proof": "Official record",
+          "sources": [
+            {
+              "title": "Nobel Prize: the Curies",
+              "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/",
+              "quote": "the wound, which resembled a burn"
+            }
+          ]
+        }
+      ],
+      "wrong": []
+    }
+  ]
+}
