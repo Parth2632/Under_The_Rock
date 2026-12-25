@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { TOPICS, type Day } from '../src/day/types'
 import { validateDay } from '../src/day/validateDay'
+import { ANSWERS, askAll, PROVIDERS, VERDICTS, type Tools } from './ask'
 import { FEEDS, keep, parseFeed, parsePib, type Headline } from './collect'
 import { checkDraft, claims, type Draft, type PastDay, type SavedPage } from './gate'
 import { buildPackets, scoreSolve, scoreSupport, stillRejected, type Key, type Settled, type Solved, type Verdict } from './packet'
@@ -9,6 +10,7 @@ import { grade, type Known, type Reply } from './grade'
 import { isOfficial, isRealPage, plain, postedOn } from './page'
 
 const CHECKER = '.claude/skills/make-tomorrow/checker.md'
+const PLAYER = '.claude/skills/make-tomorrow/player.md'
 const WAIT_MS = 25_000, MAX_PAGE = 5_000_000, MAX_PAGES = 40, MAX_DRAFTS = 30, TRIES = 3
 const read = <T>(file: string, fallback?: T): T => {
   if (!existsSync(file)) { if (fallback !== undefined) return fallback; throw new Error(`${file} is missing. Do the step that makes it first.`) }
@@ -30,6 +32,12 @@ async function open(url: string): Promise<{ html: string; url: string }> {
       await new Promise((go) => setTimeout(go, 1000 * 2 ** (attempt - 1) + Math.random() * 500)) // longer each time
     }
   }
+}
+
+/** Keys live only in .env.local, which git ignores. */
+function tools(root: string): Tools {
+  if (existsSync(`${root}/.env.local`)) process.loadEnvFile(`${root}/.env.local`)
+  return { get: fetch, sleep: (ms) => new Promise((go) => setTimeout(go, ms)), keys: process.env }
 }
 
 /** Every AI reply is checked before use. */
@@ -57,10 +65,21 @@ export async function run([command, date, ...rest]: string[], root = '.') {
     for (const k of [...g.liesAccepted, ...g.tooFarAccepted, ...g.trueRejected]) console.log(`WRONG on ${k.id} (${k.group}): ${k.line}`)
     return
   }
+  if (command === 'trial') { // npm run day trial <groq|gemini>: how well one provider checks lines with known answers
+    const only = PROVIDERS.filter((p) => p.name === date)
+    if (!only.length) throw new Error(`Use: npm run day trial <${PROVIDERS.map((p) => p.name).join('|')}>`)
+    const items = known().map(({ id, line, quote }) => ({ id, line, quote }))
+    const { by, replies: said } = await askAll(readFileSync(CHECKER, 'utf8'), VERDICTS, items, tools(root), only)
+    mkdirSync(`${root}/work`, { recursive: true })
+    const file = `${root}/work/trial-${date}.json`
+    save(file, said)
+    console.log(by)
+    return run(['grade', file], root)
+  }
   if (command === 'exam') { // npm run day exam <file to write>: the answer key without its answers
     return save(date, known().map(({ id, line, quote }) => ({ id, line, quote })))
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <collect|read|check|packets|score|review|publish> 2026-12-27')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <collect|read|check|packets|ask|score|review|publish> 2026-12-27')
   const dir = `${root}/work/${date}`
   mkdirSync(dir, { recursive: true })
   const at = (name: string) => `${dir}/${name}.json`
@@ -118,6 +137,14 @@ export async function run([command, date, ...rest]: string[], root = '.') {
     for (const f of stillRejected(good, settled())) console.log(`NOT ASKED AGAIN ${f.question}, ${f.where}: "${f.line}"\n     Change it first: ${f.problem}`)
     save(at('support'), support); save(at('solve'), solve); save(at('key'), { made: print(good), key })
     console.log(`${support.length} lines to check in ${at('support')}, ${solve.length} questions to play in ${at('solve')}`)
+  } else if (command === 'ask') {
+    // Two separate jobs, so the blind player never sees the answers inside the checker's lines.
+    for (const [name, instructions, schema] of [['support', CHECKER, VERDICTS], ['solve', PLAYER, ANSWERS]] as const) {
+      const { by, replies: said } = await askAll(readFileSync(instructions, 'utf8'), schema, replies(at(name)), tools(root))
+      save(at(`${name}-replies`), said)
+      console.log(`${name}: ${said.length} answered by ${by}`)
+    }
+    console.log(`Now run: npm run day score ${date} <the name of the model that did support>`)
   } else if (command === 'score') {
     const good = passing(), { made, key } = read<{ made: string; key: Key }>(at('key'))
     if (made !== print(good)) throw new Error('The drafts or pages changed after the packets were made. Run packets again.')

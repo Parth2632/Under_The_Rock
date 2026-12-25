@@ -111,6 +111,9 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 22. **AI helps make each day, and players never talk to an AI.** "Make tomorrow" runs in the Claude app: Claude drafts, code checks, two fresh AIs check, Parth approves. No key, no server, no nightly runs yet. Design: `docs/superpowers/specs/2026-12-25-make-tomorrow.md`.
 23. **The checker is tested inside every packet.** Planted lies and our own past mistakes are hidden among the real lines. Miss one and its whole reply is thrown away. Reason: an AI's opinion only counts after it proves itself.
 24. **Sonnet with our instructions does the checking.** Reason: best on the 58-line answer key. Each option was scored once, so the gaps could be luck.
+25. **Tablets and computers get a full-screen cave, centred.** The question, cave and answer box share one centre line, and rock fills the sides. Reason: a phone-shaped strip looked odd, and a side-by-side version looked off-centre to Parth. Phones never load the extra rock, so they stay fast.
+26. **The score graph compares you with your own days.** Seven layers, from Bedrock to Sky, 100 points each, plus topic averages after 3 days. Only the first go at a day file counts. Reason: there is no server, and made-up players would be a lie.
+27. **Groq checks, with Gemini as the backup.** Reason: Parth doesn't want making a day to need Claude. If Groq can't finish, Gemini redoes the whole packet, because the traps only prove the model that saw them. Neither is trusted until it passes a trial on the 58-line answer key. This replaces decision 24 once one passes. Plan: `docs/superpowers/plans/2026-12-25-free-ai-limits.md`.
 
 **Later, small things from the review:** saying the same wrong answer in other words costs another try; Hint clears a half-typed answer; the third wrong answer loses its source link; the cave keeps drawing when idle, which uses battery; if sharing is blocked there is no text to copy; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
@@ -133,6 +136,8 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 1. Parth reads the day for 27 December in `work/2026-12-27/review.md` and says yes, or what to change. It isn't published before that.
 2. Parth decides about nine approved lines whose saved quote is too short for a number in the line (list below). The facts aren't known to be wrong. The proof shown is incomplete.
 3. Parth explains the main parts of the code in their own words, `editDistance` and `plantLie` included.
-4. Parth decides about putting it online (Gate 4). Nothing is pushed or public before that.
+4. Parth puts new Groq and Gemini keys in `.env.local`, then `npm run day trial groq` and `trial gemini` show if either can check lines.
+5. Parth decides about a leaderboard and an everyone-graph. Both need a server and real players.
+6. Parth decides about putting it online (Gate 4). Nothing is pushed or public before that.
 
 **Short quotes:** 26 December: Q2 story 2, Q3 story 1, Q5 story 4, Q6 story 2, Q7 story 1. Backup: Q2 story 2, Q3 story 4, Q4 story 4, Q7 fact. Some lines without numbers also say more than their quote: 26 December Q5 story 3, Q6 story 3, Q7 stories 2 and 3; backup Q5 story 3.
