@@ -4,7 +4,7 @@
 
 **Full plan:** `Under the Rock.pdf` on the Desktop (25 December 2026). Where this file differs, this file wins.
 
-**Current step:** Step 5 of 7, Build. Phase 1 is built, and its questions are approved. Next is the code check, then the decision about going online. Plan: `docs/superpowers/plans/2026-12-25-phase-1-the-game.md`
+**Current step:** Step 7 of 7, Ship. The basic game is public on GitHub Pages. The full version, with the crowd curve and sign-in, is online on Railway. Google sign-in there is still limited to test users.
 
 **Design:** `design/reference/paper-cave.dc.html`, the working prototype from 24 December
 
@@ -24,7 +24,8 @@
 **Quality items**
 - Now: works on phones, loading and error screens, keyboard use, saved progress, 8-second timeout with a backup day, no known problems in packages.
 - Later: share preview picture, saving typed answers, error tracking once it is live.
-- Skipped: login, database, cache, scaling. There is no server.
+- Added on 26 December 2026: server, database, Google sign-in, limits on calls, a tested backup.
+- Skipped: cache, more than one server copy.
 
 ## Commands
 
@@ -157,12 +158,13 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 47. **Security leads the backend design.** Parth asked for this on 26 December 2026, as this is their only deployed project. The first audit found no leaked keys in tracked files and no known package problems. It found three gaps, now closed: no content policy, GitHub Actions fixed only by tag, and no package check on each push.
 48. **The game and server will share one address.** Planned on Google's hosting, changed by decision 50. The login can then use a cookie that scripts can't read. It means leaving `github.io`, which is cheapest now. Parth approved the design on 26 December 2026.
 49. **The streak forgives one missed day in any seven.** It is worked out from the dates played, never stored as a number, and lives on the device. A forgiven day isn't counted as played. A broken streak is never called lost, because the total stays.
-50. **No card, ever, and no Vercel.** Parth's rules, 26 December 2026. That rules out Google Cloud Run and Vercel. Proposed instead: Railway's free plan for the game and server, because our FastAPI server runs there unchanged, and Firestore on Firebase's free plan. Runner-up: Cloudflare Workers, which would need a partial rewrite. Waits for Parth's yes.
-51. **The server is built in `server/`** with FastAPI and Firestore, and runs only on the laptop for now. Run its tests with `uv run pytest` in that folder. They need Java 25 and no account.
+50. **No card, ever, and no Vercel.** Parth's rules, 26 December 2026. That rules out Google Cloud Run and Vercel. Proposed instead: Railway's free plan for the game and server, because our FastAPI server runs there unchanged, and Firestore on Firebase's free plan. Runner-up: Cloudflare Workers, which would need a partial rewrite. Parth approved it on 26 December 2026.
+51. **The server is built in `server/`** with FastAPI and Firestore, and runs on Railway since 26 December 2026. Run its tests with `uv run pytest` in that folder. They need Java 25 and no account.
 52. **The crowd curve is built, and switched off in the published game.** Building with `VITE_CROWD=on` turns it on. It is a smooth hill of the day's scores with your torch on it. It draws only real players, and with fewer than 20 others it shows one dot per player, a head count, and no curve or percentage.
 53. **The sign-in screens are built, and switched off in the published game.** They turn on with `VITE_CROWD=on` and `VITE_GOOGLE_CLIENT_ID`. Signing out takes the streak off the device, so two people on one phone never mix. Deleting empties the server and leaves the device alone. Real Google sign-in isn't tested yet.
 54. **Each account has a tag, and plays keep no scores.** The security check on 26 December found that a shared browser could mix two people's days, and that crowd plays could be matched to players. Both are fixed and tested. Details: `SECURITY-CHECK.md`.
 55. **One box holds the game and the server.** The root `Dockerfile` builds the game with sign-in and the crowd curve on, and `server/app/pages.py` delivers it, so both share one address. GitHub Pages still gets the build with both off. The database key comes from the host's private `FIRESTORE_KEY` setting.
+56. **Backups are made by hand with `server/backup.py`, and kept 30 days.** A restore was proved on a fake database with 1,000 players, not on the real one. A copy only works with the same `PLAYER_KEY`, so that key must also be kept somewhere safe outside Railway.
 
 **Later, small things from the review:** the cave keeps drawing when idle, which uses battery; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
@@ -191,7 +193,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 **Also waiting:**
 
-1. Parth approves Railway and Firebase (decision 50), then makes the free accounts. Then a private test copy, and after that the sign-in screens. Design: `docs/superpowers/specs/2026-12-26-crowd-curve-and-streak.md`.
+1. Before the Railway address is shared: Parth tries real Google sign-in and deleting an account there, then the Google app is opened to everyone. Still not done: going back to an older version, a load test, an alert when it is down, a separate test database.
 2. Parth decides about nine approved lines whose saved quote is too short for a number in the line (list below). The facts aren't known to be wrong. The proof shown is incomplete.
 3. Parth explains the main parts of the code in their own words, `editDistance` and `plantLie` included.
 4. Parth puts new Groq and Gemini keys in `.env.local`, then `npm run day trial groq` and `trial gemini` show if either can check lines.
