@@ -145,7 +145,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 39. **The seven cracks are the seven notes of one tune.** Each right answer adds a note and one more voice to the music; the sixth note leaves the tune hanging and the seventh brings it home. Everything is made in the browser from the five notes of Raag Bhupali, so there are no files to load or license, and nothing can clash. Research: `RESEARCH.md`.
 40. **Sound is on after the first tap, and one button in the corner turns off the music, then everything.** The choice is remembered. iPhones on silent stay quiet. Music has no words and gets softer while a story is open, because this is a reading game. No random rewards or slot-machine tricks.
-41. **MIT licence and a public repo.** The plan was private first. Parth chose public on 26 December 2026: https://github.com/Parth2632/Under_The_Rock. The game itself isn't online yet.
+41. **MIT licence and a public repo.** The plan was private first. Parth chose public on 26 December 2026: https://github.com/Parth2632/Under_The_Rock. The game went online the same day (decision 46).
 
 42. **A day with a missed question gets a soft ending that finishes the tune.** Before, the tune was left hanging, which feels like being blocked. The rocket and the high last note stay for 7 of 7. Research: `RESEARCH.md`.
 
@@ -153,7 +153,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 44. **The same wrong answer in other words is free.** A hint keeps what was being typed, the third wrong answer keeps its source, and blocked sharing shows the text to copy by hand. Checked on 26 December 2026 by playing whole days in Edge, in seven sizes and modes. Not tried on a real phone yet.
 
 45. **Claude checks each day by hand, on top of the AI checks.** First day done this way: 27 December. All its quotes were found, and two loose answers were fixed: "card" had accepted "debit card" and "Aadhaar card", and "waste" had accepted "plastic waste". The risk: no person looks before players do, so Parth's reports as a player matter.
-46. **GitHub Pages for the game.** It is free and needs no server. `publish.yml` tests, builds and publishes when `main` changes. Search engines are asked not to list it for now. Not live yet.
+46. **GitHub Pages for the game.** It is free and needs no server. `publish.yml` tests, builds and publishes when `main` changes. Search engines are asked not to list it for now. Live since 26 December 2026: https://parth2632.github.io/Under_The_Rock/
 
 **Later, small things from the review:** the cave keeps drawing when idle, which uses battery; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
@@ -182,11 +182,11 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 **Also waiting:**
 
-1. Parth approves or changes the design for the crowd curve, streak and backend: `docs/superpowers/specs/2026-12-26-crowd-curve-and-streak.md`.
+1. Parth asked for Google sign-in and a free cloud, so the design now uses Google Cloud (Cloud Run and Firestore) instead of Render. It waits for Parth's yes. The curve stays today-only, and the streak is built first. Design: `docs/superpowers/specs/2026-12-26-crowd-curve-and-streak.md`.
 2. Parth decides about nine approved lines whose saved quote is too short for a number in the line (list below). The facts aren't known to be wrong. The proof shown is incomplete.
 3. Parth explains the main parts of the code in their own words, `editDistance` and `plantLie` included.
 4. Parth puts new Groq and Gemini keys in `.env.local`, then `npm run day trial groq` and `trial gemini` show if either can check lines.
 5. Parth decides about a leaderboard. It needs names and real cheat checks.
-6. Parth decides about putting the game online (Gate 4). The code is public, but the game isn't online.
+6. Parth plays the live game each day and says what feels wrong.
 
 **Short quotes:** 26 December: Q2 story 2, Q3 story 1, Q5 story 4, Q6 story 2, Q7 story 1. Backup: Q2 story 2, Q3 story 4, Q4 story 4, Q7 fact. Some lines without numbers also say more than their quote: 26 December Q5 story 3, Q6 story 3, Q7 stories 2 and 3; backup Q5 story 3.
