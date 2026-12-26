@@ -19,3 +19,17 @@ jobs:
         run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pipx install uv==0.11.17
+      - name: Known problems in packages
+        run: |
+          uv export --frozen --no-emit-project -o "$RUNNER_TEMP/need.txt" > /dev/null
+          uvx pip-audit==2.10.1 --disable-pip -r "$RUNNER_TEMP/need.txt"
+      - run: uv run --frozen pytest -q

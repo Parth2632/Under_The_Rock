@@ -1,0 +1,89 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+
+import pytest
+from conftest import INDIA, play_id
+
+TODAY = "/api/v1/days/2026-12-28"
+ALL, MIXED = [100] * 7, [100, 70, 40, 0, 100, 0, 100]
+
+
+def send(visitor, scores=ALL, id=None, day=TODAY):
+    return visitor.put(f"{day}/plays/{id or play_id()}", json={"scores": scores})
+
+
+def test_a_day_nobody_played_is_empty(visitor):
+    reply = visitor.get(TODAY)
+    assert reply.status_code == 200
+    assert reply.json() == {"date": "2026-12-28", "players": 0, "totals": {}, "cracked": [0] * 7}
+
+
+def test_scores_are_counted_by_total_and_by_question(visitor):
+    send(visitor, ALL)
+    send(visitor, ALL)
+    reply = send(visitor, MIXED)
+    assert reply.status_code == 200
+    assert reply.json() == {"date": "2026-12-28", "players": 3, "totals": {"700": 2, "410": 1}, "cracked": [3, 3, 3, 2, 3, 2, 3]}
+    assert visitor.get(TODAY).json() == reply.json()
+
+
+def test_a_score_of_zero_is_a_player_too(visitor):
+    assert send(visitor, [0] * 7).json() == {"date": "2026-12-28", "players": 1, "totals": {"0": 1}, "cracked": [0] * 7}
+
+
+def test_sending_the_same_play_again_changes_nothing(visitor):
+    id = play_id()
+    first = send(visitor, ALL, id).json()
+    assert send(visitor, ALL, id).json() == first
+    assert send(visitor, [0] * 7, id).json() == first
+
+
+def test_the_same_play_sent_many_times_at_once_counts_once(world, visitor):
+    id = play_id()
+    with ThreadPoolExecutor(8) as pool:
+        codes = list(pool.map(lambda _: send(visitor, ALL, id).status_code, range(8)))
+    assert codes == [200] * 8
+    assert visitor.get(TODAY).json()["players"] == 1
+
+
+def test_players_at_the_same_moment_are_all_counted(visitor):
+    with ThreadPoolExecutor(10) as pool:
+        codes = list(pool.map(lambda _: send(visitor).status_code, range(30)))
+    assert codes == [200] * 30
+    assert visitor.get(TODAY).json()["players"] == 30
+
+
+def test_days_are_counted_apart(visitor):
+    send(visitor)
+    assert send(visitor, day="/api/v1/days/2026-12-27").json()["players"] == 1
+
+
+def test_only_today_and_yesterday_in_india_are_open(world, visitor):
+    for day in ("2026-12-26", "2026-12-29", "2000-01-01"):
+        assert send(visitor, day=f"/api/v1/days/{day}").status_code == 404
+        assert visitor.get(f"/api/v1/days/{day}").status_code == 404
+    world.now = datetime(2026, 12, 29, 0, 1, tzinfo=INDIA)  # still 28 December in London
+    assert send(visitor, day="/api/v1/days/2026-12-29").status_code == 200
+
+
+@pytest.mark.parametrize("day", ["2026-02-30", "2026-1-2", "today", "20261228", "2026-W53-1", "２０２６-12-28"])
+def test_a_date_that_is_not_real_is_refused(visitor, day):
+    assert send(visitor, day=f"/api/v1/days/{day}").status_code in (404, 422)
+
+
+@pytest.mark.parametrize("scores", [
+    [100] * 6, [100] * 8, [], [101] * 7, [-40] * 7, [50] * 7, ["100"] * 7, [100.0] * 7, [True] * 7, [None] * 7,
+    "100", None, {"0": 100}, [[100]] * 7, [10**400] * 7,
+])
+def test_bad_scores_are_refused_and_not_counted(visitor, scores):
+    assert send(visitor, scores).status_code == 422
+    assert visitor.get(TODAY).json()["players"] == 0
+
+
+@pytest.mark.parametrize("id", ["1", "g" * 32, "A" * 32, "a" * 33, "..", "a" * 31 + "%2F", "__x__"])
+def test_a_play_id_must_be_32_random_looking_characters(visitor, id):
+    assert send(visitor, id=id).status_code in (404, 405, 422)
+
+
+def test_unknown_fields_are_refused(visitor):
+    assert visitor.put(f"{TODAY}/plays/{play_id()}", json={"scores": ALL, "admin": True}).status_code == 422

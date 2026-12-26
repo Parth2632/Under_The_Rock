@@ -4,3 +4,6 @@ dist
 .superpowers/
 *.tsbuildinfo
 work/
+__pycache__/
+.venv/
+.pytest_cache/

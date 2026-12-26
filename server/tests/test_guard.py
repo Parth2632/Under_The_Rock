@@ -1,0 +1,137 @@
+import json
+import logging
+
+import pytest
+from conftest import World, play_id
+
+TODAY = "/api/v1/days/2026-12-28"
+BODY = {"scores": [100] * 7}
+
+
+def url():
+    return f"{TODAY}/plays/{play_id()}"
+
+
+@pytest.mark.parametrize("origin", [None, "null", "https://evil.test", "http://game.test", "https://game.test.evil.test", "https://game.test/"])
+def test_changes_from_any_other_site_are_refused(world, origin):
+    assert world.visitor(origin=origin).put(url(), json=BODY).status_code == 403
+    assert world.visitor().get(TODAY).json()["players"] == 0
+
+
+def test_two_sender_addresses_in_one_call_are_refused(world):
+    for pair in (["https://evil.test", "https://game.test"], ["https://game.test", "https://evil.test"]):
+        visitor = world.visitor(origin=None)
+        assert visitor.put(url(), json=BODY, headers=[("origin", o) for o in pair]).status_code == 403
+
+
+def test_a_change_must_be_json(visitor):
+    text = json.dumps(BODY)
+    for kind in ("text/plain", "application/x-www-form-urlencoded", "multipart/form-data"):
+        assert visitor.put(url(), content=text, headers={"content-type": kind}).status_code == 415
+    assert visitor.put(url(), content=text).status_code == 415
+
+
+def test_other_sites_get_no_permission_to_read(world):
+    reply = world.visitor(origin="https://evil.test").get(TODAY)
+    assert not [name for name in reply.headers if name.startswith("access-control-")]
+
+
+def test_a_huge_body_is_refused_even_when_its_size_is_hidden(visitor):
+    big = json.dumps({"scores": [100] * 7, "x": "a" * 20_000})
+    json_only = {"content-type": "application/json"}
+    assert visitor.put(url(), content=big, headers=json_only).status_code == 413
+    assert visitor.put(url(), content=iter([big.encode()]), headers=json_only).status_code == 413
+
+
+@pytest.mark.parametrize("text", ["", "{", "[]", "null", '{"scores": NaN}', "\x00", "[" * 5000])
+def test_broken_json_is_refused_without_a_crash(visitor, text):
+    assert visitor.put(url(), content=text.encode(), headers={"content-type": "application/json"}).status_code == 422
+
+
+def test_errors_never_repeat_what_was_sent(visitor):
+    reply = visitor.put(url(), json={"scores": ["my-secret-text"] * 7})
+    assert reply.status_code == 422 and "my-secret-text" not in reply.text
+    assert reply.json() == {"error": "That request isn't in the right shape."}
+
+
+def test_one_visitor_sending_too_much_is_slowed_and_others_are_not(world):
+    loud = world.visitor(ip="10.0.0.1")
+    codes = [loud.get(TODAY).status_code for _ in range(61)]
+    assert codes == [200] * 60 + [429]
+    assert world.visitor(ip="10.0.0.2").get(TODAY).status_code == 200
+
+
+def test_the_limit_opens_again_after_a_minute(world):
+    from datetime import timedelta
+    loud = world.visitor()
+    for _ in range(61):
+        reply = loud.get(TODAY)
+    assert reply.headers["retry-after"] == "60"
+    world.now += timedelta(minutes=1)
+    assert loud.get(TODAY).status_code == 200
+
+
+def test_faking_the_address_header_does_not_get_around_the_limit(world):
+    # The last address is written by Google. Anything before it can be made up by the sender.
+    codes = [world.visitor(ip=f"1.2.3.{i}, 10.0.0.1").get(TODAY).status_code for i in range(61)]
+    assert codes[-1] == 429
+
+
+def test_everyone_together_has_a_limit_too():
+    world = World(per_minute_all=5)
+    codes = [world.visitor(ip=f"10.0.0.{i}").get(TODAY).status_code for i in range(6)]
+    assert codes == [200] * 5 + [429]
+
+
+def test_scores_stop_being_saved_before_the_free_limit_is_passed():
+    world = World(plays_a_day=2)
+    codes = [world.visitor().put(url(), json=BODY).status_code for _ in range(3)]
+    assert codes == [200, 200, 503]
+    assert world.visitor().get(TODAY).json()["players"] == 2
+
+
+def test_the_off_switch_answers_without_touching_the_database():
+    world = World(off=True)
+    world.store = None
+    assert world.visitor().get(TODAY).status_code == 503
+    assert world.visitor().put(url(), json=BODY).status_code == 503
+
+
+def test_every_answer_has_the_safety_headers(visitor):
+    for reply in (visitor.get(TODAY), visitor.get("/nothing"), visitor.put(url(), json={})):
+        assert reply.headers["cache-control"] == "no-store"
+        assert reply.headers["x-content-type-options"] == "nosniff"
+        assert reply.headers["content-security-policy"] == "default-src 'none'; frame-ancestors 'none'"
+        assert "server" not in reply.headers
+
+
+def test_the_list_of_calls_is_not_published(visitor):
+    for path in ("/docs", "/redoc", "/openapi.json", "/"):
+        assert visitor.get(path).status_code == 404
+
+
+def test_a_crash_says_little_and_logs_no_private_text(world, visitor, monkeypatch, caplog):
+    def crash(*_):
+        raise RuntimeError("secret-token-value")
+    monkeypatch.setattr(world.store, "counts", crash)
+    with caplog.at_level(logging.DEBUG):
+        reply = visitor.get(TODAY)
+    assert reply.status_code == 500 and reply.json() == {"error": "Something went wrong on our side."}
+    assert "secret-token-value" not in caplog.text and "RuntimeError" in caplog.text
+
+
+def test_a_slow_or_missing_database_is_a_503(world, visitor, monkeypatch):
+    from google.api_core.exceptions import DeadlineExceeded, RetryError
+    for problem in (DeadlineExceeded("x"), RetryError("x", None)):
+        def fail(*_, problem=problem):
+            raise problem
+        monkeypatch.setattr(world.store, "counts", fail)
+        assert visitor.get(TODAY).status_code == 503
+
+
+@pytest.mark.parametrize("bad", [{"player_key": "short"}, {"player_key": ""}, {"origin": "http://game.test"}, {"origin": "https://game.test/"}, {"google_client_id": ""}])
+def test_unsafe_settings_stop_the_server_from_starting(bad):
+    with pytest.raises(ValueError):
+        World(**bad)
+
+
