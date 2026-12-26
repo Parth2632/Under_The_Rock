@@ -1,6 +1,6 @@
 # Security check: 26 December 2026
 
-**Verdict: no proved holes left open in what was tested.** The server and sign-in are not online yet. Run this check again on the private test copy before they go live. This is a strong student-level check, not a professional audit.
+**Verdict: no proved holes left open in what was tested.** A test copy of the server is online now and was checked too. Real Google sign-in there is not tested yet. This is a strong student-level check, not a professional audit.
 
 ## Holes found and fixed
 
@@ -37,6 +37,16 @@ A fresh reviewer read the new code on the same day and found nothing serious. Th
 - An odd address such as `/assets/..%2findex.html` could keep an old game page in a browser for a year.
 - On Windows only, impossible file names gave a crash page instead of "Nothing here".
 
+## Third look: the test copy online
+
+Run gently against the real test copy on Railway, with made-up plays and the real test database.
+
+**One hole found and fixed.** The limit of 60 calls a minute for each visitor did nothing online. 75 calls from one visitor all got through. The server looked for the visitor's address at the end of `X-Forwarded-For`, but Railway writes it in `X-Real-IP`. One person could have used up the day's free limit for everyone. No private data was open. The fix is in `server/app/guard.py`, with tests that failed first.
+
+After the fix, 60 of 75 calls got through. Then 32 more calls with faked addresses, in six different headers, were all refused.
+
+These also failed online: calls from another website, two origins, old and future days, broken scores, extra fields, made-up logins, climbing paths, and a stranger reading the database directly. The same play sent 10 times at once counted once. The safety headers were on every answer that was checked.
+
 ## Tools
 
 | Tool | Result |
@@ -54,7 +64,7 @@ A fresh reviewer read the new code on the same day and found nothing serious. Th
 
 ## Not checked
 
-- Real Google sign-in, a real phone and Safari.
-- Railway and Firebase: headers, visitor addresses, database access rules and key permissions.
+- Real Google sign-in, deleting a real account, a real phone and Safari.
+- Many players at once on the online copy. The container on the laptop handled 200.
 - Restoring a backup.
 - Does not apply: payments, coupons, file uploads, admin roles, SQL, and AI replies to players.
