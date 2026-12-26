@@ -113,3 +113,23 @@
 **Our own test:** none yet. To try: a few friends play one day with sound and one without, in mixed order, and say which they'd rather play again. That finds annoyance, not proof about returning.
 
 **Could not open or find:** Nature's page for Ghibellini (error), the endowed progress paper, and a 2025 goal gradient study. No study found on whether an unfinished tune makes players continue.
+
+---
+
+**Question, date and size:** Normal, 26 December 2026. What are the real security risks of a public game with Google sign-in and a small server, and which protections have proof?
+
+**Answer:** stop bad scripts, keep the login where scripts can't read it, and check every call on the server. Putting the game and server on one address makes the second part possible.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Login in an HttpOnly cookie, not browser storage | B | [OWASP HTML5 guide](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) and [session guide](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), 26 December 2026, read in part | At least 64 bits of randomness, hash the saved copy | Expert advice, not an experiment | Used in the design, not built |
+| Content policy that allows only our own scripts | A, tested here | [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), read in part, and our own test below | 3 of 3 injected scripts blocked | One browser. In a page tag it can't stop framing | Used now |
+| Check who owns the data on every call | B | [OWASP API Top 10, 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10), read | Ranked first of ten | A ranking, not a measurement for our game | Used in the design, not built |
+
+**Strongest evidence against us:** [RFC 10017](https://datatracker.ietf.org/doc/html/rfc10017), August 2026, read in part. A bad script in the page can act as the player even when the cookie is safe. So the cookie limits the damage and doesn't end it.
+
+**Also used:** Google's pages on checking login tokens (use `sub`, not the email), Cloud Run accounts, and [Firebase Hosting](https://firebase.google.com/docs/hosting/cloud-run), which passes only a cookie named `__session`. GitHub's guide on fixing actions to an exact commit.
+
+**Our own test:** on the built game, 26 December 2026. An inline script, a script hidden in a broken image, a script from another site and sending data to another site were all blocked. Two whole days still played with 0 errors. Not tested on a phone or in Safari.
+
+**Could not open or find:** whether sign-in works inside Instagram's browser, and Google's full consent-screen rules. Several pages were read only in part.

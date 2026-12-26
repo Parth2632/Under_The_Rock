@@ -154,6 +154,8 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 45. **Claude checks each day by hand, on top of the AI checks.** First day done this way: 27 December. All its quotes were found, and two loose answers were fixed: "card" had accepted "debit card" and "Aadhaar card", and "waste" had accepted "plastic waste". The risk: no person looks before players do, so Parth's reports as a player matter.
 46. **GitHub Pages for the game.** It is free and needs no server. `publish.yml` tests, builds and publishes when `main` changes. Search engines are asked not to list it for now. Live since 26 December 2026: https://parth2632.github.io/Under_The_Rock/
+47. **Security leads the backend design.** Parth asked for this on 26 December 2026, as this is their only deployed project. The first audit found no leaked keys in tracked files and no known package problems. It found three gaps, now closed: no content policy, GitHub Actions fixed only by tag, and no package check on each push.
+48. **Proposed: the game and server share one address on Google's hosting.** The login can then use a cookie that scripts can't read. It means leaving `github.io`, which is cheapest now. Waits for Parth's yes.
 
 **Later, small things from the review:** the cave keeps drawing when idle, which uses battery; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
@@ -182,7 +184,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 **Also waiting:**
 
-1. Parth asked for Google sign-in and a free cloud, so the design now uses Google Cloud (Cloud Run and Firestore) instead of Render. It waits for Parth's yes. The curve stays today-only, and the streak is built first. Design: `docs/superpowers/specs/2026-12-26-crowd-curve-and-streak.md`.
+1. Parth asked for Google sign-in and a free cloud, so the design now uses Google Cloud (Firebase Hosting, Cloud Run and Firestore) instead of Render, with a security table and tests. It waits for Parth's yes. The curve stays today-only, and the streak is built first. Design: `docs/superpowers/specs/2026-12-26-crowd-curve-and-streak.md`.
 2. Parth decides about nine approved lines whose saved quote is too short for a number in the line (list below). The facts aren't known to be wrong. The proof shown is incomplete.
 3. Parth explains the main parts of the code in their own words, `editDistance` and `plantLie` included.
 4. Parth puts new Groq and Gemini keys in `.env.local`, then `npm run day trial groq` and `trial gemini` show if either can check lines.
