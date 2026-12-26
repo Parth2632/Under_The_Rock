@@ -1,13 +1,14 @@
 import { BANNED } from '../src/day/banned'
 import type { Question } from '../src/day/types'
-import { questionProblems } from '../src/day/validateDay'
+import { isOpenDay, questionProblems } from '../src/day/validateDay'
 import { clean, judge } from '../src/judge/judge'
 import { SAD } from './collect'
 import { isOfficial, plain } from './page'
 
 /** How long the story stays good, in days. */
 export const FRESH = { news: 7, price: 7, law: 90, always: Infinity } as const
-export type Draft = Question & { kind: keyof typeof FRESH; /** Other jokes for the line under each answer, for Parth to pick from. */ jokes?: string[]; /** The models that wrote it. Empty when a person or Claude did. */ writers?: string[] }
+export type Draft = Question & { kind: keyof typeof FRESH; /** Other jokes for the line under each answer, for Parth to pick from. */ jokes?: string[]; /** The models that wrote it. Empty when a person or Claude did. */ writers?: string[]
+  /** What the testers typed. Missing when none played. */ testers?: { people: number; said: Record<string, number>; added: string[]; unproved: string[] } }
 export interface SavedPage { url: string; posted: string | null; text: string }
 export interface PastDay { date: string; urls: string[]; texts: string[] }
 
@@ -27,7 +28,7 @@ const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.par
 
 /** Everything code can prove wrong with one drafted question. */
 export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]; past: PastDay[]; date: string }): string[] {
-  const shape = questionProblems(q as unknown as Record<string, unknown>, q.id ?? 'a draft')
+  const shape = questionProblems(q as unknown as Record<string, unknown>, q.id ?? 'a draft', isOpenDay(date))
   if (!(q.kind in FRESH)) shape.push(`kind must be one of ${Object.keys(FRESH).join(', ')}`)
   if (shape.length > 0) return shape // the checks below need a whole question
 
@@ -45,7 +46,7 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
     for (const n of numbers(c.text)) if (!proved.has(n)) out.push(`${c.where}: the number ${n} is not in its quote`)
   }
 
-  const shown = [q.text, q.freeHint, ...q.hints, ...(q.jokes ?? []), ...claims(q).map((c) => c.text), ...q.accepted.map((a) => a.name),
+  const shown = [q.text, ...(q.jokes ?? []), ...claims(q).map((c) => c.text), ...q.accepted.map((a) => a.name),
     ...[q.factSource, ...q.story.map((l) => l.source), ...[...q.accepted, ...q.wrong].flatMap((a) => a.sources)].map((s) => s.title)]
   for (const line of shown) if (BANNED.test(line)) out.push(`names a political figure or party: "${line}"`)
 
@@ -79,7 +80,6 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
   // A headline can hide a sad story, so the finished question is read too. A person decides this alone.
   const sad = q.writers?.length ? shown.map((t) => SAD.exec(t)?.[0]).find(Boolean) : undefined
   if (sad) out.push(`"${sad}" sounds like a sad story, and the game never jokes about those. Use another story`)
-  // Paid hints get easier, but a free model likes to simply say it: "It is 20,000." A person may get close on purpose.
-  for (const m of phrases) if (says(q.freeHint, m) || (q.writers?.length && q.hints.some((h) => says(h, m))) || (!choices && says(q.text, m))) out.push(`"${m}" gives away the answer in the question or a hint`)
+  for (const m of phrases) if (!choices && says(q.text, m)) out.push(`"${m}" gives away the answer in the question`)
   return out
 }

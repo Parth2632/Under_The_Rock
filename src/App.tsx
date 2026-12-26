@@ -15,7 +15,6 @@ import { SoundButton } from './ui/SoundButton'
 import { Results } from './ui/Results'
 import { Stone } from './ui/Rock'
 import { Sign } from './ui/Sign'
-import { Timer } from './ui/Timer'
 import { TOPIC_LOOKS } from './ui/topics'
 import { useRound } from './ui/useRound'
 import { useStage } from './ui/useStage'
@@ -96,20 +95,20 @@ function Round({ day, repeat, today, store, makeEngine, sound, crowd, account, o
       <div className="stones" role="img" aria-label={`${solved.filter(Boolean).length} of 7 cracked`}>
         {solved.map((s, i) => <Stone key={i} className={s ? 'done' : !out && i === game.index ? 'now' : game.results[i] ? 'lost' : ''} style={{ '--stone': TOPIC_LOOKS[day.questions[i].topic].light } as CSSProperties} />)}
       </div>
-      <span className="tally">{score(game)} points{!out && <Timer clock={round.clock} />}</span>
+      <span className="tally">{score(game)} points</span>
     </>
   )
   return (
     <div className={`frame ${game.phase} ${launching ? 'launching' : ''}`} ref={frame} data-room={topic ?? ''} style={roomLook(topic) as CSSProperties}>
       <Cave makeEngine={makeEngine} onReady={round.onReady} topic={topic} header={header}>
-        {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} />}
+        {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} waiting={round.waiting} />}
       </Cave>
       <SoundButton sound={sound} />
       {launching && <button type="button" className="skip-launch" onClick={round.skipLaunch}>Skip</button>}
       {!out && !launching && (
         <AnswerBar
-          game={game} ask={round.ask} busy={busy} allSolved={solved.every(Boolean)}
-          onSubmit={round.submit} onHint={round.hint} onSkip={round.skip} onNext={round.next} onType={round.typed}
+          game={game} ask={round.ask} busy={busy} waiting={round.waiting} allSolved={solved.every(Boolean)}
+          onBegin={round.begin} onSubmit={round.submit} onSkip={round.skip} onNext={round.next}
         />
       )}
       {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} crowd={crowd} account={account} />}

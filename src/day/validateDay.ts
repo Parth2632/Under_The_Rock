@@ -1,4 +1,4 @@
-import { HIT_STYLES, PICTURES, PROOF_LABELS, TOPICS } from './types'
+import { CATEGORIES, HIT_STYLES, PICTURES, PROOF_LABELS, TOPICS } from './types'
 
 // A day comes from a JSON file, so nothing about its shape can be trusted yet.
 type Unknown = Record<string, unknown>
@@ -6,6 +6,10 @@ type Unknown = Record<string, unknown>
 const asObject = (v: unknown): Unknown => (typeof v === 'object' && v !== null ? (v as Unknown) : {})
 const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const hasText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== ''
+
+/** Parth asked for open questions on 26 December 2026. The days online before that stay as they are. */
+export const isOpenDay = (date: string): boolean => date >= '2026-12-28'
+export const MIN_ANSWERS = 4
 
 /** The site name of an https link, or null for anything else. */
 function httpsSite(url: unknown): string | null {
@@ -41,14 +45,13 @@ function answerProblems(answer: Unknown, where: string): string[] {
 }
 
 /** Everything wrong with one question, before its sources are opened. */
-export function questionProblems(q: Unknown, where: string): string[] {
+export function questionProblems(q: Unknown, where: string, isOpen = false): string[] {
   const problems: string[] = []
-  for (const field of ['id', 'text', 'freeHint', 'fact']) {
+  for (const field of ['id', 'text', 'fact']) {
     if (!hasText(q[field])) problems.push(`${where}: ${field} is missing`)
   }
   if (!HIT_STYLES.includes(q.style as never)) problems.push(`${where}: unknown hit style`)
   if (!PICTURES.includes(q.picture as never)) problems.push(`${where}: unknown picture`)
-  if (asList(q.hints).filter(hasText).length !== 2) problems.push(`${where}: needs exactly 2 paid hints`)
 
   problems.push(...sourceProblems(q.factSource, `${where}, fact`))
 
@@ -62,11 +65,15 @@ export function questionProblems(q: Unknown, where: string): string[] {
   const accepted = asList(q.accepted).map(asObject)
   const wrong = asList(q.wrong).map(asObject)
   if (accepted.length === 0) problems.push(`${where}: no accepted answer`)
+  else if (isOpen && accepted.length < MIN_ANSWERS) problems.push(`${where}: needs at least ${MIN_ANSWERS} right answers, found ${accepted.length}`)
+  const sorted = isOpen || accepted.some((a) => a.category !== undefined)
 
   accepted.forEach((a, i) => {
     const here = `${where}, accepted ${i + 1}`
     if (!hasText(a.name)) problems.push(`${here}: no name`)
     if (!PROOF_LABELS.includes(a.proof as never)) problems.push(`${here}: unknown proof label`)
+    if (sorted && a.category === undefined) problems.push(`${here}: no category`)
+    else if (a.category !== undefined && !CATEGORIES.includes(a.category as never)) problems.push(`${here}: unknown category`)
     problems.push(...answerProblems(a, here))
     const sites = new Set(asList(a.sources).map((s) => httpsSite(asObject(s).url)).filter(Boolean))
     if (a.proof === 'Reported by 2 or more' && sites.size < 2) {
@@ -77,7 +84,12 @@ export function questionProblems(q: Unknown, where: string): string[] {
 
   if (q.block !== undefined && (!Array.isArray(q.block) || !q.block.every(hasText))) problems.push(`${where}: block must be a list of phrases`)
 
-  const right = new Set(accepted.flatMap(phrases))
+  const right = new Set<string>()
+  for (const a of accepted) {
+    const own = new Set(phrases(a))
+    for (const phrase of own) if (right.has(phrase)) problems.push(`${where}: "${phrase}" belongs to two answers`)
+    own.forEach((phrase) => right.add(phrase))
+  }
   for (const phrase of new Set(wrong.flatMap(phrases))) {
     if (right.has(phrase)) problems.push(`${where}: "${phrase}" is both right and wrong`)
   }
@@ -102,10 +114,11 @@ export function validateDay(day: unknown): string[] {
   const problems: string[] = []
   if (!hasText(d.date) || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) problems.push('date must look like 2026-12-26')
 
+  const isOpen = hasText(d.date) && isOpenDay(d.date)
   const questions = asList(d.questions).map(asObject)
   if (questions.length !== TOPICS.length) problems.push(`needs 7 questions, found ${questions.length}`)
   if (questions.some((q, i) => q.topic !== TOPICS[i])) problems.push(`questions must be in topic order: ${TOPICS.join(', ')}`)
-  questions.forEach((q, i) => problems.push(...questionProblems(q, `question ${i + 1}`)))
+  questions.forEach((q, i) => problems.push(...questionProblems(q, `question ${i + 1}`, isOpen)))
   if (d.biasGap !== undefined) problems.push(...biasGapProblems(asObject(d.biasGap)))
   return problems
 }

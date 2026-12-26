@@ -1,4 +1,4 @@
-import { COINS, makeSound, SOUND_NAMES } from './sound'
+import { NOTES, makeSound, SOUND_NAMES } from './sound'
 
 /** A pretend browser sound engine that writes down what it was asked to do. */
 class Param { value = 1; set = (v: number) => { this.value = v; return this }
@@ -45,27 +45,28 @@ test('every effect plays, and every note it starts also ends', () => {
     for (const n of started) expect(n.end!, name).toBeGreaterThan(n.at)
   }
 })
-test('each right answer rings a higher coin than the one before', () => {
-  expect(COINS).toHaveLength(7)
-  for (let i = 1; i < 7; i++) expect(COINS[i]).toBeGreaterThan(COINS[i - 1])
+test('each right answer rings a higher note than the one before', () => {
+  expect(NOTES).toHaveLength(7)
+  for (let i = 1; i < 7; i++) expect(NOTES[i]).toBeGreaterThan(NOTES[i - 1])
 })
 test('there is no music: nothing plays unless something happened', () => {
   const s = make(); off = s.attach(); tap(); s.progress(5)
   for (let t = 1; t < 120; t++) { contexts[0].currentTime = t; vi.advanceTimersByTime(1000) }
   expect(started).toHaveLength(0)
 })
-test('every button clicks, a switched-off one and the page itself do not', () => {
-  document.body.innerHTML = '<button id="a"><i id="in"></i></button><button id="b" disabled></button><p id="c"></p>'
+test('only the main buttons tap: not Skip or Crack it, which have their own sound, nor links and small buttons', () => {
+  document.body.innerHTML = '<button class="main" id="a"><i id="in"></i></button><button class="main" type="submit" id="crack"></button><button class="quiet" id="skip"></button><button id="small"></button><a id="link"></a><button class="main" id="off" disabled></button>'
   const s = make(); off = s.attach()
   const press = (id: string) => { started.length = 0; document.getElementById(id)!.dispatchEvent(new MouseEvent('click', { bubbles: true })); return started.length }
-  expect(press('in')).toBeGreaterThan(0) // the very first press clicks too
-  expect(press('b')).toBe(0); expect(press('c')).toBe(0)
+  expect(press('in')).toBeGreaterThan(0) // the very first press too
+  for (const id of ['crack', 'skip', 'small', 'link', 'off']) expect(press(id), id).toBe(0)
   s.setMode('off'); expect(press('a')).toBe(0)
   document.body.innerHTML = ''
 })
-test('a click is short, so fast tapping never piles up', () => {
-  const s = make(); off = s.attach(); tap(); s.play('click')
-  expect(Math.max(...started.map((n) => n.end!))).toBeLessThan(0.12)
+test('everyday sounds are over quickly', () => {
+  const s = make(); off = s.attach(); tap()
+  const most = { click: 0.08, skip: 0.25, hit: 0.15, crack: 0.75, miss: 0.25, bats: 0.35, knock: 0.1 } as const
+  for (const [name, limit] of Object.entries(most)) { started.length = 0; s.play(name as keyof typeof most); expect(Math.max(...started.map((n) => n.end!)), name).toBeLessThan(limit) }
 })
 test('someone who had turned only the music off still hears the clicks', () => {
   for (const old of ['all', 'effects', 'nonsense']) { localStorage.setItem('utr:sound', old); expect(make().mode()).toBe('on') }

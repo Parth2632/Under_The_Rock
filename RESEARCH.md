@@ -150,3 +150,21 @@
 **Our own test:** none yet. To see: does Parth skip less, or only find it annoying?
 
 **Could not open or find:** anything on Alphabit, and Wonderhop's own rules.
+
+---
+
+**Question, date and size:** Normal, 26 December 2026. How do Krillion and Wonderhop handle time, wrong answers and points, and does background music help a quiz?
+
+**Answer:** both use a short timer for each question and pay more for rarer answers. We take the idea, not their names, looks or numbers. Nothing solid says music helps.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| A timer for each question | C | Beebom's article on Krillion, and [Wonderhop's own rules](https://wonderhop.io/how-to-play/en), read 26 December 2026 | 25 seconds in Krillion, 30 in Wonderhop | What two games do, not proof that it's better | Used, 30 seconds |
+| Rarer answers earn more | C | The same two pages | Up to 100 for a question in Wonderhop | Wonderhop also uses estimated shares | Used, with three categories of our own |
+| Faster music to lift players | C | DFKI study of an endless runner, read in part | 32 players, no significant effect of tempo on score or experience | A running game, not a quiz | Not used. A sample waits for Parth |
+
+**Strongest evidence against us:** both games let you type again while time is left. We allow one answer, because Parth asked for it. A forgotten right answer therefore costs more here than there.
+
+**Our own test:** none with players yet. To see: how many typed answers are "Not on our list" and were right.
+
+**Could not open or find:** any study of music in a quiz game.

@@ -1,7 +1,7 @@
 import { newGame, play } from './game'
 import { makeStore } from './storage'
 
-const g = play(newGame(), { type: 'hint' })
+const g = play(newGame(), { type: 'start', now: 1_800_000_000_000 })
 beforeEach(() => localStorage.clear())
 const boxWith = (text: string) => { localStorage.setItem('utr:v1', text); return localStorage }
 const blocked = { getItem() { throw new Error('blocked') }, setItem() { throw new Error('blocked') } } as unknown as Storage
@@ -9,6 +9,10 @@ const blocked = { getItem() { throw new Error('blocked') }, setItem() { throw ne
 test('progress comes back after a refresh', () => {
   makeStore(localStorage).save('2026-12-26', g)
   expect(makeStore(localStorage).load('2026-12-26')).toEqual(g)
+})
+test('a game saved by the version with tries and hints still opens', () => {
+  const old = { phase: 'asking', index: 1, wrongs: 1, unlisted: 0, paidHints: 1, freeHint: false, tried: ['x'], seconds: 40, results: [{ points: 70, solved: true, answer: 'Petrol' }] }
+  expect(makeStore(boxWith(JSON.stringify({ games: { 'a|b': old }, days: [], scores: {} }))).load('a|b')).toMatchObject({ phase: 'asking', index: 1, results: old.results })
 })
 test('a new date starts fresh', () => {
   const s = makeStore(localStorage)

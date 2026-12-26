@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { makeDay } from './fixture'
-import type { Day } from './types'
+import { CATEGORIES, type Day } from './types'
 import { validateDay } from './validateDay'
 
 /** Problems found after making one change to a valid day. */
@@ -56,8 +56,23 @@ test('one phrase cannot be both right and wrong', () =>
 test('a question needs an accepted answer', () =>
   expect(problemsAfter((d) => { d.questions[0].accepted = [] })).toContain('no accepted answer'))
 
-test('a question needs its hints', () =>
-  expect(problemsAfter((d) => { d.questions[0].hints = ['Only one'] as never })).toContain('hints'))
+/** A question the way they are made from 28 December: several right answers, each with a category. */
+const open = (n: number) => (q: Day['questions'][0]) => {
+  q.accepted = Array.from({ length: n }, (_, i) => ({ ...q.accepted[0], name: `Answer ${i}`, match: [`answer number ${i}`], category: CATEGORIES[i % 3] }))
+}
+test('from 28 December every question needs 4 right answers with categories', () => {
+  const on = (date: string, n: number) => problemsAfter((d) => { d.date = date; d.questions.forEach(open(n)) })
+  expect(on('2026-12-28', 4)).toBe('')
+  expect(on('2026-12-28', 3)).toContain('question 1: needs at least 4 right answers, found 3')
+  expect(on('2026-12-27', 3)).toBe('') // already online
+  expect(problemsAfter((d) => { d.date = '2027-01-01'; d.questions.forEach(open(4)); delete d.questions[2].accepted[1].category })).toContain('question 3, accepted 2: no category')
+})
+test('a category has to be one we know, and a question has them on every answer or on none', () => {
+  expect(problemsAfter((d) => { open(2)(d.questions[0]); d.questions[0].accepted[1].category = 'Epic' as never })).toContain('unknown category')
+  expect(problemsAfter((d) => { open(2)(d.questions[0]); delete d.questions[0].accepted[1].category })).toContain('no category')
+})
+test('two right answers cannot share a phrase, or the player gets the wrong points', () =>
+  expect(problemsAfter((d) => { open(2)(d.questions[0]); d.questions[0].accepted[1].match = ['Answer number 0'] })).toContain('belongs to two answers'))
 
 const reports = () => [
   { name: 'A', url: 'https://a.example', leftOut: 'the delay' },

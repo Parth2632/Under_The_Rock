@@ -12,7 +12,7 @@ export function SoundButton({ sound }: { sound: Sound }) {
   const next = () => {
     const to = mode === 'on' ? 'off' : 'on'
     sound.setMode(to)
-    if (to === 'on') sound.play('hint') // so the player hears that it is back
+    if (to === 'on') sound.play('count') // so the player hears that it is back
     setMode(to)
   }
   return (

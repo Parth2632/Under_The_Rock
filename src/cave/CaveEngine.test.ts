@@ -157,30 +157,48 @@ test('parts nobody can see are left out of the drawing', async () => {
   await finish(e.launch())
   expect(behind.style.visibility).toBe('visible')
 })
-test('a quiet cave redraws about 30 times a second, a busy one every frame', async () => {
-  const redraws = async () => {
-    let n = 0, was = ''
-    for (let i = 0; i < 60; i++) {
-      await vi.advanceTimersByTimeAsync(16)
-      const now = root.querySelector<HTMLElement>('[data-tint]')!.style.opacity + root.querySelector('[data-drip]')!.getAttribute('transform') + root.querySelector<HTMLElement>('[data-near]')!.style.transform + root.querySelector<HTMLElement>('[data-block]')!.style.transform
-      if (now !== was) n++
-      was = now
-    }
-    return n
-  }
-  await vi.advanceTimersByTimeAsync(4000)
-  expect(await redraws()).toBeLessThan(36)
-  const p = e.throwAnswer(base)
-  expect(await redraws()).toBeGreaterThan(50)
-  await finish(p)
+/** Seconds of game time until the promise settles. */
+async function lasts(p: Promise<void>) {
+  const from = performance.now()
+  let done = 0
+  void p.then(() => { done = performance.now() })
+  while (!done) await vi.advanceTimersByTimeAsync(16)
+  return (done - from) / 1000
+}
+test('a throw takes about a second, whatever its style and result', async () => {
+  for (const style of HIT_STYLES) expect(await lasts(e.throwAnswer({ ...base, style })), style).toBeLessThan(1.15)
+  for (const kind of ['wrong', 'wrong', 'wrong', 'unlisted'] as const) expect(await lasts(e.throwAnswer({ ...base, kind })), kind).toBeLessThan(1.15)
+  expect(await lasts(e.swapSign(() => {}))).toBeLessThan(0.35)
 })
-test.each(HIT_STYLES)('the %s style sounds like two hits and one crack', async (style) => {
+test('the cave stops drawing when nothing moves, and wakes for everything the app asks', async () => {
+  const still = async () => { await vi.advanceTimersByTimeAsync(8000); expect(vi.getTimerCount()).toBe(0) }
+  e.setPaintings(looks, 0); e.setSolved(none); await still()
+  const wakes: [string, () => unknown][] = [
+    ['throw', () => e.throwAnswer(base)], ['swap', () => e.swapSign(() => {})], ['look', () => e.lookAt(1)], ['knock', () => e.knock(195, 450)],
+    ['torch', () => e.torch(100, 300)], ['hide', () => e.hideSign()], ['launch', () => e.launch()],
+  ]
+  for (const [name, wake] of wakes) {
+    wake()
+    expect(vi.getTimerCount(), name).toBe(1)
+    await vi.advanceTimersByTimeAsync(name === 'launch' ? 12000 : 0)
+    await still()
+  }
+})
+test('waking up starts where the cave stopped, without a jump', async () => {
+  e.setPaintings(looks, 0); e.setSolved(none)
+  await vi.advanceTimersByTimeAsync(8000)
+  const bat = () => root.querySelector('[data-bat]')!.getAttribute('transform')!
+  const angle = (t: string) => Number(t.match(/rotate\(([-\d.]+)/)![1])
+  const before = angle(bat())
+  await vi.advanceTimersByTimeAsync(60_000)
+  e.torch(100, 300); await vi.advanceTimersByTimeAsync(32)
+  expect(Math.abs(angle(bat()) - before)).toBeLessThan(1)
+})
+test.each(HIT_STYLES)('the %s style sounds like one hit and one crack, and nothing else', async (style) => {
   const heard: string[] = []
   e.onSound = (name) => heard.push(name)
   await finish(e.throwAnswer({ ...base, style }))
-  expect(heard[0]).toBe('throw')
-  expect(heard.filter((n) => n === 'hit')).toHaveLength(2)
-  expect(heard.filter((n) => n === 'crack')).toHaveLength(1)
+  expect(heard).toEqual(['hit', 'crack'])
 })
 test('a wrong word sounds different from one that is not on the list', async () => {
   const heard = async (kind: Throw['kind']) => { const all: string[] = []; e.onSound = (n) => all.push(n); await finish(e.throwAnswer({ ...base, kind })); return all }

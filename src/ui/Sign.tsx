@@ -1,62 +1,64 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import type { Question } from '../day/types'
 import type { Game } from '../game/game'
-import { QUESTIONS } from '../game/game'
+import { QUESTIONS, SECONDS } from '../game/game'
+import { AnswerName } from './AnswerName'
 import { Picture } from './Picture'
 import { Proof } from './Proof'
 import { TOPIC_LOOKS } from './topics'
 import type { Message } from './useRound'
 
-interface SignProps { question: Question; game: Game; message: Message | null; repeat: boolean }
+interface SignProps { question: Question; game: Game; message: Message | null; repeat: boolean; /** The day hasn't begun, so the rules come first. */ waiting: boolean }
 
-const HEADS: Record<number, string> = { 100: 'No help needed', 70: 'Solid', 40: 'Got there' }
-
-export function Sign({ question, game, message, repeat }: SignProps) {
+export function Sign({ question, game, message, repeat, waiting }: SignProps) {
   const told = game.phase !== 'asking'
   const result = game.results[game.index]
   const sign = useRef<HTMLElement>(null)
-  // On a small screen the sign can be taller than its space. New lines arrive at the bottom, so show them.
-  useEffect(() => {
-    const el = sign.current
-    if (el) el.scrollTop = !told && (message || game.paidHints > 0) ? el.scrollHeight : 0
-  }, [told, message, game.paidHints, game.index])
+  useEffect(() => { if (sign.current) sign.current.scrollTop = 0 }, [told, game.index])
   const { band, card } = TOPIC_LOOKS[question.topic]
+  const backup = repeat && game.index === 0 && <p className="repeat">A day from our backup, not today's news</p>
   return (
     <section ref={sign} className={`sign ${told && result?.solved ? 'won' : ''}`} style={{ '--band': band, '--card': card } as CSSProperties} aria-live="polite">
-      {told && result ? <Told question={question} game={game} message={message} /> : (
+      {told && result ? <Told question={question} game={game} message={message} /> : waiting ? (
+        <>
+          <p className="band"><span className="topic">Today's seven questions</span></p>
+          {backup}
+          <p className="question">{SECONDS} seconds each.<br />One answer each.</p>
+          <p className="message">An answer fewer people think of earns more. The clock starts when you do.</p>
+        </>
+      ) : (
         <>
           <p className="band"><Picture name={question.picture} /><span className="topic">{repeat && question.topic === 'This day in history' ? 'A day in history' : question.topic}</span><span className="count">{game.index + 1} of {QUESTIONS}</span></p>
-          {repeat && game.index === 0 && <p className="repeat">A day from our backup, not today's news</p>}
+          {backup}
           <label htmlFor="answer" className="question">{question.text}</label>
-          {message && (
-            <div className="message">
-              <p><strong className={message.tone}>{message.head}</strong> {message.text}</p>
-              {message.sources && <Proof sources={message.sources} />}
-            </div>
-          )}
-          {game.freeHint && <p className="hint"><strong>Free hint:</strong> {question.freeHint}</p>}
-          {question.hints.slice(0, game.paidHints).map((h, i) => (
-            <p className="hint" key={h}><strong>Hint {i + 1}:</strong> {h}</p>
-          ))}
         </>
       )}
     </section>
   )
 }
 
-function Told({ question, game, message }: Omit<SignProps, 'repeat'>) {
-  const result = game.results[game.index]
-  const answer = question.accepted.find((a) => a.name === result.answer) ?? question.accepted[0]
+function Told({ question, game, message }: Pick<SignProps, 'question' | 'game' | 'message'>) {
+  const result = game.results[game.index], { accepted } = question
+  // After a miss, the easiest one comes first: it's the one they would have known.
+  const answer = accepted.find((a) => a.name === result.answer) ?? accepted.find((a) => a.category === 'Common') ?? accepted[0]
+  const others = accepted.filter((a) => a !== answer)
+  const missed = result.skipped ? 'Skipped' : result.late ? "Time's up" : 'Not this time'
   return (
     <>
       <p className="band points">
         <Picture name={question.picture} />
         <strong>{result.solved ? `+${result.points}` : '0'}</strong>
-        <span>{result.solved ? HEADS[result.points] : result.skipped ? 'Skipped. One answer was…' : 'One answer was…'}</span>
+        <span>{result.solved ? result.category ? `${result.category} answer` : 'Cracked it' : missed}</span>
       </p>
-      <p className="why"><b>{answer.name}</b>. {answer.why}</p>
-      {message && <p className="note">{message.head} {message.text}</p>}
+      {message && <p className="note"><strong>{message.head}</strong> {message.text}</p>}
       {message?.sources && <Proof sources={message.sources} />}
+      <p className="why">{!result.solved && 'One right answer: '}<b>{answer.name}</b>. {answer.why}</p>
+      {others.length > 0 && (
+        <div className="others">
+          Also right:
+          <ul>{others.map((a) => <li key={a.name}><AnswerName name={a.name} category={a.category} /></li>)}</ul>
+        </div>
+      )}
       <div className="story">
         <h2>The full story</h2>
         {question.story.map((line) => <p key={line.text}>{line.text}</p>)}

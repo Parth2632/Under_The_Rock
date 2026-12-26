@@ -81,7 +81,7 @@ test.each([
 test.each(files)('%s names no political figure or party', (file) => {
   const day: Day = JSON.parse(readFileSync(`public/days/${file}`, 'utf8'))
   const shown = day.questions.flatMap((q) => [
-    q.text, q.freeHint, ...q.hints, q.fact, q.factSource.title,
+    q.text, q.fact, q.factSource.title,
     ...q.story.flatMap((l) => [l.text, l.source.title]),
     ...q.accepted.flatMap((a) => [a.name, a.why, ...a.sources.map((s) => s.title)]),
     ...q.wrong.flatMap((w) => [w.why, ...w.sources.map((s) => s.title)]),

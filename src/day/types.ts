@@ -28,9 +28,15 @@ export interface Source {
   quote: string
 }
 
+/** How many people would think of an answer. Our estimate, from AI testers, until enough people have played. */
+export const CATEGORIES = ['Common', 'Uncommon', 'Rare'] as const
+export type Category = (typeof CATEGORIES)[number]
+
 export interface Accepted {
   name: string
   match: string[]
+  /** Missing on days made before categories. Then every right answer earns the same. */
+  category?: Category
   why: string
   proof: ProofLabel
   sources: Source[]
@@ -53,8 +59,6 @@ export interface Question {
   style: HitStyle
   picture: PictureName
   text: string
-  freeHint: string
-  hints: [string, string]
   /** One line worth telling a friend, and where it comes from. */
   fact: string
   factSource: Source
@@ -62,7 +66,7 @@ export interface Question {
   story: StoryLine[]
   accepted: Accepted[]
   wrong: KnownWrong[]
-  /** Phrases that hold a right word but mean something else, like "vice president". They are free and never score. */
+  /** Phrases that hold a right word but mean something else, like "vice president". They never score. */
   block?: string[]
 }
 

@@ -175,7 +175,17 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 61. **Crowd scores need a login.** This stops strangers filling the curve. Whose score it was is still never saved, so one signed-in cheat can send a few made-up scores a day. The curve must never decide a prize.
 62. **The end page is a real front page.** The date and headline come first, with a picture of the day's rock: each solved piece breaks off in its topic's colour. The crowd result shows at once instead of waiting for the torch. The graph now names 0, your score and 700. A missed stone in the header is an outline, so it no longer looks like one still to come. A first day shows no chart of one bar. The sign-in hangs in the same cave.
 
-**Later, small things from the review:** the cave keeps drawing when idle, which uses battery; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
+**Later, small things from the review:** small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
+
+**63 to 69 were made on 26 December 2026, after Parth played again. Design: `docs/superpowers/specs/2026-12-26-one-answer-game-design.md`.**
+
+63. **One answer for each question, then move on.** Parth's choice. Right, wrong, not listed, skipped or out of time all lead to the answers and the story. This replaces decisions 2, 3, 4, 5, 6 and 44. The known cost: a right answer we forgot loses the player that question, so the list has to be good. Small typos still count, and a near miss is asked about first.
+64. **30 seconds for each question, shown as a burning strip.** Parth couldn't see the old clock. It starts when the question lands, runs during "Did you mean?" and on a hidden page, and a refresh gives no time back. The story is untimed. It replaces decision 59, and a skip no longer costs time. A Start screen with the rules comes first, so no time is lost while reading them: that screen was Claude's addition.
+65. **Common 40, Uncommon 70, Rare 100.** The end page shows how many were answered and in which categories. The server already accepts exactly these points. Without categories (26 and 27 December, the backup day) any right answer is 100.
+66. **From 28 December every question is open,** with at least 4 right answers. Parth found "how many people" too objective. `validateDay.ts` refuses a day that breaks this.
+67. **Twelve made-up players test each question before the review** (`maker/testers.ts`). They see neither the page nor the answers. Code counts how many thought of each answer: 40% or more is Common, 15% or more is Uncommon, the rest Rare, and the best known one is always Common. These limits are guesses. A new answer needs a real quote from the saved page that mentions it, then the line checker reads it. One AI plays all twelve, so this is an estimate until real players give numbers.
+68. **Throws take about a second, and a quiet cave stops drawing.** Measured in Edge at 1440×900: a right answer went from 2.97 to 1.04 seconds, and idle work from 8 to 10% down to 3%. With the processor slowed 4 times, idle work went from 53% to 20%, and a right answer from 38 to 54 frames a second.
+69. **Fewer and softer sounds.** Parth found them a little annoying. Only the main buttons, one hit and the result make a noise. A music sample exists for Parth to judge and is not in the game.
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
 
@@ -183,7 +193,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 - Burning and folding 3D paper: heavy for cheap phones, and not needed.
 - Random surprises on every tap: variety on its own did not keep people playing.
-- Charging a try for unlisted answers: it punishes players for our missing answers.
+- Free tries for unlisted answers, hints and a time penalty for skipping: used until 26 December 2026, replaced by decisions 63 to 65.
 - Waiting for FrictionLabs to ship first: Parth chose to run both.
 
 ## Approvals

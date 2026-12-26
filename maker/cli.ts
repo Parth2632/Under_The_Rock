@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { TOPICS, type Day } from '../src/day/types'
-import { validateDay } from '../src/day/validateDay'
+import { isOpenDay, MIN_ANSWERS, validateDay } from '../src/day/validateDay'
 import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
 import { bigHeadlines, isBig } from './currents'
@@ -11,10 +11,12 @@ import { checkDraft, claims, type Draft, type PastDay, type SavedPage } from './
 import { buildPackets, scoreSolve, scoreSupport, solveMark, notPassed, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
 import { grade, passes, type Known, type Reply } from './grade'
 import { isOfficial, isRealPage, plain, postedOn } from './page'
+import { dropAnswers, widen } from './testers'
 
 const CHECKER = '.claude/skills/make-tomorrow/checker.md'
 const PLAYER = '.claude/skills/make-tomorrow/player.md'
 const WRITER = '.claude/skills/make-tomorrow/writer.md'
+const TESTERS = '.claude/skills/make-tomorrow/testers.md', FINDER = '.claude/skills/make-tomorrow/finder.md'
 const WAIT_MS = 25_000, MAX_PAGE = 5_000_000, MAX_PAGES = 40, MAX_DRAFTS = 30, TRIES = 3, ROUNDS = 3
 const read = <T>(file: string, fallback?: T): T => {
   if (!existsSync(file)) { if (fallback !== undefined) return fallback; throw new Error(`${file} is missing. Do the step that makes it first.`) }
@@ -41,7 +43,7 @@ export async function open(url: string, get: typeof fetch = fetch): Promise<{ ht
 /** What a run needs from outside. Tests bring their own. */
 type Outside = Pick<Tools, 'get' | 'sleep' | 'keys'> & { /** Only services that passed the test with known answers. */ checkers?: Provider[] }
 /** What a round of checks found. */
-interface Outcome { failed: { id: string; lines: string[]; player: string }[] }
+interface Outcome { failed: { id: string; lines: string[]; /** The answers it said no to, when nothing else was wrong. */ answers: string[]; player: string }[] }
 /** Keys live only in .env.local, which git ignores. */
 function real(root: string): Outside {
   if (existsSync(`${root}/.env.local`)) process.loadEnvFile(`${root}/.env.local`)
@@ -120,7 +122,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   if (command === 'exam') { // npm run day exam <file to write>: the answer key without its answers
     return save(date, known().map(({ id, line, quote }) => ({ id, line, quote })))
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <make|collect|read|check|packets|ask|score|review|publish> 2026-12-27')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <make|collect|read|check|testers|packets|ask|score|review|publish> 2026-12-27')
   const dir = `${root}/work/${date}`
   mkdirSync(dir, { recursive: true })
   const at = (name: string) => `${dir}/${name}.json`
@@ -147,6 +149,15 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   const stories = () => read<Candidate[]>(at('pool'), [])
   const rules = () => readFileSync(`${root}/${WRITER}`, 'utf8')
   const codeCheck = (q: Draft) => checkDraft(q, { pages: pages(), past: past(date, root), date })
+  /** The testers play a question once. An answer the checker already said no to can't come back this way. */
+  const test = async (qs: Draft[], t: Tools): Promise<Draft[]> => {
+    const how = { testers: readFileSync(`${root}/${TESTERS}`, 'utf8'), finder: readFileSync(`${root}/${FINDER}`, 'utf8') }, saved = new Map(pages().map((p) => [p.url, p])), out: Draft[] = []
+    for (const q of qs) {
+      const page = saved.get(q.accepted[0].sources[0].url)
+      out.push(q.testers || !page ? q : await widen(q, page, how, (d) => [...codeCheck(d), ...stillRejected([d], settled()).map((f) => f.line)], t))
+    }
+    return out
+  }
   /** Drafts written by a person or by Claude are never overwritten. */
   const byHand = () => existsSync(at('drafts')) && !read<string[]>(at('written'), []).includes(print(read(at('drafts'))))
   // The mark of the old drafts stays too, in case the computer stops between these two saves.
@@ -198,6 +209,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     })
     await fill(TOPICS)
     for (let round = 1; round <= ROUNDS && now.size; round++) {
+      for (const q of await withTools(root, out, last, (t) => test([...now.values()], t))) now.set(q.topic, q)
       saveDrafts([...now.values()])
       const wrote = new Set([...now.values()].flatMap((q) => q.writers ?? []))
       out.checkers = checkers.filter((p) => !wrote.has(p.model))
@@ -216,6 +228,9 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       const replace: string[] = []
       for (const f of found.failed) {
         const q = [...now.values()].find((x) => x.id === f.id)!
+        // Dropping a bad answer is free and can't make a new mistake, so it comes before asking the writer.
+        const fewer = round < ROUNDS && f.answers.length ? dropAnswers(q, f.answers, isOpenDay(date) ? MIN_ANSWERS : 1) : null
+        if (fewer) { now.set(q.topic, fewer); continue }
         // The blind player's own answer is never added, or a wrong answer could prove itself right. That question is replaced.
         const fixed = round < ROUNDS && f.lines.length ? await withTools(root, out, last, (t) => mend(q, f.lines, saved.get(q.factSource.url)!, rules(), codeCheck, t)) : null
         // Sent back with the same bad line: more rounds won't help, so the next story gets its turn.
@@ -291,6 +306,10 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const rows = problems(drafts())
     for (const { q, bad } of rows) console.log(bad.length ? `DROP ${q.id}\n  ${bad.join('\n  ')}` : `ok   ${q.id}`)
     console.log(`${rows.filter((r) => !r.bad.length).length} of ${rows.length} pass the code checks`)
+  } else if (command === 'testers') { // For drafts written by hand: shows what the testers would change, and leaves the drafts alone.
+    const tested = await withTools(root, outside ?? real(root), rest[0] === 'last', (t) => test(drafts(), t))
+    for (const q of tested) console.log(`\n${q.id}: ${q.text}\n${q.testers ? `${q.accepted.map((a) => `- ${a.name}: ${a.category}, ${q.testers!.said[a.name] ?? 0} of ${q.testers!.people}`).join('\n')}\n  added: ${q.testers.added.join(', ') || 'nothing'}\n  no proof on the page: ${q.testers.unproved.join(', ') || 'nothing'}` : 'NO TESTERS PLAYED THIS'}`)
+    save(at('tested'), tested)
   } else if (command === 'packets') {
     const good = passing()
     const { support, solve, key } = buildPackets(good, pages(), seedFor(date, Number(rest[0] ?? 0)), known(), settled())
@@ -374,7 +393,8 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       save(at('passed'), { made, ids: passed.map((q) => q.id), checkers, tried: Object.fromEntries(played.map((s) => [s.id, s.unlisted])) })
       console.log(`${passed.length} of ${good.length} passed everything. Topics still empty: ${TOPICS.filter((t) => !passed.some((q) => q.topic === t)).join(', ') || 'none'}`)
       return { failed: [...failed].map((id) => ({
-        id, lines: lines.rejected.filter((f) => f.question === id).map((f) => `${f.where}: "${f.line}" is not fully proved by its quote. ${f.problem}`), player: played.find((s) => s.id === id && !s.ok)?.problem ?? '',
+        id, lines: lines.rejected.filter((f) => f.question === id).map((f) => `${f.where}: "${f.line}" is not fully proved by its quote. ${f.problem}`),
+        answers: lines.rejected.filter((f) => f.question === id).every((f) => f.where.startsWith('answer "')) ? [...new Set(lines.rejected.filter((f) => f.question === id).map((f) => f.where.slice(8, -1)))] : [], player: played.find((s) => s.id === id && !s.ok)?.problem ?? '',
       })) }
     }
   } else if (command === 'review') {
@@ -384,15 +404,18 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const ok = good.filter((q) => ids.includes(q.id))
     const chosen = TOPICS.map((t) => ok.find((q) => q.topic === t && rest.includes(q.id)) ?? ok.find((q) => q.topic === t))
     if (chosen.some((q) => !q)) throw new Error(`No question for: ${TOPICS.filter((_, i) => !chosen[i]).join(', ')}`)
-    const day: Day = { date, questions: (chosen as Draft[]).map(({ kind: _kind, jokes: _jokes, writers: _writers, ...q }, i) => ({ ...q, id: `${date}-${i + 1}` })) }
+    const day: Day = { date, questions: (chosen as Draft[]).map(({ kind: _kind, jokes: _jokes, writers: _writers, testers: _testers, ...q }, i) => ({ ...q, id: `${date}-${i + 1}` })) }
     const wrong = validateDay(day)
     if (wrong.length) throw new Error(wrong.join('\n'))
     save(at('day'), { made: print(day), day })
     const writers = [...new Set((chosen as Draft[]).flatMap((q) => q.writers ?? []))]
     const lines = [`# ${date}: ready for your yes`, `\nWritten by: ${writers.join(', ') || 'a person or Claude'}. Lines checked by: ${checkers.join(', ') || 'not named'}.`]
     ;(chosen as Draft[]).forEach((q, i) => {
-      lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**: ${a.why}\n  - Counts as right: ${a.match.join(', ')}\n  - Proof: “${a.sources[0].quote}”`), ...q.wrong.map((w) => `- Known wrong: ${w.match.join(', ')}. ${w.why}`), `\nHints, NOT CHECKED: ${[q.freeHint, ...q.hints].join(' / ')}\n`, `${q.writers?.length ? `Written by ${q.writers.join(' and ')}. ` : ''}Picture: ${q.picture}. Source shown to players: ${q.accepted[0].sources[0].title}\n`)
+      lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**${a.category ? ` (${a.category}${q.testers ? `, ${q.testers.said[a.name] ?? 0} of ${q.testers.people} testers` : ''})` : ''}: ${a.why}\n  - Counts as right: ${a.match.join(', ')}\n  - Proof: “${a.sources[0].quote}”`), ...q.wrong.map((w) => `- Known wrong: ${w.match.join(', ')}. ${w.why}`), `\n${q.writers?.length ? `Written by ${q.writers.join(' and ')}. ` : ''}Picture: ${q.picture}. Source shown to players: ${q.accepted[0].sources[0].title}\n`)
       if (tried[q.id]?.length) lines.push(`Other answers the blind player tried. Are any right? ${tried[q.id].join(', ')}\n`)
+      if (!q.testers) lines.push('NO TESTERS PLAYED THIS, so its categories are the writer\'s guess.\n')
+      if (q.testers?.added.length) lines.push(`Added by the testers. Words that mean a listed answer are NOT CHECKED: ${q.testers.added.join(', ')}\n`)
+      if (q.testers?.unproved.length) lines.push(`Testers also said, with no proof on the page: ${q.testers.unproved.join(', ')}\n`)
       if (q.jokes?.length) lines.push(`Other jokes, NOT CHECKED: ${q.jokes.join(' / ')}\n`)
       for (const c of claims(q).filter((x) => !x.where.startsWith('answer'))) lines.push(`- ${c.text}\n  - “${c.quotes.join('” “')}” [page](${c.urls[0]})`)
       const spare = ok.filter((x) => x.topic === q.topic && x !== q)

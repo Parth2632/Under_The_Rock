@@ -28,9 +28,7 @@ const isResult = (r: unknown): r is Result => isObject(r) && typeof r.points ===
 
 function isGame(g: unknown): g is Game {
   return isObject(g) && ['asking', 'told', 'out'].includes(g.phase as string) &&
-    isCount(g.index, 6) && isCount(g.wrongs, 3) && isCount(g.unlisted, Infinity) && isCount(g.paidHints, 2) &&
-    typeof g.freeHint === 'boolean' && Array.isArray(g.tried) && Array.isArray(g.results) && g.results.every(isResult) &&
-    (g.seconds === undefined || isCount(g.seconds, Infinity)) &&
+    isCount(g.index, 6) && Array.isArray(g.results) && g.results.every(isResult) && (g.ends === undefined || isCount(g.ends, Infinity)) &&
     g.results.length === (g.index as number) + (g.phase === 'asking' ? 0 : 1)
 }
 

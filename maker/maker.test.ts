@@ -97,15 +97,18 @@ describe('the code checks', () => {
   test('an older story can come back', () => expect(problems(undefined, pages, [{ date: '2026-11-01', urls: [url], texts: [] }])).toBe(''))
   test('the same question again', () => expect(problems(undefined, pages, [{ date: 'backup', urls: [], texts: ['What do many cars in the towns drink?'] }])).toContain('same question'))
   test('a phrase that does not reach its own answer', () => expect(problems((d) => { d.block = ['petrol'] })).toContain('"petrol"'))
-  test('a paid hint from a free model just says the answer', () => expect(problems((d) => { d.writers = ['m']; d.hints = ['It smells.', 'It is petrol.'] })).toContain('gives away'))
   test('a free model writing or joking about a sad story', () => {
     expect(problems((d) => { d.writers = ['m']; d.jokes = ['150 years without a cyclone, then one shows up for the party.'] })).toContain('sad story')
     expect(problems((d) => { d.writers = ['m']; d.story[0].text = 'No casualties were reported.' })).toContain('sad story')
     expect(problems((d) => { d.writers = ['m'] })).not.toContain('sad story')
     expect(problems((d) => { d.jokes = ['A cyclone of paperwork.'] })).not.toContain('sad story')
   })
-  test('a person may get close in a paid hint', () => expect(problems((d) => { d.hints = ['It smells.', 'It is petrol.'] })).not.toContain('gives away'))
-  test('the question or its free hint gives the answer away', () => expect(problems((d) => { d.freeHint = 'It is petrol.' })).toContain('gives away'))
+  test('the question gives the answer away', () => expect(problems((d) => { d.text = 'Do cars in the towns drink petrol?' })).toContain('gives away'))
+  test('from 28 December a question needs four right answers, each with a category', () => {
+    const on = (d: Draft) => checkDraft(d, { pages: [{ ...pages[0], posted: '2026-12-27' }], past, date: '2026-12-28' }).join()
+    expect(on(draft())).toContain('at least 4 right answers')
+    expect(on(draft((d) => { d.accepted = ['Petrol', 'Diesel', 'Gas', 'Coal'].map((name, i) => ({ ...d.accepted[0], name, match: [name.toLowerCase()], category: i ? 'Rare' : 'Common' })) }))).toBe('')
+  })
   test('a broken draft is reported, not a crash', () => expect(problems((d) => { delete (d as Partial<Draft>).story })).not.toBe(''))
 })
 
@@ -238,7 +241,7 @@ describe('the whole run, with every step broken in turn', () => {
   })
   test('a draft changed after the check is refused', async () => {
     await step('packets'); answer(); await step('score')
-    put('drafts', json('drafts').map((d: Draft) => ({ ...d, freeHint: 'A new hint.' })))
+    put('drafts', json('drafts').map((d: Draft) => ({ ...d, fact: `${d.fact} Yes.` })))
     await expect(step('review')).rejects.toThrow('changed')
   })
   test('a day changed after the review is refused', async () => {

@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import type { Day } from '../day/types'
-import { clockText, cracked, pointsOf, QUESTIONS, score, SKIP_SECONDS, skips, type Game } from '../game/game'
-import { daysOut, shareText } from '../game/share'
+import { cracked, pointsOf, QUESTIONS, score, type Game, type Result } from '../game/game'
+import { categoryText, daysOut, shareText } from '../game/share'
 import { scoreByTopic, type History } from '../game/history'
 import type { Account } from '../game/account'
 import type { Crowd } from '../game/crowdLink'
+import { AnswerName } from './AnswerName'
 import { CrowdCurve } from './CrowdCurve'
 import { KeepStreak } from './KeepStreak'
 import { Landing } from './Landing'
@@ -16,6 +17,7 @@ import { TOPIC_LOOKS } from './topics'
 
 interface ResultsProps { day: Day; game: Game; daysPlayed: number; today: string; days: string[]; history: History; repeat: boolean; crowd: Crowd | null; account: Account | null }
 
+const NONE: Result = { solved: false, points: 0 }
 const longDate = (date: string) => new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
 function headline(n: number, points: number): [string, string] {
@@ -36,7 +38,7 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
   const [early] = useState(() => account !== null && (account.state().status === 'ended' || (daysPlayed >= 3 && account.state().status === 'out')))
   const keep = account && <KeepStreak account={account} asks={early} />
   const paper = useRef<HTMLDivElement>(null)
-  const n = cracked(game), skipped = skips(game)
+  const n = cracked(game), kinds = categoryText(game)
   const [head, story] = headline(n, score(game))
 
   const share = async () => {
@@ -76,7 +78,7 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
               <section key={q.id} className="answers">
                 <h3>{q.text}</h3>
                 {q.accepted.map((a) => (
-                  <div key={a.name}><b>{a.name}</b><Proof label={a.proof} sources={a.sources} /></div>
+                  <div key={a.name}><AnswerName name={a.name} category={a.category} /><Proof label={a.proof} sources={a.sources} /></div>
                 ))}
               </section>
             ))}
@@ -89,11 +91,11 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
               <p>{story}</p>
             </div>
             <p className="result">{n} of {QUESTIONS} cracked, {score(game)} points</p>
-            {game.seconds !== undefined && <p className="time">Your time: {clockText(game.seconds)}.{skipped > 0 && ` That includes ${skipped * SKIP_SECONDS} seconds for ${skipped} ${skipped === 1 ? 'skip' : 'skips'}.`}</p>}
+            {kinds && <p className="kinds">{kinds}. These are our estimates until enough people have played.</p>}
             <ul className="tiles" aria-label="Your seven topics">
               {day.questions.map((q, i) => {
-                const { solved, points, skipped: gaveUp } = game.results[i] ?? { solved: false, points: 0 }
-                const missed = gaveUp ? 'skipped' : 'missed'
+                const { solved, points, skipped, late } = game.results[i] ?? NONE
+                const missed = skipped ? 'skipped' : late ? 'out of time' : 'missed'
                 return (
                   <li key={q.id}>
                     <button type="button" className={solved ? '' : 'missed'} style={{ background: solved ? TOPIC_LOOKS[q.topic].band : TOPIC_LOOKS[q.topic].card, color: solved ? '#fff' : TOPIC_LOOKS[q.topic].band }}

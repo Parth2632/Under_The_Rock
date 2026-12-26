@@ -2,7 +2,7 @@
 
 A daily Indian news game. Seven questions, about five minutes, and **every fact links to its source**.
 
-You type an answer, it gets thrown at a cave wall, and the wall cracks if you're right. Crack all seven and a rocket leaves the cave.
+You get 30 seconds and one answer for each. It gets thrown at a cave wall, and the wall cracks if you're right. Crack all seven and a rocket leaves the cave.
 
 **[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
 
@@ -16,17 +16,20 @@ AI models draft the questions from official news. A made-up fact in a news game 
 
 1. **Code checks the proof.** Each line must carry an exact quote from its source page. Code confirms that the quote is really there and that the line's numbers appear in it.
 2. **A second AI checks the meaning**, and lies are planted in its work. The program changes one thing in a true line and mixes it in. If the checker misses a planted lie, its whole round is thrown away.
-3. **A third pass plays the question blind,** to find questions with more than one right answer.
-4. **Each day is reviewed before it goes in.** I approved the first 14 questions myself. Since then Claude reviews each day and holds back anything doubtful. Nothing is published automatically.
+3. **A third pass plays the question from the page,** to find questions that can be read in two ways.
+4. **Twelve made-up players go first.** An AI plays each question as a student, a nurse, an auto driver and nine others, without seeing the page or the answers. What they type shows which answers we forgot, and how many of them think of an answer decides its points. A forgotten answer still needs a quote from the page. They aren't real people, so the game calls these categories estimates.
+5. **Each day is reviewed before it goes in.** I approved the first 14 questions myself. Since then Claude reviews each day and holds back anything doubtful. Nothing is published automatically.
 
 ```mermaid
 flowchart LR
   A[Official news pages] --> B[AI writes drafts]
-  B --> C{Code: is the quote on the page?}
+  B --> P[12 made-up players: missing answers and categories]
+  P --> C{Code: is the quote on the page?}
   C -- no --> X[Dropped]
   C -- yes --> D{Second AI, with planted lies}
   D -- misses a lie --> Y[Round thrown away]
-  D -- catches them all --> E[Reviewed, doubtful ones held back]
+  D -- catches them all --> T[Played from the page]
+  T --> E[Reviewed, doubtful ones held back]
   E --> F[One JSON file for the day]
   F --> G[The game]
 ```
@@ -65,11 +68,11 @@ Every attack tried, what it found and what is still unchecked is in [`SECURITY-C
 
 ## Other parts worth a look
 
-- **Typed answers, not multiple choice.** Spelling mistakes are matched with a hand-written edit distance ([`editDistance.ts`](src/judge/editDistance.ts)). An answer we didn't list never costs a try, because the gap may be ours.
+- **Typed answers, not multiple choice.** Spelling mistakes are matched with a hand-written edit distance ([`editDistance.ts`](src/judge/editDistance.ts)). Everyone gets one answer, so small typos are forgiven and a near miss is asked about first.
 - **A room for each kind of news.** One SVG cave is recoloured by code, so seven rooms cost no extra images ([`rooms.ts`](src/cave/rooms.ts)).
-- **Sound with no audio files.** Short, dry effects for clicks, throws, cracks and skips, all made in the browser ([`sound.ts`](src/sound/sound.ts)). Each right answer plays a higher coin sound than the last. There's no background music.
-- **A clock that is fair to readers.** It starts with the first typed letter and stops while the news story is open. A skip adds 30 seconds ([`clock.ts`](src/game/clock.ts)).
-- **Built for cheap phones.** One small animation class, no animation library. It held 60 frames a second in Edge with the processor slowed 4 times. Reduced motion is respected.
+- **Sound with no audio files.** A few short, soft effects, all made in the browser ([`sound.ts`](src/sound/sound.ts)). Each right answer plays a higher wooden note than the last. There's no background music.
+- **Rarer answers earn more.** Common is 40 points, Uncommon 70 and Rare 100. A question has several right answers, so there is something to think about in the 30 seconds ([`game.ts`](src/game/game.ts)). Days before 28 December 2026 have no categories, and any right answer there is 100.
+- **Built for cheap phones.** One small animation class, no animation library, and it stops drawing completely when nothing moves. In Edge with the processor slowed 4 times it held 60 frames a second while reading and typing, and 43 to 60 while an answer flies. Reduced motion is respected.
 
 ![All seven rooms and the launch](docs/images/rooms.png)
 

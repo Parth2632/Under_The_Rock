@@ -1,43 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
-import { SKIP_SECONDS, type Game } from '../game/game'
+import type { Game } from '../game/game'
+import { Timer } from './Timer'
 import type { Ask } from './useRound'
 
 interface AnswerBarProps {
   game: Game
   ask: Ask | null
   busy: boolean
+  /** The day hasn't begun: the rules are on the sign. */
+  waiting: boolean
   allSolved: boolean
+  onBegin: () => void
   onSubmit: (raw: string, asTyped?: boolean) => void
-  onHint: () => void
   onSkip: () => void
   onNext: () => void
-  /** The first letter starts the timer. */
-  onType: () => void
 }
 
-const NEXT_HINT_POINTS = [70, 40]
-
-export function AnswerBar({ game, ask, busy, allSolved, onSubmit, onHint, onSkip, onNext, onType }: AnswerBarProps) {
+export function AnswerBar({ game, ask, busy, waiting, allSolved, onBegin, onSubmit, onSkip, onNext }: AnswerBarProps) {
   const [text, setText] = useState('')
   const box = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
   const told = game.phase === 'told'
 
-  // Only an answer or a new question empties the box. A hint keeps what was typed.
-  useEffect(() => setText(''), [game.index, game.phase, game.tried])
+  useEffect(() => setText(''), [game.index, game.phase])
   // Keep the keyboard user's place. Phones don't get focus, because it would open the keyboard.
   useEffect(() => {
     if (busy) return
-    if (told) nextButton.current?.focus()
+    if (told || waiting) nextButton.current?.focus()
     else if (window.matchMedia?.('(pointer: fine)').matches) box.current?.focus()
-  }, [told, busy, game.index])
+  }, [told, waiting, busy, game.index])
 
-  if (told) {
+  if (told || waiting) {
     const last = game.index === 6
     return (
       <div className="bar">
-        <button ref={nextButton} type="button" className="main wide" disabled={busy} onClick={onNext}>
-          {!last ? 'Next question' : allSolved ? 'Bring it down' : 'See my day'}
+        <button ref={nextButton} type="button" className="main wide" disabled={busy} onClick={waiting ? onBegin : onNext}>
+          {waiting ? 'Start' : !last ? 'Next question' : allSolved ? 'Bring it down' : 'See my day'}
         </button>
       </div>
     )
@@ -66,19 +64,17 @@ export function AnswerBar({ game, ask, busy, allSolved, onSubmit, onHint, onSkip
           <button type="button" onClick={() => onSubmit(ask.typed, true)}>No</button>
         </div>
       )}
+      <div className="row small">
+        <Timer ends={game.ends} stopped={busy} />
+        <button type="button" className="quiet" disabled={busy} onClick={onSkip}>Skip</button>
+      </div>
       <div className="row">
         <input
-          id="answer" ref={box} value={text} onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) onType() }} readOnly={busy}
-          placeholder="Type your answer" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+          id="answer" ref={box} value={text} onChange={(e) => setText(e.target.value)} readOnly={busy}
+          placeholder="Type one answer" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
           maxLength={60} enterKeyHint="go"
         />
         <button type="submit" className="main" disabled={busy}>Crack it</button>
-      </div>
-      <div className="row small">
-        {game.paidHints < 2 && (
-          <button type="button" disabled={busy} onClick={onHint}>Hint ({NEXT_HINT_POINTS[game.paidHints]} points)</button>
-        )}
-        <button type="button" className="quiet" disabled={busy} onClick={onSkip}>Skip (+{SKIP_SECONDS} s)</button>
       </div>
     </form>
   )

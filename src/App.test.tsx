@@ -29,7 +29,10 @@ const day = () => {
 }
 async function open(props: Partial<AppProps> = {}) {
   render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} {...props} />)
-  await screen.findByRole('textbox')
+  // A new day waits for Start. A day already begun opens on its question, its answer or the end.
+  await waitFor(() => expect(document.querySelector('.bar, .results')).not.toBeNull())
+  const start = screen.queryByRole('button', { name: 'Start' })
+  if (start) await user.click(start)
   await act(async () => {}) // the page is up, but the work it starts just after can still be waiting on a busy computer
 }
 const type = async (text: string) => { await user.type(await screen.findByRole('textbox'), `${text}{Enter}`) }
@@ -82,46 +85,41 @@ test('Did you mean: yes uses the suggestion', async () => {
 })
 test('Did you mean: no uses the typed word', async () => {
   await open(); await type('load'); await press('No')
-  expect(await screen.findByText(/Not on our list yet/)).toBeVisible()
+  expect(await screen.findByText(/Not on our list/)).toBeVisible()
 })
-test('an unlisted answer is free, and two open the free hint', async () => {
-  await open()
-  await type('pizza')
-  expect(await screen.findByText(/That one was free/)).toBeVisible()
-  expect(screen.queryByText(/A free hint\./)).toBeNull()
-  await type('burger')
-  expect(await screen.findByText(/A free hint\./)).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Hint (70 points)' })).toBeVisible()
+test.each([['not listed', 'pizza', /Not on our list/], ['known to be wrong', 'fixed deposit', /Not that one/]])('one answer, and the question is over: %s', async (_, answer, says) => {
+  await open(); await type(answer)
+  expect(await screen.findByText(says)).toBeVisible()
+  expect(screen.getByText('Petrol')).toBeVisible()
+  expect(screen.queryByRole('textbox')).toBeNull()
+  await press('Next question')
+  expect(await screen.findByText('2 of 7')).toBeVisible()
+  expect(screen.getByRole('img', { name: '0 of 7 cracked' })).toBeVisible()
 })
-test('a known-wrong answer says why, how many tries are left, and shows its source', async () => {
+test('a known-wrong answer shows where its reason comes from', async () => {
   await open(); await type('fixed deposit')
-  expect(await screen.findByText(/2 tries left/)).toBeVisible()
-  expect(screen.getByRole('link', { name: /Test source 2/ })).toBeVisible()
-  expect(screen.getByText(/First paid hint\./)).toBeVisible()
+  expect(await screen.findByRole('link', { name: /Test source 2/ })).toBeVisible()
 })
-test('repeating an answer throws nothing', async () => {
-  await open(); await type('pizza'); await type('Pizza!')
-  expect(await screen.findByText(/already tried/)).toBeVisible()
-  expect(engine.throwAnswer).toHaveBeenCalledTimes(1)
+test('a rare answer earns more than a common one, and the other answers are shown', async () => {
+  const d = day(), [petrol] = d.questions[0].accepted
+  petrol.category = 'Common'
+  d.questions[0].accepted.push({ ...petrol, name: 'Camphor', match: ['camphor'], category: 'Rare' })
+  await open({ load: async () => ({ day: d, repeat: false }) }); await type('camphor')
+  expect(await screen.findByText('+100')).toBeVisible()
+  expect(screen.getByText('Rare answer')).toBeVisible()
+  expect(screen.getByText(/Also right/)).toHaveTextContent('Petrol Common')
+  await press('Next question')
+  for (let i = 0; i < 6; i++) await solve()
+  expect(await screen.findByText(/^1 Rare\. These are our estimates/)).toBeVisible()
+  await press('Accepted answers')
+  expect(screen.getByText('Common')).toBeVisible()
 })
-test('the same wrong answer in other words costs nothing', async () => {
-  const d = day(); d.questions[0].wrong[0].match.push('bank fd')
-  await open({ load: async () => ({ day: d, repeat: false }) }); await type('fixed deposit'); await type('bank fd')
-  expect(await screen.findByText(/Same answer, new words/)).toBeVisible()
-  expect(engine.throwAnswer).toHaveBeenCalledTimes(1)
-})
-test('taking a hint keeps what was being typed', async () => {
-  await open(); await user.type(screen.getByRole('textbox'), 'pet'); await press('Hint (70 points)')
-  expect(await screen.findByText(/First paid hint\./)).toBeVisible()
-  expect(screen.getByRole('textbox')).toHaveValue('pet')
-})
-test('the third wrong answer still shows where its reason comes from', async () => {
-  const d = day()
-  d.questions[0].wrong = [1, 2, 3].map((n) => ({ match: [`wrong answer ${n}`], why: 'Test reason.', sources: [{ title: `Why ${n}`, url: `https://why${n}.example/page`, quote: 'A line.' }] }))
-  await open({ load: async () => ({ day: d, repeat: false }) })
-  for (const n of [1, 2, 3]) await type(`wrong answer ${n}`)
-  expect(await screen.findByText(/No tries left/)).toBeVisible()
-  expect(screen.getByRole('link', { name: 'Why 3' })).toBeVisible()
+test('refreshing keeps the question and the points', async () => {
+  await open(); await solve(); cleanup()
+  await open()
+  expect(screen.getByText('2 of 7')).toBeVisible()
+  expect(screen.getByText('100 points')).toBeVisible()
+  expect(engine.setSolved).toHaveBeenLastCalledWith([true, false, false, false, false, false, false], false)
 })
 test('when sharing is blocked, the text is there to copy by hand', async () => {
   vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('blocked'))
@@ -147,15 +145,6 @@ test('an answer still counts if the page closes during its animation', async () 
   render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} />)
   expect(await screen.findByText('Official record')).toBeVisible()
 })
-test('refreshing keeps the question, hints and points', async () => {
-  await open(); await solve(); await press('Hint (70 points)'); cleanup()
-  await open()
-  expect(screen.getByText('2 of 7')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Hint (40 points)' })).toBeVisible()
-  expect(screen.getByText(/First paid hint\./)).toBeVisible()
-  expect(screen.getByText('100 points')).toBeVisible()
-  expect(engine.setSolved).toHaveBeenLastCalledWith([true, false, false, false, false, false, false], false)
-})
 test('refreshing on the results stays there', async () => {
   await open(); for (let i = 0; i < 7; i++) await solve(); await screen.findByText(/7 of 7/); cleanup()
   render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} />)
@@ -175,7 +164,7 @@ test('a failed load offers Try again, which works', async () => {
   render(<App load={load} store={makeStore(localStorage)} makeEngine={() => engine} />)
   expect(await screen.findByText("Today's questions didn't load.")).toBeVisible()
   await press('Try again')
-  expect(await screen.findByRole('textbox')).toBeVisible()
+  expect(await screen.findByRole('button', { name: 'Start' })).toBeVisible()
 })
 test('share falls back to copying', async () => {
   await open(); for (let i = 0; i < 7; i++) await solve()
@@ -210,26 +199,13 @@ test('a message on the sign is laid out as a line of text, not as a full page', 
   try {
     await open()
     await type('banana')
-    const head = await screen.findByText(/Not on our list yet/)
+    const head = await screen.findByText(/Not on our list/)
     expect(getComputedStyle(head).display).not.toBe('grid')
   } finally {
     style.remove()
   }
 })
 
-test('a new hint is scrolled into view, and the next question starts at the top', async () => {
-  const tall = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400)
-  try {
-    await open()
-    const sign = () => document.querySelector('.sign')!
-    await press('Hint (70 points)')
-    expect(sign().scrollTop).toBe(400)
-    await solve()
-    expect(sign().scrollTop).toBe(0)
-  } finally {
-    tall.mockRestore()
-  }
-})
 
 test('coming back the next day to a finished game loads the new day', async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-26T06:00:00Z') })
@@ -242,7 +218,7 @@ test('coming back the next day to a finished game loads the new day', async () =
     expect(load).toHaveBeenCalledTimes(1)
     vi.setSystemTime(new Date('2026-12-27T06:00:00Z'))
     document.dispatchEvent(new Event('visibilitychange'))
-    expect(await screen.findByText('1 of 7')).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeVisible()
     expect(load).toHaveBeenCalledTimes(2)
   } finally { vi.useRealTimers() }
 })
@@ -420,12 +396,12 @@ test('nobody plays before signing in, and signing in opens the first question', 
   expect(await screen.findByRole('region', { name: 'Sign in to play' })).toBeVisible()
   expect(screen.queryByRole('textbox')).toBeNull()
   act(() => become('in'))
-  expect(await screen.findByRole('textbox')).toBeVisible()
+  expect(await screen.findByRole('button', { name: 'Start' })).toBeVisible()
 })
 test('signing in on another device stops this one, and the question is still there afterwards', async () => {
   const { account, become } = person('in')
   await open({ account })
-  await solve(); await type('nonsense')
+  await solve()
   act(() => become('ended'))
   expect(screen.queryByRole('textbox')).toBeNull()
   expect(screen.getByRole('region', { name: 'Sign in to play' })).toHaveTextContent('signed out on this device')
@@ -446,54 +422,65 @@ test('a finished page is not taken away by a sign-out, but opening the game agai
 })
 
 describe('the timer', () => {
-  beforeEach(() => { vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setInterval', 'clearInterval'] }) })
+  beforeEach(() => { vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'Date'], now: new Date('2026-12-26T06:00:00Z') }); user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime }) })
   afterEach(() => vi.useRealTimers())
-  const wait = (s: number) => act(async () => { vi.advanceTimersByTime(s * 1000) })
-  const time = () => screen.queryByRole('timer')?.textContent ?? null
-  const letters = async (text: string) => user.type(screen.getByRole('textbox'), text)
+  const wait = (s: number) => act(async () => { await vi.advanceTimersByTimeAsync(s * 1000) })
+  const left = () => Number(screen.getByRole('timer').textContent)
+  const over = () => screen.queryByText("Time's up")
 
-  test('starts with the first letter, not before', async () => {
+  test('nothing runs before Start, and the first question stays hidden', async () => {
+    show({})
+    await screen.findByRole('button', { name: 'Start' })
+    await wait(300)
+    expect(screen.queryByText('Test question 1?')).toBeNull(); expect(over()).toBeNull()
+    await press('Start')
+    expect(screen.getByText('Test question 1?')).toBeVisible(); expect(left()).toBeGreaterThan(28)
+  })
+  test('counts down from 30, and at zero the answer shows and the player goes on', async () => {
+    await open(); await wait(12)
+    expect(left()).toBeLessThanOrEqual(19); expect(left()).toBeGreaterThan(15)
+    await user.type(screen.getByRole('textbox'), 'petr')
+    await wait(20)
+    expect(over()).toBeVisible(); expect(screen.getByText('Petrol')).toBeVisible()
+    await press('Next question'); expect(await screen.findByText('2 of 7')).toBeVisible()
+  })
+  test('the story has no clock, and the next question gets a full 30 seconds', async () => {
+    await open(); await wait(10); await type('petrol')
+    await wait(300); expect(screen.queryByRole('timer')).toBeNull(); expect(over()).toBeNull()
+    await press('Next question'); expect(left()).toBeGreaterThan(28)
+  })
+  test('the clock keeps running during "Did you mean"', async () => {
+    await open(); await type('load'); expect(screen.getByText('Did you mean loan?')).toBeVisible()
+    await wait(31)
+    expect(over()).toBeVisible(); expect(screen.queryByText(/Did you mean/)).toBeNull()
+  })
+  test('a refresh gives no time back, and neither does leaving', async () => {
+    await open(); await wait(12); cleanup(); await open()
+    expect(left()).toBeLessThanOrEqual(19)
+    cleanup(); await wait(60); await open()
+    expect(await screen.findByText("Time's up")).toBeVisible()
+  })
+  test('a hidden page keeps losing time, so nobody can look the answer up meanwhile', async () => {
     await open()
-    await wait(60); expect(time()).toBeNull()
-    await letters('  '); await wait(5); expect(time()).toBeNull()
-    await letters('p'); expect(time()).toBe('0:00')
-    await wait(65); expect(time()).toBe('1:05')
-  })
-  test('stops while the story is open and goes on with the next question', async () => {
-    await open()
-    await letters('p'); await wait(10)
-    await user.clear(screen.getByRole('textbox')); await type('petrol')
-    await wait(300); expect(time()).toBe('0:10')
-    await press('Next question'); await wait(3); expect(time()).toBe('0:13')
-  })
-  test('a skip adds 30 seconds, and the button says so before it is pressed', async () => {
-    await open()
-    await letters('p'); await wait(10); await press('Skip (+30 s)')
-    expect(time()).toMatch(/^0:40/); expect(screen.getByText('+30 s')).toBeVisible()
-  })
-  test('a refresh keeps the time', async () => {
-    await open(); await letters('p'); await wait(12)
-    cleanup(); await open()
-    expect(time()).toBe('0:12')
-  })
-  test('time does not run while the page is hidden', async () => {
-    await open(); await letters('p'); await wait(4)
     const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
-    await wait(500); hidden.mockRestore(); await wait(1)
-    expect(time()).toBe('0:05')
+    await wait(31); hidden.mockRestore()
+    expect(over()).toBeVisible()
   })
-  test('the end page shows the time and what the skips added', async () => {
-    await open()
-    await press('Skip (+30 s)'); await press('Next question'); await press('Skip (+30 s)'); await press('Next question')
-    for (let i = 0; i < 5; i++) await solve()
-    expect(await screen.findByText('Your time: 1:00. That includes 60 seconds for 2 skips.')).toBeVisible()
+  test('an answer given in time counts, even when its throw ends after the time is up', async () => {
+    let land = () => {}
+    engine.throwAnswer.mockImplementation(() => new Promise((r) => { land = () => r(undefined) }))
+    await open(); await wait(28); await type('petrol'); await wait(5)
+    await act(async () => land())
+    expect(await screen.findByText('+100')).toBeVisible(); expect(over()).toBeNull()
   })
-  test('an old window never takes back what a newer one played', async () => {
+  test('an old window follows a newer one instead of answering again', async () => {
     const old = makeStore(localStorage)
-    await open({ store: old }); await letters('p'); await wait(5)
+    await open({ store: old })
     const newer = makeStore(localStorage), key = `${todayInIndia(new Date())}|${day().date}`
-    newer.save(key, { ...newer.load(key)!, index: 3, results: Array(3).fill({ points: 100, solved: true }) })
-    await wait(30)
+    newer.save(key, { phase: 'told', index: 3, results: Array(4).fill({ points: 0, solved: false }) })
+    await type('petrol')
+    expect(engine.throwAnswer).not.toHaveBeenCalled()
     expect(makeStore(localStorage).load(key)!.index).toBe(3)
+    expect(await screen.findByRole('button', { name: 'Next question' })).toBeVisible()
   })
 })
