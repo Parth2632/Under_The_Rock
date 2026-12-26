@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { makeDay } from '../day/fixture'
-import { newGame, play, score, type Action } from './game'
+import { clockText, newGame, play, score, type Action } from './game'
 
 const q = makeDay().questions[0]
 const right = (): Action => ({ type: 'answer', text: 'petrol', judged: { kind: 'right', answer: q.accepted[0] } })
@@ -36,7 +36,7 @@ test('the same wrong answer in other words counts once', () => {
 test('the same wrong answer counts once', () => expect(run(wrong('a'), wrong('a')).wrongs).toBe(1))
 test('a right answer is remembered by name', () => expect(run(right()).results).toEqual([{ points: 100, solved: true, answer: 'Petrol' }]))
 test('a second right answer is ignored', () => expect(run(right(), right()).results).toHaveLength(1))
-test('skip gives 0', () => expect(run(skip).results).toEqual([{ points: 0, solved: false }]))
+test('skip gives 0', () => expect(run(skip).results).toEqual([{ points: 0, solved: false, skipped: true }]))
 test('next does nothing while asking', () => expect(run(next).index).toBe(0))
 test('next clears tries and hints', () =>
   expect(run(wrong('a'), unlisted('b'), unlisted('c'), right(), next)).toMatchObject({
@@ -51,4 +51,16 @@ test('ask and empty change nothing', () => {
   const g = newGame()
   expect(play(g, { type: 'answer', text: 'x', judged: { kind: 'ask', suggestions: ['y'] } })).toBe(g)
   expect(play(g, { type: 'answer', text: '', judged: { kind: 'empty' } })).toBe(g)
+})
+
+test('a skip costs 30 seconds and earns nothing; using up the tries costs no time', () => {
+  const g = { ...newGame(), seconds: 12 }
+  const skipped = play(g, { type: 'skip' })
+  expect(skipped.seconds).toBe(42); expect(skipped.results).toEqual([{ points: 0, solved: false, skipped: true }])
+  expect(play(newGame(), { type: 'skip' }).seconds).toBe(30) // before anything was typed
+  expect(play(skipped, { type: 'skip' })).toBe(skipped) // a double tap costs once
+  expect(play(g, { type: 'hint' }).seconds).toBe(12)
+})
+test('time is written in minutes and seconds', () => {
+  expect([0, 9, 65, 600, 6005].map(clockText)).toEqual(['0:00', '0:09', '1:05', '10:00', '100:05'])
 })

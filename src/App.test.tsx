@@ -41,7 +41,7 @@ afterEach(cleanup)
 
 test('plays a whole day to the results', async () => {
   const play = vi.fn()
-  await open({ sound: { mode: () => 'all', setMode: vi.fn(), play, progress: vi.fn(), quiet: vi.fn(), attach: () => () => {} } as unknown as Sound })
+  await open({ sound: { mode: () => 'on', setMode: vi.fn(), play, progress: vi.fn(), attach: () => () => {} } as unknown as Sound })
   for (let i = 0; i < 7; i++) await solve()
   expect(await screen.findByText(/7 of 7 cracked, 700 points/)).toBeVisible()
   expect(screen.getAllByRole('link', { name: 'Test source 3' })).toHaveLength(7)
@@ -49,10 +49,10 @@ test('plays a whole day to the results', async () => {
   expect(engine.launch).toHaveBeenCalledTimes(1)
   expect(play).not.toHaveBeenCalledWith('home') // the rocket has the full ending
 })
-test('one missed question skips the launch, and the tune still ends softly', async () => {
+test('one missed question skips the launch, and still gets its own ending', async () => {
   const play = vi.fn()
-  await open({ sound: { mode: () => 'all', setMode: vi.fn(), play, progress: vi.fn(), quiet: vi.fn(), attach: () => () => {} } as unknown as Sound })
-  await press('Skip'); await press('Next question')
+  await open({ sound: { mode: () => 'on', setMode: vi.fn(), play, progress: vi.fn(), attach: () => () => {} } as unknown as Sound })
+  await press(/^Skip/); await press('Next question')
   for (let i = 0; i < 6; i++) await solve()
   expect(await screen.findByText(/6 of 7 cracked, 600 points/)).toBeVisible()
   expect(engine.launch).not.toHaveBeenCalled()
@@ -69,7 +69,7 @@ test('says how it read a typo', async () => {
   expect(await screen.findByText(/We read that as “petrol”/)).toBeVisible()
 })
 test('a skipped question shows an answer and its proof', async () => {
-  await open(); await press('Skip')
+  await open(); await press(/^Skip/)
   expect(await screen.findByText(/Petrol/)).toBeVisible()
   expect(screen.getByText('Official record')).toBeVisible()
 })
@@ -236,7 +236,7 @@ test('coming back the next day to a finished game loads the new day', async () =
   try {
     const load = vi.fn(async () => ({ day: day(), repeat: false }))
     await open({ load })
-    for (let i = 0; i < 7; i++) { await press('Skip'); await press(/Next question|See my day/) }
+    for (let i = 0; i < 7; i++) { await press(/^Skip/); await press(/Next question|See my day/) }
     await screen.findByText('The Daily Rock')
     document.dispatchEvent(new Event('visibilitychange'))
     expect(load).toHaveBeenCalledTimes(1)
@@ -250,7 +250,7 @@ test('coming back the next day in the middle of a game leaves it alone', async (
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-26T06:00:00Z') })
   try {
     const load = vi.fn(async () => ({ day: day(), repeat: false }))
-    await open({ load }); await press('Skip')
+    await open({ load }); await press(/^Skip/)
     vi.setSystemTime(new Date('2026-12-27T06:00:00Z'))
     document.dispatchEvent(new Event('visibilitychange'))
     expect(load).toHaveBeenCalledTimes(1)
@@ -266,12 +266,12 @@ test('after an answer, the full story shows with a link for every source, once e
   expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Test source 1', 'Test source 3', 'Test source 4'])
 })
 test('a skipped question shows the full story too', async () => {
-  await open(); await press('Skip')
+  await open(); await press(/^Skip/)
   expect(await screen.findByText('Story line two of 1.')).toBeVisible()
 })
 test('the backup does not call its history question "this day"', async () => {
   await open({ load: async () => ({ day: day(), repeat: true }) })
-  for (let i = 0; i < 6; i++) { await press('Skip'); await press('Next question') }
+  for (let i = 0; i < 6; i++) { await press(/^Skip/); await press('Next question') }
   expect(await screen.findByText('A day in history')).toBeVisible()
 })
 
@@ -281,7 +281,7 @@ test('the wall follows the question, and lets go of it at the end', async () => 
   expect(engine.setPaintings.mock.calls[0]).toEqual([expect.arrayContaining([expect.objectContaining({ picture: day().questions[0].picture })]), 0])
   await solve()
   expect(engine.lookAt).toHaveBeenLastCalledWith(1)
-  await press('Skip'); await press('Next question')
+  await press(/^Skip/); await press('Next question')
   for (let i = 0; i < 5; i++) await solve()
   await screen.findByText(/6 of 7 cracked/)
   expect(engine.lookAt).toHaveBeenLastCalledWith(-1)
@@ -334,30 +334,30 @@ test('the end page shows all seven topics at once, and each one leads to its fac
   Element.prototype.scrollTo = jump
   Element.prototype.scrollIntoView = wide
   await open()
-  await press('Skip'); await press('Next question')
+  await press(/^Skip/); await press('Next question')
   for (let i = 0; i < 6; i++) await solve()
   const tiles = within(await screen.findByRole('list', { name: 'Your seven topics' })).getAllByRole('button')
   expect(tiles).toHaveLength(7)
-  expect(tiles[0]).toHaveAccessibleName(`${day().questions[0].topic}: missed. Read the fact`)
+  expect(tiles[0]).toHaveAccessibleName(`${day().questions[0].topic}: skipped. Read the fact`)
   expect(tiles[1]).toHaveAccessibleName(`${day().questions[1].topic}: 100 points. Read the fact`)
   await user.click(tiles[6])
   expect(document.activeElement).toHaveAttribute('data-fact', day().questions[6].id)
   expect(jump.mock.contexts.at(-1)).toHaveAccessibleName('Your day')
   expect(wide).not.toHaveBeenCalled() // it would scroll the whole game too, and push the header off the screen
 })
-test('one button turns the music off, then the effects, then all of it back on', async () => {
+test('one button turns the sound off and on', async () => {
   const set = vi.fn()
-  let mode = 'all'
-  const sound = { mode: () => mode, setMode: (m: string) => { mode = m; set(m) }, play: vi.fn(), progress: vi.fn(), quiet: vi.fn(), attach: () => () => {} } as unknown as Sound
+  let mode = 'on'
+  const sound = { mode: () => mode, setMode: (m: string) => { mode = m; set(m) }, play: vi.fn(), progress: vi.fn(), attach: () => () => {} } as unknown as Sound
   await open({ sound })
-  await press('Sound: music and effects'); await press('Sound: effects only'); await press('Sound: off')
-  expect(set.mock.calls.flat()).toEqual(['effects', 'off', 'all'])
+  await press('Sound: on'); await press('Sound: off')
+  expect(set.mock.calls.flat()).toEqual(['off', 'on'])
 })
 test('the sound follows how many are solved', async () => {
   const progress = vi.fn()
-  const sound = { mode: () => 'all', setMode: vi.fn(), play: vi.fn(), progress, quiet: vi.fn(), attach: () => () => {} } as unknown as Sound
+  const sound = { mode: () => 'on', setMode: vi.fn(), play: vi.fn(), progress, attach: () => () => {} } as unknown as Sound
   await open({ sound })
-  await solve(); await press('Skip')
+  await solve(); await press(/^Skip/)
   expect(progress).toHaveBeenLastCalledWith(1)
 })
 
@@ -366,7 +366,7 @@ test('the crowd gets the score before the end page, and a backup day is never se
   const real = crowd(), today = todayInIndia(new Date())
   await open({ crowd: real, load: async () => ({ day: { ...day(), date: today }, repeat: false }) })
   expect(real.wake).toHaveBeenCalledWith(today)
-  await press('Skip'); await press('Next question')
+  await press(/^Skip/); await press('Next question')
   for (let i = 0; i < 6; i++) await solve()
   expect(await screen.findByLabelText("Today's crowd")).toBeVisible()
   expect(new Set(real.finish.mock.calls.map((c) => JSON.stringify(c)))).toEqual(new Set([JSON.stringify([today, [0, 100, 100, 100, 100, 100, 100]])]))
@@ -397,4 +397,103 @@ test('a finished day goes to the account, and days from another phone join the s
   act(() => { store.join([back(1), back(2)], {}); state = { status: 'in', saved: true }; heard.forEach((h) => h()) })
   expect(screen.getByText('3-day streak')).toBeVisible()
   expect(screen.getByText('3 days out of the rock')).toBeVisible()
+})
+
+/** An account that can be signed in, out or ended by the test. */
+function person(status: AccountState['status']) {
+  let state: AccountState = { status, saved: true }
+  const heard = new Set<() => void>()
+  const become = (next: AccountState['status']) => { state = { status: next, saved: true }; heard.forEach((h) => h()) }
+  return {
+    become,
+    account: {
+      clientId: 'id', state: () => state, subscribe: (h: () => void) => { heard.add(h); return () => heard.delete(h) },
+      signIn: vi.fn(async () => { become('in'); return true }), sync: vi.fn(async () => true), signOut: vi.fn(async () => { become('out'); return true }), erase: vi.fn(async () => true),
+    },
+  }
+}
+const show = (props: Partial<AppProps>) => render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} {...props} />)
+
+test('nobody plays before signing in, and signing in opens the first question', async () => {
+  const { account, become } = person('out')
+  show({ account })
+  expect(await screen.findByRole('region', { name: 'Sign in to play' })).toBeVisible()
+  expect(screen.queryByRole('textbox')).toBeNull()
+  act(() => become('in'))
+  expect(await screen.findByRole('textbox')).toBeVisible()
+})
+test('signing in on another device stops this one, and the question is still there afterwards', async () => {
+  const { account, become } = person('in')
+  await open({ account })
+  await solve(); await type('nonsense')
+  act(() => become('ended'))
+  expect(screen.queryByRole('textbox')).toBeNull()
+  expect(screen.getByRole('region', { name: 'Sign in to play' })).toHaveTextContent('signed out on this device')
+  act(() => become('in'))
+  expect(await screen.findByRole('textbox')).toBeVisible()
+  expect(screen.getByRole('img', { name: '1 of 7 cracked' })).toBeVisible()
+})
+test('a finished page is not taken away by a sign-out, but opening the game again asks', async () => {
+  const { account, become } = person('in')
+  await open({ account })
+  for (let i = 0; i < 7; i++) await solve()
+  await screen.findByText(/7 of 7 cracked/)
+  act(() => become('out'))
+  expect(screen.getByText(/7 of 7 cracked/)).toBeVisible()
+  cleanup(); show({ account })
+  expect(await screen.findByRole('region', { name: 'Sign in to play' })).toBeVisible()
+  expect(screen.queryByText(/7 of 7 cracked/)).toBeNull()
+})
+
+describe('the timer', () => {
+  beforeEach(() => { vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setInterval', 'clearInterval'] }) })
+  afterEach(() => vi.useRealTimers())
+  const wait = (s: number) => act(async () => { vi.advanceTimersByTime(s * 1000) })
+  const time = () => screen.queryByRole('timer')?.textContent ?? null
+  const letters = async (text: string) => user.type(screen.getByRole('textbox'), text)
+
+  test('starts with the first letter, not before', async () => {
+    await open()
+    await wait(60); expect(time()).toBeNull()
+    await letters('  '); await wait(5); expect(time()).toBeNull()
+    await letters('p'); expect(time()).toBe('0:00')
+    await wait(65); expect(time()).toBe('1:05')
+  })
+  test('stops while the story is open and goes on with the next question', async () => {
+    await open()
+    await letters('p'); await wait(10)
+    await user.clear(screen.getByRole('textbox')); await type('petrol')
+    await wait(300); expect(time()).toBe('0:10')
+    await press('Next question'); await wait(3); expect(time()).toBe('0:13')
+  })
+  test('a skip adds 30 seconds, and the button says so before it is pressed', async () => {
+    await open()
+    await letters('p'); await wait(10); await press('Skip (+30 s)')
+    expect(time()).toMatch(/^0:40/); expect(screen.getByText('+30 s')).toBeVisible()
+  })
+  test('a refresh keeps the time', async () => {
+    await open(); await letters('p'); await wait(12)
+    cleanup(); await open()
+    expect(time()).toBe('0:12')
+  })
+  test('time does not run while the page is hidden', async () => {
+    await open(); await letters('p'); await wait(4)
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    await wait(500); hidden.mockRestore(); await wait(1)
+    expect(time()).toBe('0:05')
+  })
+  test('the end page shows the time and what the skips added', async () => {
+    await open()
+    await press('Skip (+30 s)'); await press('Next question'); await press('Skip (+30 s)'); await press('Next question')
+    for (let i = 0; i < 5; i++) await solve()
+    expect(await screen.findByText('Your time: 1:00. That includes 60 seconds for 2 skips.')).toBeVisible()
+  })
+  test('an old window never takes back what a newer one played', async () => {
+    const old = makeStore(localStorage)
+    await open({ store: old }); await letters('p'); await wait(5)
+    const newer = makeStore(localStorage), key = `${todayInIndia(new Date())}|${day().date}`
+    newer.save(key, { ...newer.load(key)!, index: 3, results: Array(3).fill({ points: 100, solved: true }) })
+    await wait(30)
+    expect(makeStore(localStorage).load(key)!.index).toBe(3)
+  })
 })

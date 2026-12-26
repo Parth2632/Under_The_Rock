@@ -17,8 +17,7 @@ WAIT = 3  # seconds, for one database call
 TRIES = 8
 REMEMBER = 10  # seconds. Many players looking at once cost one read.
 
-UNUSED, LONGEST = timedelta(days=30), timedelta(days=90)
-MOST_LOGINS = 10
+UNUSED, LONGEST = timedelta(days=90), timedelta(days=365)
 
 
 @dataclass(frozen=True)
@@ -106,15 +105,17 @@ class Store:
     # Logins. Only a hash of the token is saved, so reading the database doesn't let anyone in.
 
     def start_session(self, token: str, player: str, now: datetime) -> None:
+        """One player, one login: the newest. Every older one ends here."""
         sessions = self.db.collection("sessions")
-        mine = sorted(sessions.where(filter=FieldFilter("player", "==", player)).stream(timeout=WAIT), key=lambda s: s.get("began"), reverse=True)
+        sessions.document(_session_id(token)).create({"player": player, "began": now, "used": now, "ends": now + LONGEST}, timeout=WAIT)
+        # Save first, look second. Of two sign-ins at the same moment, the later one to look sees both,
+        # and both agree on which is newest, because the database gives the time.
+        mine = list(sessions.where(filter=FieldFilter("player", "==", player)).stream(timeout=WAIT))
+        newest = max(mine, key=lambda s: (s.create_time, s.id), default=None)
         batch = self.db.batch()
-        kept = 0
         for old in mine:
-            kept += _alive(old.to_dict(), now)
-            if not _alive(old.to_dict(), now) or kept >= MOST_LOGINS:
+            if old.id != newest.id:
                 batch.delete(old.reference)
-        batch.create(sessions.document(_session_id(token)), {"player": player, "began": now, "used": now, "ends": now + LONGEST})
         batch.commit(timeout=WAIT)
 
     def open_session(self, token: str, now: datetime) -> Session | None:

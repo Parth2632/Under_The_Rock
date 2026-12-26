@@ -4,6 +4,7 @@ import type { Crowd } from '../game/crowdLink'
 import { bandOf, BANDS } from '../game/history'
 
 const START = 450, EACH_STEP = 9 // ms. A longer walk takes a little longer.
+const CREASES = [0, 6, 15, 21, 31, 37, 47, 54, 62, 70] // where the paper folds, in steps of 10 points
 const others = (n: number) => `${n} other ${n === 1 ? 'player' : 'players'}`
 
 /** The hill in folded paper, like the cave. The folds are only shading: the outline is the real curve. */
@@ -11,16 +12,24 @@ function Hill({ curve, look, style, box }: { curve: number[]; look: 'dim' | 'lit
   const id = useId()
   const y = (i: number) => +((1 - curve[i]) * 100).toFixed(2)
   const top = curve.map((_, i) => `${i ? 'L' : 'M'}${i * 10} ${y(i)}`).join('')
-  const folds = Array.from({ length: 10 }, (_, k) => {
-    const left = k * 70, right = left + 70, middle = left + (k % 2 ? 22 : 48), low = 100 - (100 - y(k * 7 + 3)) * (k % 3 ? .45 : .6)
-    return [`${left},0 ${right},0 ${middle},${low}`, `${left},0 ${middle},${low} ${left},100`, `${right},0 ${middle},${low} ${right},100`, `${left},100 ${middle},${low} ${right},100`]
+  // Every fold starts on the outline. A side that climbs faces the light, and a side that falls is in shade.
+  const folds = CREASES.slice(1).map((right, k) => {
+    const left = CREASES[k], tall = Math.min(y(left), y(right)), climbs = y(right) < y(left)
+    const x = (left + (right - left) * (k % 2 ? .3 : .62)) * 10, low = tall + (100 - tall) * (k % 3 ? .42 : .6)
+    const a = left * 10, b = right * 10
+    return [
+      [climbs ? 0 : 2, `${a},0 ${b},0 ${b},${y(right)} ${x},${low} ${a},${y(left)}`],
+      [climbs ? 2 : 1, `${a},${y(left)} ${x},${low} ${a},100`],
+      [climbs ? 1 : 3, `${b},${y(right)} ${x},${low} ${b},100`],
+      [3, `${a},100 ${x},${low} ${b},100`],
+    ] as const
   })
   return (
     <svg className={`hill ${look}`} ref={box} viewBox="0 0 700 100" preserveAspectRatio="none" style={style}>
       <clipPath id={id}><path d={`${top}V100H0Z`} /></clipPath>
       <g clipPath={`url(#${id})`}>
         <rect className="stone" width="700" height="100" />
-        {folds.map((fold, k) => fold.map((points, i) => <polygon key={`${k} ${i}`} className={`fold f${(i + k) % 4}`} points={points} />))}
+        {folds.map((fold, k) => fold.map(([shade, points], i) => <polygon key={`${k} ${i}`} className={`fold f${shade}`} points={points} />))}
       </g>
       <path className="edge" d={top} />
     </svg>
@@ -100,16 +109,16 @@ export function CrowdCurve({ crowd, date, mine }: { crowd: Crowd; date: string; 
             </svg>
           </div>
         </div>
-        {/* Seven names don't fit a phone, so the eye gets both ends and mine, right under the torch. Screen readers get them all. */}
+        {/* The eye gets both ends and my score, right under the torch. Screen readers get all seven layers. */}
         <ol className="ground">
           {BANDS.map((name, i) => {
-            const shown = i === here || (i === 0 && at > 34) || (i === 6 && at < 72)
+            const says = i === here ? (counts ? `You, ${score}` : 'You') : !counts ? '' : i === 0 && at > 12 ? '0' : i === 6 && at < 84 ? '700' : ''
             const spot = i === here ? at : i === 0 ? 0 : 100
-            return <li key={name} className={i === here ? 'here' : ''} aria-label={label(name, i)} style={{ left: `${spot}%`, transform: `translateX(-${spot}%)` }}>{shown && <span>{name}</span>}</li>
+            return <li key={name} className={i === here ? 'here' : ''} aria-label={label(name, i)} style={{ left: `${spot}%`, transform: `translateX(-${spot}%)` }}>{says && <span>{says}</span>}</li>
           })}
         </ol>
       </div>
-      <p className="small-print">{curve && score > 0 ? 'Your torch lit up every score below yours.' : few.length ? 'Each dot is a player. The torch is you. The curve starts at 20 others.' : 'The torch is you.'}</p>
+      <p className="small-print">{curve ? `Taller rock means more players. ${score > 0 ? 'The lit part scored below you.' : 'The torch is you.'}` : few.length ? 'Each dot is a player. The torch is you. The curve starts at 20 others.' : 'The torch is you.'}</p>
     </section>
   )
 }

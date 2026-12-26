@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Account } from '../game/account'
 import { drawGoogleButton } from './googleButton'
+import { IN_APP } from './inApp'
 
 type Step = 'rest' | 'google' | 'busy' | 'sign-out' | 'delete'
-/** Browsers inside other apps, where Google refuses to sign anyone in. */
-const IN_APP = /; wv\)|LinkedInApp|FBAN|FBAV|Instagram/
 
 interface KeepStreakProps {
   account: Account
@@ -14,7 +13,7 @@ interface KeepStreakProps {
   agent?: string
 }
 
-/** Optional sign-in, so a streak survives a new phone. One quiet line, and never during a question. */
+/** The account on the end page: is the streak saved, sign out, delete. It can also sign in again without leaving the page. */
 export function KeepStreak({ account, asks, draw = drawGoogleButton, agent = navigator.userAgent }: KeepStreakProps) {
   const { status, saved, apart } = useSyncExternalStore(account.subscribe, account.state)
   const [step, setStep] = useState<Step>('rest')
@@ -51,7 +50,7 @@ export function KeepStreak({ account, asks, draw = drawGoogleButton, agent = nav
   }
 
   const says = note || (step !== 'rest' ? '' : status === 'in' ? (apart ? "The streak that was here belongs to another account, so it's kept apart. This is yours." : saved ? 'Your streak is saved to your account.' : "Today isn't saved to your account yet. It will be next time you open the game online.")
-    : status === 'ended' ? 'Your sign-in ran out. Your streak is still on this device.' : '')
+    : status === 'ended' ? 'You were signed out on this device. That happens when you sign in on another one. Your streak is still here.' : '')
   return (
     <section className="keep" ref={panel} tabIndex={-1} aria-label="Keep your streak">
       <p role="status">{says}</p>

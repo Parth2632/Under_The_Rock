@@ -5,6 +5,7 @@ export interface Result {
   solved: boolean
   /** Name of the accepted answer, if solved. */
   answer?: string
+  skipped?: true
 }
 export interface Game {
   phase: 'asking' | 'told' | 'out'
@@ -16,11 +17,15 @@ export interface Game {
   /** Cleaned answers already used on this question, and a mark for each known-wrong answer they matched. */
   tried: string[]
   results: Result[]
+  /** The player's time so far. Missing until the first letter is typed. */
+  seconds?: number
 }
 export type Action = { type: 'answer'; judged: Judged; text: string } | { type: 'hint' } | { type: 'skip' } | { type: 'next' }
 
 export const QUESTIONS = 7
 export const TRIES = 3
+/** What a skip adds to the time. Points stay out of it, because a skip already earns 0. */
+export const SKIP_SECONDS = 30
 const UNLISTED_FOR_FREE_HINT = 2
 const POINTS = [100, 70, 40]
 
@@ -61,10 +66,12 @@ export function play(g: Game, a: Action): Game {
     return { ...g, ...freshQuestion, phase: 'asking', index: g.index + 1 }
   }
   if (g.phase !== 'asking') return g
-  if (a.type === 'skip') return finish(g, { points: 0, solved: false })
+  if (a.type === 'skip') return { ...finish(g, { points: 0, solved: false, skipped: true }), seconds: (g.seconds ?? 0) + SKIP_SECONDS }
   if (a.type === 'hint') return g.paidHints === 2 ? g : { ...g, paidHints: openHint(g.paidHints) }
   return answer(g, a.judged, a.text)
 }
 
+export const clockText = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+export const skips = (g: Game): number => g.results.filter((r) => r.skipped).length
 export const score = (g: Game): number => g.results.reduce((sum, r) => sum + r.points, 0)
 export const cracked = (g: Game): number => g.results.filter((r) => r.solved).length

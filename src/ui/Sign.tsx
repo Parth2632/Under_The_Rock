@@ -52,7 +52,7 @@ function Told({ question, game, message }: Omit<SignProps, 'repeat'>) {
       <p className="band points">
         <Picture name={question.picture} />
         <strong>{result.solved ? `+${result.points}` : '0'}</strong>
-        <span>{result.solved ? HEADS[result.points] : 'One answer was…'}</span>
+        <span>{result.solved ? HEADS[result.points] : result.skipped ? 'Skipped. One answer was…' : 'One answer was…'}</span>
       </p>
       <p className="why"><b>{answer.name}</b>. {answer.why}</p>
       {message && <p className="note">{message.head} {message.text}</p>}

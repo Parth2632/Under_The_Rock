@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Game } from '../game/game'
+import { SKIP_SECONDS, type Game } from '../game/game'
 import type { Ask } from './useRound'
 
 interface AnswerBarProps {
@@ -11,11 +11,13 @@ interface AnswerBarProps {
   onHint: () => void
   onSkip: () => void
   onNext: () => void
+  /** The first letter starts the timer. */
+  onType: () => void
 }
 
 const NEXT_HINT_POINTS = [70, 40]
 
-export function AnswerBar({ game, ask, busy, allSolved, onSubmit, onHint, onSkip, onNext }: AnswerBarProps) {
+export function AnswerBar({ game, ask, busy, allSolved, onSubmit, onHint, onSkip, onNext, onType }: AnswerBarProps) {
   const [text, setText] = useState('')
   const box = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
@@ -66,7 +68,7 @@ export function AnswerBar({ game, ask, busy, allSolved, onSubmit, onHint, onSkip
       )}
       <div className="row">
         <input
-          id="answer" ref={box} value={text} onChange={(e) => setText(e.target.value)} readOnly={busy}
+          id="answer" ref={box} value={text} onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) onType() }} readOnly={busy}
           placeholder="Type your answer" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
           maxLength={60} enterKeyHint="go"
         />
@@ -76,7 +78,7 @@ export function AnswerBar({ game, ask, busy, allSolved, onSubmit, onHint, onSkip
         {game.paidHints < 2 && (
           <button type="button" disabled={busy} onClick={onHint}>Hint ({NEXT_HINT_POINTS[game.paidHints]} points)</button>
         )}
-        <button type="button" className="quiet" disabled={busy} onClick={onSkip}>Skip</button>
+        <button type="button" className="quiet" disabled={busy} onClick={onSkip}>Skip (+{SKIP_SECONDS} s)</button>
       </div>
     </form>
   )

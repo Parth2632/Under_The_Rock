@@ -30,6 +30,7 @@ function isGame(g: unknown): g is Game {
   return isObject(g) && ['asking', 'told', 'out'].includes(g.phase as string) &&
     isCount(g.index, 6) && isCount(g.wrongs, 3) && isCount(g.unlisted, Infinity) && isCount(g.paidHints, 2) &&
     typeof g.freeHint === 'boolean' && Array.isArray(g.tried) && Array.isArray(g.results) && g.results.every(isResult) &&
+    (g.seconds === undefined || isCount(g.seconds, Infinity)) &&
     g.results.length === (g.index as number) + (g.phase === 'asking' ? 0 : 1)
 }
 
@@ -68,7 +69,7 @@ export function makeStore(box: Storage | undefined = browserStorage()): Store {
     try { box?.setItem(KEY, JSON.stringify(saved)); unsaved = false } catch { unsaved = true /* blocked or full: keep playing */ }
   }
   return {
-    load: (key) => saved.games[key] ?? null,
+    load: (key) => { refresh(); return saved.games[key] ?? null },
     save: (key, game) => {
       refresh()
       const today = key.split('|')[0]

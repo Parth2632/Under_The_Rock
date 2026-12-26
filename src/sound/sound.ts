@@ -1,85 +1,62 @@
-import { hz, loopNotes, softEnding, tuneSoFar } from './tune'
-
 /**
- * All the game's sound, made in the browser as it plays. There are no audio files to download or license.
- * Nothing sounds before the player's first tap, and iPhones keep it quiet when their silent switch is on.
+ * Sound effects, and no music. All of it is made in the browser, so there are no files to load or license.
+ * Short, dry and bright: a thing happens, it makes one clear noise, and then it is quiet again.
  */
 
-export const SOUND_MODES = ['all', 'effects', 'off'] as const
+export const SOUND_MODES = ['on', 'off'] as const
 export type SoundMode = (typeof SOUND_MODES)[number]
-export const SOUND_NAMES = ['throw', 'hit', 'crack', 'miss', 'bats', 'knock', 'sign', 'hint', 'home', 'rumble', 'fall', 'count', 'liftoff', 'hush'] as const
+export const SOUND_NAMES = ['click', 'skip', 'throw', 'hit', 'crack', 'miss', 'bats', 'knock', 'sign', 'hint', 'home', 'rumble', 'fall', 'count', 'liftoff', 'hush'] as const
 export type SoundName = (typeof SOUND_NAMES)[number]
 
 export interface Sound {
   mode(): SoundMode
   setMode(mode: SoundMode): void
   play(name: SoundName): void
-  /** How many are cracked. It sets how much of the tune is known, and how full the music is. */
+  /** How many are solved. Each right answer rings a higher coin. */
   progress(solved: number): void
-  /** Lowers the music while there is a story to read. */
-  quiet(on: boolean): void
-  /** Starts listening for the first tap. Returns a way to stop everything. */
+  /** Starts listening for the first tap and for button presses. Returns a function that stops everything. */
   attach(): () => void
 }
 
 const KEY = 'utr:sound'
-const MUSIC = 0.36, READING = 0.2 // how loud the music is
-const AHEAD = 1.5 // seconds of music written in advance, so a busy phone doesn't drop notes
-const SILENT = 0.0001 // a fade can't reach 0
+const SILENT = 0.0001 // a fade can't reach exactly 0
 
-interface Studio { ctx: AudioContext; fx: GainNode; music: GainNode; echo: GainNode; noise: AudioBuffer }
+/** One coin for each of the seven cracks, going up. MIDI numbers: C5 to C6. */
+export const COINS = [72, 74, 76, 77, 79, 81, 84]
+const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
 
-function build(Context: typeof AudioContext): Studio {
-  const ctx = new Context()
-  const gain = (value: number, to: AudioNode) => { const g = ctx.createGain(); g.gain.value = value; g.connect(to); return g }
+interface Studio { ctx: BaseAudioContext; fx: GainNode; noise: AudioBuffer }
+
+function build(ctx: BaseAudioContext): Studio {
   // The last step stops several sounds at once from ever getting too loud.
-  const limit = ctx.createDynamicsCompressor()
+  const limit = ctx.createDynamicsCompressor(), fx = ctx.createGain()
   limit.threshold.value = -14; limit.knee.value = 10; limit.ratio.value = 8; limit.attack.value = 0.003; limit.release.value = 0.2
-  limit.connect(ctx.destination)
-  const main = gain(0.8, limit)
-  // A cave's echo: each repeat is quieter and duller than the last.
-  const delay = ctx.createDelay(1), dull = ctx.createBiquadFilter()
-  delay.delayTime.value = 0.31
-  dull.type = 'lowpass'; dull.frequency.value = 1700
-  delay.connect(dull); dull.connect(gain(0.36, delay)); dull.connect(gain(0.5, main))
-  const echo = gain(1, delay), music = gain(0, main)
-  music.connect(echo)
+  fx.connect(limit); limit.connect(ctx.destination)
   const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), data = noise.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-  return { ctx, fx: gain(1, main), music, echo, noise }
+  return { ctx, fx, noise }
 }
 
-/** Never quite the same twice, so a sound heard fifty times doesn't grate. Only for thuds: the tune stays in tune. */
+/** Never quite the same twice, so a sound heard fifty times doesn't grate. */
 const about = (v: number): number => v * (0.95 + Math.random() * 0.1)
 
 /** A swell and a fade on one new gain. */
-function shape({ ctx }: Studio, to: AudioNode[], at: number, loud: number, rise: number, lasts: number): GainNode {
+function shape({ ctx, fx }: Studio, at: number, loud: number, rise: number, lasts: number): GainNode {
   const g = ctx.createGain()
   g.gain.setValueAtTime(SILENT, at)
   g.gain.exponentialRampToValueAtTime(loud, at + rise)
   g.gain.exponentialRampToValueAtTime(SILENT, at + lasts)
-  to.forEach((n) => g.connect(n))
+  g.connect(fx)
   return g
 }
-function tone(s: Studio, to: AudioNode, at: number, from: number, end: number, lasts: number, type: OscillatorType = 'sine') {
+/** One note that can slide from one pitch to another. */
+function tone(s: Studio, at: number, loud: number, from: number, end: number, lasts: number, type: OscillatorType = 'sine', rise = 0.004) {
   const o = s.ctx.createOscillator()
   o.type = type
   o.frequency.setValueAtTime(from, at)
   if (end !== from) o.frequency.exponentialRampToValueAtTime(end, at + lasts * 0.8)
-  o.connect(to); o.start(at); o.stop(at + lasts)
+  o.connect(shape(s, at, loud, rise, lasts)); o.start(at); o.stop(at + lasts)
 }
-/** A small wooden thumb piano. */
-function pluck(s: Studio, to: AudioNode[], midi: number, at: number, loud: number, lasts: number) {
-  const f = hz(midi)
-  tone(s, shape(s, to, at, loud, 0.006, lasts), at, f, f, lasts)
-  tone(s, shape(s, to, at, loud * 0.16, 0.004, lasts * 0.25), at, f * 3.01, f * 3.01, lasts * 0.25)
-}
-/** The music's long, soft note. It comes in slowly, so it never startles. */
-function hum(s: Studio, midi: number, at: number, loud: number) {
-  const f = hz(midi)
-  tone(s, shape(s, [s.music], at, loud, 0.9, 6), at, f, f, 6, 'triangle')
-}
-function thud(s: Studio, at: number, loud: number, from: number, lasts: number) { tone(s, shape(s, [s.fx], at, loud, 0.004, lasts), at, about(from), from * 0.4, lasts) }
 /** Rushing air, grit or a roar, depending on the filter. */
 function rush(s: Studio, at: number, loud: number, rise: number, lasts: number, kind: BiquadFilterType, from: number, end: number) {
   const n = s.ctx.createBufferSource(), f = s.ctx.createBiquadFilter()
@@ -88,113 +65,119 @@ function rush(s: Studio, at: number, loud: number, rise: number, lasts: number, 
   f.type = kind; f.Q.value = 0.8
   f.frequency.setValueAtTime(about(from), at)
   f.frequency.exponentialRampToValueAtTime(end, at + lasts)
-  n.connect(f); f.connect(shape(s, [s.fx], at, loud, rise, lasts))
+  n.connect(f); f.connect(shape(s, at, loud, rise, lasts))
   n.start(at); n.stop(at + lasts)
 }
-const pebbles = (s: Studio, at: number, many: number) => { for (let i = 0; i < many; i++) rush(s, at + 0.05 + i * about(0.055), 0.12 * (1 - i / (many + 2)), 0.002, 0.045, 'bandpass', 1500 + Math.random() * 1400, 1200) }
-
-/** Every note up to now, quick and quiet, and the newest one long. */
-const playTune = (s: Studio, at: number, solved: number) => tuneSoFar(solved).forEach((midi, i) => {
-  const newest = i === solved - 1
-  pluck(s, [s.fx, s.echo], midi, at + i * 0.085, newest ? 0.34 : 0.15, newest ? 1.5 : 0.5)
-  if (newest) pluck(s, [s.fx], midi - 12, at + i * 0.085, 0.16, 1.2)
-})
+const thud = (s: Studio, at: number, loud: number, from: number, lasts: number) => tone(s, at, loud, about(from), from * 0.4, lasts)
+/** A small metal ring. */
+function ding(s: Studio, at: number, midi: number, loud: number, lasts: number) {
+  const f = hz(midi)
+  tone(s, at, loud, f, f, lasts, 'triangle')
+  tone(s, at, loud * 0.35, f * 2, f * 2, lasts * 0.6)
+  tone(s, at, loud * 0.15, f * 4.1, f * 4.1, lasts * 0.2)
+}
+/** A coin: a short ring, then a longer one a little higher. */
+const coin = (s: Studio, at: number, midi: number) => { ding(s, at, midi, 0.2, 0.09); ding(s, at + 0.07, midi + 5, 0.26, 0.42) }
+/** Several notes at once, like a small brass band. */
+const stab = (s: Studio, at: number, notes: number[], loud: number, lasts: number) => notes.forEach((midi) => { tone(s, at, loud, hz(midi), hz(midi), lasts, 'triangle', 0.012); tone(s, at, loud * 0.4, hz(midi + 12), hz(midi + 12), lasts * 0.7) })
+const pebbles = (s: Studio, at: number, many: number) => { for (let i = 0; i < many; i++) rush(s, at + 0.05 + i * about(0.05), 0.13 * (1 - i / (many + 2)), 0.002, 0.04, 'bandpass', 1500 + Math.random() * 1400, 1200) }
 
 const EFFECTS: Record<SoundName, (s: Studio, at: number, solved: number) => void> = {
-  throw: (s, at) => rush(s, at, 0.13, 0.09, 0.26, 'bandpass', 420, 1300),
-  hit: (s, at) => { thud(s, at, 0.55, 150, 0.17); rush(s, at, 0.2, 0.002, 0.07, 'lowpass', 2300, 500) },
-  // The big one: rock, then grit, then the tune so far with its new note.
+  // A bubble popping: the pitch jumps up, with a tiny tick on the front.
+  click: (s, at) => { tone(s, at, 0.32, about(420), 880, 0.06); rush(s, at, 0.1, 0.001, 0.014, 'highpass', 2600, 2600) },
+  // A quick slide down, then a bump: something was given away.
+  skip: (s, at) => { tone(s, at, 0.24, 720, 170, 0.26, 'triangle'); thud(s, at + 0.22, 0.4, 150, 0.12) },
+  throw: (s, at) => rush(s, at, 0.2, 0.05, 0.19, 'bandpass', 500, 2200),
+  hit: (s, at) => { thud(s, at, 0.7, 170, 0.13); rush(s, at, 0.3, 0.001, 0.06, 'lowpass', 3200, 600) },
+  // The big one: a punch, breaking rock, then this question's coin.
   crack: (s, at, solved) => {
-    thud(s, at, 0.8, 120, 0.32); rush(s, at, 0.32, 0.002, 0.2, 'lowpass', 3400, 400); pebbles(s, at, 6)
-    playTune(s, at + 0.12, solved)
+    thud(s, at, 0.9, 150, 0.24); rush(s, at, 0.42, 0.001, 0.16, 'lowpass', 4200, 500); pebbles(s, at, 6)
+    coin(s, at + 0.15, COINS[Math.min(Math.max(solved, 1), 7) - 1])
   },
-  // The end of a day with a missed question. Slower and softer than the rocket, but the tune still finishes.
-  home: (s, at, solved) => {
-    const notes = softEnding(solved), last = notes.length - 1
-    const when = (i: number) => at + i * 0.17 + (i === last ? 0.12 : 0) // a small breath before the last note
-    notes.forEach((midi, i) => pluck(s, [s.fx, s.echo], midi, when(i), i === last ? 0.24 : 0.15, i === last ? 2.2 : 0.7))
-    for (const midi of [62, 69]) pluck(s, [s.fx, s.echo], midi, when(last), 0.13, 2.2)
-  },
-  // Soft and low, not a buzzer: a wrong try shouldn't feel like a telling-off.
-  miss: (s, at) => { thud(s, at, 0.2, 115, 0.2); thud(s, at + 0.13, 0.1, 90, 0.18) },
-  bats: (s, at) => { for (let i = 0; i < 6; i++) rush(s, at + i * 0.075, 0.09, 0.012, 0.055, 'bandpass', 900 + i * 130, 700) },
-  knock: (s, at) => thud(s, at, 0.16, 210, 0.08),
-  sign: (s, at) => { thud(s, at + 0.2, 0.13, 260, 0.09); thud(s, at + 0.29, 0.06, 300, 0.07) },
-  hint: (s, at) => { pluck(s, [s.fx, s.echo], 69, at, 0.14, 0.5); pluck(s, [s.fx, s.echo], 74, at + 0.1, 0.12, 0.7) },
+  // A rubber "bonk-bonk". Funny, not a buzzer.
+  miss: (s, at) => { tone(s, at, 0.34, about(330), 150, 0.13, 'triangle'); tone(s, at + 0.12, 0.3, about(240), 95, 0.17, 'triangle') },
+  bats: (s, at) => { for (let i = 0; i < 6; i++) rush(s, at + i * 0.06, 0.13, 0.008, 0.045, 'bandpass', 900 + i * 150, 700) },
+  knock: (s, at) => { thud(s, at, 0.3, 230, 0.07); rush(s, at, 0.08, 0.001, 0.02, 'bandpass', 1800, 1500) },
+  sign: (s, at) => { thud(s, at + 0.2, 0.2, 280, 0.08); thud(s, at + 0.28, 0.1, 330, 0.06) },
+  hint: (s, at) => { for (const [i, midi] of [84, 88, 91].entries()) ding(s, at + i * 0.055, midi, 0.14, 0.2) },
+  // Any day without the rocket: ta-da!
+  home: (s, at) => { stab(s, at, [60, 64, 67], 0.13, 0.12); stab(s, at + 0.15, [64, 67, 72], 0.17, 0.55); ding(s, at + 0.15, 84, 0.12, 0.45) },
   rumble: (s, at) => rush(s, at, 0.4, 0.8, 1.5, 'lowpass', 110, 260),
-  fall: (s, at) => { thud(s, at, 0.8, 95, 0.6); rush(s, at, 0.42, 0.01, 1.1, 'lowpass', 2600, 160); pebbles(s, at + 0.2, 9) },
-  count: (s, at) => pluck(s, [s.fx, s.echo], 74, at, 0.24, 0.35),
+  fall: (s, at) => { thud(s, at, 0.9, 110, 0.45); rush(s, at, 0.45, 0.004, 0.8, 'lowpass', 3000, 180); pebbles(s, at + 0.15, 9) },
+  count: (s, at) => ding(s, at, 76, 0.3, 0.16),
   liftoff: (s, at) => {
-    rush(s, at, 0.45, 0.7, 4.2, 'lowpass', 240, 900)
-    // All seven notes at last, then the home chord.
-    tuneSoFar(7).forEach((midi, i) => pluck(s, [s.fx, s.echo], midi, at + 0.5 + i * 0.13, 0.3, 1))
-    for (const midi of [62, 69, 74, 78, 86]) pluck(s, [s.fx, s.echo], midi, at + 1.55, 0.2, 2.8)
+    rush(s, at, 0.45, 0.4, 3, 'lowpass', 300, 1100)
+    COINS.forEach((midi, i) => ding(s, at + 0.4 + i * 0.07, midi, 0.22, 0.22))
+    stab(s, at + 0.95, [60, 64, 67], 0.15, 0.14); stab(s, at + 1.12, [60, 64, 67, 72], 0.18, 0.9); coin(s, at + 1.12, 84)
   },
   hush: ({ fx }, at) => { fx.gain.cancelScheduledValues(at); fx.gain.setValueAtTime(1, at); fx.gain.linearRampToValueAtTime(0, at + 0.15); fx.gain.setValueAtTime(0, at + 5); fx.gain.linearRampToValueAtTime(1, at + 5.05) },
+}
+
+/** Every sound in a row, for listening to them outside the game. */
+export function demo(ctx: BaseAudioContext, gap = 1): void {
+  const s = build(ctx)
+  let at = 0.1
+  for (const name of SOUND_NAMES) {
+    if (name === 'hush') continue
+    EFFECTS[name](s, at, 4)
+    at += name === 'liftoff' ? 3.5 : name === 'rumble' ? 1.8 : gap
+  }
 }
 
 interface Options { Context?: typeof AudioContext; box?: Storage }
 const browserBox = (): Storage | undefined => { try { return window.localStorage } catch { return undefined } }
 
 export function makeSound({ Context = globalThis.AudioContext, box = browserBox() }: Options = {}): Sound {
-  let mode: SoundMode = 'all'
-  try { mode = SOUND_MODES.find((m) => m === box?.getItem(KEY)) ?? 'all' } catch { /* blocked: keep the usual setting */ }
-  let studio: Studio | null = null
-  let solved = 0, reading = false, written = 0
+  let mode: SoundMode = 'on'
+  // Older versions also saved "all" and "effects". Both mean on now.
+  try { if (box?.getItem(KEY) === 'off') mode = 'off' } catch { /* blocked: keep the usual setting */ }
+  let studio: (Studio & { ctx: AudioContext }) | null = null
+  let solved = 0
 
-  const loudness = () => (mode !== 'all' ? 0 : reading ? READING : MUSIC)
-  const settle = () => studio?.music.gain.setTargetAtTime(loudness(), studio.ctx.currentTime, 0.6)
   const awake = () => studio !== null && mode !== 'off' && document.visibilityState !== 'hidden'
 
   /** Browsers allow sound only from a tap or key press. Calls and alarms can stop it later, so every tap checks. */
   const wake = () => {
     if (mode === 'off' || !Context) return
     try {
-      studio ??= build(Context)
+      if (!studio) { const ctx = new Context(); studio = { ...build(ctx), ctx } }
       if (studio.ctx.state !== 'running') studio.ctx.resume().catch(() => {})
-      settle()
     } catch { studio = null }
-  }
-  const compose = () => {
-    if (!studio || !awake() || mode !== 'all') return
-    const now = studio.ctx.currentTime, end = now + AHEAD
-    for (const n of loopNotes(solved, Math.max(written, now), end)) {
-      if (n.loop < 3) hum(studio, n.midi, n.at, 0.3)
-      else pluck(studio, [studio.music], n.midi, n.at, 0.2, 2.6)
-    }
-    written = end
   }
   const look = () => {
     if (!studio) return
     if (awake()) studio.ctx.resume().catch(() => {})
     else studio.ctx.suspend().catch(() => {})
   }
-
   const play = (name: SoundName) => {
     if (!studio || !awake()) return
     EFFECTS[name](studio, studio.ctx.currentTime + 0.01, solved)
+  }
+  /** One listener for every button in the game, so a new button can't be forgotten. */
+  const pressed = (e: Event) => {
+    wake()
+    if (e.target instanceof Element && e.target.closest('button:not(:disabled), a')) play('click')
   }
   return {
     mode: () => mode,
     setMode: (next) => {
       mode = next
       try { box?.setItem(KEY, next) } catch { /* blocked: it lasts until the page closes */ }
-      wake(); settle(); look()
+      wake(); look()
     },
     play,
     progress: (n) => { solved = n },
-    quiet: (on) => { reading = on; settle() },
     attach: () => {
-      const taps = ['pointerup', 'keydown', 'click'] as const
+      const taps = ['pointerup', 'keydown'] as const
       taps.forEach((t) => document.addEventListener(t, wake))
+      document.addEventListener('click', pressed, true) // before the button acts, because acting can remove it
       document.addEventListener('visibilitychange', look)
-      const timer = setInterval(compose, 400)
       return () => {
         taps.forEach((t) => document.removeEventListener(t, wake))
+        document.removeEventListener('click', pressed, true)
         document.removeEventListener('visibilitychange', look)
-        clearInterval(timer)
         studio?.ctx.close().catch(() => {})
-        studio = null; written = 0
+        studio = null
       }
     },
   }

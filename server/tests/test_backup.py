@@ -12,7 +12,7 @@ TODAY = "2026-12-28"
 
 
 def play(world, scores):
-    assert world.visitor().put(f"/api/v1/days/{TODAY}/plays/{play_id()}", json={"scores": scores}).status_code == 200
+    assert world.signed_in("c").put(f"/api/v1/days/{TODAY}/plays/{play_id()}", json={"scores": scores}).status_code == 200
 
 
 def busy_world():
@@ -45,7 +45,7 @@ def test_the_copy_holds_no_logins(tmp_path):
     world = busy_world()
     logins = [s.id for s in world.store.db.collection("sessions").stream()]
     text = backup.save(world.store, tmp_path, world.now).read_text("utf8")
-    assert len(logins) == 2 and not any(login in text for login in logins)
+    assert len(logins) == 3 and not any(login in text for login in logins)
     assert set(json.loads(text)["data"]) == {"days", "players"}
 
 

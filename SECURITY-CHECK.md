@@ -19,7 +19,7 @@ Tests for 1 to 3 failed before the fix and pass now. Seven protections were then
 
 Run on a local copy of the server in its container, with made-up players.
 
-- **Login:** a fake Google login, no cookie, a wrong cookie, and a cookie used after sign out, delete, 30 unused days or 90 days.
+- **Login:** a fake Google login, no cookie, a wrong cookie, and a cookie used after sign out, delete, or running out.
 - **Other people's data:** naming another player, and using an old page with the next person's cookie.
 - **Another website:** calls with a wrong origin or two origins.
 - **Bad input:** minus, decimal, huge and text scores, extra fields, old days, broken bytes and climbing paths.
@@ -46,6 +46,14 @@ Run gently against the real test copy on Railway, with made-up plays and the rea
 After the fix, 60 of 75 calls got through. Then 32 more calls with faked addresses, in six different headers, were all refused.
 
 These also failed online: calls from another website, two origins, old and future days, broken scores, extra fields, made-up logins, climbing paths, and a stranger reading the database directly. The same play sent 10 times at once counted once. The safety headers were on every answer that was checked.
+
+## Fourth look: sign-in before play
+
+The sign-in changed: it now comes before the game, lasts up to 90 unused days or one year, and works on one device at a time. Tested on a local copy with the real server code, a test database and a fake Google. It isn't tested with real Google yet.
+
+These failed, as they should: opening the game without a login, sending a score or days without one, a made-up Google login, and using the first device's old cookie after a second device signed in. Eight sign-ins at the same moment left one login. With the server down, a signed-in device still plays and a new one stays out with a clear message.
+
+Limits: someone who changes the page's code in their own browser can open the game without signing in, but can't send a score. A stolen cookie would work for longer than before, until its owner signs in again anywhere.
 
 ## Tools
 

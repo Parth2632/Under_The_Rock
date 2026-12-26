@@ -13,7 +13,7 @@ import { makeStore } from './game/storage'
 // Off until the server is online. GitHub Pages has no server, so the published game stays as it is.
 const crowd = import.meta.env.VITE_CROWD === 'on' ? makeCrowd() : null
 const store = makeStore()
-// Sign-in also needs the server. The client id is public: it only names the game to Google.
+// Sign-in also needs the server. With it on, the game opens only for signed-in players. The client id is public: it only names the game to Google.
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
 const account = crowd && clientId ? makeAccount(clientId, store) : null
 

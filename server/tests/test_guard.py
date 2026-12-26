@@ -8,6 +8,11 @@ TODAY = "/api/v1/days/2026-12-28"
 BODY = {"scores": [100] * 7}
 
 
+@pytest.fixture
+def player(world):
+    return world.signed_in()
+
+
 def url():
     return f"{TODAY}/plays/{play_id()}"
 
@@ -44,12 +49,12 @@ def test_a_huge_body_is_refused_even_when_its_size_is_hidden(visitor):
 
 
 @pytest.mark.parametrize("text", ["", "{", "[]", "null", '{"scores": NaN}', "\x00", "[" * 5000])
-def test_broken_json_is_refused_without_a_crash(visitor, text):
-    assert visitor.put(url(), content=text.encode(), headers={"content-type": "application/json"}).status_code == 422
+def test_broken_json_is_refused_without_a_crash(player, text):
+    assert player.put(url(), content=text.encode(), headers={"content-type": "application/json"}).status_code == 422
 
 
-def test_errors_never_repeat_what_was_sent(visitor):
-    reply = visitor.put(url(), json={"scores": ["my-secret-text"] * 7})
+def test_errors_never_repeat_what_was_sent(player):
+    reply = player.put(url(), json={"scores": ["my-secret-text"] * 7})
     assert reply.status_code == 422 and "my-secret-text" not in reply.text
     assert reply.json() == {"error": "That request isn't in the right shape."}
 
@@ -100,7 +105,8 @@ def test_everyone_together_has_a_limit_too():
 
 def test_scores_stop_being_saved_before_the_free_limit_is_passed():
     world = World(plays_a_day=2)
-    codes = [world.visitor().put(url(), json=BODY).status_code for _ in range(3)]
+    player = world.signed_in()
+    codes = [player.put(url(), json=BODY).status_code for _ in range(3)]
     assert codes == [200, 200, 503]
     assert world.visitor().get(TODAY).json()["players"] == 2
 

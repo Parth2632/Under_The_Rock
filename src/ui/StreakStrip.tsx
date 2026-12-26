@@ -1,3 +1,4 @@
+import { Stone } from './Rock'
 import { streakOn, type DayState } from '../game/streak'
 
 const SAYS: Record<DayState, string> = { played: 'played', forgiven: 'missed, and forgiven', away: 'not played' }
@@ -15,7 +16,7 @@ export function StreakStrip({ today, days }: { today: string; days: string[] }) 
       <ol className="week">
         {week.map(({ date, state }) => (
           <li key={date} className={`${state} ${date === today ? 'here' : ''}`} aria-label={`${weekday(date, 'long')}: ${SAYS[state]}`}>
-            <i /><span>{weekday(date, 'short')}</span>
+            <Stone /><span>{weekday(date, 'short')}</span>
           </li>
         ))}
       </ol>

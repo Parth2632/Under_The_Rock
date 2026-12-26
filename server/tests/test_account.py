@@ -26,7 +26,7 @@ def test_a_real_google_login_gives_a_safe_cookie(world, visitor):
     reply = visitor.post(SESSION, json={"credential": world.google_token()})
     assert reply.status_code == 200 and list(reply.json()) == ["player"]
     parts = {p.strip().lower() for p in reply.headers["set-cookie"].split(";")[1:]}
-    assert {"httponly", "secure", "samesite=lax", "path=/api", "max-age=7776000"} == parts
+    assert {"httponly", "secure", "samesite=lax", "path=/api", "max-age=31536000"} == parts
     assert len(cookie(reply)) >= 43  # 256 random bits
 
 
@@ -76,22 +76,22 @@ def test_without_a_real_cookie_nothing_private_opens(world, visitor):
         assert visitor.request("DELETE", "/api/v1/me", headers=headers).status_code == 401
 
 
-def test_a_login_ends_after_30_unused_days(world):
+def test_a_login_ends_after_90_unused_days(world):
     visitor = world.signed_in()
-    world.now += timedelta(days=29)
-    assert sync(visitor).status_code == 200  # used, so the 30 days start again
-    world.now += timedelta(days=29)
+    world.now += timedelta(days=89)
+    assert sync(visitor).status_code == 200  # used, so the 90 days start again
+    world.now += timedelta(days=89)
     assert sync(visitor).status_code == 200
-    world.now += timedelta(days=31)
+    world.now += timedelta(days=91)
     assert sync(visitor).status_code == 401
 
 
-def test_a_login_ends_after_90_days_even_when_used(world):
+def test_a_login_ends_after_a_year_even_when_used(world):
     visitor = world.signed_in()
-    for _ in range(4):
-        world.now += timedelta(days=22)
+    for _ in range(6):
+        world.now += timedelta(days=60)
         assert sync(visitor).status_code == 200
-    world.now += timedelta(days=3)
+    world.now += timedelta(days=6)
     assert sync(visitor).status_code == 401
 
 
@@ -115,23 +115,63 @@ def test_signing_in_again_replaces_the_old_login(world):
     assert sync(old).status_code == 401
 
 
-def test_one_player_keeps_at_most_ten_logins(world):
-    phones = []
-    for i in range(11):
-        phones.append(world.signed_in(ip=f"10.0.1.{i}"))
-        world.now += timedelta(seconds=1)
-    assert sync(phones[0]).status_code == 401
-    assert [sync(p).status_code for p in phones[1:]] == [200] * 10
+def test_signing_in_on_another_device_ends_the_first_one(world):
+    phone = world.signed_in(ip="1")
+    assert sync(phone).status_code == 200
+    laptop = world.signed_in(ip="2")
+    assert sync(phone).status_code == 401 and sync(laptop).status_code == 200
+    assert send_play(phone).status_code == 401 and send_play(laptop).status_code == 200
+    phone = world.signed_in(ip="1")  # and back again
+    assert sync(laptop).status_code == 401 and sync(phone).status_code == 200
+
+
+def test_another_players_sign_in_ends_nothing(world):
+    a, b = world.signed_in("player-a", ip="1"), world.signed_in("player-b", ip="2")
+    assert sync(a).status_code == sync(b).status_code == 200
+
+
+def test_many_devices_at_the_same_moment_leave_exactly_one(world):
+    for _ in range(4):
+        with ThreadPoolExecutor(6) as pool:
+            devices = list(pool.map(lambda i: world.signed_in(ip=str(i)), range(6)))
+        assert sorted(sync(d).status_code for d in devices) == [200] + [401] * 5
+        assert len(list(world.store.db.collection("sessions").stream())) == 1
+        world.now += timedelta(minutes=1)
+
+
+def test_a_refused_sign_in_does_not_end_the_real_one(world):
+    phone = world.signed_in()
+    assert world.visitor(ip="9").post(SESSION, json={"credential": world.google_token(aud="x")}).status_code == 401
+    assert sync(phone).status_code == 200
+
+
+# Scores for the crowd need a login too
+
+def send_play(visitor, id="a" * 32):
+    return visitor.put(f"/api/v1/days/2026-12-28/plays/{id}", json={"scores": [100] * 7})
+
+
+def test_a_score_without_a_login_is_refused_and_not_counted(world, visitor):
+    assert send_play(visitor).status_code == 401
+    for value in ("", "x", "a" * 43):
+        assert visitor.put(f"/api/v1/days/2026-12-28/plays/{'b' * 32}", json={"scores": [100] * 7}, headers={"cookie": f"__session={value}"}).status_code == 401
+    assert visitor.get("/api/v1/days/2026-12-28").json()["players"] == 0  # looking stays open to all
+
+
+def test_one_login_cannot_flood_the_crowd(world):
+    visitor = world.signed_in()
+    codes = [send_play(visitor, f"{i:032x}").status_code for i in range(31)]
+    assert codes == [200] * 30 + [429]
 
 
 # Keeping days
 
 def test_days_from_two_phones_are_joined(world):
-    phone, tablet = world.signed_in(ip="1"), world.signed_in(ip="2")
-    sync(phone, ["2026-12-26", "2026-12-28"], {"2026-12-26": DAY})
+    sync(world.signed_in(ip="1"), ["2026-12-26", "2026-12-28"], {"2026-12-26": DAY})
+    tablet = world.signed_in(ip="2")
     reply = sync(tablet, ["2026-12-27", "2026-12-28"], {"2026-12-27": DAY})
     assert reply.json() == {"days": ["2026-12-26", "2026-12-27", "2026-12-28"], "scores": {"2026-12-26": DAY, "2026-12-27": DAY}}
-    assert sync(phone).json() == reply.json()
+    assert sync(world.signed_in(ip="1")).json() == reply.json()
 
 
 def test_the_first_saved_score_of_a_day_stays(world):
@@ -140,15 +180,15 @@ def test_the_first_saved_score_of_a_day_stays(world):
     assert sync(visitor, scores={"2026-12-28": {"Fun": 100}}).json()["scores"] == {"2026-12-28": {"Fun": 40}}
 
 
-def test_phones_at_the_same_moment_lose_nothing(world):
+def test_tabs_at_the_same_moment_lose_nothing(world):
     world.now += timedelta(days=5)
-    phones = [world.signed_in(ip=str(i)) for i in range(6)]
+    tab = world.signed_in()
     dates = [f"2026-12-{26 + i}" for i in range(6)]
     began = time.monotonic()
     with ThreadPoolExecutor(6) as pool:
-        codes = list(pool.map(lambda i: sync(phones[i], [dates[i]]).status_code, range(6)))
+        codes = list(pool.map(lambda i: sync(tab, [dates[i]]).status_code, range(6)))
     assert codes == [200] * 6 and time.monotonic() - began < 3
-    assert sync(phones[0]).json()["days"] == dates
+    assert sync(tab).json()["days"] == dates
 
 
 def test_one_player_never_sees_or_changes_another(world):
@@ -176,7 +216,7 @@ def test_a_page_opened_by_one_player_cannot_save_or_delete_as_the_next(world):
 def test_the_tag_is_the_same_on_every_phone_and_gives_nothing_away(world):
     one, two, other = world.signed_in(ip="1"), world.signed_in(ip="2"), world.signed_in("player-b", ip="3")
     assert one.headers["x-player"] == two.headers["x-player"] != other.headers["x-player"]
-    sync(one, ["2026-12-27"])
+    sync(two, ["2026-12-27"])
     kept = str([d.id for name in ("players", "sessions") for d in world.store.db.collection(name).stream()])
     assert one.headers["x-player"] not in kept and "player-a" not in one.headers["x-player"]
 
@@ -207,11 +247,11 @@ def test_the_topics_match_the_game():
 
 # Deleting
 
-def test_delete_removes_everything_and_signs_out_every_phone(world):
-    phone, tablet = world.signed_in(ip="1"), world.signed_in(ip="2")
+def test_delete_removes_everything_and_signs_out(world):
+    phone = world.signed_in(ip="1")
     sync(phone, ["2026-12-28"])
     assert phone.request("DELETE", "/api/v1/me").status_code == 204
-    assert sync(phone).status_code == sync(tablet).status_code == 401
+    assert sync(phone).status_code == 401
     db = world.store.db
     assert not list(db.collection("players").stream()) and not list(db.collection("sessions").stream())
     assert sync(world.signed_in(ip="3")).json() == NONE

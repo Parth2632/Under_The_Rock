@@ -8,7 +8,7 @@ const LIMIT = 10_000 // ms
 let ready: Promise<GoogleId> | null = null
 let heard: (credential: string) => void = () => {}
 
-/** Google's own script, from Google's own address: they don't allow copies. It loads only after the player asks to sign in. */
+/** Google's own script, from Google's own address: they don't allow copies. It loads only on a page that asks for a sign-in. */
 function load(clientId: string): Promise<GoogleId> {
   ready ??= new Promise<GoogleId>((done, fail) => {
     const script = document.createElement('script')

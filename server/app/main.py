@@ -85,19 +85,7 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
             plays_today[today] = count
             return count <= settings.plays_a_day
 
-    # These are plain functions, so FastAPI runs each in its own thread while the database answers.
-    @app.get("/api/v1/days/{date}")
-    def read_day(date: str):
-        return store.counts(open_day(date))
-
-    @app.put("/api/v1/days/{date}/plays/{id}")
-    def save_play(date: str, id: PlayId, play: Play):
-        open_day(date)
-        if not room_for_a_play():
-            raise HTTPException(503)
-        return store.add_play(date, id, play.scores)
-
-    def signed_in(request: Request) -> Session:
+    def logged_in(request: Request) -> Session:
         """Who this is comes only from the cookie. No call takes a player's id."""
         token = request.cookies.get(COOKIE)
         session = store.open_session(token, clock()) if looks_real(token) else None
@@ -105,6 +93,22 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
             raise HTTPException(401)
         if not limits.allow(f"login {session.id}", settings.per_minute_login):
             raise HTTPException(429)
+        return session
+
+    # These are plain functions, so FastAPI runs each in its own thread while the database answers.
+    @app.get("/api/v1/days/{date}")
+    def read_day(date: str):
+        return store.counts(open_day(date))
+
+    # Only a signed-in player can add a score, but whose score it was is never saved.
+    @app.put("/api/v1/days/{date}/plays/{id}", dependencies=[Depends(logged_in)])
+    def save_play(date: str, id: PlayId, play: Play):
+        open_day(date)
+        if not room_for_a_play():
+            raise HTTPException(503)
+        return store.add_play(date, id, play.scores)
+
+    def signed_in(request: Request, session: Annotated[Session, Depends(logged_in)]) -> Session:
         # An old tab can still belong to the last person on this device, while the browser sends the new one's cookie.
         if not hmac.compare_digest(request.headers.get("x-player", "").encode(), tag(session.player).encode()):
             raise HTTPException(409)

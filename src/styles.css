@@ -34,10 +34,19 @@ a { color: #5b2f9e; font-weight: 700; }
 
 .head { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; height: 52px; padding: 0 54px 4px 14px; background: var(--deep, #1a0f30); clip-path: polygon(0 0, 100% 0, 100% 84%, 88% 100%, 74% 86%, 61% 98%, 47% 85%, 33% 100%, 19% 87%, 8% 99%, 0 88%); font-size: 17px; font-weight: 700; }
 .head h1 { font-size: 16px; font-weight: 800; }
-.stones { display: flex; align-items: center; gap: 4px; }
-.stones i { width: 11px; height: 13px; background: color-mix(in srgb, var(--stone) 32%, var(--deep, #1a0f30)); clip-path: polygon(30% 0, 85% 10%, 100% 65%, 65% 100%, 10% 88%, 0 35%); }
-.stones .now { width: 15px; height: 18px; background: #fff; }
-.stones .done { background: var(--stone); animation: hop .45s ease-out; }
+.stones { display: flex; align-items: center; gap: 2px; }
+.stone-svg { display: block; overflow: visible; }
+.stone-svg .body { fill: var(--stone); }
+.stone-svg .shine { fill: #fff; opacity: .42; } .stone-svg .shine.soft { opacity: .16; }
+.stone-svg .shade { fill: #1c1233; opacity: .36; } .stone-svg .shade.soft { opacity: .14; }
+.stones svg { width: 14px; height: 14px; }
+.stones svg:not(.done, .now) { opacity: .36; }
+.stones .now { width: 19px; height: 19px; --stone: #fff !important; }
+/* Missed: only the outline of the stone is left. */
+.stones .lost .body { fill: none; stroke: var(--stone); stroke-width: 2.5; }
+.stones svg.lost { opacity: .62; }
+.stones .lost :not(.body) { display: none; }
+.stones .done { animation: hop .45s ease-out; }
 @keyframes hop { 40% { transform: translateY(-5px) scale(1.35); } }
 
 .slab::before { content: ''; position: absolute; inset: 7px -3px -9px 5px; z-index: -1; background: #0d061f8c; clip-path: polygon(2% 7px, 24% 0, 52% 4px, 80% 0, 98% 8px, 100% 48%, 97% calc(100% - 8px), 74% 100%, 45% calc(100% - 4px), 18% 100%, 1% calc(100% - 9px), 0 44%); }
@@ -98,11 +107,23 @@ a { color: #5b2f9e; font-weight: 700; }
 .skip-launch { position: absolute; right: 16px; bottom: 16px; background: var(--ink); }
 
 .results { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0 16px max(14px, env(safe-area-inset-bottom)); }
-.paper { flex: 0 1 auto; max-height: 62%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a72b5 transparent; padding: 20px 20px 18px; clip-path: polygon(0 8px, 9% 2px, 21% 7px, 34% 1px, 48% 6px, 62% 0, 76% 6px, 89% 1px, 100% 7px, 99.4% 34%, 100% 68%, 99.5% calc(100% - 7px), 87% calc(100% - 1px), 72% calc(100% - 7px), 58% 100%, 43% calc(100% - 5px), 29% 100%, 14% calc(100% - 6px), 0 calc(100% - 1px), .6% 61%, 0 29%); background: var(--paper); color: #1c1233; font-size: 16px; font-weight: 600; line-height: 1.3; animation: land .5s var(--ease); }
+.paper { flex: 0 1 auto; max-height: 72%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a72b5 transparent; padding: 20px 20px 18px; clip-path: polygon(0 8px, 9% 2px, 21% 7px, 34% 1px, 48% 6px, 62% 0, 76% 6px, 89% 1px, 100% 7px, 99.4% 34%, 100% 68%, 99.5% calc(100% - 7px), 87% calc(100% - 1px), 72% calc(100% - 7px), 58% 100%, 43% calc(100% - 5px), 29% 100%, 14% calc(100% - 6px), 0 calc(100% - 1px), .6% 61%, 0 29%); background: var(--paper); color: #1c1233; font-size: 16px; font-weight: 600; line-height: 1.3; animation: land .5s var(--ease); }
 .paper:focus-visible, .sign:focus-visible { outline-offset: -8px; }
 .paper h2, .paper h3, .masthead { font-family: 'Rozha One', serif; font-weight: 400; }
-.masthead { font-size: 32px; line-height: 1; text-align: center; }
+.masthead { font-size: 40px; line-height: 1; text-align: center; }
 .edition { display: flex; justify-content: space-between; gap: 8px; margin: 7px 0 9px; padding: 3px 0; border-top: 3px solid; border-bottom: 1px solid; font-size: 14px; font-weight: 700; }
+/* The front page: the headline, and a picture of today's rock with the solved pieces broken off. */
+.lead { display: grid; grid-template-columns: minmax(0, 1fr) 118px; align-content: start; column-gap: 12px; }
+.lead .day-rock { grid-column: 2; grid-row: 1; align-self: center; width: 118px; }
+.lead h2 { grid-column: 1; }
+.lead p { grid-column: 1 / -1; }
+.day-rock { display: block; overflow: visible; }
+.day-rock .inside { fill: var(--gold); }
+/* Each solved piece breaks off once, after the paper has landed. */
+.day-rock .broken { animation: break-off .38s cubic-bezier(.34, 1.4, .64, 1) backwards; }
+@keyframes break-off { from { transform: none; } }
+.ground-shadow { fill: #1c1233; opacity: .16; }
+.result { margin-top: 10px; font-size: 18px; font-weight: 800; line-height: 1.2; }
 .paper h2 { margin-bottom: 6px; text-wrap: balance; font-size: 26px; line-height: 1.05; }
 .paper h3 { margin: 10px 0 4px; padding-top: 6px; border-top: 1px solid; font-size: 18px; line-height: 1.2; }
 .paper ul { padding: 0; list-style: none; }
@@ -121,10 +142,10 @@ a { color: #5b2f9e; font-weight: 700; }
 .landing h3 { margin-top: 12px; }
 .layers { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 8px 0 0; padding: 0; list-style: none; text-align: center; }
 .layers li { display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 2px; min-width: 0; padding: 0; }
-.layers i { width: 100%; max-width: 46px; border-radius: 4px 4px 0 0; background: #8a72b5; }
+.layers i { width: 100%; max-width: 46px; clip-path: polygon(0 5px, 38% 0, 72% 3px, 100% 1px, 100% 100%, 0 100%); background: linear-gradient(100deg, #a48dcc 38%, #8a72b5 38.5% 72%, #75609f 72.5%); }
 .layers b { font-size: 14px; line-height: 1.1; }
 .layers span { padding-top: 2px; font-size: 11px; line-height: 1.2; }
-.layers .here i { background: var(--gold); box-shadow: inset 0 0 0 2px var(--ink); }
+.layers .here i { background: linear-gradient(100deg, #ffe08a 38%, var(--gold) 38.5% 72%, #e3aa3a 72.5%); }
 .layers .here span { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 /* On the smallest phones seven names don't fit, so only today's shows. Screen readers still get them all. */
 @media (max-width: 359px) { .layers li:not(.here) span { visibility: hidden; } .layers span { width: 0; display: flex; justify-content: center; } }
@@ -137,12 +158,12 @@ a { color: #5b2f9e; font-weight: 700; }
 .crowd-says p { font-size: 15px; }
 /* A window into the cave. The space at the top is for the torch on the highest point. */
 .cavern { overflow: hidden; margin-top: 8px; padding: 44px 18px 8px; border-radius: 10px; background: #1d1136; color: #fff; clip-path: polygon(0 5px, 12% 1px, 27% 5px, 41% 0, 58% 4px, 73% 0, 88% 5px, 100% 1px, 99.6% 48%, 100% calc(100% - 4px), 84% 100%, 66% calc(100% - 4px), 49% 100%, 31% calc(100% - 5px), 15% 100%, 0 calc(100% - 3px), .5% 52%); }
-.plot { position: relative; height: 104px; }
+.plot { position: relative; height: 116px; }
 .hill { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hill.dim { --stone: #5a4391; --edge: #a893d8; }
 .hill.lit { --stone: #ffb13d; --edge: #fff0b3; }
 .stone { fill: var(--stone); }
-.fold.f0 { fill: #fff; opacity: .13; } .fold.f1 { fill: #1d1136; opacity: .1; } .fold.f2 { fill: #fff; opacity: .04; } .fold.f3 { fill: #1d1136; opacity: .2; }
+.fold.f0 { fill: #fff; opacity: .22; } .fold.f1 { fill: #1d1136; opacity: .1; } .fold.f2 { fill: #fff; opacity: .04; } .fold.f3 { fill: #1d1136; opacity: .2; }
 .edge { fill: none; stroke: var(--edge); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .walker { position: absolute; width: 0; height: 0; }
 /* The torch's own light on the cave wall. It moves with the torch. */
@@ -153,21 +174,21 @@ a { color: #5b2f9e; font-weight: 700; }
 .paper .ground { position: relative; height: 26px; margin: 0; padding: 0; border-top: 2px solid #a893d8; list-style: none; }
 .paper .ground li { position: absolute; top: 5px; display: block; padding: 0; color: #cdbdf0; font-size: 14px; line-height: 1.2; white-space: nowrap; }
 .paper .ground .here { color: var(--gold); font-weight: 800; }
-.crowd.waiting .walker, .crowd.waiting .hill.lit, .crowd.waiting.ready .crowd-says { opacity: 0; }
-.crowd.walking .crowd-says { animation: appear .25s calc(var(--walk) - 100ms) var(--ease) backwards; }
-@keyframes appear { from { opacity: 0; } }
-[data-roomy] .plot { height: 160px; }
+.crowd.waiting .walker, .crowd.waiting .hill.lit { opacity: 0; }
+[data-roomy] .plot { height: 176px; }
 [data-roomy] .cavern { padding: 50px 28px 10px; }
 [data-roomy] .paper .ground { height: 30px; }
 [data-roomy] .paper .ground li { font-size: 16px; }
 [data-roomy] .crowd-says p { font-size: 17px; }
 .paper .week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 8px 0 0; padding: 0; list-style: none; text-align: center; }
 .paper .week li { display: grid; justify-items: center; gap: 3px; padding: 0; font-size: 12px; line-height: 1.2; }
-.week i { box-sizing: border-box; width: 24px; height: 24px; border-radius: 46% 54% 50% 50% / 56% 52% 48% 44%; }
-.week .played i { background: var(--violet); }
-.week .here.played i { background: var(--gold); box-shadow: inset 0 0 0 2px var(--ink); }
-.week .forgiven i { border: 2px dashed var(--violet); }
-.week .away i { width: 8px; height: 8px; margin: 8px; background: #8a72b5; }
+.week svg { width: 32px; height: 32px; --stone: #6a45ab; }
+.week .here.played svg { --stone: var(--gold); }
+.week .here.played .body { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+/* Forgiven: the place where a stone should be. Not played: only a pebble. */
+.week .forgiven .body { fill: none; stroke: var(--violet); stroke-width: 1.8; stroke-dasharray: 3.5 2.5; }
+.week .forgiven path:not(.body) { display: none; }
+.week .away svg { width: 12px; height: 12px; margin: 10px; --stone: #8a72b5; }
 .week .here span { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 .keep { margin-top: 8px; color: #4a2c74; font-size: 15px; }
 .keep:focus { outline: none; }
@@ -204,11 +225,18 @@ a { color: #5b2f9e; font-weight: 700; }
 [data-roomy] .row input { height: 58px; padding: 0 20px; font-size: 21px; }
 [data-roomy] .row .main { padding: 0 26px; }
 [data-roomy] .results { left: var(--column-x); right: auto; display: grid; grid-template-columns: 1fr 1fr; align-content: end; gap: 14px; width: var(--column); padding: 0 0 24px; }
-[data-roomy] .paper { grid-column: 1 / -1; max-height: calc(var(--height) * .66); padding: 26px 30px 22px; font-size: 17px; }
+[data-roomy] .paper { grid-column: 1 / -1; max-height: calc(var(--height) * .74); padding: 26px 30px 22px; font-size: 17px; }
 [data-roomy] .paper li { font-size: 16px; }
 [data-roomy] .layers span { font-size: 13px; }
-[data-roomy] .masthead { font-size: 42px; }
-[data-roomy] .paper h2 { font-size: 31px; }
+[data-roomy] .masthead { font-size: 54px; }
+[data-roomy] .paper h2 { font-size: 38px; }
+[data-roomy] .lead { grid-template: auto 1fr / minmax(0, 1fr) 190px; column-gap: 24px; }
+[data-roomy] .lead .day-rock { grid-row: 1 / 3; width: 190px; }
+[data-roomy] .lead p { grid-column: 1; }
+[data-roomy] .result { font-size: 21px; }
+/* Two columns with a line between them, like a real newspaper. */
+[data-roomy] .paper .facts { columns: 2; column-gap: 34px; column-rule: 1px solid #1c123340; }
+[data-roomy] .paper .facts li { break-inside: avoid; margin: 0; padding: 7px 0; }
 
 /* A phone on its side: the cave on the left, the question and answer box beside it. */
 [data-view='side'] .stage { left: var(--stage-x); overflow: visible; }
@@ -244,8 +272,44 @@ a { color: #5b2f9e; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   button, .paper li[data-fact], [data-view='side'] .stage { transition: none; }
   .won .points strong, .stones .done, .dusk { animation: none; }
-  .paper { animation-name: fade; }
-  .crowd.walking .crowd-says { animation: none; }
-  .crowd.waiting.ready .crowd-says { opacity: 1; }
+  .paper, .hanging { animation-name: fade; }
+  .day-rock .broken { animation: none; }
   @keyframes fade { from { opacity: 0; } }
 }
+
+/* The timer sits under the points, and moves nothing when it appears. */
+.tally { position: relative; line-height: 1.05; text-align: right; }
+.timer { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+/* A skip's 30 seconds jump out of the clock, so the cost is seen and not only read. */
+.added { position: absolute; right: 0; top: 100%; color: #ff9d8a; font-size: 24px; font-weight: 800; white-space: nowrap; pointer-events: none; animation: added 1.3s var(--ease) both; }
+@keyframes added { 0% { transform: translateY(-14px) scale(.9); opacity: 0; } 15%, 65% { transform: translateY(8px); opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+.time { font-size: 15px; text-wrap: balance; }
+
+.gate { position: relative; z-index: 1; display: grid; justify-items: center; gap: 14px; padding: 30px 26px 26px; background: var(--paper); color: var(--ink); font-size: 18px; line-height: 1.3; clip-path: polygon(2% 7px, 24% 0, 52% 4px, 80% 0, 98% 8px, 100% 48%, 97% calc(100% - 8px), 74% 100%, 45% calc(100% - 4px), 18% 100%, 1% calc(100% - 9px), 0 44%); }
+.gate h1 { font-family: 'Rozha One', serif; font-size: 34px; font-weight: 400; line-height: 1; }
+.gate p:empty { display: none; }
+.gate .google { display: grid; place-items: center; width: 100%; margin: 0; }
+.gate .ended { font-size: 16px; }
+.gate .keeps { color: #4a2c74; font-size: 14px; }
+.gate .day-rock { width: 150px; }
+/* The sign-in hangs in the cave, on the same ropes as the questions. */
+.doorway { position: relative; overflow: hidden; }
+.wall, .wall svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hanging { position: relative; width: min(390px, 100vw - 48px); filter: drop-shadow(4px 9px 0 #0d061fa6); transform-origin: 50% -60vh; animation: hang .55s var(--ease); }
+@keyframes hang { from { transform: translateY(-26px) rotate(-1.6deg); } }
+.hanging::before, .hanging::after { content: ''; position: absolute; bottom: calc(100% - 12px); left: 18%; width: 5px; height: 100vh; background: #120828; }
+.hanging::after { left: auto; right: 18%; }
+@media (prefers-reduced-motion: reduce) { .added { animation-name: added-still; } }
+@keyframes added-still { 0%, 100% { opacity: 0; } 15%, 75% { opacity: 1; } }
+@media (max-height: 480px) { .hanging { width: min(560px, 100vw - 48px); } .gate { gap: 8px; padding: 16px 26px; } .gate .day-rock { display: none; } }
+/* Small phones: the front page keeps its shape, only smaller. */
+@media (max-width: 370px), (max-height: 700px) and (max-width: 480px) {
+  .paper { padding: 16px 15px 16px; font-size: 15px; }
+  .masthead { font-size: 31px; }
+  .edition { font-size: 12px; white-space: nowrap; }
+  .paper h2 { font-size: 22px; }
+  .lead { grid-template-columns: minmax(0, 1fr) 92px; }
+  .lead .day-rock { width: 92px; }
+  .result { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .hanging { animation-name: fade; } }

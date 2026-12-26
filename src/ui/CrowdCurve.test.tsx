@@ -23,7 +23,7 @@ test('shows where I came out, the rare crack, and each layer in words', async ()
   expect(screen.getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))).toEqual([
     'Bedrock: 24 other players, and you', 'Boulder: 0 other players', 'Rubble: 0 other players', 'Gravel: 0 other players', 'Pebble: 0 other players', 'Daylight: 0 other players', 'Sky: 6 other players',
   ])
-  expect(screen.getByText('Your torch lit up every score below yours.')).toBeVisible()
+  expect(screen.getByText('Taller rock means more players. The lit part scored below you.')).toBeVisible()
 })
 test('the ground is already there while the crowd is being counted', async () => {
   await show(fake({ finish: () => new Promise(() => {}) }))
@@ -44,7 +44,7 @@ test('with no points, it does not say the torch lit anything', async () => {
   const crowd = fake()
   render(<CrowdCurve crowd={crowd} date={DATE} mine={mine.map((m) => ({ ...m, points: 0 }))} />)
   await act(async () => {})
-  expect(screen.getByText('The torch is you.')).toBeVisible()
+  expect(screen.getByText('Taller rock means more players. The torch is you.')).toBeVisible()
   expect(screen.queryByText(/lit up/)).toBeNull()
 })
 test('with few players each one is a dot, and there is no curve', async () => {

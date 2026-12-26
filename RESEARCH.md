@@ -133,3 +133,20 @@
 **Our own test:** on the built game, 26 December 2026. An inline script, a script hidden in a broken image, a script from another site and sending data to another site were all blocked. Two whole days still played with 0 errors. Not tested on a phone or in Safari.
 
 **Could not open or find:** whether sign-in works inside Instagram's browser, and Google's full consent-screen rules. Several pages were read only in part.
+
+---
+
+**Question, date and size:** Quick, 26 December 2026. How do Alphabit, Wonderhop, Krillion and similar daily games punish a skip?
+
+**Answer:** no page we found gives a rule for skipping. So the 30 seconds are our own choice, not a copy.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| An unanswered question is worth 0, with nothing taken away for a wrong one | C | Articles and a forum thread about Krillion, read 26 December 2026 | 25 seconds for each of 7 prompts | Other people's descriptions. Its own site showed only a menu | 0 points for a skip, which we already had |
+| Time as the cost | D, our idea | None | +30 seconds | Not tested with players | Used now |
+
+**Strongest evidence against us:** none found, because little was found. A time cost only matters to players who care about their time.
+
+**Our own test:** none yet. To see: does Parth skip less, or only find it annoying?
+
+**Could not open or find:** anything on Alphabit, and Wonderhop's own rules.

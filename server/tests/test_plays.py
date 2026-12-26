@@ -8,6 +8,12 @@ TODAY = "/api/v1/days/2026-12-28"
 ALL, MIXED = [100] * 7, [100, 70, 40, 0, 100, 0, 100]
 
 
+@pytest.fixture
+def visitor(world):
+    """Only a signed-in player can send a score."""
+    return world.signed_in()
+
+
 def send(visitor, scores=ALL, id=None, day=TODAY):
     return visitor.put(f"{day}/plays/{id or play_id()}", json={"scores": scores})
 
@@ -46,9 +52,10 @@ def test_the_same_play_sent_many_times_at_once_counts_once(world, visitor):
     assert visitor.get(TODAY).json()["players"] == 1
 
 
-def test_players_at_the_same_moment_are_all_counted(visitor):
+def test_players_at_the_same_moment_are_all_counted(world, visitor):
+    crowd = [world.signed_in(sub, ip=sub) for sub in ("x", "y", "z")]
     with ThreadPoolExecutor(10) as pool:
-        codes = list(pool.map(lambda _: send(visitor).status_code, range(30)))
+        codes = list(pool.map(lambda i: send(crowd[i % 3]).status_code, range(30)))
     assert codes == [200] * 30
     assert visitor.get(TODAY).json()["players"] == 30
 

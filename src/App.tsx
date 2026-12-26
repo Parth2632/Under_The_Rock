@@ -10,9 +10,12 @@ import type { Crowd } from './game/crowdLink'
 import { makeStore, type Store } from './game/storage'
 import { makeSound, type Sound } from './sound/sound'
 import { AnswerBar } from './ui/AnswerBar'
+import { Gate } from './ui/Gate'
 import { SoundButton } from './ui/SoundButton'
 import { Results } from './ui/Results'
+import { Stone } from './ui/Rock'
 import { Sign } from './ui/Sign'
+import { Timer } from './ui/Timer'
 import { TOPIC_LOOKS } from './ui/topics'
 import { useRound } from './ui/useRound'
 import { useStage } from './ui/useStage'
@@ -24,7 +27,7 @@ export interface AppProps {
   sound?: Sound
   /** The other players. Left out while there's no server. */
   crowd?: Crowd | null
-  /** Optional sign-in. Left out while there's no server. */
+  /** With an account, nobody plays before signing in. Left out where there's no server. */
   account?: Account | null
 }
 const never = () => () => {}, nobody = () => null
@@ -35,11 +38,16 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
   const sound = useMemo(() => givenSound ?? makeSound(), [givenSound])
   useEffect(() => sound.attach(), [sound])
   const [loaded, setLoaded] = useState<Loaded | 'failed' | null>(null)
+  const person = useSyncExternalStore(account?.subscribe ?? never, account?.state ?? nobody)
+  // A day finished on this page stays readable, even when the login ends meanwhile.
+  const [finished, setFinished] = useState(false)
+  const finish = useCallback(() => setFinished(true), [])
 
   const start = useCallback(() => {
     let current = true
     const now = new Date()
     setLoaded(null)
+    setFinished(false)
     const today = todayInIndia(now)
     load(now, undefined, store.load(`${today}|${today}`) !== null).then(
       (result) => { if (current) setLoaded({ ...result, today }) },
@@ -69,11 +77,12 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
       </main>
     )
   }
-  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} sound={sound} crowd={loaded.repeat ? null : crowd} account={account} />
+  if (account && person?.status !== 'in' && !finished) return <Gate account={account} />
+  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} sound={sound} crowd={loaded.repeat ? null : crowd} account={account} onOut={finish} />
 }
 
-function Round({ day, repeat, today, store, makeEngine, sound, crowd, account }: Loaded & { store: Store; sound: Sound; crowd: Crowd | null; account: Account | null; makeEngine: (root: HTMLElement) => CaveMotion }) {
-  const round = useRound(day, today, store, sound, crowd, account)
+function Round({ day, repeat, today, store, makeEngine, sound, crowd, account, onOut }: Loaded & { onOut: () => void; store: Store; sound: Sound; crowd: Crowd | null; account: Account | null; makeEngine: (root: HTMLElement) => CaveMotion }) {
+  const round = useRound(day, today, store, sound, crowd, account, onOut)
   useSyncExternalStore(account?.subscribe ?? never, account?.state ?? nobody) // days can arrive from another phone
   const { game, solved, busy, launching } = round
   const frame = useRef<HTMLDivElement>(null)
@@ -85,9 +94,9 @@ function Round({ day, repeat, today, store, makeEngine, sound, crowd, account }:
     <>
       <h1>Under the Rock</h1>
       <div className="stones" role="img" aria-label={`${solved.filter(Boolean).length} of 7 cracked`}>
-        {solved.map((s, i) => <i key={i} className={s ? 'done' : !out && i === game.index ? 'now' : ''} style={{ '--stone': TOPIC_LOOKS[day.questions[i].topic].light } as CSSProperties} />)}
+        {solved.map((s, i) => <Stone key={i} className={s ? 'done' : !out && i === game.index ? 'now' : game.results[i] ? 'lost' : ''} style={{ '--stone': TOPIC_LOOKS[day.questions[i].topic].light } as CSSProperties} />)}
       </div>
-      <span>{score(game)} points</span>
+      <span className="tally">{score(game)} points{!out && <Timer clock={round.clock} />}</span>
     </>
   )
   return (
@@ -100,7 +109,7 @@ function Round({ day, repeat, today, store, makeEngine, sound, crowd, account }:
       {!out && !launching && (
         <AnswerBar
           game={game} ask={round.ask} busy={busy} allSolved={solved.every(Boolean)}
-          onSubmit={round.submit} onHint={round.hint} onSkip={round.skip} onNext={round.next}
+          onSubmit={round.submit} onHint={round.hint} onSkip={round.skip} onNext={round.next} onType={round.typed}
         />
       )}
       {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} crowd={crowd} account={account} />}

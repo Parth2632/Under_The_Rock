@@ -91,6 +91,6 @@ test('a day that is not sent yet is not called saved', () => {
 })
 test('a login that ran out asks again, even before day three', () => {
   const { account } = fake('ended'); show(account, { asks: false })
-  expect(screen.getByRole('status')).toHaveTextContent('Your sign-in ran out. Your streak is still on this device.')
+  expect(screen.getByRole('status')).toHaveTextContent('You were signed out on this device.')
   expect(screen.getByRole('button', { name: 'Sign in again' })).toBeVisible()
 })

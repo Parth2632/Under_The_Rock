@@ -4,7 +4,7 @@ A daily Indian news game. Seven questions, about five minutes, and **every fact 
 
 You type an answer, it gets thrown at a cave wall, and the wall cracks if you're right. Crack all seven and a rocket leaves the cave.
 
-**[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. No account needed; signing in only saves your streak.
+**[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
 
 <img src="docs/images/play.gif" width="260" alt="Typing an answer, the word cracking the cave wall, the sourced story, and the next room">
 
@@ -67,7 +67,8 @@ Every attack tried, what it found and what is still unchecked is in [`SECURITY-C
 
 - **Typed answers, not multiple choice.** Spelling mistakes are matched with a hand-written edit distance ([`editDistance.ts`](src/judge/editDistance.ts)). An answer we didn't list never costs a try, because the gap may be ours.
 - **A room for each kind of news.** One SVG cave is recoloured by code, so seven rooms cost no extra images ([`rooms.ts`](src/cave/rooms.ts)).
-- **Sound with no audio files.** The seven cracks are the seven notes of one tune in Raag Bhupali's scale. Each right answer adds a note and one more voice to the music, and seven out of seven earns the full ending with the rocket. Any other day gets a softer one. It is all made in the browser ([`tune.ts`](src/sound/tune.ts), [`sound.ts`](src/sound/sound.ts)).
+- **Sound with no audio files.** Short, dry effects for clicks, throws, cracks and skips, all made in the browser ([`sound.ts`](src/sound/sound.ts)). Each right answer plays a higher coin sound than the last. There's no background music.
+- **A clock that is fair to readers.** It starts with the first typed letter and stops while the news story is open. A skip adds 30 seconds ([`clock.ts`](src/game/clock.ts)).
 - **Built for cheap phones.** One small animation class, no animation library. It held 60 frames a second in Edge with the processor slowed 4 times. Reduced motion is respected.
 
 ![All seven rooms and the launch](docs/images/rooms.png)
@@ -102,13 +103,13 @@ uv run pytest
 | `src/judge` | Decides if a typed answer is right |
 | `src/game` | Rules, points and saved progress |
 | `src/cave` | The cave, its motion and its rooms |
-| `src/sound` | Music and effects |
+| `src/sound` | Sound effects |
 | `src/day` | Loads a day and checks its shape |
 | `maker` | Finds news, drafts questions, plants lies and scores the checker |
 | `public/days` | One reviewed JSON file per day |
 | `server` | The API, the login, the database code and the backup |
 
-Everyone gets the same questions, so a day is one static file. If a day is missing, a backup day is shown and labelled as one. Without signing in, progress stays in the player's browser.
+Everyone gets the same questions, so a day is one static file. If a day is missing, a backup day is shown and labelled as one. The GitHub Pages copy has no sign-in, so progress there stays in the player's browser.
 
 Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.md). Sources and their limits are in [`RESEARCH.md`](RESEARCH.md).
 
@@ -123,7 +124,6 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 ## Credits
 
 - Built by Parth with Claude Code. The idea and the decisions are mine. Most of the code was written with AI help.
-- The tune that climbs with each hit follows an idea from [Peggle Blast's sound team](https://www.audiogang.org/?p=3095). Music from loops of different lengths follows Brian Eno, by way of [Tero Parviainen's article](https://teropa.info/blog/2016/07/28/javascript-systems-music). The notes and code here are our own.
 - Fonts: Baloo 2 and Rozha One, under the SIL Open Font License.
 - Quotes from news and government pages belong to their publishers. They are kept short, as proof, with a link.
 
