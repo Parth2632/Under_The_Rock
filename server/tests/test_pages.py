@@ -88,3 +88,21 @@ def test_a_broken_database_key_stops_the_start_and_is_never_shown(monkeypatch):
     for name, value in {"ORIGIN": "https://a.test", "GOOGLE_CLIENT_ID": "x", "PLAYER_KEY": "k" * 32}.items():
         monkeypatch.setenv(name, value)
     assert "private-words" not in repr(from_environment()) and "k" * 32 not in repr(from_environment())
+
+
+@pytest.mark.parametrize("wanted, status", [("bytes=0-3", 206), ("bytes=9999-", 416), ("bytes=x", 400), ("nonsense", 400)])
+def test_asking_for_part_of_a_file_keeps_the_safe_headers(game, wanted, status):
+    reply = World(pages=str(game)).visitor().get("/privacy.html", headers={"range": wanted})
+    assert reply.status_code == status and reply.headers["x-content-type-options"] == "nosniff"
+    assert reply.headers["cache-control"] == "no-cache" and reply.headers["content-security-policy"] == "frame-ancestors 'none'"
+
+
+@pytest.mark.parametrize("path", ["/assets/..%2findex.html", "/assets/%2e%2e/privacy.html"])
+def test_a_detour_through_assets_is_not_kept_for_a_year(game, path):
+    assert World(pages=str(game)).visitor().get(path).headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.parametrize("path", ["/a%7Cb", "/*", "/%3Cx%3E", "/" + "a" * 5000])
+def test_names_no_file_can_have_are_just_not_found(game, path):
+    reply = World(pages=str(game)).visitor().get(path)
+    assert reply.status_code == 404 and reply.headers["x-content-type-options"] == "nosniff"

@@ -27,17 +27,27 @@ class Pages:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["path"] == "/api" or scope["path"].startswith("/api/"):
             return await self.app(scope, receive, send)
-        reply = await self._find(scope)
-        # Vite puts a fingerprint in these names, so a changed file always has a new name.
-        long = reply.status_code in (200, 206, 304) and scope["path"].startswith("/assets/")
-        reply.headers.update(SAFETY | {"cache-control": "public, max-age=31536000, immutable" if long else "no-cache"})
-        await reply(scope, receive, send)
+        path = "index.html" if scope["path"] == "/" else self._path(scope)
+        reply = await self._find(path, scope)
 
-    async def _find(self, scope):
+        async def safe_send(message):
+            if message["type"] == "http.response.start":
+                # Vite puts a fingerprint in the names in this folder, so a changed file always has a new name.
+                long = message["status"] in (200, 206, 304) and path.startswith("assets/")
+                kept = [(name, value) for name, value in message["headers"] if name != b"cache-control"]
+                ours = SAFETY | {"cache-control": "public, max-age=31536000, immutable" if long else "no-cache"}
+                message = {**message, "headers": [*kept, *((name.encode(), value.encode()) for name, value in ours.items())]}
+            await send(message)
+        await reply(scope, receive, safe_send)
+
+    def _path(self, scope) -> str:
+        """The file's place inside the game folder, with detours such as `assets/../` worked out."""
+        return self.files.get_path(scope).replace("\\", "/")
+
+    async def _find(self, path, scope):
         if scope["method"] not in ("GET", "HEAD"):
             return PlainTextResponse("Nothing here.", 405, {"allow": "GET, HEAD"})
         try:
-            path = "index.html" if scope["path"] == "/" else self.files.get_path(scope)
             return await self.files.get_response(path, scope)
-        except (HTTPException, ValueError):  # not a file of the game, or not a name a file can have
+        except (HTTPException, ValueError, OSError):  # not a file of the game, or not a name a file can have
             return PlainTextResponse("Nothing here.", 404)

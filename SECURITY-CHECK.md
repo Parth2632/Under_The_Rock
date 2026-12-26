@@ -29,6 +29,14 @@ Run on a local copy of the server in its container, with made-up players.
 - **Logs:** no keys, logins, emails or addresses.
 - **Normal use:** 200 players were all saved.
 
+## Second look: the box that delivers the game and server
+
+A fresh reviewer read the new code on the same day and found nothing serious. Three small slips were fixed, each with a test that failed first (`server/app/pages.py`):
+
+- Broken requests for part of a file got an answer without the safety headers.
+- An odd address such as `/assets/..%2findex.html` could keep an old game page in a browser for a year.
+- On Windows only, impossible file names gave a crash page instead of "Nothing here".
+
 ## Tools
 
 | Tool | Result |
