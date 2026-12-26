@@ -26,6 +26,9 @@ const POINTS = [100, 70, 40]
 
 const freshQuestion = { wrongs: 0, unlisted: 0, paidHints: 0 as const, freeHint: false, tried: [] }
 
+/** Points for each of the seven questions, in order. */
+export const pointsOf = (g: Game): number[] => Array.from({ length: QUESTIONS }, (_, i) => g.results[i]?.points ?? 0)
+
 export const newGame = (): Game => ({ phase: 'asking', index: 0, ...freshQuestion, results: [] })
 
 const openHint = (n: Game['paidHints']) => Math.min(2, n + 1) as Game['paidHints']

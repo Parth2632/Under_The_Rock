@@ -2,7 +2,12 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { contentPolicy } from './contentPolicy.ts'
 
+// The server from `server/`, when it runs on this computer. Online, the game and server share one address.
+const proxy = { '/api': process.env.SERVER ?? 'http://127.0.0.1:8080' }
+
 export default defineConfig({
+  server: { proxy },
+  preview: { proxy },
   // Relative paths, so the site also works from a sub-folder such as GitHub Pages.
   base: './',
   // Older phones too: about iOS 15 and Chrome 87 upwards.

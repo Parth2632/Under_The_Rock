@@ -5,6 +5,7 @@ import { roomLook } from './cave/rooms'
 import { loadDay, todayInIndia } from './day/loadDay'
 import type { Day } from './day/types'
 import { score } from './game/game'
+import type { Crowd } from './game/crowdLink'
 import { makeStore, type Store } from './game/storage'
 import { makeSound, type Sound } from './sound/sound'
 import { AnswerBar } from './ui/AnswerBar'
@@ -20,10 +21,12 @@ export interface AppProps {
   store?: Store
   makeEngine?: (root: HTMLElement) => CaveMotion
   sound?: Sound
+  /** The other players. Left out while there's no server. */
+  crowd?: Crowd | null
 }
 type Loaded = { day: Day; repeat: boolean; today: string }
 
-export default function App({ load = loadDay, store: given, makeEngine = makeCaveEngine, sound: givenSound }: AppProps) {
+export default function App({ load = loadDay, store: given, makeEngine = makeCaveEngine, sound: givenSound, crowd = null }: AppProps) {
   const store = useMemo(() => given ?? makeStore(), [given])
   const sound = useMemo(() => givenSound ?? makeSound(), [givenSound])
   useEffect(() => sound.attach(), [sound])
@@ -62,11 +65,11 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
       </main>
     )
   }
-  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} sound={sound} />
+  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} sound={sound} crowd={loaded.repeat ? null : crowd} />
 }
 
-function Round({ day, repeat, today, store, makeEngine, sound }: Loaded & { store: Store; sound: Sound; makeEngine: (root: HTMLElement) => CaveMotion }) {
-  const round = useRound(day, today, store, sound)
+function Round({ day, repeat, today, store, makeEngine, sound, crowd }: Loaded & { store: Store; sound: Sound; crowd: Crowd | null; makeEngine: (root: HTMLElement) => CaveMotion }) {
+  const round = useRound(day, today, store, sound, crowd)
   const { game, solved, busy, launching } = round
   const frame = useRef<HTMLDivElement>(null)
   useStage(frame)
@@ -95,7 +98,7 @@ function Round({ day, repeat, today, store, makeEngine, sound }: Loaded & { stor
           onSubmit={round.submit} onHint={round.hint} onSkip={round.skip} onNext={round.next}
         />
       )}
-      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} />}
+      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} crowd={crowd} />}
     </div>
   )
 }

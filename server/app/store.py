@@ -63,11 +63,11 @@ class Store:
         one = firestore.Increment(1)
         both = self.db.batch()
         both.create(self.db.collection("plays").document(f"{date}_{id}"), {"date": date, "scores": scores})
-        both.set(self.db.collection("days").document(date), {
-            "players": one,
-            "totals": {str(sum(scores)): one},
-            "cracked": {str(i): one for i, points in enumerate(scores) if points},
-        }, merge=True)
+        day = {"players": one, "totals": {str(sum(scores)): one}}
+        cracked = {str(i): one for i, points in enumerate(scores) if points}
+        if cracked:  # an empty map would replace everyone's crack counts with nothing
+            day["cracked"] = cracked
+        both.set(self.db.collection("days").document(date), day, merge=True)
         both.commit(timeout=WAIT)
 
     def counts(self, date: str) -> dict:

@@ -87,3 +87,9 @@ def test_a_play_id_must_be_32_random_looking_characters(visitor, id):
 
 def test_unknown_fields_are_refused(visitor):
     assert visitor.put(f"{TODAY}/plays/{play_id()}", json={"scores": ALL, "admin": True}).status_code == 422
+
+
+def test_a_player_who_cracked_nothing_does_not_wipe_the_crack_counts(world):
+    world.store.add_play("2026-12-28", "a" * 32, [100, 0, 40, 0, 0, 0, 0])
+    counts = world.store.add_play("2026-12-28", "b" * 32, [0] * 7)
+    assert counts["players"] == 2 and counts["cracked"] == [1, 0, 1, 0, 0, 0, 0]

@@ -132,6 +132,32 @@ a { color: #5b2f9e; font-weight: 700; }
 .paper .layers li { flex-direction: column; gap: 2px; padding: 0; }
 .paper .layers li b { display: block; width: auto; font-size: 14px; }
 .streak-start { margin-top: 10px; }
+.crowd { --row: 24px; --dot: 10px; margin-top: 12px; }
+.crowd-says { min-height: 64px; }
+.crowd-says p { font-size: 15px; }
+.paper .rock { position: relative; margin: 6px 0 0; padding: 0; overflow: hidden; border-radius: 9px 7px 10px 6px / 7px 10px 6px 9px; list-style: none; }
+.paper .rock li { display: grid; grid-template-columns: 64px 28px 1fr; gap: 0; align-items: center; height: var(--row); padding: 0; background: var(--stone); color: var(--ink); font-size: 12px; line-height: 1; }
+.rock span { padding-left: 8px; }
+.rock li:nth-child(1) { --stone: #cfe6ff; } .rock li:nth-child(2) { --stone: #ffedb8; } .rock li:nth-child(3) { --stone: #ddd2ee; } .rock li:nth-child(4) { --stone: #c0aedd; }
+.rock li:nth-child(5) { --stone: #755ba3; } .rock li:nth-child(6) { --stone: #573f88; } .rock li:nth-child(7) { --stone: #3a2768; }
+.paper .rock li:nth-child(n+5) { color: #fff; }
+/* 14 dots is the longest row. On narrow phones the dots shrink so it still fits. */
+.rock li i { grid-column: 3; width: min(var(--dots) * var(--dot), (100% - 14px) * var(--dots) / 14); height: var(--dot); margin-left: 8px; background: radial-gradient(circle closest-side, currentColor 72%, transparent 82%) 0 0 / calc(100% / var(--dots)) 100% repeat-x; }
+/* The shaft the torch climbs. It is dark all the way up, so the torch shows in every layer. */
+.rock::before { content: ''; position: absolute; top: 0; bottom: 0; left: 64px; width: 28px; background: var(--ink); clip-path: polygon(12% 0, 88% 0, 96% 14%, 84% 30%, 100% 47%, 88% 64%, 98% 82%, 90% 100%, 8% 100%, 0 80%, 12% 62%, 2% 44%, 14% 27%, 3% 12%); }
+.torch { position: absolute; left: 70px; bottom: calc(var(--here) * var(--row) + (var(--row) - 20px) / 2); width: 16px; height: 20px; fill: #ff9d3c; }
+.torch .heart { fill: #fff0b3; }
+.crowd.waiting .torch { transform: translateY(calc(var(--here) * var(--row))); }
+.crowd.climbing .torch { animation: climb .6s cubic-bezier(.77, 0, .175, 1); }
+.crowd.waiting .crowd-says { opacity: 0; }
+.crowd.climbing .crowd-says { animation: appear .25s .5s var(--ease) backwards; }
+@keyframes climb { from { transform: translateY(calc(var(--here) * var(--row))); } }
+@keyframes appear { from { opacity: 0; } }
+[data-roomy] .crowd { --row: 30px; --dot: 14px; }
+[data-roomy] .crowd-says p { font-size: 17px; }
+[data-roomy] .paper .rock li { grid-template-columns: 92px 34px 1fr; font-size: 14px; }
+[data-roomy] .rock::before { left: 92px; width: 34px; }
+[data-roomy] .torch { left: 101px; }
 .paper .week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 8px 0 0; padding: 0; list-style: none; text-align: center; }
 .paper .week li { display: grid; justify-items: center; gap: 3px; padding: 0; font-size: 12px; line-height: 1.2; }
 .week i { box-sizing: border-box; width: 24px; height: 24px; border-radius: 46% 54% 50% 50% / 56% 52% 48% 44%; }
@@ -207,5 +233,8 @@ a { color: #5b2f9e; font-weight: 700; }
   button, .paper li[data-fact], [data-view='side'] .stage { transition: none; }
   .won .points strong, .stones .done, .dusk { animation: none; }
   .paper { animation-name: fade; }
+  .crowd.waiting .torch { transform: none; }
+  .crowd.climbing .torch, .crowd.climbing .crowd-says { animation: none; }
+  .crowd.waiting .crowd-says { opacity: 1; }
   @keyframes fade { from { opacity: 0; } }
 }

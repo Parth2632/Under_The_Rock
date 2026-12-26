@@ -1,15 +1,17 @@
 import { useRef, useState } from 'react'
 import type { Day } from '../day/types'
-import { cracked, QUESTIONS, score, type Game } from '../game/game'
+import { cracked, pointsOf, QUESTIONS, score, type Game } from '../game/game'
 import { daysOut, shareText } from '../game/share'
 import { scoreByTopic, type History } from '../game/history'
+import type { Crowd } from '../game/crowdLink'
+import { CrowdRock } from './CrowdRock'
 import { Landing } from './Landing'
 import { Picture } from './Picture'
 import { Proof } from './Proof'
 import { StreakStrip } from './StreakStrip'
 import { TOPIC_LOOKS } from './topics'
 
-interface ResultsProps { day: Day; game: Game; daysPlayed: number; today: string; days: string[]; history: History; repeat: boolean }
+interface ResultsProps { day: Day; game: Game; daysPlayed: number; today: string; days: string[]; history: History; repeat: boolean; crowd: Crowd | null }
 
 function headline(n: number, points: number): [string, string] {
   if (n === QUESTIONS) {
@@ -20,7 +22,7 @@ function headline(n: number, points: number): [string, string] {
     'The rock says it is not worried. A rematch is set for tomorrow.']
 }
 
-export function Results({ day, game, daysPlayed, today, days, history, repeat }: ResultsProps) {
+export function Results({ day, game, daysPlayed, today, days, history, repeat, crowd }: ResultsProps) {
   const [back, setBack] = useState(false)
   const [shared, setShared] = useState('')
   const [byHand, setByHand] = useState('')
@@ -87,6 +89,7 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat }:
                 )
               })}
             </ul>
+            {crowd && <CrowdRock crowd={crowd} date={day.date} mine={pointsOf(game).map((points, i) => ({ topic: day.questions[i].topic, points }))} />}
             <StreakStrip today={today} days={days} />
             <Landing today={history[day.date] ?? scoreByTopic(day.questions.map((q) => q.topic), game)} history={history} />
             <h3>What you know now</h3>

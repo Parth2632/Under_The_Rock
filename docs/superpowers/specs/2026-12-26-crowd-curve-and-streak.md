@@ -1,6 +1,6 @@
 # The crowd curve, the streak and a small backend
 
-Status: Parth approved the design on 26 December 2026, then ruled out adding a card, so the host changed from Google Cloud to Vercel and Firebase's free plan. That change waits for Parth's yes. The streak is live. The server is built and tested on the laptop, and is not online. The curve and sign-in screens aren't built.
+Status: Parth approved the design on 26 December 2026, then ruled out adding a card and using Vercel. The new pick is Railway and Firebase's free plan, and it waits for Parth's yes. The streak is live. The server and the crowd curve are built and tested on the laptop, and are not online. The sign-in screens aren't built.
 
 ## What the player gets
 
@@ -45,7 +45,7 @@ Status: Parth approved the design on 26 December 2026, then ruled out adding a c
     Browser
       |  Google button --> Google gives a signed token
       |
-      +-- one address --> Vercel (free, no card)
+      +-- one address --> Railway (free plan, no card)
                             |-- /        the game (saved files)
                             +-- /api/**  FastAPI --> Firestore (Firebase's free plan, no card)
 
@@ -96,7 +96,7 @@ Checked against the OWASP API Top 10 (2023). Sources and grades are in `RESEARCH
 | Floods and cost | Limits per visitor and per login, held in memory. Saving stops at 8,000 plays a day. An off switch. No card on file, so there is no bill to run up | Too many calls get 429, and the game still finishes |
 | Bad script in the page | Content policy: only our files and Google's sign-in run. No HTML from the server is ever inserted | Injected scripts don't run, in a real browser |
 | Our page inside a fake site | `frame-ancestors 'none'` as a real header | Loading it in a frame fails |
-| Stolen cloud key | Aim for none: Vercel can prove who it is to Google without a saved key, but that must be tried in Python. If it fails, one key that can only reach Firestore, kept in Vercel's secret settings | The key, if any, can't open anything else |
+| Stolen cloud key | One key that can only reach Firestore, kept in the host's secret settings and never in Git | The key can't open anything else |
 | Server breaks out | Its own account with access to Firestore only. Database closed to browsers | Direct database access from a browser is refused |
 | Bad package or action | Exact versions, GitHub Actions pinned to a commit, known problems checked on every push | The check fails on a known bad package |
 | Leaks in logs | No tokens, cookies, names or emails in logs. Errors say little to users | Search the logs after the tests |
@@ -105,8 +105,8 @@ Checked against the OWASP API Top 10 (2023). Sources and grades are in `RESEARCH
 
 - If a bad script ever runs in the page, it can still act as the signed-in player, even with a safe cookie. So stopping scripts matters most.
 - Scores can be faked, because the browser works them out. Fine with no prizes. A leaderboard would need the server to judge the answers.
-- Vercel can run several copies of the server, and each counts its own limits. So the limits slow a flood but don't cap it exactly.
-- A big flood could use up Vercel's free month and pause the game as well as the server. The copy on GitHub Pages stays as a spare.
+- The limits are held in memory, so they start again when the server restarts.
+- A big flood could use up the month's free credit and stop the server. The copy of the game on GitHub Pages stays as a spare.
 
 ## Working properly
 
@@ -122,25 +122,27 @@ Parth's rule: **no card, ever.**
 
 | Choice | Free | Problem |
 |---|---|---|
-| **Vercel + Firestore on Firebase's free plan (pick)** | Vercel, each month: 1 million calls, 4 hours of server work, 100 GB sent. Firestore: 1 GB, 50,000 reads and 20,000 writes a day, "no payment method needed" | Passing a Vercel limit pauses that feature for up to 30 days. Its page doesn't say whether signing up needs a card |
-| Render + Neon | 750 hours a month, 1 GB. Neon needs no card | About a minute to wake |
-| Google Cloud Run | 2 million calls a month | Needs a card. Ruled out |
+| **Railway + Firestore on Firebase's free plan (pick)** | $5 of credit a month, "No credit card required". Stops when the credit ends. Firestore: 1 GB, 50,000 reads and 20,000 writes a day, "No payment method needed" | Sleeps when idle, and the wake-up time isn't stated. A new account must be verified with GitHub, or its outside network is limited |
+| Cloudflare Workers + D1 | 100,000 calls a day | Our server would need its storage and sign-in rewritten. 10 ms of work per call. Its own pages don't say whether a card is needed |
+| Render | 750 hours a month | About a minute to wake. Reports disagree on whether it asks for a card |
+| Browser straight to Firestore, no server | Same Firestore limits | The database rules must do all the security. A similar game ran this way for years, then moved to a server in December 2026 |
+| Vercel, Google Cloud Run | | Ruled out by Parth |
 
-**Why this one:** one address for the game and server, so the login cookie stays safe. The code built for Firestore stays the same. Never link a billing account to the Firebase project, because that moves it to the paid plan.
+**Why this one:** the FastAPI server runs there as it is, and one address can hold the game and the server. Never link a billing account to the Firebase project, because that moves it to the paid plan.
 
-**Moving:** the address will be `<name>.vercel.app`. Progress saved on `github.io` doesn't move by itself, so move before sharing the game widely.
+**Moving:** the address will change. Progress saved on `github.io` doesn't move by itself, so move before sharing the game widely.
 
 **Load:** a play uses 2 writes, and a synced day 2 more. 20,000 writes a day is about 5,000 plays if everyone signs in, or 10,000 if nobody does. Measured on this laptop with a copy of Firestore, 25 players at a time: 200 of 200 saved, half within 129 ms and 95% within 225 ms, using 66 MB. The internet will add to that.
 
-**Not checked yet:** the wake-up time on Vercel, whether it passes our cookie, headers and the visitor's address as expected, whether its free plan suits this project's terms, Google's sign-in inside Instagram and other in-app browsers, and the final rules for Google's consent screen.
+**Not checked yet:** Railway's wake-up time, how much of the $5 a real day uses, whether it passes our cookie, headers and the visitor's address as expected, Google's sign-in inside LinkedIn, Instagram and other in-app browsers, and the final rules for Google's consent screen.
 
 ## Order
 
 1. **Done:** streak on the device, with tests. No server.
-2. **Done:** FastAPI on this laptop, with a local copy of Firestore. 118 tests. 18 protections were broken on purpose, and the tests caught each one.
-3. The curve, tested with 0, 1, 19, 20 and 5,000 players, everyone tied, and the server off.
+2. **Done:** FastAPI on this laptop, with a local copy of Firestore. 119 tests. 18 protections were broken on purpose, and the tests caught each one.
+3. **Done:** the crowd curve on the end page, played against the local server. It stays off in the published game until the server is online (`VITE_CROWD=on` turns it on).
 4. Sign-in, merge from two devices, sign out and delete.
-5. Parth makes the free Vercel and Firebase accounts and the sign-in screen. First the test copy: cookies, headers, going back, restore, and a small load test.
+5. Parth makes the free Railway and Firebase accounts and the sign-in screen. First the test copy: cookies, headers, going back, restore, and a small load test.
 6. A security review of the whole change by a fresh reviewer. Fix what it finds. Then live, after Parth's yes.
 
 ## Later

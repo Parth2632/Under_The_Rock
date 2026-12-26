@@ -358,3 +358,22 @@ test('the sound follows how many are solved', async () => {
   await solve(); await press('Skip')
   expect(progress).toHaveBeenLastCalledWith(1)
 })
+
+test('the crowd gets the score before the end page, and a backup day is never sent', async () => {
+  const crowd = () => ({ wake: vi.fn(), finish: vi.fn(async () => null), last: () => null, climbed: () => true, climb: vi.fn() })
+  const real = crowd(), today = todayInIndia(new Date())
+  await open({ crowd: real, load: async () => ({ day: { ...day(), date: today }, repeat: false }) })
+  expect(real.wake).toHaveBeenCalledWith(today)
+  await press('Skip'); await press('Next question')
+  for (let i = 0; i < 6; i++) await solve()
+  expect(await screen.findByLabelText("Today's crowd")).toBeVisible()
+  expect(new Set(real.finish.mock.calls.map((c) => JSON.stringify(c)))).toEqual(new Set([JSON.stringify([today, [0, 100, 100, 100, 100, 100, 100]])]))
+  cleanup(); localStorage.clear()
+
+  const backup = crowd()
+  await open({ crowd: backup, load: async () => ({ day: { ...day(), date: '2000-01-01' }, repeat: true }) })
+  for (let i = 0; i < 7; i++) await solve()
+  await screen.findByText(/7 of 7 cracked/)
+  expect(backup.wake).not.toHaveBeenCalled(); expect(backup.finish).not.toHaveBeenCalled()
+  expect(screen.queryByLabelText("Today's crowd")).toBeNull()
+})
