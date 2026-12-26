@@ -18,6 +18,7 @@ SAYS = {
     403: "That call must come from the game.",
     404: "Nothing here.",
     405: "Nothing here.",
+    409: "Someone else is signed in now.",
     413: "That's too big.",
     415: "Send JSON.",
     422: "That request isn't in the right shape.",

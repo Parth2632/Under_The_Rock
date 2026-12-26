@@ -51,18 +51,21 @@ const browserStorage = (): Storage | undefined => {
 /** Progress on this device. If storage is blocked, it lasts until the page closes. */
 export function makeStore(box: Storage | undefined = browserStorage()): Store {
   let saved: Saved = { games: {}, days: [], scores: {} }
-  // Another tab may have saved since, so read again before every change.
+  let unsaved = false // the last write failed, so memory holds more than the disk
+  // Another tab may have saved since, so read again before every use. The disk is right, even when it holds less: someone may have signed out there.
   const refresh = () => {
     try {
-      const disk = read(box?.getItem(KEY) ?? null)
-      saved = { games: { ...saved.games, ...disk.games }, days: [...new Set([...disk.days, ...saved.days])], scores: { ...saved.scores, ...disk.scores } }
+      const text = box?.getItem(KEY) ?? null
+      if (text === null) return
+      const disk = read(text)
+      saved = !unsaved ? disk : { games: { ...saved.games, ...disk.games }, days: [...new Set([...disk.days, ...saved.days])], scores: { ...saved.scores, ...disk.scores } }
     } catch { /* blocked or damaged: keep what we have */ }
   }
   refresh()
 
   const write = (next: Saved) => {
     saved = next
-    try { box?.setItem(KEY, JSON.stringify(saved)) } catch { /* blocked or full: keep playing */ }
+    try { box?.setItem(KEY, JSON.stringify(saved)); unsaved = false } catch { unsaved = true /* blocked or full: keep playing */ }
   }
   return {
     load: (key) => saved.games[key] ?? null,
@@ -76,13 +79,13 @@ export function makeStore(box: Storage | undefined = browserStorage()): Store {
       refresh()
       if (!saved.days.includes(date)) write({ ...saved, days: [...saved.days, date] })
     },
-    daysPlayed: () => saved.days.length,
-    days: () => saved.days,
+    daysPlayed: () => { refresh(); return saved.days.length },
+    days: () => { refresh(); return saved.days },
     record: (dayDate, points) => {
       refresh()
       if (!saved.scores[dayDate]) write({ ...saved, scores: { ...saved.scores, [dayDate]: points } })
     },
-    history: () => saved.scores,
+    history: () => { refresh(); return saved.scores },
     join: (days, scores) => {
       refresh()
       write({ ...saved, days: [...new Set([...saved.days, ...days])], scores: { ...saved.scores, ...scores } })

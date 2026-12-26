@@ -16,7 +16,7 @@ interface KeepStreakProps {
 
 /** Optional sign-in, so a streak survives a new phone. One quiet line, and never during a question. */
 export function KeepStreak({ account, asks, draw = drawGoogleButton, agent = navigator.userAgent }: KeepStreakProps) {
-  const { status, saved } = useSyncExternalStore(account.subscribe, account.state)
+  const { status, saved, apart } = useSyncExternalStore(account.subscribe, account.state)
   const [step, setStep] = useState<Step>('rest')
   const [note, setNote] = useState('')
   const [again, setAgain] = useState(false)
@@ -50,7 +50,7 @@ export function KeepStreak({ account, asks, draw = drawGoogleButton, agent = nav
     void work().then((worked) => go('rest', worked ? done : account.state().status === 'ended' ? '' : "We can't reach the server, so nothing changed. Try again in a minute."))
   }
 
-  const says = note || (step !== 'rest' ? '' : status === 'in' ? (saved ? 'Your streak is saved to your account.' : "Today isn't saved to your account yet. It will be next time you open the game online.")
+  const says = note || (step !== 'rest' ? '' : status === 'in' ? (apart ? "The streak that was here belongs to another account, so it's kept apart. This is yours." : saved ? 'Your streak is saved to your account.' : "Today isn't saved to your account yet. It will be next time you open the game online.")
     : status === 'ended' ? 'Your sign-in ran out. Your streak is still on this device.' : '')
   return (
     <section className="keep" ref={panel} tabIndex={-1} aria-label="Keep your streak">

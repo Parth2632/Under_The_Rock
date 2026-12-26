@@ -80,6 +80,11 @@ test('a sign out or delete that failed never says it worked', async () => {
   await press('Delete my data'); await press('Yes, delete it')
   expect(screen.getByRole('status')).toHaveTextContent("We can't reach the server, so nothing changed. Try again in a minute.")
 })
+test('when the days here were someone else\'s, it says why the streak changed', () => {
+  const { account, set } = fake('in'); show(account)
+  act(() => set({ status: 'in', saved: true, apart: true }))
+  expect(screen.getByRole('status')).toHaveTextContent("The streak that was here belongs to another account, so it's kept apart. This is yours.")
+})
 test('a day that is not sent yet is not called saved', () => {
   const { account } = fake('in', false); show(account)
   expect(screen.getByRole('status')).toHaveTextContent("Today isn't saved to your account yet. It will be next time you open the game online.")

@@ -1,3 +1,4 @@
+import hmac
 import logging
 import threading
 from datetime import date as Date
@@ -12,7 +13,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as AnyHTTPException
 
 from .guard import SAYS, Guard, Limits
-from .login import GoogleLogin, KeysUnavailable, looks_real, new_token, player_key
+from .login import GoogleLogin, KeysUnavailable, looks_real, new_token, player_key, player_tag
 from .settings import Settings, from_environment
 from .store import LONGEST, QUESTIONS, Session, Store
 
@@ -102,10 +103,16 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
             raise HTTPException(401)
         if not limits.allow(f"login {session.id}", settings.per_minute_login):
             raise HTTPException(429)
+        # An old tab can still belong to the last person on this device, while the browser sends the new one's cookie.
+        if not hmac.compare_digest(request.headers.get("x-player", "").encode(), tag(session.player).encode()):
+            raise HTTPException(409)
         return session
 
-    def cookie(token: str, seconds: int) -> Response:
-        reply = Response(status_code=204)
+    def tag(player: str) -> str:
+        return player_tag(settings.player_key, player)
+
+    def cookie(token: str, seconds: int, body: dict | None = None) -> Response:
+        reply = JSONResponse(body) if body else Response(status_code=204)
         reply.set_cookie(COOKIE, token, max_age=seconds, path="/api", secure=True, httponly=True, samesite="lax")
         return reply
 
@@ -119,8 +126,9 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
         old, token = request.cookies.get(COOKIE), new_token()
         if looks_real(old):
             store.end_session(old)
-        store.start_session(token, player_key(settings.player_key, google_id), clock())
-        return cookie(token, int(LONGEST.total_seconds()))
+        player = player_key(settings.player_key, google_id)
+        store.start_session(token, player, clock())
+        return cookie(token, int(LONGEST.total_seconds()), {"player": tag(player)})
 
     @app.delete("/api/v1/session")
     def sign_out(request: Request):

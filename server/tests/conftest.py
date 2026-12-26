@@ -78,7 +78,8 @@ class World:
     def signed_in(self, sub="player-a", **who):
         visitor = self.visitor(**who)
         reply = visitor.post("/api/v1/session", json={"credential": self.google_token(sub)})
-        assert reply.status_code == 204, reply.text
+        assert reply.status_code == 200, reply.text
+        visitor.headers["x-player"] = reply.json()["player"]
         return visitor
 
 

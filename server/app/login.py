@@ -59,6 +59,11 @@ def player_key(secret: str, google_id: str) -> str:
     return hmac.new(secret.encode(), google_id.encode(), hashlib.sha256).hexdigest()
 
 
+def player_tag(secret: str, player: str) -> str:
+    """Tells the game whose days it is holding, without saying who. It opens nothing by itself."""
+    return hmac.new(secret.encode(), f"tag {player}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
 def new_token() -> str:
     return secrets.token_urlsafe(32)
 

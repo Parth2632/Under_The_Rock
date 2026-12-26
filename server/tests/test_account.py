@@ -24,7 +24,7 @@ def cookie(reply):
 
 def test_a_real_google_login_gives_a_safe_cookie(world, visitor):
     reply = visitor.post(SESSION, json={"credential": world.google_token()})
-    assert reply.status_code == 204
+    assert reply.status_code == 200 and list(reply.json()) == ["player"]
     parts = {p.strip().lower() for p in reply.headers["set-cookie"].split(";")[1:]}
     assert {"httponly", "secure", "samesite=lax", "path=/api", "max-age=7776000"} == parts
     assert len(cookie(reply)) >= 43  # 256 random bits
@@ -110,7 +110,7 @@ def test_signing_in_again_replaces_the_old_login(world):
     visitor = world.signed_in()
     old = world.visitor()
     old.cookies.update(dict(visitor.cookies))
-    assert visitor.post(SESSION, json={"credential": world.google_token()}).status_code == 204
+    assert visitor.post(SESSION, json={"credential": world.google_token()}).status_code == 200
     assert sync(visitor).status_code == 200
     assert sync(old).status_code == 401
 
@@ -158,6 +158,27 @@ def test_one_player_never_sees_or_changes_another(world):
     sync(b, ["2026-12-27"])
     assert b.request("DELETE", "/api/v1/me").status_code == 204
     assert sync(a).json() == {"days": ["2026-12-26"], "scores": {"2026-12-26": DAY}}
+
+
+def test_a_page_opened_by_one_player_cannot_save_or_delete_as_the_next(world):
+    a, b = world.signed_in("player-a", ip="1"), world.signed_in("player-b", ip="2")
+    sync(b, ["2026-12-27"])
+    # A's old tab: it still thinks it is A, but the browser now sends B's cookie.
+    b.headers["x-player"], mine = a.headers["x-player"], b.headers["x-player"]
+    assert sync(b, ["2026-12-26"]).status_code == 409
+    assert b.request("DELETE", "/api/v1/me").status_code == 409
+    del b.headers["x-player"]
+    assert sync(b, ["2026-12-26"]).status_code == 409
+    b.headers["x-player"] = mine
+    assert sync(b).json()["days"] == ["2026-12-27"]
+
+
+def test_the_tag_is_the_same_on_every_phone_and_gives_nothing_away(world):
+    one, two, other = world.signed_in(ip="1"), world.signed_in(ip="2"), world.signed_in("player-b", ip="3")
+    assert one.headers["x-player"] == two.headers["x-player"] != other.headers["x-player"]
+    sync(one, ["2026-12-27"])
+    kept = str([d.id for name in ("players", "sessions") for d in world.store.db.collection(name).stream()])
+    assert one.headers["x-player"] not in kept and "player-a" not in one.headers["x-player"]
 
 
 @pytest.mark.parametrize("extra", [{"player": "player-a"}, {"sub": "player-a"}, {"id": "x"}])
@@ -219,7 +240,9 @@ def test_scores_in_the_crowd_cannot_be_traced_to_a_player(world):
     visitor = world.signed_in()
     visitor.put("/api/v1/days/2026-12-28/plays/" + "a" * 32, json={"scores": [100] * 7})
     [play] = world.store.db.collection("plays").stream()
-    assert play.to_dict() == {"date": "2026-12-28", "scores": [100] * 7}
+    # The same seven scores in both places would give the player away, so a play keeps only its date.
+    assert play.to_dict() == {"date": "2026-12-28"}
+    assert visitor.get("/api/v1/days/2026-12-28").json()["totals"] == {"700": 1}
 
 
 def test_nothing_private_is_logged(world, caplog):
@@ -228,7 +251,7 @@ def test_nothing_private_is_logged(world, caplog):
         visitor = world.signed_in("google-id-12345", ip="203.0.113.9")
         sync(visitor, ["2026-12-28"])
         world.visitor().post(SESSION, json={"credential": world.google_token(aud="x")})
-    assert "/api/v1/session 204" in caplog.text
+    assert "/api/v1/session 200" in caplog.text
     for private in ("google-id-12345", "someone@", "203.0.113.9", dict(visitor.cookies)["__session"], "eyJ"):
         assert private not in caplog.text
 

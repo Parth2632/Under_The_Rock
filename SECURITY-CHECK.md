@@ -1,0 +1,52 @@
+# Security check: 26 December 2026
+
+**Verdict: no proved holes left open in what was tested.** The server and sign-in are not online yet. Run this check again on the private test copy before they go live. This is a strong student-level check, not a professional audit.
+
+## Holes found and fixed
+
+None of these let a stranger in. They matter when two people share one browser.
+
+| # | What went wrong | Why | Fix | Proof |
+|---|---|---|---|---|
+| 1 | After a login ended or a delete, the next person to sign in got the last person's days | The game did not remember whose days it held | The server gives each account a tag. Days with another tag are kept apart (`src/game/account.ts`) | "when a login has ended / erased, the next person does not get those days" |
+| 2 | An old tab could bring days back after a sign out, and could save or delete as the next person | Each tab trusted its own memory, and the server only looked at the cookie | Tabs read the saved state before every step. The server refuses a tag that does not match the cookie, with 409 (`server/app/main.py`) | "an old tab never saves or deletes as the next person", `test_a_page_opened_by_one_player_cannot_save_or_delete_as_the_next` |
+| 3 | Someone who could read the database could match a crowd play to a player | Both places held the same scores | A play now keeps only its date. Scores go straight into the day's totals (`server/app/store.py`) | `test_scores_in_the_crowd_cannot_be_traced_to_a_player` |
+| 4 | The privacy page did not say that crowd totals stay after a delete | Wording | `public/privacy.html` says it now | Read again |
+
+Tests for 1 to 3 failed before the fix and pass now. Seven protections were then broken on purpose. The tests caught five at first, and all seven after two tests were made stricter.
+
+## Attacks that failed
+
+Run on a local copy of the server in its container, with made-up players.
+
+- **Login:** a fake Google login, no cookie, a wrong cookie, and a cookie used after sign out, delete, 30 unused days or 90 days.
+- **Other people's data:** naming another player, and using an old page with the next person's cookie.
+- **Another website:** calls with a wrong origin or two origins.
+- **Bad input:** minus, decimal, huge and text scores, extra fields, old days, broken bytes and climbing paths.
+- **Repeats:** the same play sent 10 times at once counted once.
+- **Flood:** 700 calls at once. 333 were refused, and the server kept working.
+- **Left open:** API docs, `.env`, `.git`, admin and debug pages all gave 404.
+- **Logs:** no keys, logins, emails or addresses.
+- **Normal use:** 200 players were all saved.
+
+## Tools
+
+| Tool | Result |
+|---|---|
+| Gitleaks, all 50 commits | No leaks |
+| Own check for the 4 real keys in Git history | 0 found |
+| npm audit, pip-audit | No known problems |
+| Semgrep | 2 notes. One is a false alarm in a test-only file. One is small hardening, below |
+| Published build | No keys, no source maps |
+
+## Known limits
+
+- **A player can send a made-up score.** Answers are checked in the browser, so the curve is for fun and must never decide a prize. Limits slow down mass faking but don't stop it.
+- **Later:** make `uv` wait 7 days before accepting brand-new package versions.
+
+## Not checked
+
+- Real Google sign-in, a real phone and Safari.
+- Railway and Firebase: headers, visitor addresses, database access rules and key permissions.
+- Restoring a backup.
+- Does not apply: payments, coupons, file uploads, admin roles, SQL, and AI replies to players.

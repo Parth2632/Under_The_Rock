@@ -62,7 +62,7 @@ class Store:
     def _save(self, date: str, id: str, scores: list[int]) -> None:
         one = firestore.Increment(1)
         both = self.db.batch()
-        both.create(self.db.collection("plays").document(f"{date}_{id}"), {"date": date, "scores": scores})
+        both.create(self.db.collection("plays").document(f"{date}_{id}"), {"date": date})  # no scores: with a player's own days, they would show whose play it is
         day = {"players": one, "totals": {str(sum(scores)): one}}
         cracked = {str(i): one for i, points in enumerate(scores) if points}
         if cracked:  # an empty map would replace everyone's crack counts with nothing

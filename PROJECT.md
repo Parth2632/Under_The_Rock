@@ -161,6 +161,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 51. **The server is built in `server/`** with FastAPI and Firestore, and runs only on the laptop for now. Run its tests with `uv run pytest` in that folder. They need Java 21 and no account.
 52. **The crowd curve is built, and switched off in the published game.** Building with `VITE_CROWD=on` turns it on. It is a smooth hill of the day's scores with your torch on it. It draws only real players, and with fewer than 20 others it shows one dot per player, a head count, and no curve or percentage.
 53. **The sign-in screens are built, and switched off in the published game.** They turn on with `VITE_CROWD=on` and `VITE_GOOGLE_CLIENT_ID`. Signing out takes the streak off the device, so two people on one phone never mix. Deleting empties the server and leaves the device alone. Real Google sign-in isn't tested yet.
+54. **Each account has a tag, and plays keep no scores.** The security check on 26 December found that a shared browser could mix two people's days, and that crowd plays could be matched to players. Both are fixed and tested. Details: `SECURITY-CHECK.md`.
 
 **Later, small things from the review:** the cave keeps drawing when idle, which uses battery; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 

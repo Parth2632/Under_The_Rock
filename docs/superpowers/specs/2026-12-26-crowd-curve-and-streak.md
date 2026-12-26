@@ -58,21 +58,21 @@ Status: Parth approved the design on 26 December 2026, then ruled out adding a c
 |---|---|---|
 | `PUT /days/{date}/plays/{id}` | seven scores, each 0, 40, 70 or 100 | the day's counts |
 | `GET /days/{date}` | nothing | the day's counts. Also wakes the server |
-| `POST /session` | Google's token | a login cookie |
-| `PUT /me/days` | up to 60 dates and scores not sent before. Backup days are left out | all saved days |
+| `POST /session` | Google's token | a login cookie, and the account's tag |
+| `PUT /me/days` | the tag, and up to 60 dates and scores not sent before. Backup days are left out | all saved days |
 | `DELETE /session` | cookie | signed out |
-| `DELETE /me` | cookie | everything about the player is deleted |
+| `DELETE /me` | cookie and the tag | everything about the player is deleted |
 
 ## Data
 
 | Collection | Key | Holds |
 |---|---|---|
-| `plays` | date + random id for that day | seven scores |
+| `plays` | date + random id for that day | the date only |
 | `days` | date | players per total score, and cracks per question |
 | `players` | keyed hash of Google's `sub` | dates and scores |
 | `sessions` | SHA-256 of the login token | player key, last used, end date |
 
-`plays` and `players` are never linked, so the curve stays anonymous.
+`plays` and `players` are never linked, so the curve stays anonymous. A play once held its seven scores, and those could be matched with a player's own saved scores. Now they only go into the day's totals.
 
 ## The ideas behind it
 
@@ -95,6 +95,7 @@ Checked against the OWASP API Top 10 (2023). Sources and grades are in `RESEARCH
 | Stolen login | Random 256-bit token in a `__session` cookie: HttpOnly, Secure, SameSite=Lax. Only its hash is stored. New token at each sign-in. Ends after 30 unused days, or 90 days in total | Page script can't read it. Old and signed-out tokens get 401 |
 | Another site acting as you | Every change needs our own address in `Origin` and a JSON body | Other or missing `Origin` gets 403 |
 | Reading another player's data | No call takes a player id. The server gets it only from the cookie | Player A can never get, change or delete player B |
+| Two people on one device | The server gives each account a tag. Every save and delete must carry the tag that matches the cookie. The game keeps one person's days apart from the next person's | After a sign out, an ended login, a delete, or in an old tab, the next account gets nothing |
 | Bad input | Strict shapes, unknown fields refused, 16 KB limit, real dates only | Wrong types, extra fields, huge bodies and old dates get 4xx, never 500 |
 | Floods and cost | Limits per visitor and per login, held in memory. Saving stops at 8,000 plays a day. An off switch. No card on file, so there is no bill to run up | Too many calls get 429, and the game still finishes |
 | Bad script in the page | Content policy: only our files and Google's sign-in run. No HTML from the server is ever inserted | Injected scripts don't run, in a real browser |
