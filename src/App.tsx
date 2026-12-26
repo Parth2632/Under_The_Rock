@@ -95,7 +95,7 @@ function Round({ day, repeat, today, store, makeEngine, sound }: Loaded & { stor
           onSubmit={round.submit} onHint={round.hint} onSkip={round.skip} onNext={round.next}
         />
       )}
-      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} history={store.history()} repeat={repeat} />}
+      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} />}
     </div>
   )
 }

@@ -52,3 +52,8 @@ test('a second tab never loses a played day', () => {
   a.finish('2026-12-26'); b.finish('2026-12-27')
   expect(makeStore(localStorage).daysPlayed()).toBe(2)
 })
+test('the played dates can be read back for the streak', () => {
+  const s = makeStore(localStorage)
+  s.finish('2026-12-26'); s.finish('2026-12-27')
+  expect(makeStore(localStorage).days()).toEqual(['2026-12-26', '2026-12-27'])
+})

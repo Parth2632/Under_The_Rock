@@ -1,6 +1,6 @@
 # The crowd curve, the streak and a small backend
 
-Status: updated on 26 December 2026, because Parth asked for Google sign-in and a free cloud. This version waits for Parth's yes. It replaces the Render choice from the same day. Nothing here is built.
+Status: updated on 26 December 2026, because Parth asked for Google sign-in and a free cloud. Parth approved this version the same day. It replaces the Render choice. Step 1, the streak, is built. The rest isn't.
 
 ## What the player gets
 

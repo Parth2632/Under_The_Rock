@@ -307,6 +307,12 @@ test('the results show where the day landed, and topics after three days', async
   expect(screen.getByLabelText('Bedrock: 1 day')).toBeVisible()
   expect(screen.getByText(/Strongest: .*Needs more light: India/)).toBeVisible()
 })
+test('finishing today adds to the streak saved on this device', async () => {
+  const ago = (n: number) => todayInIndia(new Date(Date.now() - n * 86_400_000))
+  localStorage.setItem('utr:v1', JSON.stringify({ games: {}, days: [ago(2), ago(1)], scores: {} }))
+  await open(); for (let i = 0; i < 7; i++) await solve()
+  expect(await screen.findByText('3-day streak')).toBeVisible()
+})
 test('one day played shows no topic strengths yet', async () => {
   await open(); for (let i = 0; i < 7; i++) await solve()
   expect(await screen.findByText(/Your first day/)).toBeVisible()

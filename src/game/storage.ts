@@ -7,6 +7,8 @@ export interface Store {
   /** Counts a played day. The same date counts once. */
   finish(date: string): void
   daysPlayed(): number
+  /** The dates played, for the streak. */
+  days(): string[]
   /** Keeps a finished day's points. Only the first go at a day file counts. */
   record(dayDate: string, points: DayScore): void
   history(): History
@@ -71,6 +73,7 @@ export function makeStore(box: Storage | undefined = browserStorage()): Store {
       if (!saved.days.includes(date)) write({ ...saved, days: [...saved.days, date] })
     },
     daysPlayed: () => saved.days.length,
+    days: () => saved.days,
     record: (dayDate, points) => {
       refresh()
       if (!saved.scores[dayDate]) write({ ...saved, scores: { ...saved.scores, [dayDate]: points } })
