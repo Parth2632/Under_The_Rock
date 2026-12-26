@@ -1,4 +1,4 @@
-"""Google's own Firestore copy for this computer. It needs Java 21 or newer, and no account.
+"""Google's own Firestore copy for this computer. It needs Java 25 or newer, and no account.
 
 Run `uv run python emulator.py` to start it by hand. The tests start their own.
 """
@@ -43,7 +43,7 @@ def free_port() -> int:
 
 
 def start(port: int) -> subprocess.Popen:
-    home = os.environ.get("JAVA_HOME_21_X64")  # where GitHub's computers keep Java 21
+    home = os.environ.get("JAVA_HOME_25_X64")  # where GitHub's computers keep Java 25
     java = str(Path(home) / "bin" / "java") if home else "java"
     process = subprocess.Popen(
         [java, "-jar", str(get_jar()), "--host", "127.0.0.1", "--port", str(port)],
@@ -51,7 +51,7 @@ def start(port: int) -> subprocess.Popen:
     )
     for _ in range(300):
         if process.poll() is not None:
-            raise RuntimeError("The Firestore emulator stopped. Is Java 21 or newer installed?")
+            raise RuntimeError("The Firestore emulator stopped. Is Java 25 or newer installed?")
         try:
             socket.create_connection(("127.0.0.1", port), timeout=1).close()
             return process
