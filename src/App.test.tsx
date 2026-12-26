@@ -427,6 +427,7 @@ describe('the timer', () => {
   const wait = (s: number) => act(async () => { await vi.advanceTimersByTimeAsync(s * 1000) })
   const left = () => Number(screen.getByRole('timer').textContent)
   const over = () => screen.queryByText("Time's up")
+  const tap = () => user.click(screen.getByRole('textbox'))
 
   test('nothing runs before Start, and the first question stays hidden', async () => {
     show({})
@@ -434,10 +435,40 @@ describe('the timer', () => {
     await wait(300)
     expect(screen.queryByText('Test question 1?')).toBeNull(); expect(over()).toBeNull()
     await press('Start')
-    expect(screen.getByText('Test question 1?')).toBeVisible(); expect(left()).toBeGreaterThan(28)
+    expect(screen.getByText('Test question 1?')).toBeVisible(); expect(left()).toBe(30)
+  })
+  test('reading takes no time: the clock waits, even with the box already selected', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+    await open(); expect(screen.getByRole('textbox')).toHaveFocus()
+    await wait(300)
+    expect(left()).toBe(30); expect(over()).toBeNull()
+    vi.unstubAllGlobals()
+  })
+  test('tapping the question itself does not start the clock', async () => {
+    await open(); await user.click(screen.getByText('Test question 1?')); await wait(40)
+    expect(left()).toBe(30); expect(over()).toBeNull()
+  })
+  test('tapping the answer box starts the clock, and a second tap gives no time back', async () => {
+    await open(); await tap(); await wait(12); await tap()
+    expect(left()).toBeLessThanOrEqual(18); expect(left()).toBeGreaterThan(15)
+    await wait(19); expect(over()).toBeVisible()
+  })
+  test('the first typed letter starts the clock without a tap', async () => {
+    await open(); act(() => screen.getByRole('textbox').focus()); await user.keyboard('p'); await wait(12)
+    expect(left()).toBeLessThanOrEqual(18); expect(screen.getByRole('textbox')).toHaveValue('p')
+    await wait(19); expect(over()).toBeVisible()
+  })
+  test('every question waits for its own tap, also after a refresh', async () => {
+    await open(); await type('petrol'); await press('Next question')
+    await wait(60); expect(left()).toBe(30)
+    cleanup(); await open(); await wait(60); expect(left()).toBe(30)
+    await tap(); await wait(31); expect(over()).toBeVisible()
+  })
+  test('a skip works before the clock has started', async () => {
+    await open(); await press(/^Skip/); expect(screen.getByText('Petrol')).toBeVisible(); expect(over()).toBeNull()
   })
   test('counts down from 30, and at zero the answer shows and the player goes on', async () => {
-    await open(); await wait(12)
+    await open(); await tap(); await wait(12)
     expect(left()).toBeLessThanOrEqual(19); expect(left()).toBeGreaterThan(15)
     await user.type(screen.getByRole('textbox'), 'petr')
     await wait(20)
@@ -445,9 +476,9 @@ describe('the timer', () => {
     await press('Next question'); expect(await screen.findByText('2 of 7')).toBeVisible()
   })
   test('the story has no clock, and the next question gets a full 30 seconds', async () => {
-    await open(); await wait(10); await type('petrol')
+    await open(); await tap(); await wait(10); await type('petrol')
     await wait(300); expect(screen.queryByRole('timer')).toBeNull(); expect(over()).toBeNull()
-    await press('Next question'); expect(left()).toBeGreaterThan(28)
+    await press('Next question'); expect(left()).toBe(30)
   })
   test('the clock keeps running during "Did you mean"', async () => {
     await open(); await type('load'); expect(screen.getByText('Did you mean loan?')).toBeVisible()
@@ -455,13 +486,13 @@ describe('the timer', () => {
     expect(over()).toBeVisible(); expect(screen.queryByText(/Did you mean/)).toBeNull()
   })
   test('a refresh gives no time back, and neither does leaving', async () => {
-    await open(); await wait(12); cleanup(); await open()
+    await open(); await tap(); await wait(12); cleanup(); await open()
     expect(left()).toBeLessThanOrEqual(19)
     cleanup(); await wait(60); await open()
     expect(await screen.findByText("Time's up")).toBeVisible()
   })
   test('a hidden page keeps losing time, so nobody can look the answer up meanwhile', async () => {
-    await open()
+    await open(); await tap()
     const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
     await wait(31); hidden.mockRestore()
     expect(over()).toBeVisible()
@@ -469,7 +500,7 @@ describe('the timer', () => {
   test('an answer given in time counts, even when its throw ends after the time is up', async () => {
     let land = () => {}
     engine.throwAnswer.mockImplementation(() => new Promise((r) => { land = () => r(undefined) }))
-    await open(); await wait(28); await type('petrol'); await wait(5)
+    await open(); await tap(); await wait(28); await type('petrol'); await wait(5)
     await act(async () => land())
     expect(await screen.findByText('+100')).toBeVisible(); expect(over()).toBeNull()
   })
@@ -478,7 +509,7 @@ describe('the timer', () => {
     await open({ store: old })
     const newer = makeStore(localStorage), key = `${todayInIndia(new Date())}|${day().date}`
     newer.save(key, { phase: 'told', index: 3, results: Array(4).fill({ points: 0, solved: false }) })
-    await type('petrol')
+    await tap()
     expect(engine.throwAnswer).not.toHaveBeenCalled()
     expect(makeStore(localStorage).load(key)!.index).toBe(3)
     expect(await screen.findByRole('button', { name: 'Next question' })).toBeVisible()

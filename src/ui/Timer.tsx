@@ -5,7 +5,7 @@ import { SECONDS } from '../game/game'
  * A strip of paper that burns down, and the seconds left.
  * The browser slides the strip by itself, and only this small part redraws when the number changes.
  */
-export function Timer({ ends, stopped }: { /** Missing until the question has landed. */ ends?: number; stopped: boolean }) {
+export function Timer({ ends, stopped }: { /** Missing until the player taps the box or types. */ ends?: number; stopped: boolean }) {
   const read = () => (ends === undefined ? SECONDS : Math.min(SECONDS, Math.max(0, Math.ceil((ends - Date.now()) / 1000))))
   const [left, setLeft] = useState(read)
   // Worked out once for each question, or the strip would jump on every redraw.
@@ -17,7 +17,7 @@ export function Timer({ ends, stopped }: { /** Missing until the question has la
     return () => clearInterval(look)
   }, [ends, stopped]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="timer" role="timer" aria-label={`${left} seconds left`} data-low={left <= 5 || undefined}>
+    <div className="timer" role="timer" aria-label={ends === undefined ? `${SECONDS} seconds, starting when you type` : `${left} seconds left`} data-low={left <= 5 || undefined}>
       <b>{left}</b>
       <span className="track"><i key={ends} style={ends === undefined ? { animation: 'none' } : { animationDuration: `${SECONDS}s`, animationDelay: `${strip.delay}s`, animationPlayState: stopped ? 'paused' : 'running' }} /></span>
     </div>

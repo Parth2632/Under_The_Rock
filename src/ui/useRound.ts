@@ -13,9 +13,6 @@ import { judge, type Judged } from '../judge/judge'
 export interface Message { head: string; text: string; sources?: Source[] }
 export interface Ask { typed: string; suggestions: string[] }
 
-/** The sign needs this long to drop into place, so it isn't taken from the player's 30 seconds. */
-const LANDING_MS = 300
-
 const solvedList = (g: Game) => Array.from({ length: QUESTIONS }, (_, i) => g.results[i]?.solved ?? false)
 /** How far into the day a game is. */
 const progress = (g: Game) => (g.phase === 'out' ? QUESTIONS * 2 : g.index * 2 + (g.phase === 'told' ? 1 : 0))
@@ -86,10 +83,14 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     try { await work() } finally { lock.current = false; setBusy(false) }
   }
 
-  /** The question is on the sign, so its 30 seconds begin. A window opened twice shares one clock. */
-  const startClock = (g: Game) => {
-    const saved = store.load(key), from = saved && progress(saved) === progress(g) ? saved : g
-    const next = play(from, { type: 'start', now: Date.now() + LANDING_MS })
+  /** Changes the sign, also when a tap comes a moment before the cave is ready. */
+  const swapSign = async (change: () => void) => { if (engine.current) await engine.current.swapSign(change); else change() }
+
+  /** The player tapped the answer box or typed, so the 30 seconds begin. Reading is free. A window opened twice shares one clock. */
+  const startClock = () => {
+    if (lock.current || game.phase !== 'asking' || game.ends !== undefined || isBehind()) return
+    const saved = store.load(key), from = saved && progress(saved) === progress(game) ? saved : game
+    const next = play(from, { type: 'start', now: Date.now() })
     if (next !== from) save(next)
     setGame(next)
   }
@@ -99,7 +100,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     save(next)
     sound.play('skip')
     setAsk(null)
-    void during(async () => { await engine.current?.swapSign(() => { setGame(next); setMessage(null) }) })
+    void during(async () => { await swapSign(() => { setGame(next); setMessage(null) }) })
   }
   const expire = () => {
     if (lock.current || game.ends === undefined || isBehind()) return
@@ -108,10 +109,9 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
   }
 
   useEffect(() => {
-    if (game.phase !== 'asking' || lock.current) return
-    if (game.ends === undefined) { if (game.index > 0) startClock(game); return } // the page closed while this question was coming in
+    if (game.phase !== 'asking' || game.ends === undefined || lock.current) return
     // Never longer than one turn, even if the device's clock was moved.
-    const timer = setTimeout(expire, Math.min(game.ends - Date.now(), SECONDS * 1000 + LANDING_MS))
+    const timer = setTimeout(expire, Math.min(game.ends - Date.now(), SECONDS * 1000))
     return () => clearTimeout(timer)
   }, [game, busy]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -138,10 +138,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
 
   const begin = () => {
     if (isBehind()) return
-    void during(async () => {
-      await engine.current?.swapSign(() => setBegun(true))
-      startClock(game)
-    })
+    void during(async () => { await swapSign(() => setBegun(true)) })
   }
   const skip = () => {
     if (lock.current || isBehind()) return
@@ -155,8 +152,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     save(after)
     void during(async () => {
       if (after.phase !== 'out') {
-        await engine.current?.swapSign(() => { setGame(after); setMessage(null); engine.current?.lookAt(after.index) })
-        startClock(after)
+        await swapSign(() => { setGame(after); setMessage(null); engine.current?.lookAt(after.index) })
         return
       }
       engine.current?.lookAt(-1)
@@ -169,5 +165,5 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     })
   }
 
-  return { game, message, ask, busy, launching, waiting, onReady, begin, submit, skip, next, skipLaunch: () => engine.current?.skipLaunch(), solved: solvedList(game) }
+  return { game, message, ask, busy, launching, waiting, onReady, begin, startClock, submit, skip, next, skipLaunch: () => engine.current?.skipLaunch(), solved: solvedList(game) }
 }

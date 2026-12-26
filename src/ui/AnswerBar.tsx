@@ -11,12 +11,14 @@ interface AnswerBarProps {
   waiting: boolean
   allSolved: boolean
   onBegin: () => void
+  /** The player tapped the box or typed. Selecting the box for them doesn't count. */
+  onStart: () => void
   onSubmit: (raw: string, asTyped?: boolean) => void
   onSkip: () => void
   onNext: () => void
 }
 
-export function AnswerBar({ game, ask, busy, waiting, allSolved, onBegin, onSubmit, onSkip, onNext }: AnswerBarProps) {
+export function AnswerBar({ game, ask, busy, waiting, allSolved, onBegin, onStart, onSubmit, onSkip, onNext }: AnswerBarProps) {
   const [text, setText] = useState('')
   const box = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
@@ -70,7 +72,7 @@ export function AnswerBar({ game, ask, busy, waiting, allSolved, onBegin, onSubm
       </div>
       <div className="row">
         <input
-          id="answer" ref={box} value={text} onChange={(e) => setText(e.target.value)} readOnly={busy}
+          id="answer" ref={box} value={text} onPointerDown={onStart} onChange={(e) => { onStart(); setText(e.target.value) }} readOnly={busy}
           placeholder="Type one answer" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
           maxLength={60} enterKeyHint="go"
         />

@@ -2,7 +2,7 @@
 
 A daily Indian news game. Seven questions, about five minutes, and **every fact links to its source**.
 
-You get 30 seconds and one answer for each. It gets thrown at a cave wall, and the wall cracks if you're right. Crack all seven and a rocket leaves the cave.
+You get 30 seconds and one answer for each, and the clock starts when you tap the answer box. Your answer gets thrown at a cave wall, and the wall cracks if you're right. Crack all seven and a rocket leaves the cave.
 
 **[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
 

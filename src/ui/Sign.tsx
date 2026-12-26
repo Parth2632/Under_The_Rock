@@ -24,7 +24,7 @@ export function Sign({ question, game, message, repeat, waiting }: SignProps) {
           <p className="band"><span className="topic">Today's seven questions</span></p>
           {backup}
           <p className="question">{SECONDS} seconds each.<br />One answer each.</p>
-          <p className="message">An answer fewer people think of earns more. The clock starts when you do.</p>
+          <p className="message">An answer fewer people think of earns more. The clock starts when you tap the answer box or type.</p>
         </>
       ) : (
         <>

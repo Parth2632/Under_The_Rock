@@ -108,7 +108,7 @@ function Round({ day, repeat, today, store, makeEngine, sound, crowd, account, o
       {!out && !launching && (
         <AnswerBar
           game={game} ask={round.ask} busy={busy} waiting={round.waiting} allSolved={solved.every(Boolean)}
-          onBegin={round.begin} onSubmit={round.submit} onSkip={round.skip} onNext={round.next}
+          onBegin={round.begin} onStart={round.startClock} onSubmit={round.submit} onSkip={round.skip} onNext={round.next}
         />
       )}
       {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} crowd={crowd} account={account} />}
