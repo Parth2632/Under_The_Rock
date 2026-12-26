@@ -1,20 +1,21 @@
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
 class Settings:
     origin: str  # the game's own address, such as https://example.com
     google_client_id: str
-    player_key: str  # scrambles Google's account ids. If it leaks or changes, saved players can't be matched safely.
+    player_key: str = field(repr=False)  # scrambles Google's account ids. If it leaks or changes, saved players can't be matched safely.
     off: bool = False
     per_minute_visitor: int = 60
     per_minute_all: int = 600
     per_minute_sign_in: int = 10
     per_minute_login: int = 30
     plays_a_day: int = 8000  # each play is 2 of Firestore's 20,000 free writes a day
-    proxies: int = 1  # how many addresses at the end of X-Forwarded-For were written by Google, not by the sender
+    pages: str = ""  # the folder of the built game. Empty: answer calls only.
+    proxies: int = 1  # how many addresses at the end of X-Forwarded-For were written by the host, not by the sender
 
     def __post_init__(self):
         # Plain http is only for this computer.
@@ -33,5 +34,6 @@ def from_environment() -> Settings:
         google_client_id=env.get("GOOGLE_CLIENT_ID", ""),
         player_key=env.get("PLAYER_KEY", ""),
         off=env.get("SERVER_OFF", "") not in ("", "0"),
+        pages=env.get("PAGES", ""),
         proxies=int(env.get("PROXIES", "1")),
     )

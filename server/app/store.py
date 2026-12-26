@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from google.api_core.exceptions import Aborted, AlreadyExists, FailedPrecondition, NotFound
 from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
+from google.oauth2.service_account import Credentials
 
 QUESTIONS = 7
 WAIT = 3  # seconds, for one database call
@@ -40,9 +41,19 @@ def _session_id(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def key_from(text: str) -> Credentials | None:
+    """The database key, from the host's private settings. Its own words never go into an error or a log."""
+    if not text:
+        return None  # Google's hosts and the local copy need no key
+    try:
+        return Credentials.from_service_account_info(json.loads(text))
+    except Exception:
+        raise ValueError("FIRESTORE_KEY is not a Google service account key") from None
+
+
 class Store:
-    def __init__(self, project: str | None = None):
-        self.db = firestore.Client(project=project)
+    def __init__(self, project: str | None = None, key: Credentials | None = None):
+        self.db = firestore.Client(project=project or (key.project_id if key else None), credentials=key)
         self._lock, self._seen = threading.Lock(), {}
 
     def add_play(self, date: str, id: str, scores: list[int]) -> dict:

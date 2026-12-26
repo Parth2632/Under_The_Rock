@@ -1,5 +1,6 @@
 import hmac
 import logging
+import os
 import threading
 from datetime import date as Date
 from datetime import datetime, timedelta, timezone
@@ -14,8 +15,9 @@ from starlette.exceptions import HTTPException as AnyHTTPException
 
 from .guard import SAYS, Guard, Limits
 from .login import GoogleLogin, KeysUnavailable, looks_real, new_token, player_key, player_tag
+from .pages import Pages
 from .settings import Settings, from_environment
-from .store import LONGEST, QUESTIONS, Session, Store
+from .store import LONGEST, QUESTIONS, Session, Store, key_from
 
 INDIA = timezone(timedelta(hours=5, minutes=30))
 POINTS = {0, 40, 70, 100}
@@ -160,6 +162,9 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
     for problem in (GoogleAPICallError, RetryError, KeysUnavailable):
         app.add_exception_handler(problem, lambda *_: say(503))
     app.add_middleware(Guard, settings=settings, limits=limits)
+    if settings.pages:
+        app.add_middleware(Pages, folder=settings.pages)
+        Pages(app, settings.pages)  # Starlette builds its layers at the first call, so check the folder now
     return app
 
 
@@ -167,4 +172,4 @@ def serve() -> FastAPI:
     """How the real server starts: `uvicorn app.main:serve --factory`."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     settings = from_environment()
-    return create_app(settings, Store())
+    return create_app(settings, Store(key=key_from(os.environ.get("FIRESTORE_KEY", ""))))
