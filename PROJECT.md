@@ -78,7 +78,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 - Daily DSA comes first.
 - No fact gets in without a source. AI agreement is never called proof.
 - News sites give only headlines and links. AI reads open official pages.
-- Parth approves each day before it is published, for at least the first 30 days.
+- Claude reviews each day before it is published, and holds back anything doubtful. Parth asked for this on 26 December 2026, and plays as a user instead. It replaces "Parth approves each day for at least 30 days".
 - Sensitive topics are handled with care: no jokes about harm, loss or anyone's community.
 - No political figures, parties, party symbols or slogans. Nobody is praised. Offices such as "the President" are fine.
 - No party maps, no flags on the wall. Drawings are everyday objects only.
@@ -152,6 +152,9 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 43. **A phone on its side gets its own layout, and the end page scrolls only its paper.** Sideways, Skip was cut off and the answer box showed one word. Now the cave sits on the left with the question and answer box beside it, and the rocket moves to the middle. Tapping a topic on the end page used to push the header off the screen on laptops and small phones. Skip is quieter than Hint, because it gives the question up.
 44. **The same wrong answer in other words is free.** A hint keeps what was being typed, the third wrong answer keeps its source, and blocked sharing shows the text to copy by hand. Checked on 26 December 2026 by playing whole days in Edge, in seven sizes and modes. Not tried on a real phone yet.
 
+45. **Claude checks each day by hand, on top of the AI checks.** First day done this way: 27 December. All its quotes were found, and two loose answers were fixed: "card" had accepted "debit card" and "Aadhaar card", and "waste" had accepted "plastic waste". The risk: no person looks before players do, so Parth's reports as a player matter.
+46. **GitHub Pages for the game.** It is free and needs no server. `publish.yml` tests, builds and publishes when `main` changes. Search engines are asked not to list it for now. Not live yet.
+
 **Later, small things from the review:** the cave keeps drawing when idle, which uses battery; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
@@ -175,15 +178,15 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 - Done: the official news sites open from GitHub's computers. First run, 26 December 2026, 12:22 am in India: all 9 sources worked and all 79 saved quotes were found. PIB had no releases yet that day, so only an older PIB story was opened. That is one run. GitHub's computers change, so a site could still block a later one. Run "news sites" from the Actions page to check again.
 - PIB's list is empty just after midnight in India, so the daily run must start later in the day.
 - Read the result of the 6:41 pm run for 28 December's questions.
-- The daily run is planned in `docs/superpowers/plans/2026-12-26-daily-run.md`: Parth approves for 14 days, then good days publish by themselves. Parth approved the plan on 26 December 2026. Only its Task 1 has started: measure 3 days (first run 26 December, 6:41 pm), with no change to `maker/` between them. Nothing for GitHub is built until at least 2 of the 3 days pass all 7 questions within one day's free limits. The 30-day rule above stays until the plan's Task 7.
+- The daily run is planned in `docs/superpowers/plans/2026-12-26-daily-run.md`: Parth approves for 14 days, then good days publish by themselves. Parth approved the plan on 26 December 2026. Only its Task 1 has started: measure 3 days (first run 26 December, 6:41 pm), with no change to `maker/` between them. Nothing for GitHub is built until at least 2 of the 3 days pass all 7 questions within one day's free limits. The plan's approval steps need a rewrite, because Claude now reviews instead of Parth.
 
 **Also waiting:**
 
-1. Parth reads the day for 27 December in `work/2026-12-27/review.md` and says yes, or what to change. It isn't published before that.
+1. Parth approves or changes the design for the crowd curve, streak and backend: `docs/superpowers/specs/2026-12-26-crowd-curve-and-streak.md`.
 2. Parth decides about nine approved lines whose saved quote is too short for a number in the line (list below). The facts aren't known to be wrong. The proof shown is incomplete.
 3. Parth explains the main parts of the code in their own words, `editDistance` and `plantLie` included.
 4. Parth puts new Groq and Gemini keys in `.env.local`, then `npm run day trial groq` and `trial gemini` show if either can check lines.
-5. Parth decides about a leaderboard and an everyone-graph. Both need a server and real players.
+5. Parth decides about a leaderboard. It needs names and real cheat checks.
 6. Parth decides about putting the game online (Gate 4). The code is public, but the game isn't online.
 
 **Short quotes:** 26 December: Q2 story 2, Q3 story 1, Q5 story 4, Q6 story 2, Q7 story 1. Backup: Q2 story 2, Q3 story 4, Q4 story 4, Q7 fact. Some lines without numbers also say more than their quote: 26 December Q5 story 3, Q6 story 3, Q7 stories 2 and 3; backup Q5 story 3.
