@@ -66,7 +66,7 @@ class World:
         self.app = create_app(self.settings, self.store, clock=lambda: self.now, google=self.google)
 
     def visitor(self, ip="10.0.0.1", origin=ORIGIN):
-        headers = {"x-forwarded-for": ip, **({"origin": origin} if origin else {})}
+        headers = {"x-real-ip": ip, **({"origin": origin} if origin else {})}
         return TestClient(self.app, base_url=ORIGIN, headers=headers, raise_server_exceptions=False)
 
     def google_token(self, sub="player-a", signer=SIGNER, **changes):

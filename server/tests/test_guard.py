@@ -71,10 +71,25 @@ def test_the_limit_opens_again_after_a_minute(world):
     assert loud.get(TODAY).status_code == 200
 
 
-def test_faking_the_address_header_does_not_get_around_the_limit(world):
-    # The last address is written by Google. Anything before it can be made up by the sender.
-    codes = [world.visitor(ip=f"1.2.3.{i}, 10.0.0.1").get(TODAY).status_code for i in range(61)]
-    assert codes[-1] == 429
+def test_faking_the_forwarded_address_does_not_get_around_the_limit(world):
+    # On Railway this header is not the visitor's address, so nothing in it may be believed.
+    loud = world.visitor()
+    codes = [loud.get(TODAY, headers={"x-forwarded-for": f"1.2.3.{i}"}).status_code for i in range(61)]
+    assert codes == [200] * 60 + [429]
+
+
+def test_two_visitor_addresses_in_one_call_are_not_believed(world):
+    loud = world.visitor()
+    del loud.headers["x-real-ip"]
+    codes = [loud.get(TODAY, headers=[("x-real-ip", f"1.2.3.{i}"), ("x-real-ip", f"1.2.4.{i}")]).status_code for i in range(61)]
+    assert codes == [200] * 60 + [429]
+
+
+def test_one_home_with_many_long_addresses_is_one_visitor(world):
+    # One phone or home owns billions of these, all with the same first half.
+    codes = [world.visitor(ip=f"2001:db8:1:2::{i:x}").get(TODAY).status_code for i in range(61)]
+    assert codes == [200] * 60 + [429]
+    assert world.visitor(ip="2001:db8:1:3::1").get(TODAY).status_code == 200
 
 
 def test_everyone_together_has_a_limit_too():

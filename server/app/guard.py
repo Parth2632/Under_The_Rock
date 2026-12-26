@@ -1,4 +1,5 @@
 """What every call passes through first: the off switch, limits, the sender's address, size, and safe errors."""
+import ipaddress
 import json
 import logging
 import threading
@@ -83,7 +84,7 @@ class Guard:
         if self.settings.off:
             return 503, b""
         # One visitor is checked first, so a loud one can't use up everybody's share.
-        scope["visitor"] = self._address(scope, headers)
+        scope["visitor"] = self._address(scope)
         if not self.limits.allow(f"visitor {scope['visitor']}", self.settings.per_minute_visitor):
             return 429, b""
         if not self.limits.allow("all", self.settings.per_minute_all):
@@ -107,11 +108,22 @@ class Guard:
             if not message.get("more_body"):
                 return 0, body
 
-    def _address(self, scope, headers) -> str:
-        chain = [part.strip() for part in headers.get("x-forwarded-for", "").split(",") if part.strip()]
-        if len(chain) >= self.settings.proxies:
-            return chain[-self.settings.proxies]
-        return (scope.get("client") or ("unknown",))[0]
+    @staticmethod
+    def _address(scope) -> str:
+        """Railway writes the visitor's address in X-Real-IP. X-Forwarded-For there changes from call to call."""
+        said = [value.decode("latin-1").strip() for name, value in scope["headers"] if name.lower() == b"x-real-ip"]
+        # Two means the sender added one, so neither is believed.
+        address = said[0] if len(said) == 1 else (scope.get("client") or ("unknown",))[0]
+        try:
+            ip = ipaddress.ip_address(address)
+        except ValueError:
+            return address
+        if ip.version == 4:
+            return str(ip)
+        if ip.ipv4_mapped:
+            return str(ip.ipv4_mapped)
+        # One home or phone owns every address with the same first half.
+        return str(ipaddress.ip_network((int(ip) >> 64 << 64, 64)))
 
     @staticmethod
     async def _say(status, send):
