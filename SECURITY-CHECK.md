@@ -66,5 +66,5 @@ These also failed online: calls from another website, two origins, old and futur
 
 - Real Google sign-in, deleting a real account, a real phone and Safari.
 - Many players at once on the online copy. The container on the laptop handled 200.
-- Restoring a backup.
+- Restoring a backup of the real online database. On the laptop, a destroyed fake database with 1,000 players came back exactly the same.
 - Does not apply: payments, coupons, file uploads, admin roles, SQL, and AI replies to players.
