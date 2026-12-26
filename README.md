@@ -4,7 +4,7 @@ A daily Indian news game. Seven questions, about five minutes, and **every fact 
 
 You type an answer, it gets thrown at a cave wall, and the wall cracks if you're right. Crack all seven and a rocket leaves the cave.
 
-**[Play it here](https://parth2632.github.io/Under_The_Rock/)**. It's an early test, with no account needed.
+**[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. No account needed; signing in only saves your streak.
 
 <img src="docs/images/play.gif" width="260" alt="Typing an answer, the word cracking the cave wall, the sourced story, and the next room">
 
@@ -114,7 +114,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 ## What isn't done
 
-- The public game runs without the server for now. The curve and sign-in are on a private test copy.
+- The GitHub Pages copy runs without the server. The full version, with the curve and sign-in, is [on Railway](https://undertherock-production.up.railway.app).
 - It hasn't been tested with a group of real players, and real Google sign-in isn't tested yet.
 - Answers are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.
 - Making a full day with the free AI limits has not finished in one go yet.

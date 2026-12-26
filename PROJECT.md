@@ -4,7 +4,7 @@
 
 **Full plan:** `Under the Rock.pdf` on the Desktop (25 December 2026). Where this file differs, this file wins.
 
-**Current step:** Step 7 of 7, Ship. The basic game is public on GitHub Pages. The full version, with the crowd curve and sign-in, is online on Railway. Google sign-in there is still limited to test users.
+**Current step:** Step 7 of 7, Ship. The basic game is public on GitHub Pages. The full version, with the crowd curve and sign-in, is online on Railway. Google sign-in there is open to everyone since 26 December 2026.
 
 **Design:** `design/reference/paper-cave.dc.html`, the working prototype from 24 December
 
@@ -193,7 +193,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 **Also waiting:**
 
-1. Before the Railway address is shared: Parth tries real Google sign-in and deleting an account there, then the Google app is opened to everyone. Still not done: going back to an older version, a load test, an alert when it is down, a separate test database.
+1. The Google app is open to everyone. The server's log shows no real sign-in on the live version yet, so one full sign-in and one delete still need checking there. Still not done: going back to an older version, a load test, an alert when it is down, a separate test database.
 2. Parth decides about nine approved lines whose saved quote is too short for a number in the line (list below). The facts aren't known to be wrong. The proof shown is incomplete.
 3. Parth explains the main parts of the code in their own words, `editDistance` and `plantLie` included.
 4. Parth puts new Groq and Gemini keys in `.env.local`, then `npm run day trial groq` and `trial gemini` show if either can check lines.
