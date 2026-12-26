@@ -4,7 +4,7 @@ import { cracked, pointsOf, QUESTIONS, score, type Game } from '../game/game'
 import { daysOut, shareText } from '../game/share'
 import { scoreByTopic, type History } from '../game/history'
 import type { Crowd } from '../game/crowdLink'
-import { CrowdRock } from './CrowdRock'
+import { CrowdCurve } from './CrowdCurve'
 import { Landing } from './Landing'
 import { Picture } from './Picture'
 import { Proof } from './Proof'
@@ -89,7 +89,7 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
                 )
               })}
             </ul>
-            {crowd && <CrowdRock crowd={crowd} date={day.date} mine={pointsOf(game).map((points, i) => ({ topic: day.questions[i].topic, points }))} />}
+            {crowd && <CrowdCurve crowd={crowd} date={day.date} mine={pointsOf(game).map((points, i) => ({ topic: day.questions[i].topic, points }))} />}
             <StreakStrip today={today} days={days} />
             <Landing today={history[day.date] ?? scoreByTopic(day.questions.map((q) => q.topic), game)} history={history} />
             <h3>What you know now</h3>

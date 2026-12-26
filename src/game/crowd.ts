@@ -13,7 +13,7 @@ export interface Counts {
 export type Points = { topic: Topic; points: number }[]
 
 const ENOUGH = 20 // other players. With fewer, a share says more than we know.
-const MOST_DOTS = 14 // in one layer, so the longest row fits the smallest phone
+const SMOOTH = 60 // points. How far one player's score spreads along the curve.
 
 const isCount = (n: unknown, max = Infinity): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max
 const isScore = (key: string) => /^\d{1,3}$/.test(key) && Number(key) <= 700 && Number(key) % 10 === 0
@@ -54,13 +54,26 @@ export function crowdLines({ players, totals, cracked }: Counts, mine: Points): 
   return missed > 0 ? [first, `“${hardest.topic}” beat the most people: ${missed}% missed it.`] : [first]
 }
 
-/** The other players in each layer, and how many dots to draw for them. I am left out, because I am the torch. */
-export function rockOf({ totals }: Counts, score: number): { each: number; others: number[]; dots: number[] } {
+/** The other players in each layer. I am left out, because I am the torch. */
+export function layersOf({ totals }: Counts, score: number): number[] {
   const others = BANDS.map(() => 0)
   for (const [total, n] of Object.entries(totals)) others[bandOf(Number(total))] += n
   others[bandOf(score)] = Math.max(0, others[bandOf(score)] - 1)
-  const most = Math.max(...others)
-  let each = 1
-  for (let size = 1; most / each > MOST_DOTS; size *= 10) each = [1, 2, 5].map((n) => n * size).find((n) => most / n <= MOST_DOTS) ?? size * 10
-  return { each, others, dots: others.map((n) => (n ? Math.max(1, Math.round(n / each)) : 0)) }
+  return others
+}
+
+/**
+ * The shape of everyone's scores, from 0 to 700 in steps of 10, where 1 is the highest point.
+ * Each player is a small bell and the curve is their sum (a kernel density estimate). It is never bent into a neat bell.
+ */
+export function curveOf({ players, totals }: Counts): number[] | null {
+  if (players - 1 < ENOUGH) return null
+  const bell = (gap: number) => Math.exp(-((gap / SMOOTH) ** 2) / 2)
+  const heights = Array.from({ length: 71 }, (_, i) => {
+    const x = i * 10
+    // The part of a bell that would pass 0 or 700 is folded back, or the ends would look emptier than they are.
+    return add(Object.entries(totals).map(([total, n]) => n * (bell(x - +total) + bell(x + +total) + bell(1400 - x - +total))))
+  })
+  const top = Math.max(...heights)
+  return heights.map((h) => h / top)
 }

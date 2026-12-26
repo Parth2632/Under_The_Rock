@@ -4,21 +4,21 @@ Status: Parth approved the design on 26 December 2026, then ruled out adding a c
 
 ## What the player gets
 
-1. **The crowd in the rock (main idea).** The end page shows a cut through the rock with the seven layers it already has, Bedrock to Sky. Each dot is a player, or a group of players on busy days, sitting where their score left them. It is a score distribution turned on its side. Your dot is the yellow torch. The line above says: "You got out further than 72% of players today."
+1. **The crowd curve (main idea).** The end page shows today's scores as a smooth hill, from Bedrock to Sky. Your torch stands on it at your score, and it lights up the scores below yours. The hill is folded paper inside a dark cave window. Only Bedrock, Sky and your own layer are named, because seven names do not fit a phone; screen readers get all seven. The line above says: "You got out further than 72% of players today." The first version used rows of dots. Parth asked for a real curve.
 2. **Your rarest crack.** "Only 18% cracked the rupee question. You did." It uses the same data, and gives a player with a low score something to be proud of too. If you cracked none that were rare, it names the question that beat the most people.
 3. **A streak that forgives.** Days in a row, with one missed day allowed in any seven. The total, "days out of the rock", stays beside it and never goes down. Reason: 7 studies found that people did less after seeing a broken streak (see RESEARCH.md).
 
 ## Honest numbers
 
-- We draw the real shape. It may not be a neat bell curve, and we never bend it into one.
+- We draw the real shape. Each player is a small bell and the curve is their sum (a kernel density estimate, a known method). It may not be a neat bell curve, and we never bend it into one.
 - Percentile = players with a lower score / all other players. Ties are not counted as beaten.
-- Fewer than 20 other players: no percentage. Show the dots and "9 people so far".
+- Fewer than 20 other players: no percentage and no curve. Each player is a dot, and the line says "9 people so far".
 - No made-up players, ever.
 - Backup days are kept apart from real days.
 
 ## Motion
 
-- The dots are simply there. Only your torch moves: it climbs from Bedrock to your layer once, in 600 ms, then the sentence appears.
+- The hill is simply there. Only your torch moves: it walks along the hill to your score once, in 0.45 to 1.1 seconds (longer for a higher score), and lights the hill behind it. Then the sentence appears.
 - Once per day. A reload or a second look shows the finished picture. Reduced motion shows it at once.
 - `transform` and `opacity` only. Nothing blocks a tap.
 

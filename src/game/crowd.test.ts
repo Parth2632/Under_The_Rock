@@ -1,4 +1,4 @@
-import { crowdLines, isCounts, rockOf, type Counts } from './crowd'
+import { crowdLines, isCounts, curveOf, layersOf, type Counts } from './crowd'
 
 const DATE = '2026-12-26'
 const counts = (totals: Record<string, number>, cracked = [0, 0, 0, 0, 0, 0, 0]): Counts =>
@@ -36,14 +36,25 @@ test('with no rare crack, names the question that beat the most people', () => {
   expect(crowdLines(counts({ 700: 40 }, [40, 40, 40, 40, 40, 40, 40]), mine(100, 100, 100, 100, 100, 100, 100))).toHaveLength(1)
 })
 
-test('the rock shows every other player as a dot, and me apart', () => {
-  const rock = rockOf(counts({ 0: 2, 100: 1, 340: 4, 700: 1 }), 340)
-  expect(rock).toEqual({ each: 1, others: [3, 0, 0, 3, 0, 0, 1], dots: [3, 0, 0, 3, 0, 0, 1] })
+test('counts the other players in each layer, without me', () => {
+  expect(layersOf(counts({ 0: 2, 100: 1, 340: 4, 700: 1 }), 340)).toEqual([3, 0, 0, 3, 0, 0, 1])
 })
-test('a busy day groups players, keeps the shape, and never hides a small group', () => {
-  const rock = rockOf(counts({ 0: 1, 340: 4000, 500: 2000, 700: 1 }), 700)
-  expect(rock.each).toBe(500)
-  expect(rock.dots).toEqual([1, 0, 0, 8, 4, 0, 0])
+test('the curve is highest where most players are, and shows two hills when there are two', () => {
+  const one = curveOf(counts({ 200: 10, 300: 30, 400: 10 }))!
+  expect(one).toHaveLength(71) // every 10 points from 0 to 700
+  expect(one.indexOf(Math.max(...one))).toBe(30); expect(Math.max(...one)).toBe(1)
+  const two = curveOf(counts({ 100: 40, 600: 20 }))!
+  expect(two[10]).toBe(1); expect(two[35]).toBeLessThan(.05); expect(two[60]).toBeCloseTo(.5, 1)
+})
+test('the curve does not fall away at the ends, where a perfect score or a zero sits', () => {
+  const top = curveOf(counts({ 700: 40 }))!, bottom = curveOf(counts({ 0: 40 }))!
+  expect(top[70]).toBe(1); expect(bottom[0]).toBe(1)
+  const flat = curveOf(counts(Object.fromEntries(Array.from({ length: 71 }, (_, i) => [i * 10, i % 70 ? 2 : 1]))))!
+  expect(Math.min(...flat)).toBeGreaterThan(.9)
+})
+test('with fewer than 20 others there is no curve, because it would be a guess', () => {
+  expect(curveOf(counts({ 300: 20 }))).toBeNull()
+  expect(curveOf(counts({ 300: 21 }))).not.toBeNull()
 })
 
 test.each([

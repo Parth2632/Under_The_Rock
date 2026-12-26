@@ -124,7 +124,7 @@ a { color: #5b2f9e; font-weight: 700; }
 .layers i { width: 100%; max-width: 46px; border-radius: 4px 4px 0 0; background: #8a72b5; }
 .layers b { font-size: 14px; line-height: 1.1; }
 .layers span { padding-top: 2px; font-size: 11px; line-height: 1.2; }
-.layers .here i { background: var(--violet); }
+.layers .here i { background: var(--gold); box-shadow: inset 0 0 0 2px var(--ink); }
 .layers .here span { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 /* On the smallest phones seven names don't fit, so only today's shows. Screen readers still get them all. */
 @media (max-width: 359px) { .layers li:not(.here) span { visibility: hidden; } .layers span { width: 0; display: flex; justify-content: center; } }
@@ -132,32 +132,35 @@ a { color: #5b2f9e; font-weight: 700; }
 .paper .layers li { flex-direction: column; gap: 2px; padding: 0; }
 .paper .layers li b { display: block; width: auto; font-size: 14px; }
 .streak-start { margin-top: 10px; }
-.crowd { --row: 24px; --dot: 10px; margin-top: 12px; }
+.crowd { margin-top: 12px; }
 .crowd-says { min-height: 64px; }
 .crowd-says p { font-size: 15px; }
-.paper .rock { position: relative; margin: 6px 0 0; padding: 0; overflow: hidden; border-radius: 9px 7px 10px 6px / 7px 10px 6px 9px; list-style: none; }
-.paper .rock li { display: grid; grid-template-columns: 64px 28px 1fr; gap: 0; align-items: center; height: var(--row); padding: 0; background: var(--stone); color: var(--ink); font-size: 12px; line-height: 1; }
-.rock span { padding-left: 8px; }
-.rock li:nth-child(1) { --stone: #cfe6ff; } .rock li:nth-child(2) { --stone: #ffedb8; } .rock li:nth-child(3) { --stone: #ddd2ee; } .rock li:nth-child(4) { --stone: #c0aedd; }
-.rock li:nth-child(5) { --stone: #755ba3; } .rock li:nth-child(6) { --stone: #573f88; } .rock li:nth-child(7) { --stone: #3a2768; }
-.paper .rock li:nth-child(n+5) { color: #fff; }
-/* 14 dots is the longest row. On narrow phones the dots shrink so it still fits. */
-.rock li i { grid-column: 3; width: min(var(--dots) * var(--dot), (100% - 14px) * var(--dots) / 14); height: var(--dot); margin-left: 8px; background: radial-gradient(circle closest-side, currentColor 72%, transparent 82%) 0 0 / calc(100% / var(--dots)) 100% repeat-x; }
-/* The shaft the torch climbs. It is dark all the way up, so the torch shows in every layer. */
-.rock::before { content: ''; position: absolute; top: 0; bottom: 0; left: 64px; width: 28px; background: var(--ink); clip-path: polygon(12% 0, 88% 0, 96% 14%, 84% 30%, 100% 47%, 88% 64%, 98% 82%, 90% 100%, 8% 100%, 0 80%, 12% 62%, 2% 44%, 14% 27%, 3% 12%); }
-.torch { position: absolute; left: 70px; bottom: calc(var(--here) * var(--row) + (var(--row) - 20px) / 2); width: 16px; height: 20px; fill: #ff9d3c; }
-.torch .heart { fill: #fff0b3; }
-.crowd.waiting .torch { transform: translateY(calc(var(--here) * var(--row))); }
-.crowd.climbing .torch { animation: climb .6s cubic-bezier(.77, 0, .175, 1); }
-.crowd.waiting .crowd-says { opacity: 0; }
-.crowd.climbing .crowd-says { animation: appear .25s .5s var(--ease) backwards; }
-@keyframes climb { from { transform: translateY(calc(var(--here) * var(--row))); } }
+/* A window into the cave. The space at the top is for the torch on the highest point. */
+.cavern { overflow: hidden; margin-top: 8px; padding: 44px 18px 8px; border-radius: 10px; background: #1d1136; color: #fff; clip-path: polygon(0 5px, 12% 1px, 27% 5px, 41% 0, 58% 4px, 73% 0, 88% 5px, 100% 1px, 99.6% 48%, 100% calc(100% - 4px), 84% 100%, 66% calc(100% - 4px), 49% 100%, 31% calc(100% - 5px), 15% 100%, 0 calc(100% - 3px), .5% 52%); }
+.plot { position: relative; height: 104px; }
+.hill { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hill.dim { --stone: #5a4391; --edge: #a893d8; }
+.hill.lit { --stone: #ffb13d; --edge: #fff0b3; }
+.stone { fill: var(--stone); }
+.fold.f0 { fill: #fff; opacity: .13; } .fold.f1 { fill: #1d1136; opacity: .1; } .fold.f2 { fill: #fff; opacity: .04; } .fold.f3 { fill: #1d1136; opacity: .2; }
+.edge { fill: none; stroke: var(--edge); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.walker { position: absolute; width: 0; height: 0; }
+/* The torch's own light on the cave wall. It moves with the torch. */
+.walker::before { content: ''; position: absolute; left: -62px; bottom: -48px; width: 124px; height: 124px; border-radius: 50%; background: radial-gradient(circle closest-side, rgb(255 190 90 / .42), rgb(255 170 70 / .14) 55%, transparent); }
+.torch { position: absolute; left: -14px; bottom: -1px; width: 28px; height: 36px; fill: #ff8a2b; stroke: #1d1136; stroke-width: 1.2; }
+.torch .heart { fill: #fff0b3; stroke: none; }
+.one-player { position: absolute; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #cdbdf0; }
+.paper .ground { position: relative; height: 26px; margin: 0; padding: 0; border-top: 2px solid #a893d8; list-style: none; }
+.paper .ground li { position: absolute; top: 5px; display: block; padding: 0; color: #cdbdf0; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.paper .ground .here { color: var(--gold); font-weight: 800; }
+.crowd.waiting .walker, .crowd.waiting .hill.lit, .crowd.waiting.ready .crowd-says { opacity: 0; }
+.crowd.walking .crowd-says { animation: appear .25s calc(var(--walk) - 100ms) var(--ease) backwards; }
 @keyframes appear { from { opacity: 0; } }
-[data-roomy] .crowd { --row: 30px; --dot: 14px; }
+[data-roomy] .plot { height: 160px; }
+[data-roomy] .cavern { padding: 50px 28px 10px; }
+[data-roomy] .paper .ground { height: 30px; }
+[data-roomy] .paper .ground li { font-size: 16px; }
 [data-roomy] .crowd-says p { font-size: 17px; }
-[data-roomy] .paper .rock li { grid-template-columns: 92px 34px 1fr; font-size: 14px; }
-[data-roomy] .rock::before { left: 92px; width: 34px; }
-[data-roomy] .torch { left: 101px; }
 .paper .week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 8px 0 0; padding: 0; list-style: none; text-align: center; }
 .paper .week li { display: grid; justify-items: center; gap: 3px; padding: 0; font-size: 12px; line-height: 1.2; }
 .week i { box-sizing: border-box; width: 24px; height: 24px; border-radius: 46% 54% 50% 50% / 56% 52% 48% 44%; }
@@ -233,8 +236,7 @@ a { color: #5b2f9e; font-weight: 700; }
   button, .paper li[data-fact], [data-view='side'] .stage { transition: none; }
   .won .points strong, .stones .done, .dusk { animation: none; }
   .paper { animation-name: fade; }
-  .crowd.waiting .torch { transform: none; }
-  .crowd.climbing .torch, .crowd.climbing .crowd-says { animation: none; }
-  .crowd.waiting .crowd-says { opacity: 1; }
+  .crowd.walking .crowd-says { animation: none; }
+  .crowd.waiting.ready .crowd-says { opacity: 1; }
   @keyframes fade { from { opacity: 0; } }
 }

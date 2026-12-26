@@ -159,7 +159,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 49. **The streak forgives one missed day in any seven.** It is worked out from the dates played, never stored as a number, and lives on the device. A forgiven day isn't counted as played. A broken streak is never called lost, because the total stays.
 50. **No card, ever, and no Vercel.** Parth's rules, 26 December 2026. That rules out Google Cloud Run and Vercel. Proposed instead: Railway's free plan for the game and server, because our FastAPI server runs there unchanged, and Firestore on Firebase's free plan. Runner-up: Cloudflare Workers, which would need a partial rewrite. Waits for Parth's yes.
 51. **The server is built in `server/`** with FastAPI and Firestore, and runs only on the laptop for now. Run its tests with `uv run pytest` in that folder. They need Java 21 and no account.
-52. **The crowd curve is built, and switched off in the published game.** Building with `VITE_CROWD=on` turns it on. It draws only real players, and with fewer than 20 others it shows a head count and no percentage.
+52. **The crowd curve is built, and switched off in the published game.** Building with `VITE_CROWD=on` turns it on. It is a smooth hill of the day's scores with your torch on it. It draws only real players, and with fewer than 20 others it shows one dot per player, a head count, and no curve or percentage.
 
 **Later, small things from the review:** the cave keeps drawing when idle, which uses battery; small text on tiny or sideways phones; "Official record" is used for constitutionofindia.net, which isn't a government site.
 

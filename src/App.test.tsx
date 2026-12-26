@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { readFileSync } from 'node:fs'
 import App, { type AppProps } from './App'
@@ -29,6 +29,7 @@ const day = () => {
 async function open(props: Partial<AppProps> = {}) {
   render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} {...props} />)
   await screen.findByRole('textbox')
+  await act(async () => {}) // the page is up, but the work it starts just after can still be waiting on a busy computer
 }
 const type = async (text: string) => { await user.type(await screen.findByRole('textbox'), `${text}{Enter}`) }
 const press = async (name: string | RegExp) => user.click(await screen.findByRole('button', { name }))
