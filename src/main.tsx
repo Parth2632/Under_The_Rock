@@ -6,13 +6,19 @@ import '@fontsource/baloo-2/800.css'
 import '@fontsource/rozha-one/400.css'
 import './styles.css'
 import App from './App'
+import { makeAccount } from './game/account'
 import { makeCrowd } from './game/crowdLink'
+import { makeStore } from './game/storage'
 
 // Off until the server is online. GitHub Pages has no server, so the published game stays as it is.
 const crowd = import.meta.env.VITE_CROWD === 'on' ? makeCrowd() : null
+const store = makeStore()
+// Sign-in also needs the server. The client id is public: it only names the game to Google.
+const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+const account = crowd && clientId ? makeAccount(clientId, store) : null
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App crowd={crowd} />
+    <App store={store} crowd={crowd} account={account} />
   </StrictMode>,
 )

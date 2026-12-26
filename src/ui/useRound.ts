@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CaveMotion } from '../cave/CaveEngine'
 import type { Day, Source } from '../day/types'
+import type { Account } from '../game/account'
 import type { Crowd } from '../game/crowdLink'
 import { newGame, play, pointsOf, QUESTIONS, TRIES, type Action, type Game } from '../game/game'
 import { scoreByTopic } from '../game/history'
@@ -26,7 +27,7 @@ function messageFor(judged: Judged, after: Game): Message | null {
 }
 
 /** Plays one day: connects the rules, the cave and saved progress. */
-export function useRound(day: Day, today: string, store: Store, sound: Sound, crowd: Crowd | null) {
+export function useRound(day: Day, today: string, store: Store, sound: Sound, crowd: Crowd | null, account: Account | null) {
   // The day file's own date is part of the key, so backup progress never lands on real questions.
   const key = `${today}|${day.date}`
   const record = (g: Game) => store.record(day.date, scoreByTopic(day.questions.map((q) => q.topic), g))
@@ -44,9 +45,10 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
 
   const save = (next: Game) => {
     store.save(key, next)
-    if (next.phase === 'out') { store.finish(today); record(next); void crowd?.finish(day.date, pointsOf(next)) } // sent now, so the count is often back before the end page
+    if (next.phase === 'out') { store.finish(today); record(next); void crowd?.finish(day.date, pointsOf(next)); void account?.sync() } // sent now, so the count is often back before the end page
   }
   useEffect(() => { if (game.phase !== 'out') crowd?.wake(day.date) }, [crowd, day.date]) // once, at the start
+  useEffect(() => { void account?.sync() }, [account]) // sends what's waiting, and brings days from other devices
 
   const onReady = useCallback((e: CaveMotion) => {
     engine.current = e

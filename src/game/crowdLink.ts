@@ -1,4 +1,5 @@
 import { isCounts, type Counts } from './crowd'
+import { ask, json, Refused, sleep, WAITS } from './server'
 
 /** Sends a finished day's scores and brings back the crowd. The game never waits for it. */
 export interface Crowd {
@@ -16,16 +17,11 @@ export interface Crowd {
 interface Entry { id: string; scores: number[]; counts?: Counts; climbed?: boolean }
 type Saved = Record<string, Entry>
 
-const KEY = 'utr:crowd:v1', API = '/api/v1/days'
-const LIMIT = 3000, WAITS = [2000, 6000] // ms
+const KEY = 'utr:crowd:v1'
 
 const add = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0)
-const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
 const dayBefore = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - 864e5).toISOString().slice(0, 10)
-
-/** The server said no, so asking again won't help. */
-class Refused extends Error {}
 
 function read(text: string | null): Saved {
   const v: unknown = JSON.parse(text ?? '{}')
@@ -51,23 +47,13 @@ export function makeCrowd(get: typeof fetch = (...a) => fetch(...a), box: Storag
   }
   refresh()
 
-  async function ask(path: string, init: RequestInit = {}): Promise<unknown> {
-    const stop = new AbortController()
-    const timer = setTimeout(() => stop.abort(), LIMIT)
-    try {
-      const res = await get(`${API}/${path}`, { ...init, signal: stop.signal })
-      if (res.ok) return await res.json()
-      throw res.status >= 500 || res.status === 429 ? new Error(String(res.status)) : new Refused(String(res.status))
-    } finally { clearTimeout(timer) }
-  }
-
   async function send(date: string, entry: Entry): Promise<Counts | null> {
     const { id, scores, counts: before } = entry
     const mine = String(add(scores))
     for (let turn = 0; ; turn++) {
       try {
         // Already counted, so only read. Otherwise the same id makes a repeat harmless.
-        const answer = before ? await ask(date) : await ask(`${date}/plays/${id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scores }) })
+        const answer = before ? await ask(get, `/days/${date}`) : await ask(get, `/days/${date}/plays/${id}`, json('PUT', { scores }))
         if (!isCounts(answer, date) || !answer.totals[mine]) throw new Error('not our counts')
         const counts = before && before.players > answer.players ? before : answer
         write(date, { ...(saved[date] ?? entry), counts })
@@ -95,7 +81,7 @@ export function makeCrowd(get: typeof fetch = (...a) => fetch(...a), box: Storag
 
   return {
     wake: (today) => {
-      ask(today).catch(() => { /* it's only a knock on the door */ })
+      ask(get, `/days/${today}`).catch(() => { /* it's only a knock on the door */ })
       const waiting = saved[dayBefore(today)]
       if (waiting && !waiting.counts) void finish(dayBefore(today), waiting.scores)
     },

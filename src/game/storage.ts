@@ -12,6 +12,10 @@ export interface Store {
   /** Keeps a finished day's points. Only the first go at a day file counts. */
   record(dayDate: string, points: DayScore): void
   history(): History
+  /** Adds days from the player's account. Its scores win, because the first saved score of a day stays. */
+  join(days: string[], scores: History): void
+  /** Takes the days and scores off this device. The day that is open now stays, so its page still works. */
+  forget(today: string): void
 }
 
 const KEY = 'utr:v1'
@@ -79,5 +83,14 @@ export function makeStore(box: Storage | undefined = browserStorage()): Store {
       if (!saved.scores[dayDate]) write({ ...saved, scores: { ...saved.scores, [dayDate]: points } })
     },
     history: () => saved.scores,
+    join: (days, scores) => {
+      refresh()
+      write({ ...saved, days: [...new Set([...saved.days, ...days])], scores: { ...saved.scores, ...scores } })
+    },
+    forget: (today) => {
+      refresh()
+      const open = Object.keys(saved.games).filter((key) => key.startsWith(`${today}|`)).map((key) => key.split('|')[1])
+      write({ ...saved, days: saved.days.filter((d) => d === today), scores: Object.fromEntries(Object.entries(saved.scores).filter(([d]) => open.includes(d))) })
+    },
   }
 }

@@ -169,6 +169,15 @@ a { color: #5b2f9e; font-weight: 700; }
 .week .forgiven i { border: 2px dashed var(--violet); }
 .week .away i { width: 8px; height: 8px; margin: 8px; background: #8a72b5; }
 .week .here span { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+.keep { margin-top: 8px; color: #4a2c74; font-size: 15px; }
+.keep:focus { outline: none; }
+.keep > p:empty { display: none; }
+.choices { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; }
+.choices button { min-height: 44px; padding: 0; background: none; box-shadow: none; color: #5b2f9e; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.choices button:active:not(:disabled) { transform: scale(.97); box-shadow: none; }
+/* Room for Google's button before it arrives, so nothing jumps. */
+.google { min-height: 44px; margin-top: 8px; color-scheme: light; }
+[data-roomy] .keep, [data-roomy] .choices button { font-size: 16px; }
 .by-hand { flex: none; width: 100%; padding: 10px 14px; border: 0; border-radius: 9px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.3; resize: none; }
 [data-roomy] .by-hand { grid-column: 1 / -1; }
 [data-view='side'] .by-hand { grid-column: 2; grid-row: 1; align-self: end; }

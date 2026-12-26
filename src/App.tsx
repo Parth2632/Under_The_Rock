@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { Cave, makeCaveEngine } from './cave/Cave'
 import type { CaveMotion } from './cave/CaveEngine'
 import { roomLook } from './cave/rooms'
 import { loadDay, todayInIndia } from './day/loadDay'
 import type { Day } from './day/types'
 import { score } from './game/game'
+import type { Account } from './game/account'
 import type { Crowd } from './game/crowdLink'
 import { makeStore, type Store } from './game/storage'
 import { makeSound, type Sound } from './sound/sound'
@@ -23,10 +24,13 @@ export interface AppProps {
   sound?: Sound
   /** The other players. Left out while there's no server. */
   crowd?: Crowd | null
+  /** Optional sign-in. Left out while there's no server. */
+  account?: Account | null
 }
+const never = () => () => {}, nobody = () => null
 type Loaded = { day: Day; repeat: boolean; today: string }
 
-export default function App({ load = loadDay, store: given, makeEngine = makeCaveEngine, sound: givenSound, crowd = null }: AppProps) {
+export default function App({ load = loadDay, store: given, makeEngine = makeCaveEngine, sound: givenSound, crowd = null, account = null }: AppProps) {
   const store = useMemo(() => given ?? makeStore(), [given])
   const sound = useMemo(() => givenSound ?? makeSound(), [givenSound])
   useEffect(() => sound.attach(), [sound])
@@ -65,11 +69,12 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
       </main>
     )
   }
-  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} sound={sound} crowd={loaded.repeat ? null : crowd} />
+  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} sound={sound} crowd={loaded.repeat ? null : crowd} account={account} />
 }
 
-function Round({ day, repeat, today, store, makeEngine, sound, crowd }: Loaded & { store: Store; sound: Sound; crowd: Crowd | null; makeEngine: (root: HTMLElement) => CaveMotion }) {
-  const round = useRound(day, today, store, sound, crowd)
+function Round({ day, repeat, today, store, makeEngine, sound, crowd, account }: Loaded & { store: Store; sound: Sound; crowd: Crowd | null; account: Account | null; makeEngine: (root: HTMLElement) => CaveMotion }) {
+  const round = useRound(day, today, store, sound, crowd, account)
+  useSyncExternalStore(account?.subscribe ?? never, account?.state ?? nobody) // days can arrive from another phone
   const { game, solved, busy, launching } = round
   const frame = useRef<HTMLDivElement>(null)
   useStage(frame)
@@ -98,7 +103,7 @@ function Round({ day, repeat, today, store, makeEngine, sound, crowd }: Loaded &
           onSubmit={round.submit} onHint={round.hint} onSkip={round.skip} onNext={round.next}
         />
       )}
-      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} crowd={crowd} />}
+      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} crowd={crowd} account={account} />}
     </div>
   )
 }

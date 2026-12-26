@@ -3,15 +3,17 @@ import type { Day } from '../day/types'
 import { cracked, pointsOf, QUESTIONS, score, type Game } from '../game/game'
 import { daysOut, shareText } from '../game/share'
 import { scoreByTopic, type History } from '../game/history'
+import type { Account } from '../game/account'
 import type { Crowd } from '../game/crowdLink'
 import { CrowdCurve } from './CrowdCurve'
+import { KeepStreak } from './KeepStreak'
 import { Landing } from './Landing'
 import { Picture } from './Picture'
 import { Proof } from './Proof'
 import { StreakStrip } from './StreakStrip'
 import { TOPIC_LOOKS } from './topics'
 
-interface ResultsProps { day: Day; game: Game; daysPlayed: number; today: string; days: string[]; history: History; repeat: boolean; crowd: Crowd | null }
+interface ResultsProps { day: Day; game: Game; daysPlayed: number; today: string; days: string[]; history: History; repeat: boolean; crowd: Crowd | null; account: Account | null }
 
 function headline(n: number, points: number): [string, string] {
   if (n === QUESTIONS) {
@@ -22,10 +24,12 @@ function headline(n: number, points: number): [string, string] {
     'The rock says it is not worried. A rematch is set for tomorrow.']
 }
 
-export function Results({ day, game, daysPlayed, today, days, history, repeat, crowd }: ResultsProps) {
+export function Results({ day, game, daysPlayed, today, days, history, repeat, crowd, account }: ResultsProps) {
   const [back, setBack] = useState(false)
   const [shared, setShared] = useState('')
   const [byHand, setByHand] = useState('')
+  // Chosen once, so it doesn't jump to another place while someone signs in.
+  const [asks] = useState(() => daysPlayed >= 3 || (account !== null && account.state().status !== 'out'))
   const paper = useRef<HTMLDivElement>(null)
   const n = cracked(game)
   const [head, story] = headline(n, score(game))
@@ -91,6 +95,7 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
             </ul>
             {crowd && <CrowdCurve crowd={crowd} date={day.date} mine={pointsOf(game).map((points, i) => ({ topic: day.questions[i].topic, points }))} />}
             <StreakStrip today={today} days={days} />
+            {account && asks && <KeepStreak account={account} asks={asks} />}
             <Landing today={history[day.date] ?? scoreByTopic(day.questions.map((q) => q.topic), game)} history={history} />
             <h3>What you know now</h3>
             <ul>
@@ -107,6 +112,7 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
                 ))}
               </>
             )}
+            {account && !asks && <KeepStreak account={account} asks={asks} />}
             <p className="tomorrow">The next day opens at midnight, India time.</p>
           </>
         )}

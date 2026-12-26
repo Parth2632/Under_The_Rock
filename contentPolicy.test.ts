@@ -20,3 +20,12 @@ test('anything not named is blocked, and forms and base links cannot be hijacked
 test('a page without a place for the policy stops the build', () => {
   expect(() => addPolicy('<html></html>')).toThrow('charset')
 })
+test('Google is let in only when sign-in is on, and only its sign-in files', () => {
+  expect(addPolicy(page)).not.toContain('google')
+  const html = addPolicy(page, true)
+  expect(html).toContain("script-src 'self' https://accounts.google.com/gsi/client;")
+  expect(html).toContain('frame-src https://accounts.google.com/gsi/;')
+  expect(html).toContain("connect-src 'self' https://accounts.google.com/gsi/;")
+  expect(html).toContain("style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style;")
+  expect(html).not.toMatch(/script-src[^;]*unsafe/)
+})

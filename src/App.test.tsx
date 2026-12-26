@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import type { AccountState } from './game/account'
 import userEvent from '@testing-library/user-event'
 import { readFileSync } from 'node:fs'
 import App, { type AppProps } from './App'
@@ -377,4 +378,23 @@ test('the crowd gets the score before the end page, and a backup day is never se
   await screen.findByText(/7 of 7 cracked/)
   expect(backup.wake).not.toHaveBeenCalled(); expect(backup.finish).not.toHaveBeenCalled()
   expect(screen.queryByLabelText("Today's crowd")).toBeNull()
+})
+test('a finished day goes to the account, and days from another phone join the streak on the page', async () => {
+  const store = makeStore(localStorage), today = todayInIndia(new Date())
+  const heard = new Set<() => void>()
+  let state: AccountState = { status: 'in', saved: true }
+  const account = {
+    clientId: 'id', state: () => state, subscribe: (h: () => void) => { heard.add(h); return () => heard.delete(h) },
+    signIn: vi.fn(async () => true), sync: vi.fn(async () => true), signOut: vi.fn(async () => true), erase: vi.fn(async () => true),
+  }
+  await open({ store, account })
+  expect(account.sync).toHaveBeenCalledTimes(1)
+  for (let i = 0; i < 7; i++) await solve()
+  await screen.findByText(/7 of 7 cracked/)
+  expect(account.sync).toHaveBeenCalledTimes(2)
+  expect(screen.getByText(/Your streak starts today/)).toBeVisible()
+  const back = (n: number) => new Date(Date.parse(today) - n * 864e5).toISOString().slice(0, 10)
+  act(() => { store.join([back(1), back(2)], {}); state = { status: 'in', saved: true }; heard.forEach((h) => h()) })
+  expect(screen.getByText('3-day streak')).toBeVisible()
+  expect(screen.getByText('3 days out of the rock')).toBeVisible()
 })

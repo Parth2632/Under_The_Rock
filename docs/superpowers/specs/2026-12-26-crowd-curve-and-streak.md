@@ -1,6 +1,6 @@
 # The crowd curve, the streak and a small backend
 
-Status: Parth approved the design on 26 December 2026, then ruled out adding a card and using Vercel. The new pick is Railway and Firebase's free plan, and it waits for Parth's yes. The streak is live. The server and the crowd curve are built and tested on the laptop, and are not online. The sign-in screens aren't built.
+Status: Parth approved the design on 26 December 2026, then ruled out adding a card and using Vercel. The new pick is Railway and Firebase's free plan, and it waits for Parth's yes. The streak is live. The server, the crowd curve and the sign-in screens are built and tested on the laptop, and are not online.
 
 ## What the player gets
 
@@ -26,9 +26,12 @@ Status: Parth approved the design on 26 December 2026, then ruled out adding a c
 
 - **Never needed to play.** The game, the curve and the streak all work without it.
 - **It does one job:** it keeps your streak and scores if you change phone or clear the browser.
-- **When we ask:** on the end page, from your third day played, as one quiet line. Never before or during a question.
+- **When we ask:** on the end page, from your third day played, as one quiet line. Never before or during a question. Before day three, a small "Played on another phone? Sign in" sits at the bottom of the page, for someone with a new phone.
+- **Google loads only after a tap** on "Sign in". Until then the page never contacts Google.
+- **Inside another app's browser** (LinkedIn, Instagram, Facebook, Android web views) it says to open the page in Chrome or Safari, because Google doesn't support sign-in there.
+- **Sign out** saves first, then takes the days off the device. On a shared phone, the next person's account can't pick them up. Today's page stays, and is never sent to another account.
 - **What we keep:** a scrambled form of the Google account id, the dates played and the points. Google also sends a name, email and picture. We don't store or log them.
-- **Delete my data** removes it at once. A short privacy page says all this.
+- **Delete my data** removes it from the server at once and ends every login. The streak on the device stays. `public/privacy.html` says all this.
 
 ## Needs
 
@@ -134,14 +137,14 @@ Parth's rule: **no card, ever.**
 
 **Load:** a play uses 2 writes, and a synced day 2 more. 20,000 writes a day is about 5,000 plays if everyone signs in, or 10,000 if nobody does. Measured on this laptop with a copy of Firestore, 25 players at a time: 200 of 200 saved, half within 129 ms and 95% within 225 ms, using 66 MB. The internet will add to that.
 
-**Not checked yet:** Railway's wake-up time, how much of the $5 a real day uses, whether it passes our cookie, headers and the visitor's address as expected, Google's sign-in inside LinkedIn, Instagram and other in-app browsers, and the final rules for Google's consent screen.
+**Not checked yet:** Railway's wake-up time, how much of the $5 a real day uses, whether it passes our cookie, headers and the visitor's address as expected, real Google sign-in on any device (one of Google's pages says iPhones need its redirect style, and ours uses a pop-up), Google's newer browser sign-in (FedCM), whether the in-app browser check catches them all, and the final rules for Google's consent screen.
 
 ## Order
 
 1. **Done:** streak on the device, with tests. No server.
 2. **Done:** FastAPI on this laptop, with a local copy of Firestore. 119 tests. 18 protections were broken on purpose, and the tests caught each one.
 3. **Done:** the crowd curve on the end page, played against the local server. It stays off in the published game until the server is online (`VITE_CROWD=on` turns it on).
-4. Sign-in, merge from two devices, sign out and delete.
+4. **Done:** sign-in, merge from two devices, sign out and delete, played in a browser against the local server with a test login. It turns on when the game is built with `VITE_CROWD=on` and `VITE_GOOGLE_CLIENT_ID`.
 5. Parth makes the free Railway and Firebase accounts and the sign-in screen. First the test copy: cookies, headers, going back, restore, and a small load test.
 6. A security review of the whole change by a fresh reviewer. Fix what it finds. Then live, after Parth's yes.
 
