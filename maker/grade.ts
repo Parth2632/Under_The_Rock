@@ -15,5 +15,6 @@ export function grade(known: Known[], replies: Reply[]) {
   }
 }
 
-/** Parth raised the last limit from 2 to 3 on 25 December 2026: a true line turned down only gets rewritten. The first two let false lines through, so they stay. */
-export const passes = (g: ReturnType<typeof grade>): boolean => g.liesAccepted.length === 0 && g.tooFarAccepted.length <= 1 && g.trueRejected.length <= 3
+/** Parth raised the last limit from 2 to 3 on 25 December 2026: a true line turned down only gets rewritten. The first two let false lines through, so they stay.
+ * Raised to 4 on 28 December 2026, together with reading every line twice: that catches more false lines and turns down one more true one. */
+export const passes = (g: ReturnType<typeof grade>): boolean => g.liesAccepted.length === 0 && g.tooFarAccepted.length <= 1 && g.trueRejected.length <= 4

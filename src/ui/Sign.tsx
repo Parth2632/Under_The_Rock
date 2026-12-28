@@ -11,6 +11,9 @@ import { TOPIC_LOOKS } from './topics'
 
 interface SignProps { question: Question; game: Game; /** How we read a typo. */ message: string; repeat: boolean; /** The day hasn't begun, so the rules come first. */ waiting: boolean; /** A friend's score to beat. */ dare?: number | null }
 
+/** Older news says when it happened, so nobody takes it for today's. */
+const newsFrom = (q: Question) => q.hook?.when && `News from ${q.hook.when}.`
+
 export function Sign({ question, game, message, repeat, waiting, dare = null }: SignProps) {
   const told = game.phase !== 'asking'
   const result = game.results[game.index]
@@ -34,7 +37,7 @@ export function Sign({ question, game, message, repeat, waiting, dare = null }: 
           {backup}
           {/* One text: the news sets the scene, and the question points into it. The question lands a moment later, so both get read. */}
           <div className="ask-card" key={question.id}>
-            {question.hook && <p className="hook">{[question.hook.text, question.hook.scene].filter(Boolean).join(' ')}</p>}
+            {question.hook && <p className="hook">{[newsFrom(question), question.hook.text, question.hook.scene].filter(Boolean).join(' ')}</p>}
             <label htmlFor="answer" className="question">{question.text}</label>
           </div>
         </>
@@ -66,7 +69,7 @@ function Told({ question, game, message }: Pick<SignProps, 'question' | 'game' |
       )}
       <div className="story">
         <h2>{question.hook ? 'The real story' : 'The full story'}</h2>
-        {question.hook && <p>{question.hook.text}</p>}
+        {question.hook && <p>{[newsFrom(question), question.hook.text].filter(Boolean).join(' ')}</p>}
         {question.story.map((line) => <p key={line.text}>{line.text}</p>)}
       </div>
       <Proof label={answer.proof} sources={[...(answer.sources ?? []), ...(question.hook ? [question.hook.source] : []), ...question.story.map((line) => line.source)]} />

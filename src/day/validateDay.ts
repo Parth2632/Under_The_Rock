@@ -68,6 +68,7 @@ export function questionProblems(q: Unknown, where: string, isOpen = false): str
     const hook = asObject(q.hook)
     if (!hasText(hook.text)) problems.push(`${where}, news: no text`)
     if (hook.scene !== undefined && !hasText(hook.scene)) problems.push(`${where}, news: the light line is empty`)
+    if (hook.when !== undefined && !(typeof hook.when === 'string' && /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(hook.when))) problems.push(`${where}, news: the date is not like "12 November 2026"`)
     problems.push(...sourceProblems(hook.source, `${where}, news`))
   } else if (isOpen) problems.push(`${where}: no line of news to start it`)
 

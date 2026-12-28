@@ -306,3 +306,23 @@
 **Our own test:** in a real browser the sound level was 0 before the first tap, above 0 after Start, and 0 with music off. Each part of the tune is drawn in under 0.3 seconds. **Not tested:** iPhones, and whether anyone likes it.
 
 **Could not open or find:** any maker's account of Subway Surfers' coin sound, or how King tests effects for tiredness.
+
+---
+
+# Research: big older news, and one topic over several days
+
+Question, date and size: should the daily quiz also use the biggest news of the month or year, and spread one big topic over days? 28 December 2026, quick.
+
+Answer: yes to both, in small amounts, and never two questions on one topic in a day. Built on 28 December 2026 (decision 80 in `PROJECT.md`), not yet used in a real day.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Always cover the week's big stories, fill the rest with odd ones, don't hammer one story | C | [Interview with The Conversation's quizmaster](https://rjionline.org/news/crafting-an-engaging-news-quiz-help-people-feel-that-there-is-a-human-heart-beating-behind-the-in-depth-news/), 5 December 2023, read in full | none | One person's experience, a weekly quiz | Proposed |
+| Leave days between questions on one subject | B for memory, D for our case | [Cepeda and others, 2009](https://home.cs.colorado.edu/~mozer/Research/Selected%20Publications/reprints/Cepedaetal2009.pdf), only a search summary read | Best gap raised recall by up to 150% in lab studies | People studied the same facts again. We would ask about new ones | Proposed, as a gap only |
+| Too much of one subject puts people off | C | [Reuters Institute article](https://reutersinstitute.politics.ox.ac.uk/news/people-are-turning-away-news-heres-why-it-may-be-happening), 21 February 2025, read in full | It gives no number for this reason | Mostly about political news | Supports a limit |
+
+Strongest evidence against us: the memory studies are about repeating the same facts, not new angles, so they don't prove that players will like a topic coming back.
+
+Our own test: none yet.
+
+Could not open or find: the 2006 review by Cepeda (cookie page), and how the New York Times, Slate or BBC pick their quiz stories.

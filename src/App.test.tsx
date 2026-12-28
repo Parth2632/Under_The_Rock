@@ -586,6 +586,17 @@ test('the light line sets up the question, but the real story tells only the new
   expect(screen.queryByText(/Someone brought snacks/)).toBeNull()
 })
 
+test('older news says when it happened, on the question and in the real story', async () => {
+  const d = day()
+  d.questions = d.questions.map(everyday)
+  d.questions[0].hook!.when = '12 November 2026'
+  render(<App load={async () => ({ day: d, repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} />)
+  await user.click(await screen.findByRole('button', { name: 'Start' }))
+  expect(screen.getByText(/^News from 12 November 2026\. News line of q1/)).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Skip' }))
+  expect(await screen.findByText('News from 12 November 2026. News line of q1.')).toBeVisible()
+})
+
 describe('a challenge from a friend', () => {
   const from = (search: string) => history.replaceState(null, '', `/${search}`)
   afterEach(() => from(''))

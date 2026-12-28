@@ -23,7 +23,7 @@ const EVERYDAY = new Set(('india indian indias national government ministry mini
   'conducts successful successfully plan plans scheme programme project about after before over under from with into this that these their will have more than what when where which your during against between new news world global international people review report ' +
   'january february march april june july august september october november december christmas diwali holi festival holiday').split(' '))
 /** The words that say what a headline is about. Plurals count as the same word. */
-const telling = (title: string) => new Set(title.toLowerCase().split(/[^\p{L}-]+/u).filter((w) => w.length > 3 && !EVERYDAY.has(w)).map((w) => w.replace(/s$/, '')))
+export const telling = (title: string) => new Set(title.toLowerCase().split(/[^\p{L}-]+/u).filter((w) => w.length > 3 && !EVERYDAY.has(w)).map((w) => w.replace(/s$/, '')))
 
 /** Two shared telling words is a guess, so it only moves a story up. It never decides alone. */
 export function isBig(title: string, headlines: string[]): boolean {

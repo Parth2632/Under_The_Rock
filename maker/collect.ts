@@ -2,8 +2,8 @@ import { BANNED } from '../src/day/banned'
 import type { Topic } from '../src/day/types'
 import { plain } from './page'
 
-/** news must be fresh. always is a page that stays true. */
-export type Kind = 'news' | 'always'
+/** news must be fresh. big is older news from the shelf. always is a page that stays true. */
+export type Kind = 'news' | 'big' | 'always'
 export interface Headline { title: string; url: string; posted: string | null }
 
 export const FEEDS = [

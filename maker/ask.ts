@@ -172,3 +172,22 @@ export async function askAll(instructions: string, schema: Schema, items: Item[]
   const why = `Nobody could answer.\n${problems.join('\n')}`
   throw onlyBad ? new BadReply(why) : new Error(why)
 }
+
+/**
+ * The checker reads every line twice, the second time in the other order, and a line only counts when both answers are "full".
+ * One reading sits right on the pass mark of our exam, so passing was partly luck (28 December 2026).
+ * One service does both readings, because the traps only prove the model that saw them.
+ */
+export async function askTwice(instructions: string, schema: Schema, items: Item[], tools: Tools, providers = PROVIDERS): ReturnType<typeof askAll> {
+  const first = await askAll(instructions, schema, items, tools, providers), who = providers.find((p) => p.model === first.model)!
+  let second: Item[]
+  try {
+    second = (await askAll(`${instructions}\n\nThis is a second, separate reading.`, schema, [...items].reverse(), tools, [who])).replies
+  } catch (e) {
+    const rest = providers.filter((p) => p !== who && tools.keys[p.keyName])
+    if (!rest.length) throw e
+    return askTwice(instructions, schema, items, tools, rest)
+  }
+  const again = new Map(second.map((r) => [r.id, r as Item & { verdict: string }]))
+  return { ...first, replies: first.replies.map((r) => ((r as Item & { verdict: string }).verdict === 'full' ? again.get(r.id)! : r)) }
+}

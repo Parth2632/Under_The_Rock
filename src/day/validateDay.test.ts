@@ -68,6 +68,8 @@ describe('from 28 December', () => {
     expect(after((q) => { q.hook!.source.quote = '' })).toContain('question 3, news: a source has no quote')
     expect(after((q) => { q.hook!.text = ' ' })).toContain('question 3, news: no text')
     expect(after((q) => { q.hook!.scene = ' ' })).toContain('question 3, news: the light line is empty')
+    expect(after((q) => { q.hook!.when = 'last week' })).toContain('question 3, news: the date is not like "12 November 2026"')
+    expect(after((q) => { q.hook!.when = '12 November 2026' })).toBe('')
   })
   test('the list is long enough to be fair', () => expect(after((q) => { q.accepted.pop() })).toContain('needs at least 12 right answers, found 11'))
   test('every answer has a category, and there is something easy and something rare', () => {

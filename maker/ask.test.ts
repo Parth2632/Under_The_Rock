@@ -1,4 +1,4 @@
-import { askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Tools } from './ask'
+import { askAll, askTwice, pieces, PROVIDERS, VERDICTS, WRITERS, type Tools } from './ask'
 
 const items = Array.from({ length: 4 }, (_, i) => ({ id: `L${i}`, line: 'x'.repeat(3000) }))
 type Sent = { url: string; ids: string[] }
@@ -62,6 +62,43 @@ test('there is a second Gemini writer with its own free limit, for when the firs
   expect(new Set(WRITERS.map((w) => w.model)).size).toBe(3)
   expect(new Set(WRITERS.map((w) => w.name)).size).toBe(3)
   expect(WRITERS[1].keyName).toBe('GEMINI_API_KEY')
+})
+describe('asking the checker twice', () => {
+  const say = (verdict: (id: string, n: number) => string) => {
+    const s = setup(() => 'ok')
+    const get = (async (_: string, init: RequestInit) => {
+      const ids = (JSON.parse(JSON.parse(String(init.body)).messages[1].content) as { id: string }[]).map((i) => i.id)
+      s.sent.push({ url: _.includes('groq') ? 'groq' : 'gemini', ids })
+      const n = ids[0] === 'L0' ? 1 : 2
+      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: ids.map((id) => ({ id, verdict: verdict(id, n), problem: verdict(id, n) === 'full' ? '' : `round ${n}` })) }) } }] }))
+    }) as unknown as typeof fetch
+    return { ...s, tools: { ...s.tools, get } }
+  }
+  const small = items.slice(0, 2).map((i) => ({ ...i, line: 'short' }))
+  test('a line only counts when both answers say yes', async () => {
+    const { tools } = say((id, n) => (id === 'L1' && n === 2 ? 'partly' : 'full'))
+    const { replies } = await askTwice('Check.', VERDICTS, small, tools)
+    expect(replies).toEqual([{ id: 'L0', verdict: 'full', problem: '' }, { id: 'L1', verdict: 'partly', problem: 'round 2' }])
+  })
+  test('a no in the first answer stays, whatever the second says', async () => {
+    const { tools } = say((id, n) => (id === 'L0' && n === 1 ? 'no' : 'full'))
+    expect((await askTwice('Check.', VERDICTS, small, tools)).replies[0]).toMatchObject({ verdict: 'no', problem: 'round 1' })
+  })
+  test('the second time the lines come in the other order, from the same service', async () => {
+    const { tools, sent } = say(() => 'full')
+    await askTwice('Check.', VERDICTS, small, tools)
+    expect(sent).toEqual([{ url: 'groq', ids: ['L0', 'L1'] }, { url: 'groq', ids: ['L1', 'L0'] }])
+  })
+  test('answers from two services are never mixed: if one cannot finish both rounds, the other does both', async () => {
+    const { tools, sent } = setup((s) => (s.url === 'groq' && s.ids[0] === 'L1' ? new Response('', { status: 400 }) : 'ok'))
+    expect((await askTwice('Check.', VERDICTS, small, tools)).by).toMatch(/^gemini/)
+    expect(sent.map((s) => s.url)).toEqual(['groq', 'groq', 'gemini', 'gemini'])
+  })
+  test('one line alone is still asked twice', async () => {
+    const { tools, sent } = say(() => 'full')
+    await askTwice('Check.', VERDICTS, small.slice(0, 1), tools)
+    expect(sent).toHaveLength(2)
+  })
 })
 test('a missing key moves on, and a refused key is never printed', async () => {
   const { sent, tools } = setup(() => new Response('bad key secret-m', { status: 401 }))

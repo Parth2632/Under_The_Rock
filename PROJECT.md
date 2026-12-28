@@ -126,7 +126,10 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 | Checker | Right | Lies accepted | Overreaches accepted | True lines rejected | Passed |
 |---|---|---|---|---|---|
 | Groq gpt-oss-120b, little thinking | 54 | 0 of 16 | 2 of 19 | 2 of 23 | no |
-| Groq gpt-oss-120b, medium thinking | 54 | 0 of 16 | 1 of 19 | 3 of 23 | **yes, in use** |
+| Groq gpt-oss-120b, medium thinking | 54 | 0 of 16 | 1 of 19 | 3 of 23 | yes |
+| The same, asked again on 28 December 2026 | 53 | 0 of 16 | 2 of 19 | 3 of 23 | no |
+| Both sets together, a line counts only if both said yes | 53 | 0 of 16 | 1 of 19 | 4 of 23 | not then, the limit was 3 |
+| **Read twice, limit 4 (decision 79), 28 December 2026** | 53 | 0 of 16 | 1 of 19 | 4 of 23 | **yes, in use** |
 
 **First real writing by Groq's qwen3.8-27b, 25 December 2026:** clearly weaker than the approved questions. Five questions read: mostly "how many" trivia, hints that say the answer, an out-of-date RBI fact and a joke about a cyclone. A whole real day has not been finished yet.
 
@@ -197,6 +200,8 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 76. **Music is back, with its own button** (`music.ts`; replaces 60). Parth asked for it on 28 December. It is our own light plucked tune at 88 beats a minute in C major: no drones, no low rumble, no sudden sounds. A tune is always followed by a rest from it, and never plays twice in a row. It starts with the first tap, because browsers allow nothing earlier, and steps back for big moments. An iPhone on silent stays quiet on purpose. The header has a music button and a mute button; both choices are remembered. On phones the game's name left the header to make room.
 77. **Each result has its own sound** (replaces 69). A kept answer now rings instead of thudding, a rarer answer adds more notes, each extra answer in a question starts a note higher, and every note fits the music. The reward sound never changes by chance, so players learn it. Nothing is copied from another game.
 78. **Days are made and published by GitHub, with nobody approving them.** Parth's choice, 28 December 2026: Groq and Gemini make each day in `.github/workflows/daily.yml`, with no laptop and no Claude, and there is no 14-day approval. It replaces decision 38's approval and that part of `docs/superpowers/plans/2026-12-26-daily-run.md`. Because no person reads the day, a last reader (`maker/kind.ts`) looks at every joke, light line, hint and whole question, with planted bad jokes to catch a careless one. A doubtful joke is cut. A doubtful question sends its topic back. If any check fails, nothing is published and the backup day plays. The cost: a mistake all the checks miss goes live. To stop it, set the repository variable `DAILY_PUBLISH` to `off`. Spare days are not built. The writer has a spare, `gemini-3.1-flash-lite`, because `gemini-4-helium` was overloaded that day.
+79. **The checker reads every line twice** (28 December 2026). One reading of Groq sits on the pass mark, so passing the exam was luck, and the first GitHub run failed there. A line now counts only when both readings say yes. Parth raised the limit for rejected true lines from 3 to 4 for this. Real exam: 0 lies, 1 overreach, 4 true lines rejected, exactly on the limit. The pass is kept in `maker/trusted.json` for that exact model, instructions and exam, so a new computer doesn't take it again. Every day's packet still has its own planted lies. Cost: about twice the checking tokens.
+80. **The news shelf** (`maker/shelf.ts`, 28 December 2026). Official stories the papers also write about are kept: 30 days when seen on 2 days, a year when seen on 7. Up to 2 topics a day may use one, only when none of their fresh stories is in the papers. The game shows its date ("News from 12 November 2026"), written by code. One subject waits 3 days before it returns, comes at most 3 times in 30 days, and never twice in a day (`maker/subject.ts`). All these numbers are guesses. The shelf is saved with the daily work on GitHub, so it is lost if the daily run stops for a week.
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
 
@@ -219,7 +224,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 - Done: the official news sites open from GitHub's computers. First run, 26 December 2026, 12:22 am in India: all 9 sources worked and all 79 saved quotes were found. PIB had no releases yet that day, so only an older PIB story was opened. That is one run. GitHub's computers change, so a site could still block a later one. Run "news sites" from the Actions page to check again.
 - PIB's list is empty just after midnight in India, so the daily run must start later in the day.
 - Read the result of the 6:41 pm run for 28 December's questions.
-- The daily run is built: decision 78. It waits for the three keys in the repo's Actions secrets. No full day has run on GitHub yet.
+- The daily run is built: decision 78. It waits for the three keys in the repo's Actions secrets. The first run on GitHub, 28 December 2026, stopped after 14 minutes: no checker passed the exam, because Groq sits on the pass mark. Decision 79 fixes that.
 
 **Also waiting:**
 

@@ -158,6 +158,40 @@ test('a checker that fails the test with known answers never checks a day', asyn
   await expect(make()).rejects.toThrow('No checker passed')
   expect(existsSync(file('settled.json'))).toBe(false)
 })
+describe('a pass that is kept in the project', () => {
+  const file = (name: string) => join(root, name, 'trusted.json')
+  test('a new computer does not take the same test again, and a pass for older instructions is worth nothing', async () => {
+    await run(['trial', 'groq'], root, { get, sleep: async () => {}, keys: { GROQ_API_KEY: 'g' } })
+    writeFileSync(file('maker'), readFileSync(file('work'), 'utf8'))
+    rmSync(join(root, 'work'), { recursive: true })
+    traps = 'caught'; sent = []
+    await make()
+    expect(existsSync(file('work'))).toBe(false)
+    writeFileSync(join(root, '.claude/skills/make-tomorrow/checker.md'), 'checker, changed')
+    rmSync(join(root, 'work'), { recursive: true })
+    await make()
+    expect(existsSync(file('work'))).toBe(true)
+  })
+  test('a failed test on this computer beats the kept pass', async () => {
+    await run(['trial', 'groq'], root, { get, sleep: async () => {}, keys: { GROQ_API_KEY: 'g' } })
+    writeFileSync(file('maker'), readFileSync(file('work'), 'utf8'))
+    rmSync(join(root, 'work'), { recursive: true })
+    traps = 'missed'
+    await run(['trial', 'groq'], root, { get, sleep: async () => {}, keys: { GROQ_API_KEY: 'g' } })
+    await expect(make()).rejects.toThrow('No checker passed')
+  })
+})
+test('older big news is used on a dull day, says when it happened, and stays out of the way of news in the papers', async () => {
+  const link = 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=9'
+  web[link] = body('India').replace('28 DEC 2026', '12 NOV 2026')
+  mkdirSync(join(root, 'work'), { recursive: true })
+  writeFileSync(join(root, 'work/shelf.json'), JSON.stringify([{ topic: 'India', title: 'Lighthouse repairs finish', url: link, posted: '2026-12-10', first: '2026-12-10', seen: ['2026-12-10', '2026-12-11'] }]))
+  down = ['https://www.pib.gov.in/PressReleasePage.aspx?PRID=1', 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2']
+  await make()
+  const india = JSON.parse(readFileSync(file('drafts.json'), 'utf8')).find((q: { topic: string }) => q.topic === 'India')
+  expect(india).toMatchObject({ kind: 'big', hook: { when: '12 November 2026', source: { url: link } } })
+  delete web[link]
+})
 test('drafts written by hand are never overwritten', async () => {
   mkdirSync(join(root, 'work', date), { recursive: true })
   writeFileSync(file('drafts.json'), '[{"id":"mine"}]')

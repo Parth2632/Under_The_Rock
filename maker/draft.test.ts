@@ -155,3 +155,25 @@ test('stories in the news come first and are marked for the picker, and nothing 
   await pick({ World: offered }, tools)
   expect((asked[0].titles as string[]).slice(0, 2)).toEqual(['1. Story 35 [in the news today]', '2. Story 0'])
 })
+
+describe('older news from the shelf', () => {
+  const old: SavedPage = { ...page, posted: '2026-11-12' }, big: Candidate = { ...from, posted: '2026-11-12', kind: 'big' }
+  const write = async (change: Partial<Raw> = {}) => draftTopic(big, old, 'Write.', setup(() => raw(change)).tools)
+  const check = (q: Awaited<ReturnType<typeof write>>) => checkDraft(q, { pages: [old], past: [], date })
+  test('its date is written by code', async () => {
+    const q = await write()
+    expect(q.hook!.when).toBe('12 November 2026')
+    expect(check(q)).toEqual([])
+  })
+  test('without a date, or with a word that makes it look new, it is sent back', async () => {
+    const q = await write()
+    expect(check({ ...q, hook: { ...q.hook!, when: undefined } }).join()).toContain('must say when')
+    expect(check(await write({ hook: 'A plan just reached 500 towns.' })).join()).toContain('may not say "just"')
+  })
+  test('fresh news carries no date', async () => expect((await draftTopic(from, page, 'Write.', setup(() => raw()).tools)).hook).not.toHaveProperty('when'))
+})
+test('news on a subject we had this week waits, and a page that never changes does not', () => {
+  const past = [{ date: '2026-12-26', urls: [], texts: [], titles: ['Metro rail in 26 cities'] }]
+  const pool: Candidate[] = [{ ...from, title: 'Metro rail grows', url: 'a' }, { ...from, title: 'Snow leopards counted', url: 'b' }, { ...from, title: 'Metro rail explained', url: 'c', kind: 'always' }]
+  expect(choices(pool, 'World', { date, seed: 1, past }).map((c) => c.url)).toEqual(['b', 'c'])
+})

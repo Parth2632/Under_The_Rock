@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { TOPICS, type Day } from '../src/day/types'
+import type { Question } from '../src/day/types'
 import { validateDay } from '../src/day/validateDay'
-import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
+import { ANSWERS, askAll, askTwice, pieces, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
 import { bigHeadlines, isBig } from './currents'
 import { FEEDS, isDull, keep, LISTS, parseFeed, parsePib, type Headline } from './collect'
@@ -10,6 +11,8 @@ import { choices, fillTopic, isFresh, mend, pick, readAlone, type Candidate, typ
 import { checkDraft, claims, mainUrl, type Draft, type PastDay, type SavedPage } from './gate'
 import { buildPackets, scoreSolve, scoreSupport, solveMark, notPassed, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
 import { grade, passes, type Known, type Reply } from './grade'
+import { older, remember, shelve, type Kept } from './shelf'
+import { sameSubject } from './subject'
 import { cutDoubts, readKind } from './kind'
 import { isOfficial, isRealPage, plain, postedOn } from './page'
 import { ENOUGH, widen } from './testers'
@@ -76,9 +79,12 @@ const isPlayed = (r: Solved) => typeof r.answer === 'string' && r.answer.trim() 
 /** The date is the seed, so any night can be replayed exactly. A second try on the same night adds 1. */
 const seedFor = (date: string, attempt: number) => Number(date.replace(/-/g, '')) * 10 + attempt
 
+/** What a question is about, without the name of the site. */
+const titleOf = (q: Question) => (q.hook?.source ?? q.factSource).title.replace(/^[^:]*: /, '')
+
 function past(date: string, root: string): PastDay[] {
   return readdirSync(`${root}/public/days`).map((f) => read<Day>(`${root}/public/days/${f}`)).filter((d) => d.date !== date)
-    .map((d) => ({ date: d.date, urls: d.questions.flatMap((q) => [mainUrl(q), ...q.accepted.flatMap((a) => (a.sources ?? []).map((s) => s.url))]), texts: d.questions.map((q) => q.text) }))
+    .map((d) => ({ date: d.date, urls: d.questions.flatMap((q) => [mainUrl(q), ...q.accepted.flatMap((a) => (a.sources ?? []).map((s) => s.url))]), texts: d.questions.map((q) => q.text), titles: d.questions.map(titleOf) }))
 }
 
 /** Changes whenever anything a player could see changes. */
@@ -87,7 +93,12 @@ const print = (qs: unknown) => createHash('sha256').update(JSON.stringify(qs)).d
 export async function run([command, date, ...rest]: string[], root = '.', outside?: Outside): Promise<Outcome | null | void> {
   const known = () => read<Known[]>(`${root}/maker/answer-key.json`)
   /** Changes with the model, its instructions or the test, so an old pass never counts for something new. */
-  const exam = (p: Provider) => print([p.model, p.effort, readFileSync(`${root}/${CHECKER}`, 'utf8'), known()])
+  const exam = (p: Provider) => print(['read twice', p.model, p.effort, readFileSync(`${root}/${CHECKER}`, 'utf8').replace(/\r/g, ''), known()])
+  /** A pass from this computer, or one kept in the project for exactly this model, test and instructions. A failed test here beats a kept pass. */
+  const isTrusted = (p: Provider) => {
+    const here = read<Record<string, string>>(`${root}/work/trusted.json`, {})[p.name], now = exam(p)
+    return here === now || (here !== `failed ${now}` && read<Record<string, string>>(`${root}/maker/trusted.json`, {})[p.name] === now)
+  }
   if (command === 'grade') { // npm run day grade <replies file>
     const g = grade(known(), replies<Reply>(date))
     console.log(`${g.right} of ${g.all} right. Lies accepted: ${g.liesAccepted.length} of ${g.lies}. Overreaches accepted: ${g.tooFarAccepted.length} of ${g.tooFar}. True lines rejected: ${g.trueRejected.length} of ${g.trueLines}.`)
@@ -107,14 +118,14 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const only = PROVIDERS.filter((p) => p.name === date)
     if (!only.length) throw new Error(`Use: npm run day trial <${PROVIDERS.map((p) => p.name).join('|')}>`)
     const items = known().map(({ id, line, quote }) => ({ id, line, quote }))
-    const { by, replies: said } = await withTools(root, outside ?? real(root), false, (t) => askAll(readFileSync(`${root}/${CHECKER}`, 'utf8'), VERDICTS, items, t, only))
+    const { by, replies: said } = await withTools(root, outside ?? real(root), false, (t) => askTwice(readFileSync(`${root}/${CHECKER}`, 'utf8'), VERDICTS, items, t, only))
     mkdirSync(`${root}/work`, { recursive: true })
     const file = `${root}/work/trial-${date}.json`
     save(file, said)
     console.log(by)
     const g = grade(known(), said as Reply[]), passed = passes(g)
     const trust = read<Record<string, string>>(`${root}/work/trusted.json`, {})
-    trust[date] = passed ? exam(only[0]) : ''
+    trust[date] = passed ? exam(only[0]) : `failed ${exam(only[0])}`
     save(`${root}/work/trusted.json`, trust)
     await run(['grade', file], root)
     console.log(passed ? `${date} may check lines.` : `${date} did NOT pass, so make won't use it to check lines.`)
@@ -170,7 +181,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     // Only a service that passes the test with known answers may check a day. The other one is still allowed to write.
     const checkers: Provider[] = []
     for (const p of PROVIDERS.filter((x) => out.keys[x.keyName])) {
-      const passed = () => read<Record<string, string>>(`${root}/work/trusted.json`, {})[p.name] === exam(p)
+      const passed = () => isTrusted(p)
       try { if (!passed()) await run(['trial', p.name], root, out) } catch (e) { console.log(`${p.name} could not be tested: ${(e as Error).message}`) }
       if (passed()) { checkers.push(p); break } // one is enough. Testing the writer too would only use up its limit
     }
@@ -188,7 +199,10 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     if (TOPICS.some((t) => !stories().some((c) => c.topic === t))) await step('collect')
     const seed = seedFor(date, 0)
     const offers = Object.fromEntries(TOPICS.filter((t) => !picks[t]).map((t) => [t, choices(stories(), t, { date, seed, past: past(date, root), dropped: dropped[t] })]))
-    Object.assign(picks, await withTools(root, out, last, (t) => pick(offers, t)))
+    // Older big news, only where today's news is dull, for 2 topics a day at most.
+    const taken = Object.values(picks).filter((list) => list.some((c) => c.kind === 'big')).length
+    const all = shelve(offers, read<Kept[]>(`${root}/work/shelf.json`, []), { date, past: past(date, root), dropped, taken })
+    Object.assign(picks, await withTools(root, out, last, (t) => pick(all, t)))
     save(at('picks'), picks)
     const wanted = Object.values(picks).flat().map((c) => c.url).filter((u) => !pages().some((p) => p.url === u))
     if (wanted.length) await step('read', ...wanted)
@@ -201,7 +215,11 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const now = new Map<string, Draft>()
     const fill = (topics: readonly string[]) => withTools(root, out, last, async (t) => {
       for (const topic of topics) {
-        const q = await fillTopic(queue[topic], rules(), codeCheck, t)
+        // Never two questions on one subject in a day.
+        const others = [...now.values()].filter((d) => d.topic !== topic && d.kind !== 'always').map(titleOf)
+        const left = queue[topic].filter((s) => s.from.kind === 'always' || !others.some((o) => sameSubject(o, s.from.title)))
+        queue[topic] = left
+        const q = await fillTopic(left, rules(), codeCheck, t)
         if (q) now.set(topic, q); else now.delete(topic)
       }
     })
@@ -275,6 +293,10 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       try {
         const headlines = await bigHeadlines(keys.CURRENTS_API_KEY, web)
         for (const c of found) if (c.kind === 'news' && isBig(c.title, headlines)) c.big = true
+        // The run makes tomorrow, so the papers were read the day before.
+        const shelf = remember(read<Kept[]>(`${root}/work/shelf.json`, []), found, headlines, new Date(Date.parse(date) - 86_400_000).toISOString().slice(0, 10))
+        save(`${root}/work/shelf.json`, shelf)
+        console.log(`\nNews shelf: ${shelf.length} stories kept, ${older(shelf, date).length} old enough to come back`)
         console.log(`\nCurrents: ${headlines.length} headlines from India, ${found.filter((c) => c.big).length} of our official stories are in the news`)
       } catch (e) { console.log(`\nCurrents: COULD NOT USE (${(e as Error).message}). The day goes on without it.`) }
     }
@@ -336,7 +358,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
         // The line packet stays whole, because its traps prove one model. The player has no traps, so each piece stands alone
         // and a day that is too big for today can be finished tomorrow.
         for (const part of name === 'support' ? [items].filter((x) => x.length) : pieces(items)) {
-          const got = await askAll(readFileSync(`${root}/${instructions}`, 'utf8'), schema, part, t, who)
+          const got = await (name === 'support' ? askTwice : askAll)(readFileSync(`${root}/${instructions}`, 'utf8'), schema, part, t, who)
           said.push(...got.replies)
           names.add(got.by)
         }
@@ -432,8 +454,8 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const { made, day } = read<{ made: string; day: Day }>(at('day'))
     if (made !== print(day)) throw new Error('The day changed after its review. Review it again.')
     rmSync(at('day')) // comes back at the end, so a stop halfway never leaves an unread day behind
-    const out = outside ?? real(root), trust = read<Record<string, string>>(`${root}/work/trusted.json`, {}), wrote = new Set(drafts().flatMap((q) => q.writers ?? []))
-    const readers = PROVIDERS.filter((p) => trust[p.name] === exam(p) && !wrote.has(p.model))
+    const out = outside ?? real(root), wrote = new Set(drafts().flatMap((q) => q.writers ?? []))
+    const readers = PROVIDERS.filter((p) => isTrusted(p) && !wrote.has(p.model))
     if (!readers.length) throw new Error('No trusted service is left to read the jokes, so there is no day to publish.')
     const doubts = await withTools(root, out, true, async (t) => await readKind(day, seedFor(date, 0), t, readers, root) ?? await readKind(day, seedFor(date, 1), t, readers, root))
     if (!doubts) throw new Error('The last reader got the planted jokes wrong twice, so there is no day to publish.')

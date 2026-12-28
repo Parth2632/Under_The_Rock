@@ -6,11 +6,11 @@ import { SAD } from './collect'
 import { isOfficial, plain } from './page'
 
 /** How long the story stays good, in days. */
-export const FRESH = { news: 7, price: 7, law: 90, always: Infinity } as const
+export const FRESH = { news: 7, price: 7, law: 90, big: 365, always: Infinity } as const
 export type Draft = Question & { kind: keyof typeof FRESH; /** Other jokes for the line under each answer, for Parth to pick from. */ jokes?: string[]; /** The models that wrote it. Empty when a person or Claude did. */ writers?: string[]
   /** What the testers typed. Missing when none played. */ testers?: { people: number; said: Record<string, number>; added: string[]; /** What they typed that isn't on the list. */ missed: string[]; /** The share of all they typed that counts. */ covered: number; /** Other ways to say the answers: how many were tried, and which ones we would have refused before this. */ reworded: { tried: number; added: string[] } } }
 export interface SavedPage { url: string; posted: string | null; text: string }
-export interface PastDay { date: string; urls: string[]; texts: string[] }
+export interface PastDay { date: string; urls: string[]; texts: string[]; /** What each question was about. */ titles?: string[] }
 
 /** The page the question comes from. */
 export const mainUrl = (q: Question): string => (q.hook?.source ?? q.accepted[0].sources?.[0] ?? q.factSource).url
@@ -60,6 +60,11 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
     const age = main.posted ? days(main.posted, date) : null
     if (age === null) out.push(`the main page has no date, so "${q.kind}" can't be checked`)
     else if (age > limit) out.push(`the story is ${age} days old, and "${q.kind}" allows ${limit}`)
+  }
+  if (q.kind === 'big') {
+    if (!q.hook?.when) out.push('older news must say when it happened')
+    const fresh = [q.hook?.text ?? '', q.text, q.fact, ...q.story.map((l) => l.text)].map((l) => /\b(today|yesterday|tomorrow|tonight|this week|right now|just)\b/i.exec(l)?.[0]).find(Boolean)
+    if (fresh) out.push(`this is older news, so it may not say "${fresh}"`)
   }
 
   const mine = new Set([mainUrl(q), ...q.accepted.flatMap((a) => (a.sources ?? []).map((s) => s.url))])
