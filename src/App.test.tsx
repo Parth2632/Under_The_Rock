@@ -16,6 +16,7 @@ function fakeEngine() {
     onSound: () => {}, setSolved: vi.fn(), setPaintings: vi.fn((_looks: unknown[], _current: number) => {}), lookAt: vi.fn(), knock: vi.fn(), torch: vi.fn(), hideSign: vi.fn(), skipLaunch: vi.fn(), destroy: vi.fn(),
     tryWord: vi.fn(), throwAnswer: vi.fn(() => Promise.resolve()),
     swapSign: vi.fn((change: () => void) => { change(); return Promise.resolve() }),
+    walkOn: vi.fn((change: () => void) => { change(); return Promise.resolve() }),
     launch: vi.fn(() => Promise.resolve()),
   }
 }
@@ -444,7 +445,7 @@ test('signing in on another device stops this one, and the question is still the
   expect(screen.getByRole('region', { name: 'Sign in to play' })).toHaveTextContent('signed out on this device')
   act(() => become('in'))
   expect(await screen.findByRole('textbox')).toBeVisible()
-  expect(screen.getByRole('img', { name: '1 of 7 cracked' })).toBeVisible()
+  expect(screen.getByRole('img', { name: /^1 of 7 cracked/ })).toBeVisible()
 })
 test('a finished page is not taken away by a sign-out, but opening the game again asks', async () => {
   const { account, become } = person('in')
@@ -551,4 +552,25 @@ describe('the timer', () => {
     expect(makeStore(localStorage).load(key)!.index).toBe(3)
     expect(await screen.findByRole('button', { name: 'Next question' })).toBeVisible()
   })
+})
+
+test('each stone shows how rare the answer was, in colour and in words', async () => {
+  const saved = { phase: 'asking', index: 3, results: [{ points: 100, solved: true, answer: 'A', category: 'Rare' }, { points: 40, solved: true, answer: 'B', category: 'Common' }, { points: 0, solved: false }] }
+  const store = makeStore(localStorage), d = day()
+  store.save(`${todayInIndia(new Date())}|${d.date}`, saved as never)
+  render(<App load={async () => ({ day: d, repeat: false })} store={store} makeEngine={() => engine} />)
+  const stones = await screen.findByRole('img', { name: '2 of 7 cracked: Rare, Common, missed' })
+  expect([...stones.querySelectorAll('svg')].map((x) => x.getAttribute('data-category'))).toEqual(['Rare', 'Common', null, null, null, null, null])
+})
+
+test('the light line sets up the question, but the real story tells only the news', async () => {
+  const d = day()
+  d.questions = d.questions.map(everyday)
+  d.questions[0].hook!.scene = 'Someone brought snacks.'
+  render(<App load={async () => ({ day: d, repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} />)
+  await user.click(await screen.findByRole('button', { name: 'Start' }))
+  expect(screen.getByText(/Someone brought snacks/)).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Skip' }))
+  expect(await screen.findByText('News line of q1.')).toBeVisible()
+  expect(screen.queryByText(/Someone brought snacks/)).toBeNull()
 })

@@ -23,15 +23,18 @@ export function Sign({ question, game, message, repeat, waiting }: SignProps) {
         <>
           <p className="band"><span className="topic">Today's seven questions</span></p>
           {backup}
-          <p className="question">You don't need to know the news. Just say what comes to mind.</p>
+          <p className="question">Read the news on the card, then say what comes to mind. Nobody needs to know anything first.</p>
           <p className="message">{SECONDS} seconds a question, and as many tries as you like. A right answer is kept while you dig for a rarer one, and your best one counts. The clock starts when you tap the answer box or type.</p>
         </>
       ) : (
         <>
           <p className="band"><Picture name={question.picture} /><span className="topic">{repeat && question.topic === 'This day in history' ? 'A day in history' : question.topic}</span><span className="count">{game.index + 1} of {QUESTIONS}</span></p>
           {backup}
-          {question.hook && <p className="hook">{question.hook.text}</p>}
-          <label htmlFor="answer" className="question">{question.text}</label>
+          {/* One text: the news sets the scene, and the question points into it. The question lands a moment later, so both get read. */}
+          <div className="ask-card" key={question.id}>
+            {question.hook && <p className="hook">{[question.hook.text, question.hook.scene].filter(Boolean).join(' ')}</p>}
+            <label htmlFor="answer" className="question">{question.text}</label>
+          </div>
         </>
       )}
     </section>

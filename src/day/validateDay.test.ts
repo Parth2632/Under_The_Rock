@@ -67,6 +67,7 @@ describe('from 28 December', () => {
     expect(after((q) => { delete q.hook })).toContain('question 3: no line of news to start it')
     expect(after((q) => { q.hook!.source.quote = '' })).toContain('question 3, news: a source has no quote')
     expect(after((q) => { q.hook!.text = ' ' })).toContain('question 3, news: no text')
+    expect(after((q) => { q.hook!.scene = ' ' })).toContain('question 3, news: the light line is empty')
   })
   test('the list is long enough to be fair', () => expect(after((q) => { q.accepted.pop() })).toContain('needs at least 12 right answers, found 11'))
   test('every answer has a category, and there is something easy and something rare', () => {

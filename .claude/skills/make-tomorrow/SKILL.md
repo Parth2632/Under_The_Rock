@@ -36,7 +36,7 @@ If a topic has no good question, say so. Never fill a gap with a weak one: the g
 - No praise for any political figure, no party names, symbols or maps. No names of politicians at all. Treat deaths, disasters, crime victims, religion and caste with care: leave them out, or tell them plainly with no joke.
 - Simple English, short lines, Indian everyday life. Jokes are about the situation, never about a person or a group. No invented scenes told as fact.
 - One claim per line, and the quote must cover all of it: every number, date, "only", "first" and "every". If the quote is too short, take a longer one.
-- From 28 December 2026 every question has a `hook` (one sourced line of news) and a bare question nobody needs news for: "Name something rain ruins." Never ask a fact.
+- From 28 December 2026 every question has a `hook` (one sourced line of news), often a `scene` (a light line with no facts), and a question that points into them: "Rain slowly eats away at rocks. And rocks are the tough ones. Name something of yours it would finish in one evening." Read alone, the question must not make sense: test it with `npm run day alone <date>`. It must never need knowledge, only the card.
 - At least 12 answers, better 25, each with a `category` (`Common`, `Uncommon` or `Rare`) and every way a player may type it, Hindi in English letters too. Answers need no proof, so jokes on them (`why`) hold no facts and no numbers. `near` gives a hint for words that are too wide.
 - A player may try as often as they like in 30 seconds, and a rarer answer earns more. The full rules are in `writer.md`.
 - The picture must not give the answer away.

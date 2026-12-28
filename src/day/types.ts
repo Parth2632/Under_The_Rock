@@ -64,7 +64,7 @@ export interface Question {
   picture: PictureName
   text: string
   /** The news that starts the question. With it, the question is about everyday life, so nobody has to know the news. Every day from 28 December 2026 has one. */
-  hook?: StoryLine
+  hook?: StoryLine & { /** A light, made-up line after the news that sets the scene. It holds no facts, so it needs no proof. */ scene?: string }
   /** One line worth telling a friend, and where it comes from. */
   fact: string
   factSource: Source

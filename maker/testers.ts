@@ -62,8 +62,10 @@ export function sortAnswers(accepted: Accepted[], said: Record<string, number>, 
 
 /** Lets the testers play one question, then adds what they found, adds other ways to say it, and sorts the answers. */
 export async function widen(q: Draft, rules: Rules, check: (q: Draft) => string[], tools: Tools): Promise<Draft> {
+  // The question points into its news, so everyone who plays or judges it reads both, like a real player.
+  const shown = { id: q.id, ...(q.hook && { news: [q.hook.text, q.hook.scene].filter(Boolean).join(' ') }) }
   try {
-    const played = await askAll(rules.testers, PLAYED, [{ id: q.id, question: q.text } as { id: string }], tools, players(tools))
+    const played = await askAll(rules.testers, PLAYED, [{ ...shown, question: q.text } as { id: string }], tools, players(tools))
     const { people } = played.replies[0] as unknown as { people: Person[] }
     if (people.length < FEWEST) return q
     const typed = people.flatMap((p) => p.answers.map(clean))
@@ -84,7 +86,7 @@ export async function widen(q: Draft, rules: Rules, check: (q: Draft) => string[
 
     const added: string[] = [], { others } = count(q, people)
     if (others.length) {
-      const asked = { id: q.id, question: q.text, answers: q.accepted.map((a) => a.name), said: others }
+      const asked = { ...shown, question: q.text, answers: q.accepted.map((a) => a.name), said: others }
       const { replies } = await askAll(rules.finder, FOUND, [asked as { id: string }], tools, players(tools))
       const { same, more } = replies[0] as unknown as Found
       const theirs = new Set(others.map(clean))
@@ -97,7 +99,7 @@ export async function widen(q: Draft, rules: Rules, check: (q: Draft) => string[
       }
     }
 
-    const ask = { id: q.id, question: q.text, answers: best.accepted.map((a) => a.name) }
+    const ask = { ...shown, question: q.text, answers: best.accepted.map((a) => a.name) }
     const { replies } = await askAll(rules.rewriter, REWORDED, [ask as { id: string }], tools, players(tools))
     const reworded = { tried: 0, added: [] as string[] }
     for (const { answer, said } of (replies[0] as unknown as { ways: { answer: string; said: string[] }[] }).ways) {

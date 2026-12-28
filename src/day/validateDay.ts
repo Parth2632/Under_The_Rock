@@ -67,6 +67,7 @@ export function questionProblems(q: Unknown, where: string, isOpen = false): str
   if (everyday) {
     const hook = asObject(q.hook)
     if (!hasText(hook.text)) problems.push(`${where}, news: no text`)
+    if (hook.scene !== undefined && !hasText(hook.scene)) problems.push(`${where}, news: the light line is empty`)
     problems.push(...sourceProblems(hook.source, `${where}, news`))
   } else if (isOpen) problems.push(`${where}: no line of news to start it`)
 

@@ -21,7 +21,7 @@ export interface Throw {
 }
 /** What to paint on the wall for one question, and the colour of its light. */
 export interface Look { picture: PictureName; light: string }
-export type CaveMotion = Pick<CaveEngine, 'onSound' | 'setSolved' | 'setPaintings' | 'lookAt' | 'knock' | 'torch' | 'tryWord' | 'throwAnswer' | 'swapSign' | 'hideSign' | 'launch' | 'skipLaunch' | 'destroy'>
+export type CaveMotion = Pick<CaveEngine, 'onSound' | 'setSolved' | 'setPaintings' | 'lookAt' | 'knock' | 'torch' | 'tryWord' | 'throwAnswer' | 'swapSign' | 'walkOn' | 'hideSign' | 'launch' | 'skipLaunch' | 'destroy'>
 
 type Crack = { w: number; p: number[][] }
 type Pose = { x: number; y: number; s?: number; r?: number; o?: number }
@@ -31,7 +31,7 @@ const CRACKS = cracksData as Crack[]
 const HITS = 2
 const HIT_DEPTH = [0.5, 1]
 /** Seconds until the word is in the air, and how long the result stays before the sign comes back. */
-const FLIGHT = 0.18, AFTER_CRACK = 0.3, SWAP = 0.28
+const FLIGHT = 0.18, AFTER_CRACK = 0.3, SWAP = 0.28, WALK = 0.46
 const SIGN_UP = -420
 const HOME = { z: 1, x: 195, y: 460 }
 const CHALK = '#e4d8fa'
@@ -231,6 +231,20 @@ export class CaveEngine {
     if (this.still) { change(); return Promise.resolve() }
     this.liftSign()
     return new Promise((done) => this.after(SWAP, () => { change(); this.dropSign(-0.9); done() }))
+  }
+
+  /** To the next room: the camera goes in through the wall, the room changes in the dark, and the sign drops there. */
+  walkOn(change: () => void): Promise<void> {
+    if (this.still) { change(); return Promise.resolve() }
+    this.liftSign()
+    this.camGoal = { z: 2.1, x: BIG.x, y: BIG.y + 30 }
+    return new Promise((done) => this.after(WALK, () => {
+      change()
+      this.cam = { ...HOME }
+      this.camGoal = { ...HOME }
+      this.dropSign(-0.9)
+      done()
+    }))
   }
 
   hideSign(): void {

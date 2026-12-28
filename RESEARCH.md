@@ -205,3 +205,25 @@
 **Strongest evidence against us:** everyday answers are opinions, so some fair answer will always be missing. It also brings us closer to the games above. The sourced story stays the difference.
 
 **UI libraries:** React Bits, Anime.js and Apache ECharts were looked at. None used: the game already has its own motion, and ECharts is big. Watermelon UI and Coconut UI were not looked up.
+
+---
+
+**Question, date and size:** Normal, 28 December 2026. Players read only the general question and skip the news line above it. How can the question stay easy for anyone and still need the news?
+
+**Answer:** make the news part of the question. The story sets a scene in one line, and the question points into it with words like "it", "there" or "theirs". Anyone can answer by imagining, but nobody can answer without reading the news.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Put the content inside the task, because players ignore what the task doesn't need | B | [Cutting and Iacovides, 2022](https://eprints.whiterose.ac.uk/189921/1/LearningByDoingCuttingAndIacovides090822.pdf), main parts read | 210 adults: 18.2 of 30 pictures recognised when the game needed them, 15.8 when it didn't (d = 0.74) | A Pacman game with small pictures, not news. Tested straight after 5 minutes | Used |
+| Specific prompts give more ideas than vague ones, but too much detail is hard to read | C | Jackbox writers, [2016](https://www.jackboxgames.com/how-to-write-a-good-quiplash-prompt), a summary read | None | Advice from the makers of a party game | Used |
+| Guess first, then show the real answer | B | [Meta-analysis of prequestions, 2024](https://doi.org/10.3758/s13423-023-02353-8), search summary only | g = 0.54 for the thing guessed about, little for anything else | School-style learning | Used: the real story comes right after |
+
+**Strongest evidence against us:** the first study used pictures, not news. An older result that this also makes people play much longer did not hold in later work, so this may fix attention without adding fun. More to read could also make 30 seconds feel short.
+
+**Our own test:** an AI saw only the question, without the news, and said if anything was missing. Questions that need the news: 0 of 7 in the 28 December set, 1 of 7 in the first rewrite, 4 of 7 in the new style. After fixing the other three: 7, 7 and 6 of 7 in three runs. Those three were reworded after seeing the result, so the last score is flattering. The final wordings: 14 of 14 (7 for 28 December, 7 backup), one run each, again after rewording two that failed. This shows the news is needed, not that people enjoy it.
+
+**Also found:** on phones our own design hid the news line as soon as the player typed. Fixed: it stays, and all 7 questions fit on a 360 x 330 screen, which is a small phone with its keyboard open.
+
+**Could not open or find:** Brod and Breitwieser 2019 and Brod 2022 on guessing and curiosity (blocked or down). KUOW and Scientific American news games (no game on the page). No study on news lines above quiz questions.
+
+**Moments between questions, 28 December 2026.** Played one question of Wonderhop as a guest. After an answer the sign leaves, the balloon rises while the height counts up, then the sign drops back with the result, about 5 seconds in all. Seven boxes at the top fill with the colour of each result. Krillion's own screens were not opened, and a search found nothing that describes them. Taken: the idea that the world moves after each answer, and progress marks that show how good each answer was. Ours is a walk through the cracked wall into the next room (about half a second, because it is seen six times a day), the score counting up, and stones coloured by how rare the answer was. Nothing was copied from their art, words or code.

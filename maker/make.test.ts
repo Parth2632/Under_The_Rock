@@ -27,7 +27,7 @@ let typed: (person: number, question: string) => string[], ways: { answer: strin
 const fuels = ['Petrol', 'Diesel', 'Gas', 'Batteries', 'Coal', 'Steam', 'Sugar', 'Paint', 'Honey', 'Butter', 'Ink', 'Glue']
 let root: string, sent: string[], traps: 'caught' | 'missed', badLine: (line: string) => boolean, down: string[], stop: string, fields: (t: Topic, n: number) => Partial<Raw>, wrote: Record<string, number>, models: string[], service: (job: string, model: string, items: { id: string; topic?: string; title?: string }[]) => Response | undefined
 const raw = (t: Topic, id: string, n: number, more = true): Raw => ({
-  id, hook: `A new plan starts in ${town[t]}.`, hookQuote: `The plan for ${town[t]} starts in the spring for all.`, text: `What do cars in ${town[t]} drink?`, picture: 'coin',
+  id, hook: `A new plan starts in ${town[t]}.`, scene: '', hookQuote: `The plan for ${town[t]} starts in the spring for all.`, text: `What do cars in ${town[t]} drink?`, picture: 'coin',
   fact: `It covers 500 towns near ${town[t]}.`, factQuote: `It covers 500 towns near ${town[t]} this year.`,
   story: [{ text: `Cars in ${town[t]} use petrol.`, quote: sentence(t) }, { text: `It starts in spring in ${town[t]}.`, quote: `The plan for ${town[t]} starts in the spring for all.` }],
   accepted: fuels.map((name, n) => ({ name, match: [name.toLowerCase()], why: `${name} for ${town[t]}.`, category: n ? 'Rare' as const : 'Common' as const })), near: [], ...(more ? fields(t, n) : {}),
@@ -39,6 +39,7 @@ const get = (async (url: string, init?: RequestInit) => {
     return html && !down.includes(url) ? Object.defineProperty(new Response(html), 'url', { value: url }) : new Response('', { status: 404 })
   }
   const { messages, model } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content)
+  if (messages[0].content.startsWith('Each item is a game question')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i: { id: string }) => ({ id: i.id, verdict: 'missing' })) }) } }] }))
   const job = ['writer', 'checker', 'player', 'testers', 'finder', 'rewriter'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
   sent.push(job); models.push(`${job} ${model}`)
   if (stop === job) return new Response('', { status: 400 })

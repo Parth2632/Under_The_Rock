@@ -9,26 +9,28 @@ const names = ['Petrol', 'Diesel', 'Gas', 'Batteries', 'Coal', 'Steam', 'Sugar',
 const from: Candidate = { topic: 'World', title: 'New fuel plan', url, posted: '2026-12-26', kind: 'news' }
 const page: SavedPage = { url, posted: '2026-12-26', text: `${'Menu Home About '.repeat(40)}The plan covers 500 towns this year. Cars in the town run on petrol every day. The plan starts in the spring for all. ${'It is a long plan with many parts. '.repeat(20)}` }
 const raw = (change: Partial<Raw> = {}): Raw => ({
-  id: 'world', hook: 'A new plan covers 500 towns.', hookQuote: 'The plan covers 500 towns this year.', text: 'Name something that makes a machine go.', picture: 'coin',
+  id: 'world', hook: 'A new plan covers 500 towns.', scene: 'Someone has to pack.', hookQuote: 'The plan covers 500 towns this year.', text: 'Name something that makes a machine go.', picture: 'coin',
   fact: 'The plan covers 500 towns.', factQuote: 'The plan covers 500 towns this year.',
   story: [{ text: 'Cars there use petrol.', quote: 'Cars in the town run on petrol every day.' }, { text: 'It starts in spring.', quote: 'The plan starts in the spring for all.' }],
   accepted: names.map((name, i) => ({ name, match: [name.toLowerCase()], why: `Good old ${name}.`, category: (i ? 'Rare' : 'Common') as Category })),
   near: [{ match: ['liquid'], hint: 'Which one?' }], ...change,
 })
 /** A pretend writer. `reply` gets what was asked, and how many times it has been asked. */
-function setup(reply: (item: Record<string, unknown>, n: number) => unknown) {
-  const asked: Record<string, unknown>[] = [], models: string[] = []
+function setup(reply: (item: Record<string, unknown>, n: number) => unknown, alone: (question: string) => string = () => 'missing') {
+  const asked: Record<string, unknown>[] = [], models: string[] = [], shownAlone: Record<string, unknown>[] = []
   const tools: Tools = {
     last: false, saved: new Map(), keys: { GROQ_API_KEY: 'g' }, sleep: async () => {},
     budget: { allows: () => true, spend: () => {}, left: () => ({ tokens: 0, requests: 0 }), close: () => {} },
     get: (async (_: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body)), items = JSON.parse(body.messages[1].content)
+      const send = (replies: unknown[]) => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies }) } }] }))
+      if ('question' in items[0]) { shownAlone.push(...items); return send(items.map((i: { id: string; question: string }) => ({ id: i.id, verdict: alone(i.question) }))) }
       models.push(body.model)
       asked.push(...items)
       return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i: Record<string, unknown>) => reply(i, asked.length)) }) } }] }))
     }) as unknown as typeof fetch,
   }
-  return { asked, models, tools }
+  return { asked, models, tools, shownAlone }
 }
 const check = (pages = [page]) => (q: Parameters<typeof checkDraft>[0]) => checkDraft(q, { pages, past: [], date })
 
@@ -48,6 +50,30 @@ test('the writer has its own model, so it never marks its own work or uses the c
 test('the joke on an everyday answer may not hold a number, because nobody checks it', async () => {
   const { tools } = setup(() => raw({ accepted: raw().accepted.map((a, i) => (i ? a : { ...a, why: 'Used by 9 in 10 cars.' })) }))
   expect(check()(await draftTopic(from, page, 'Write.', tools)).join()).toContain('may not hold a number')
+})
+test('the light line stays apart from the news, so nobody has to prove a joke', async () => {
+  const { tools } = setup(() => raw())
+  expect((await draftTopic(from, page, 'Write.', tools)).hook).toMatchObject({ text: 'A new plan covers 500 towns.', scene: 'Someone has to pack.' })
+  const bad = setup(() => raw({ scene: 'That is 40 more than Mars.' }))
+  expect(check()(await draftTopic(from, page, 'Write.', bad.tools)).join()).toContain('may not hold a number')
+  const none = setup(() => raw({ scene: '' }))
+  expect((await draftTopic(from, page, 'Write.', none.tools)).hook).not.toHaveProperty('scene')
+})
+test('an answer without a joke is a usable reply', async () => {
+  const { asked, tools } = setup(() => raw({ accepted: raw().accepted.map((a) => ({ ...a, why: '' })) }))
+  expect((await draftTopic(from, page, 'Write.', tools)).accepted[0]).not.toHaveProperty('why')
+  expect(asked).toHaveLength(1)
+})
+test('a question that makes sense without its news is sent back, and the reader sees only the question', async () => {
+  const { asked, shownAlone, tools } = setup((_, n) => raw(n === 1 ? {} : { text: 'Name something that would run there.' }), (q) => (q.includes('there') ? 'missing' : 'complete'))
+  expect((await fillTopic([{ from, page }], 'Write.', check(), tools))?.text).toBe('Name something that would run there.')
+  expect(JSON.stringify(asked[1].problems)).toContain('without its news')
+  expect(shownAlone[0]).toEqual({ id: 'world', question: raw().text })
+})
+test('a question that never needs its news is given up', async () => {
+  const { asked, tools } = setup((_, n) => raw({ text: `Name something nice, part ${'ab'[n % 2]}.` }), () => 'complete')
+  expect(await fillTopic([{ from, page }], 'Write.', check(), tools)).toBeNull()
+  expect(asked).toHaveLength(3)
 })
 test('a news line that says more than its quote is caught like any other line', async () => {
   const { tools } = setup(() => raw({ hook: 'A new plan covers 900 towns.' }))

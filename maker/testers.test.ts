@@ -11,7 +11,7 @@ const names = ['Petrol', 'Diesel', 'Gas', 'Batteries', 'Coal', 'Steam', 'Sugar',
 const guess = (i: number): Category => (i === 0 ? 'Common' : i < 4 ? 'Uncommon' : 'Rare')
 const draft = (): Draft => ({
   id: 'world', topic: 'World', kind: 'news', style: 'smash', picture: 'coin', text: 'Name something that makes a machine go.',
-  hook: { text: 'A new plan covers 500 towns.', source: from('The plan covers 500 towns this year.') },
+  hook: { text: 'A new plan covers 500 towns.', scene: 'Pack light.', source: from('The plan covers 500 towns this year.') },
   fact: 'The plan covers 500 towns.', factSource: from('The plan covers 500 towns this year.'),
   story: [{ text: 'It covers 500 towns.', source: from('The plan covers 500 towns this year.') }, { text: 'It starts in spring.', source: from('The plan starts in the spring for all.') }],
   accepted: names.map((name, i) => ({ name, match: [name.toLowerCase()], why: `Good old ${name}.`, category: guess(i) })),
@@ -58,10 +58,10 @@ test('the best known answer is always Common and the least known always Rare, so
 test('when nobody knew anything, the first guess at the categories stays', async () => {
   expect(byName(await setup(times(12)).go())).toEqual(byName(draft()))
 })
-test('testers never see the news line or the answers', async () => {
+test('testers see the news with the question, as players do, but never the answers', async () => {
   const { asked, go } = setup(times(12, 'petrol'))
   await go()
-  expect(asked[0]).toEqual({ job: 'testers', item: { id: 'world', question: draft().text } })
+  expect(asked[0]).toEqual({ job: 'testers', item: { id: 'world', news: 'A new plan covers 500 towns. Pack light.', question: draft().text } })
 })
 test('a new answer gets in only when a tester typed it, never as the finder\'s own idea', async () => {
   const more = [{ name: 'Cooking oil', match: ['cooking oil'], why: 'Smells like pakoras.' }, { name: 'Sunlight', match: ['sunlight'], why: 'Free refills.' }]

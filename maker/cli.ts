@@ -6,7 +6,7 @@ import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Provider, t
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
 import { bigHeadlines, isBig } from './currents'
 import { FEEDS, isDull, keep, LISTS, parseFeed, parsePib, type Headline } from './collect'
-import { choices, fillTopic, isFresh, mend, pick, type Candidate, type Story } from './draft'
+import { choices, fillTopic, isFresh, mend, pick, standAlone, type Candidate, type Story } from './draft'
 import { checkDraft, claims, mainUrl, type Draft, type PastDay, type SavedPage } from './gate'
 import { buildPackets, scoreSolve, scoreSupport, solveMark, notPassed, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
 import { grade, passes, type Known, type Reply } from './grade'
@@ -122,7 +122,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   if (command === 'exam') { // npm run day exam <file to write>: the answer key without its answers
     return save(date, known().map(({ id, line, quote }) => ({ id, line, quote })))
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <make|collect|read|check|testers|packets|ask|score|review|publish> 2026-12-27')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <make|collect|read|check|alone|testers|packets|ask|score|review|publish> 2026-12-27')
   const dir = `${root}/work/${date}`
   mkdirSync(dir, { recursive: true })
   const at = (name: string) => `${dir}/${name}.json`
@@ -305,6 +305,9 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const rows = problems(drafts())
     for (const { q, bad } of rows) console.log(bad.length ? `DROP ${q.id}\n  ${bad.join('\n  ')}` : `ok   ${q.id}`)
     console.log(`${rows.filter((r) => !r.bad.length).length} of ${rows.length} pass the code checks`)
+  } else if (command === 'alone') { // For drafts written by hand: which questions make sense without their news?
+    const alone = await withTools(root, outside ?? real(root), rest[0] === 'last', (t) => standAlone(drafts(), t))
+    for (const q of drafts()) console.log(`${alone.includes(q.id) ? 'SKIPS THE NEWS' : 'needs the news'}  ${q.id}: ${q.text}`)
   } else if (command === 'testers') { // For drafts written by hand: shows what the testers would change, and leaves the drafts alone.
     const tested = await withTools(root, outside ?? real(root), rest[0] === 'last', (t) => test(drafts(), t))
     for (const q of tested) console.log(`\n${q.id}: ${q.text}\n${q.testers ? `${q.accepted.map((a) => `- ${a.name}: ${a.category}, ${q.testers!.said[a.name] ?? 0} of ${q.testers!.people}`).join('\n')}\n  added: ${q.testers.added.join(', ') || 'nothing'}\n  still not on the list: ${q.testers.missed.join(', ') || 'nothing'}\n  ${Math.round(q.testers.covered * 100)}% of what they typed counts\n  other words tried: ${q.testers.reworded.tried}, refused before and now added: ${q.testers.reworded.added.join(', ') || 'none'}` : 'NO TESTERS PLAYED THIS'}`)
@@ -412,7 +415,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     ;(chosen as Draft[]).forEach((q, i) => {
       lines.push(`\n## ${i + 1}. ${q.topic}\n**${q.text}**\n`, ...q.accepted.map((a) => `- **${a.name}**${a.category ? ` (${a.category}${q.testers ? `, ${q.testers.said[a.name] ?? 0} of ${q.testers.people} testers` : ''})` : ''}: ${a.why ?? 'no joke'}\n  - Counts as right: ${a.match.join(', ')}${a.sources ? `\n  - Proof: “${a.sources[0].quote}”` : ''}`), ...q.wrong.map((w) => `- Known wrong: ${w.match.join(', ')}. ${w.why}`), `\n${q.writers?.length ? `Written by ${q.writers.join(' and ')}. ` : ''}Picture: ${q.picture}. Source shown to players: ${q.factSource.title}\n`)
       if (tried[q.id]?.length) lines.push(`Other answers the blind player tried. Are any right? ${tried[q.id].join(', ')}\n`)
-      if (q.hook && q.writers?.length) lines.push('Nobody checked the jokes on the answers: NOT CHECKED. Read each one.\n')
+      if (q.hook && q.writers?.length) lines.push(`Nobody checked the jokes on the answers, or the light line${q.hook.scene ? ` “${q.hook.scene}”` : ''}: NOT CHECKED. Read each one.\n`)
       if (!q.testers) lines.push('NO TESTERS PLAYED THIS, so its categories are the writer\'s guess.\n')
       if (q.testers?.added.length) lines.push(`Added by the testers, NOT CHECKED by a person: ${q.testers.added.join(', ')}\n`)
       if (q.testers) lines.push(`${Math.round(q.testers.covered * 100)}% of what testers typed counts. Other words tried: ${q.testers.reworded.tried}, refused before and now added, NOT CHECKED: ${q.testers.reworded.added.join(', ') || 'none'}\n`)

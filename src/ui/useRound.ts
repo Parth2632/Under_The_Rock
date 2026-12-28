@@ -169,7 +169,9 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     save(after)
     void during(async () => {
       if (after.phase !== 'out') {
-        await swapSign(() => { setGame(after); setMessage(''); engine.current?.lookAt(after.index) })
+        const enter = () => { setGame(after); setMessage(''); engine.current?.lookAt(after.index) }
+        if (engine.current) await engine.current.walkOn(enter)
+        else enter()
         return
       }
       engine.current?.lookAt(-1)

@@ -50,7 +50,7 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
     for (const n of numbers(c.text)) if (!proved.has(n)) out.push(`${c.where}: the number ${n} is not in its quote`)
   }
 
-  const shown = [q.text, ...(q.jokes ?? []), ...claims(q).map((c) => c.text), ...q.accepted.flatMap((a) => [a.name, a.why ?? '']), ...(q.near ?? []).map((n) => n.hint),
+  const shown = [q.text, q.hook?.scene ?? '', ...(q.jokes ?? []), ...claims(q).map((c) => c.text), ...q.accepted.flatMap((a) => [a.name, a.why ?? '']), ...(q.near ?? []).map((n) => n.hint),
     ...[q.factSource, ...q.story.map((l) => l.source), ...[...q.accepted, ...q.wrong].flatMap((a) => a.sources ?? [])].map((s) => s.title)]
   for (const line of shown) if (BANNED.test(line)) out.push(`names a political figure or party: "${line}"`)
 
@@ -82,6 +82,7 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
   const phrases = q.accepted.flatMap((a) => a.match)
   const choices = q.wrong.some((w) => w.match.some((m) => says(q.text, m)))
   // Nobody checks the jokes on everyday answers, so they may not hold anything that looks like a fact.
+  if (/\d/.test(q.hook?.scene ?? '')) out.push(`the light line may not hold a number: "${q.hook!.scene}"`)
   if (q.hook && q.writers?.length) for (const a of q.accepted) if (/\d/.test(a.why ?? '')) out.push(`answer "${a.name}": a joke may not hold a number: "${a.why}"`)
   // A headline can hide a sad story, so the finished question is read too. A person decides this alone.
   const sad = q.writers?.length ? shown.map((t) => SAD.exec(t)?.[0]).find(Boolean) : undefined

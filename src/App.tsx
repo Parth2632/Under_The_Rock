@@ -15,6 +15,7 @@ import { SoundButton } from './ui/SoundButton'
 import { Results } from './ui/Results'
 import { Stone } from './ui/Rock'
 import { Sign } from './ui/Sign'
+import { Tally } from './ui/Tally'
 import { TOPIC_LOOKS } from './ui/topics'
 import { useRound } from './ui/useRound'
 import { useStage } from './ui/useStage'
@@ -92,10 +93,10 @@ function Round({ day, repeat, today, store, makeEngine, sound, crowd, account, o
   const header = (
     <>
       <h1>Under the Rock</h1>
-      <div className="stones" role="img" aria-label={`${solved.filter(Boolean).length} of 7 cracked`}>
-        {solved.map((s, i) => <Stone key={i} className={s ? 'done' : !out && i === game.index ? 'now' : game.results[i] ? 'lost' : ''} style={{ '--stone': TOPIC_LOOKS[day.questions[i].topic].light } as CSSProperties} />)}
+      <div className="stones" role="img" aria-label={`${solved.filter(Boolean).length} of 7 cracked${game.results.length ? `: ${game.results.map((r) => (r.solved ? r.category ?? 'solved' : 'missed')).join(', ')}` : ''}`}>
+        {solved.map((s, i) => <Stone key={i} category={game.results[i]?.category} className={s ? 'done' : !out && i === game.index ? 'now' : game.results[i] ? 'lost' : ''} style={{ '--stone': TOPIC_LOOKS[day.questions[i].topic].light } as CSSProperties} />)}
       </div>
-      <span className="tally">{score(game)} points</span>
+      <Tally points={score(game)} />
     </>
   )
   return (

@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react'
+import type { Category } from '../day/types'
 
 /** A small stone in folded paper. Its colour comes from `--stone`; the light always falls from the top left, as in the cave. */
-export function Stone({ className = '', style }: { className?: string; style?: CSSProperties }) {
+export function Stone({ className = '', style, category }: { className?: string; style?: CSSProperties; /** How rare the answer was. */ category?: Category }) {
   return (
-    <svg className={`stone-svg ${className}`} viewBox="0 0 24 24" aria-hidden="true" style={style}>
+    <svg className={`stone-svg ${className}`} viewBox="0 0 24 24" aria-hidden="true" style={style} data-category={category}>
       <path className="body" d="M5 7 13 2 21 6 23 15 16 22 6 21 1 13Z" />
       <path className="shine" d="M5 7 13 2 11 11 1 13Z" />
       <path className="shine soft" d="M13 2 21 6 23 15 11 11Z" />

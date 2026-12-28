@@ -187,7 +187,7 @@ test('the cave stops drawing when nothing moves, and wakes for everything the ap
   const still = async () => { await vi.advanceTimersByTimeAsync(8000); expect(vi.getTimerCount()).toBe(0) }
   e.setPaintings(looks, 0); e.setSolved(none); await still()
   const wakes: [string, () => unknown][] = [
-    ['throw', () => e.throwAnswer(base)], ['swap', () => e.swapSign(() => {})], ['look', () => e.lookAt(1)], ['knock', () => e.knock(195, 450)], ['try', () => e.tryWord({ right: false, crack: 0, points: 0 })],
+    ['throw', () => e.throwAnswer(base)], ['swap', () => e.swapSign(() => {})], ['walk', () => e.walkOn(() => {})], ['look', () => e.lookAt(1)], ['knock', () => e.knock(195, 450)], ['try', () => e.tryWord({ right: false, crack: 0, points: 0 })],
     ['torch', () => e.torch(100, 300)], ['hide', () => e.hideSign()], ['launch', () => e.launch()],
   ]
   for (const [name, wake] of wakes) {
@@ -234,4 +234,22 @@ test('skipping the launch cuts its sound', async () => {
   e.skipLaunch(); await done
   expect(heard).toContain('rumble')
   expect(heard.at(-1)).toBe('hush')
+})
+
+test('the next question is one room further: the camera goes in, and the room changes at the deepest point', async () => {
+  const cam = () => Number(root.querySelector('[data-cam]')!.getAttribute('style')!.match(/scale\(([\d.]+)\)/)![1])
+  let deepest = 0
+  const change = vi.fn(() => { deepest = cam() })
+  expect(await lasts(e.walkOn(change))).toBeLessThan(0.6) // seen six times a day, so it stays short
+  expect(change).toHaveBeenCalledTimes(1)
+  expect(deepest).toBeGreaterThan(1.4)
+  await vi.advanceTimersByTimeAsync(300)
+  expect(cam()).toBe(1)
+})
+test('with reduced motion, the next room is simply there', async () => {
+  e.destroy(); e = build(true)
+  const change = vi.fn()
+  await e.walkOn(change)
+  expect(change).toHaveBeenCalledTimes(1)
+  expect(vi.getTimerCount()).toBe(0)
 })
