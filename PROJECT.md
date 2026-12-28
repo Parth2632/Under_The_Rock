@@ -10,7 +10,7 @@
 
 **Ship date:** none. Parth sets the pace
 
-**Question style since 28 December 2026:** the news sets a scene, the question points into it, everyday life answers it, the real story comes after. A question that makes sense without its news is sent back. One light line at most, kept apart from the news so no joke needs proof, and none on sensitive stories. Many tries in 30 seconds, the best answer counts, rarer earns more. Why: the first outside player found news questions boring, because the game expected them to know already.
+**Question style since 28 December 2026:** the news sets a scene, the question names its subject and carries the news, everyday life answers it, the real story comes after. Words like "it" and "there" are refused in a question, because the first version ("float away from it") made Parth ask "away from what?". One light line at most, kept apart from the news so no joke needs proof, and none on sensitive stories. Many tries in 30 seconds, the best answer counts, rarer earns more. Why: the first outside player found news questions boring, because the game expected them to know already.
 
 **Main mechanic:** the proof gate. Each question is built backwards from sourced facts, and is published only if it passes the checks.
 

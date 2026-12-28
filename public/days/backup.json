@@ -6,7 +6,7 @@
       "topic": "Fun",
       "style": "pinball",
       "picture": "wave",
-      "text": "Name something of yours it would finish in one evening.",
+      "text": "Name something of yours that rain could ruin in one evening.",
       "hook": {
         "text": "Rain is slightly acidic, so it slowly eats away at rocks.",
         "scene": "And rocks are the tough ones.",
@@ -432,7 +432,7 @@
       "topic": "India",
       "style": "smash",
       "picture": "gavel",
-      "text": "Name something heavy you'd put on it.",
+      "text": "Name something heavy you'd put on a giant weighing scale.",
       "hook": {
         "text": "The Supreme Court building in Delhi is shaped like a weighing scale.",
         "scene": "A very, very big one.",
@@ -894,7 +894,7 @@
       "topic": "Money and you",
       "style": "drill",
       "picture": "safe",
-      "text": "Name a place where it could be hiding.",
+      "text": "Name a place where people hide cash at home.",
       "hook": {
         "text": "If a bank in India fails, up to ₹5 lakh of your money there is insured.",
         "scene": "The cash hidden at home only has you.",
@@ -1391,7 +1391,7 @@
       "topic": "World",
       "style": "meteor",
       "picture": "speech",
-      "text": "Name a way to say it.",
+      "text": "Name a way to say hello at the United Nations.",
       "hook": {
         "text": "The United Nations works in six official languages, and Hindi is not one of them.",
         "scene": "You walk in. You still have to say hello.",
@@ -1797,7 +1797,7 @@
       "topic": "Politics and civics",
       "style": "smash",
       "picture": "ballot",
-      "text": "Name something they still can't agree on.",
+      "text": "Name something your friends should settle with a vote.",
       "hook": {
         "text": "The President of India is chosen by a group vote, not directly by the public.",
         "scene": "Your friends vote on everything too.",
@@ -2111,8 +2111,7 @@
             "group name",
             "whatsapp group name",
             "team name",
-            "nicknames",
-            "name"
+            "nicknames"
           ],
           "category": "Rare"
         },
@@ -2300,7 +2299,7 @@
       "topic": "Science and tech",
       "style": "meteor",
       "picture": "planets",
-      "text": "Name something at home that hides even better than it.",
+      "text": "Name something at home that's harder to find than Neptune.",
       "hook": {
         "text": "Neptune is the only planet you can't see with just your eyes.",
         "scene": "It has never once been under the sofa.",
@@ -2776,9 +2775,10 @@
       "topic": "This day in history",
       "style": "drill",
       "picture": "calendar",
-      "text": "Name something that would be even later than it.",
+      "text": "Name something that takes you more than two days to start.",
       "hook": {
         "text": "India became a republic on 26 January 1950. Its Supreme Court opened two days later.",
+        "scene": "Two days. Some of us need longer.",
         "source": {
           "title": "Supreme Court of India: history",
           "url": "https://www.sci.gov.in/history/",
@@ -2819,41 +2819,13 @@
       ],
       "accepted": [
         {
-          "name": "Trains",
-          "match": [
-            "train",
-            "trains",
-            "indian railways",
-            "railway",
-            "metro"
-          ],
-          "category": "Common",
-          "why": "\"The inconvenience is regretted.\""
-        },
-        {
-          "name": "Weddings",
-          "match": [
-            "wedding",
-            "weddings",
-            "shaadi",
-            "shadi",
-            "marriage",
-            "marriages",
-            "baraat",
-            "barat"
-          ],
-          "category": "Common",
-          "why": "The card said 7. The card was joking."
-        },
-        {
           "name": "Homework",
           "match": [
             "homework",
             "home work",
             "assignment",
             "assignments",
-            "project",
-            "projects"
+            "holiday homework"
           ],
           "category": "Common",
           "why": "At 11 pm. The night before."
@@ -2866,44 +2838,11 @@
             "studies",
             "padhai",
             "exam preparation",
-            "revision"
+            "revision",
+            "exams"
           ],
           "category": "Common",
           "why": "From tomorrow. Definitely tomorrow."
-        },
-        {
-          "name": "Flights",
-          "match": [
-            "flight",
-            "flights",
-            "plane",
-            "planes",
-            "aeroplane"
-          ],
-          "category": "Common"
-        },
-        {
-          "name": "Parties",
-          "match": [
-            "party",
-            "parties",
-            "birthday party",
-            "birthday parties",
-            "house party"
-          ],
-          "category": "Common"
-        },
-        {
-          "name": "My friends",
-          "match": [
-            "friend",
-            "friends",
-            "my friend",
-            "best friend",
-            "bestie"
-          ],
-          "category": "Common",
-          "why": "\"Five minutes away.\" Still in the shower."
         },
         {
           "name": "Gym",
@@ -2911,149 +2850,114 @@
             "gym",
             "workout",
             "exercise",
-            "diet",
-            "dieting",
             "fitness",
-            "going to gym"
+            "going to gym",
+            "yoga",
+            "running",
+            "jogging"
           ],
           "category": "Common",
           "why": "Starts on Monday. Which Monday?"
         },
         {
-          "name": "My day",
+          "name": "Diet",
           "match": [
-            "my day",
-            "morning",
-            "mornings",
+            "diet",
+            "dieting",
+            "eating healthy",
+            "healthy food",
+            "weight loss"
+          ],
+          "category": "Common",
+          "why": "After this pizza."
+        },
+        {
+          "name": "Cleaning my room",
+          "match": [
+            "cleaning",
+            "cleaning my room",
+            "clean my room",
+            "my room",
+            "room",
+            "cupboard",
+            "almirah",
+            "safai"
+          ],
+          "category": "Common",
+          "why": "There is a floor. Somewhere."
+        },
+        {
+          "name": "Project",
+          "match": [
+            "project",
+            "projects",
+            "school project",
+            "college project",
+            "presentation",
+            "ppt"
+          ],
+          "category": "Common",
+          "why": "First, a very nice title page."
+        },
+        {
+          "name": "Laundry",
+          "match": [
+            "laundry",
+            "washing clothes",
+            "clothes",
+            "kapde",
+            "kapde dhona"
+          ],
+          "category": "Common",
+          "why": "The chair is now a cupboard."
+        },
+        {
+          "name": "Waking up early",
+          "match": [
+            "waking up early",
+            "wake up early",
             "waking up",
             "wake up",
-            "sunday",
-            "sundays",
-            "me"
-          ],
-          "category": "Uncommon"
-        },
-        {
-          "name": "School bus",
-          "match": [
-            "bus",
-            "buses",
-            "school bus",
-            "auto",
-            "cab",
-            "uber",
-            "ola",
-            "taxi"
-          ],
-          "category": "Uncommon"
-        },
-        {
-          "name": "Movies",
-          "match": [
-            "movie",
-            "movies",
-            "film",
-            "films",
-            "movie show",
-            "cinema"
+            "morning walk",
+            "early morning"
           ],
           "category": "Uncommon",
-          "why": "After nineteen ads and one popcorn."
+          "why": "Five alarms. Zero results."
         },
         {
-          "name": "Meetings",
+          "name": "Saving money",
           "match": [
-            "meeting",
-            "meetings",
-            "office",
-            "zoom meeting",
-            "zoom call",
-            "zoom calls"
+            "saving",
+            "savings",
+            "saving money",
+            "budget",
+            "investing"
           ],
           "category": "Uncommon",
-          "why": "\"Let's give people two more minutes.\""
+          "why": "Right after this one sale."
         },
         {
-          "name": "Online class",
+          "name": "New Year's resolution",
           "match": [
-            "class",
-            "classes",
-            "online class",
-            "online classes",
-            "lecture",
-            "lectures",
-            "tuition",
-            "school"
+            "resolution",
+            "resolutions",
+            "new year resolution",
+            "new year resolutions"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Reading a book",
+          "match": [
+            "reading",
+            "book",
+            "books",
+            "read a book",
+            "novel",
+            "reading a book"
           ],
           "category": "Uncommon",
-          "why": "\"Can everyone see my screen?\""
-        },
-        {
-          "name": "Concerts",
-          "match": [
-            "concert",
-            "concerts",
-            "show",
-            "shows",
-            "live show",
-            "comedy show",
-            "dj night"
-          ],
-          "category": "Uncommon"
-        },
-        {
-          "name": "Cricket match",
-          "match": [
-            "cricket match",
-            "match",
-            "matches",
-            "cricket",
-            "ipl",
-            "ipl match",
-            "football match"
-          ],
-          "category": "Uncommon"
-        },
-        {
-          "name": "Monsoon",
-          "match": [
-            "monsoon",
-            "rain",
-            "rains",
-            "barish",
-            "baarish",
-            "winter",
-            "summer",
-            "season"
-          ],
-          "category": "Uncommon"
-        },
-        {
-          "name": "Dinner",
-          "match": [
-            "dinner",
-            "lunch",
-            "food delivery",
-            "delivery",
-            "swiggy",
-            "zomato",
-            "food order",
-            "breakfast"
-          ],
-          "category": "Uncommon"
-        },
-        {
-          "name": "Doctor's appointment",
-          "match": [
-            "doctor",
-            "doctors",
-            "doctor's appointment",
-            "doctors appointment",
-            "clinic",
-            "dentist"
-          ],
-          "category": "Uncommon",
-          "why": "Your slot is 5. Your turn is 7."
+          "why": "Page one, for the ninth evening."
         },
         {
           "name": "Trips",
@@ -3067,7 +2971,160 @@
             "travel plans"
           ],
           "category": "Uncommon",
-          "why": "Planned in 2019. Any day now."
+          "why": "The group has a name. Not a date."
+        },
+        {
+          "name": "Replying to messages",
+          "match": [
+            "reply",
+            "replying",
+            "messages",
+            "texts",
+            "texting back",
+            "replying to messages",
+            "whatsapp"
+          ],
+          "category": "Uncommon",
+          "why": "\"Sorry, just saw this.\" Did you, though?"
+        },
+        {
+          "name": "Using my phone less",
+          "match": [
+            "less phone",
+            "phone",
+            "screen time",
+            "using my phone less",
+            "digital detox",
+            "less reels"
+          ],
+          "category": "Uncommon",
+          "why": "Watching a video about it first."
+        },
+        {
+          "name": "Packing",
+          "match": [
+            "packing",
+            "packing my bag",
+            "suitcase",
+            "packing bags"
+          ],
+          "category": "Uncommon",
+          "why": "The cab is outside. Now we pack."
+        },
+        {
+          "name": "Washing dishes",
+          "match": [
+            "dishes",
+            "washing dishes",
+            "bartan",
+            "utensils",
+            "dish washing"
+          ],
+          "category": "Uncommon",
+          "why": "They are \"soaking\"."
+        },
+        {
+          "name": "Job hunt",
+          "match": [
+            "job",
+            "jobs",
+            "job hunt",
+            "career",
+            "resume",
+            "cv",
+            "internship",
+            "job search"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Doctor's appointment",
+          "match": [
+            "doctor",
+            "doctors",
+            "doctor's appointment",
+            "doctors appointment",
+            "dentist",
+            "checkup"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Learning guitar",
+          "match": [
+            "guitar",
+            "learning guitar",
+            "piano",
+            "music class",
+            "instrument"
+          ],
+          "category": "Rare",
+          "why": "It makes a lovely wall decoration."
+        },
+        {
+          "name": "Learning to drive",
+          "match": [
+            "driving",
+            "learning to drive",
+            "driving class",
+            "driving lessons",
+            "learning driving"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Learning to cook",
+          "match": [
+            "cooking",
+            "cook",
+            "learning to cook",
+            "learning cooking"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "A new language",
+          "match": [
+            "language",
+            "new language",
+            "learning a language",
+            "french",
+            "spanish",
+            "korean",
+            "japanese"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Learning to code",
+          "match": [
+            "coding",
+            "code",
+            "learning to code",
+            "programming",
+            "python"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Swimming",
+          "match": [
+            "swimming",
+            "learning swimming",
+            "swimming class"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Saying sorry",
+          "match": [
+            "sorry",
+            "apology",
+            "saying sorry",
+            "apologies"
+          ],
+          "category": "Rare",
+          "why": "Waiting for the other one to go first."
         },
         {
           "name": "Bathing",
@@ -3077,162 +3134,109 @@
             "shower",
             "nahana"
           ],
-          "category": "Rare"
-        },
-        {
-          "name": "Computer",
-          "match": [
-            "computer",
-            "laptop",
-            "pc",
-            "windows update",
-            "old computer",
-            "wifi",
-            "internet"
-          ],
-          "category": "Rare"
-        },
-        {
-          "name": "Saving money",
-          "match": [
-            "saving",
-            "savings",
-            "saving money",
-            "budget",
-            "investing"
-          ],
-          "category": "Rare"
-        },
-        {
-          "name": "Road repairs",
-          "match": [
-            "road",
-            "road repair",
-            "road repairs",
-            "road work",
-            "construction",
-            "metro construction"
-          ],
-          "category": "Rare"
-        },
-        {
-          "name": "Plumber",
-          "match": [
-            "plumber",
-            "electrician",
-            "carpenter",
-            "mechanic",
-            "repairman"
-          ],
           "category": "Rare",
-          "why": "\"I'm downstairs.\" He is not."
-        },
-        {
-          "name": "Speech day",
-          "match": [
-            "annual day",
-            "speech",
-            "speeches",
-            "chief guest",
-            "sports day",
-            "annual function"
-          ],
-          "category": "Rare"
-        },
-        {
-          "name": "Sleep",
-          "match": [
-            "sleep",
-            "sleeping",
-            "bedtime",
-            "neend"
-          ],
-          "category": "Rare",
-          "why": "One more reel. One more."
-        },
-        {
-          "name": "Results",
-          "match": [
-            "result",
-            "results",
-            "exam results",
-            "exam result",
-            "exams"
-          ],
-          "category": "Rare"
-        },
-        {
-          "name": "New Year's resolution",
-          "match": [
-            "resolution",
-            "resolutions",
-            "new year resolution",
-            "new year resolutions"
-          ],
-          "category": "Rare"
-        },
-        {
-          "name": "Apology",
-          "match": [
-            "sorry",
-            "apology",
-            "saying sorry",
-            "apologies"
-          ],
-          "category": "Rare"
-        },
-        {
-          "name": "Career",
-          "match": [
-            "career",
-            "job",
-            "jobs",
-            "adulthood",
-            "life",
-            "adulting"
-          ],
-          "category": "Rare"
-        },
-        {
-          "name": "My sister",
-          "match": [
-            "sister",
-            "my sister",
-            "brother",
-            "my brother",
-            "mom",
-            "cousin",
-            "cousins"
-          ],
-          "category": "Rare"
+          "why": "It was cold. We don't talk about it."
         },
         {
           "name": "Bank work",
           "match": [
             "bank",
-            "government office",
+            "bank work",
             "government work",
-            "passport office"
+            "passport",
+            "paperwork",
+            "documents"
           ],
           "category": "Rare"
+        },
+        {
+          "name": "Haircut",
+          "match": [
+            "haircut",
+            "hair cut",
+            "salon",
+            "parlour"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Fixing the tap",
+          "match": [
+            "tap",
+            "fixing the tap",
+            "repairs",
+            "repair",
+            "fixing things",
+            "plumber"
+          ],
+          "category": "Rare",
+          "why": "You no longer hear the drip."
+        },
+        {
+          "name": "Sleeping early",
+          "match": [
+            "sleep",
+            "sleeping early",
+            "sleep early",
+            "sleeping",
+            "early sleep"
+          ],
+          "category": "Rare",
+          "why": "One more reel. One more."
+        },
+        {
+          "name": "YouTube channel",
+          "match": [
+            "youtube",
+            "youtube channel",
+            "vlog",
+            "vlogging",
+            "instagram page",
+            "podcast"
+          ],
+          "category": "Rare",
+          "why": "The name is ready. Only the name."
+        },
+        {
+          "name": "My own business",
+          "match": [
+            "business",
+            "startup",
+            "start up",
+            "my own business",
+            "shop"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Returning a book",
+          "match": [
+            "library book",
+            "returning a book",
+            "returning things",
+            "return",
+            "library"
+          ],
+          "category": "Rare",
+          "why": "It lives here now."
         }
       ],
       "wrong": [],
       "near": [
         {
           "match": [
-            "event",
-            "events",
-            "function",
-            "functions"
+            "work",
+            "kaam"
           ],
-          "hint": "Which one?"
+          "hint": "Which work?"
         },
         {
           "match": [
-            "people"
+            "learning",
+            "course",
+            "class"
           ],
-          "hint": "Who?"
+          "hint": "Learning what?"
         }
       ]
     }

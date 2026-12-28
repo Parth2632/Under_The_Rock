@@ -16,7 +16,7 @@ const raw = (change: Partial<Raw> = {}): Raw => ({
   near: [{ match: ['liquid'], hint: 'Which one?' }], ...change,
 })
 /** A pretend writer. `reply` gets what was asked, and how many times it has been asked. */
-function setup(reply: (item: Record<string, unknown>, n: number) => unknown, alone: (question: string) => string = () => 'missing') {
+function setup(reply: (item: Record<string, unknown>, n: number) => unknown, alone: (question: string) => string = () => 'good') {
   const asked: Record<string, unknown>[] = [], models: string[] = [], shownAlone: Record<string, unknown>[] = []
   const tools: Tools = {
     last: false, saved: new Map(), keys: { GROQ_API_KEY: 'g' }, sleep: async () => {},
@@ -59,19 +59,23 @@ test('the light line stays apart from the news, so nobody has to prove a joke', 
   const none = setup(() => raw({ scene: '' }))
   expect((await draftTopic(from, page, 'Write.', none.tools)).hook).not.toHaveProperty('scene')
 })
+test.each(['it', 'there', 'then', 'they', 'them'])('a question may not say "%s", because players ask what it means', async (word) => {
+  const { tools } = setup(() => raw({ text: `Name something that would fit ${word}.` }))
+  expect(check()(await draftTopic(from, page, 'Write.', tools)).join()).toContain(`"${word}" is not clear`)
+})
 test('an answer without a joke is a usable reply', async () => {
   const { asked, tools } = setup(() => raw({ accepted: raw().accepted.map((a) => ({ ...a, why: '' })) }))
   expect((await draftTopic(from, page, 'Write.', tools)).accepted[0]).not.toHaveProperty('why')
   expect(asked).toHaveLength(1)
 })
-test('a question that makes sense without its news is sent back, and the reader sees only the question', async () => {
-  const { asked, shownAlone, tools } = setup((_, n) => raw(n === 1 ? {} : { text: 'Name something that would run there.' }), (q) => (q.includes('there') ? 'missing' : 'complete'))
-  expect((await fillTopic([{ from, page }], 'Write.', check(), tools))?.text).toBe('Name something that would run there.')
-  expect(JSON.stringify(asked[1].problems)).toContain('without its news')
+test.each([['general', 'leaves the news out'], ['unclear', 'not clear']])('a question the reader finds %s is sent back with the reason, and the reader sees only the question', async (verdict, problem) => {
+  const { asked, shownAlone, tools } = setup((_, n) => raw(n === 1 ? {} : { text: 'Name something a new town would need.' }), (q) => (q.includes('town') ? 'good' : verdict))
+  expect((await fillTopic([{ from, page }], 'Write.', check(), tools))?.text).toBe('Name something a new town would need.')
+  expect(JSON.stringify(asked[1].problems)).toContain(problem)
   expect(shownAlone[0]).toEqual({ id: 'world', question: raw().text })
 })
-test('a question that never needs its news is given up', async () => {
-  const { asked, tools } = setup((_, n) => raw({ text: `Name something nice, part ${'ab'[n % 2]}.` }), () => 'complete')
+test('a question that never gets clear is given up', async () => {
+  const { asked, tools } = setup((_, n) => raw({ text: `Name something nice, part ${'ab'[n % 2]}.` }), () => 'unclear')
   expect(await fillTopic([{ from, page }], 'Write.', check(), tools)).toBeNull()
   expect(asked).toHaveLength(3)
 })

@@ -6,7 +6,7 @@
       "topic": "Fun",
       "style": "pinball",
       "picture": "planets",
-      "text": "Name something that would float away from it.",
+      "text": "Name something that would float away at a birthday party in space.",
       "hook": {
         "text": "Astronauts celebrate birthdays in space too.",
         "scene": "The hard part is keeping the party on the floor.",
@@ -476,7 +476,7 @@
       "topic": "India",
       "style": "smash",
       "picture": "wave",
-      "text": "Name something it could have met down there.",
+      "text": "Name something a diving robot could meet deep in the sea.",
       "hook": {
         "text": "India's robot submarine just finished three days of deep dives in the Arabian Sea.",
         "scene": "No phone. No snacks.",
@@ -916,10 +916,10 @@
       "topic": "Money and you",
       "style": "drill",
       "picture": "coin",
-      "text": "Name something you'd do when you notice.",
+      "text": "Name something you'd do after paying the wrong account.",
       "hook": {
         "text": "For big RTGS transfers, banks go only by the account number, not the name.",
-        "scene": "And your thumb just typed one digit wrong.",
+        "scene": "Your thumb just slipped.",
         "source": {
           "title": "RBI: How RTGS money transfers work",
           "url": "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=65",
@@ -1349,7 +1349,7 @@
       "topic": "World",
       "style": "meteor",
       "picture": "calendar",
-      "text": "Name something shops will run out of then.",
+      "text": "Name something shops will run out of in a super hot 2027.",
       "hook": {
         "text": "The UN's weather agency says 2027 should be even hotter than 2026.",
         "scene": "Someone please ask the sun to sit down.",
@@ -1791,7 +1791,7 @@
       "topic": "Politics and civics",
       "style": "pinball",
       "picture": "gavel",
-      "text": "Name something it needs on voting day.",
+      "text": "Name something the Election Commission needs on voting day.",
       "hook": {
         "text": "One office, the Election Commission, runs all of India's national and state elections.",
         "scene": "Imagine that group project.",
@@ -2240,7 +2240,7 @@
       "topic": "Science and tech",
       "style": "smash",
       "picture": "planets",
-      "text": "Name something it could film instead.",
+      "text": "Name something a Moon drone could film with its dashcam.",
       "hook": {
         "text": "NASA's next Moon drones are getting a dashcam.",
         "scene": "There is no traffic up there.",
@@ -2496,7 +2496,6 @@
         {
           "name": "Another drone",
           "match": [
-            "drone",
             "drones",
             "another drone",
             "other drones"
@@ -2684,7 +2683,7 @@
       "topic": "This day in history",
       "style": "drill",
       "picture": "flask",
-      "text": "Name something you wish it could copy.",
+      "text": "Name something you wish scientists could copy like DNA.",
       "hook": {
         "text": "A scientist born on this day in 1944 won a Nobel Prize for a way to copy DNA.",
         "scene": "In school, copying gets you a zero.",

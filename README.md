@@ -2,7 +2,7 @@
 
 A daily Indian news game. Seven questions, about five minutes, and **every fact links to its source**.
 
-**You don't need to know the news, but you do read some.** Real news sets a scene, and the question points into it: "NASA's next Moon drones are getting a dashcam. There is no traffic up there. Name something it could film instead." You get 30 seconds and as many tries as you like. A right answer is kept while you dig for a rarer one, and your best one counts. Then you get the real story. The clock starts when you tap the answer box, and the wall cracks when you're right. Crack all seven and a rocket leaves the cave.
+**You don't need to know the news, but you do read some.** Real news sets a scene, and the question carries it on: "NASA's next Moon drones are getting a dashcam. There is no traffic up there. Name something a Moon drone could film with its dashcam." You get 30 seconds and as many tries as you like. A right answer is kept while you dig for a rarer one, and your best one counts. Then you get the real story. The clock starts when you tap the answer box, and the wall cracks when you're right. Crack all seven and a rocket leaves the cave.
 
 **[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
 
@@ -17,7 +17,7 @@ AI models draft the questions from official news. A made-up fact in a news game 
 1. **Code checks the proof.** Each line must carry an exact quote from its source page. Code confirms that the quote is really there and that the line's numbers appear in it.
 2. **A second AI checks the meaning**, and lies are planted in its work. The program changes one thing in a true line and mixes it in. If the checker misses a planted lie, its whole round is thrown away.
 3. **Everyday answers need no proof, so they may not claim anything.** The jokes can't hold a number, and every line of news still needs its quote.
-4. **The news has to matter.** Another AI sees only the question, with the news covered up. If it could still answer, the question goes back, because players would skip the news too.
+4. **The question has to be clear and carry its news.** Another AI sees only the question, with the news covered up. If it has to ask "what do you mean?", or if the question could be asked on any day, it goes back.
 5. **Twelve made-up players go first.** An AI plays each question as a class 7 gamer, a hostel student who never reads news, a delivery rider and nine others aged 12 to 36, without seeing the page or the answers. What they type shows which answers we forgot, and an answer many of them think of becomes worth less. If all twelve say the same things, the round is thrown out. If less than 60% of what they type counts, the question is thrown away. Another AI then says every answer in other words, and code adds the ones the game would have refused. All of this happens before the day opens, so no AI is asked while people play. They aren't real people, so the game calls these categories estimates.
 6. **Each day is reviewed before it goes in.** I approved the first 14 questions myself. Since then Claude reviews each day and holds back anything doubtful. Nothing is published automatically.
 

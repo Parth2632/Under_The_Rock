@@ -39,7 +39,7 @@ const get = (async (url: string, init?: RequestInit) => {
     return html && !down.includes(url) ? Object.defineProperty(new Response(html), 'url', { value: url }) : new Response('', { status: 404 })
   }
   const { messages, model } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content)
-  if (messages[0].content.startsWith('Each item is a game question')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i: { id: string }) => ({ id: i.id, verdict: 'missing' })) }) } }] }))
+  if (messages[0].content.startsWith('Each item is one game question')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i: { id: string }) => ({ id: i.id, verdict: 'good' })) }) } }] }))
   const job = ['writer', 'checker', 'player', 'testers', 'finder', 'rewriter'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
   sent.push(job); models.push(`${job} ${model}`)
   if (stop === job) return new Response('', { status: 400 })

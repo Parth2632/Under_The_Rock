@@ -227,3 +227,18 @@
 **Could not open or find:** Brod and Breitwieser 2019 and Brod 2022 on guessing and curiosity (blocked or down). KUOW and Scientific American news games (no game on the page). No study on news lines above quiz questions.
 
 **Moments between questions, 28 December 2026.** Played one question of Wonderhop as a guest. After an answer the sign leaves, the balloon rises while the height counts up, then the sign drops back with the result, about 5 seconds in all. Seven boxes at the top fill with the colour of each result. Krillion's own screens were not opened, and a search found nothing that describes them. Taken: the idea that the world moves after each answer, and progress marks that show how good each answer was. Ours is a walk through the cracked wall into the next room (about half a second, because it is seen six times a day), the score counting up, and stones coloured by how rare the answer was. Nothing was copied from their art, words or code.
+
+---
+
+**Question, date and size:** Quick, 28 December 2026, 2 searches, results read as summaries only. How do we keep the news in a question without a vague "it"? Parth read "Name something that would float away from it" and asked "away from what?".
+
+**Answer:** name the thing in the question, and put the news twist inside it: "Name something that would float away at a birthday party in space." This replaces the "it" and "there" part of the answer above.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Make it clear early what is being asked | C | [Colorado quizbowl guide](https://coloradoqb.org/info/pyramidal/) | None | Rules for school quizzes with one right answer | Used |
+| The most direct wording possible, no clever grammar | C | [University of Washington quizbowl guide](https://students.washington.edu/quizbowl/how-to-write-questions/part1.html) | None | Same | Used |
+
+**Strongest evidence against us:** a question that is clear alone can be answered without reading the news line. The news is now in the question itself, so some of it is read anyway, but less than before.
+
+**Our own test:** an AI saw only the question and picked "good", "unclear" or "general". 14 of 14 were good in one run. One was shortened after that. This is one AI, not players. The old test counted a question as good when something was missing from it, so it rewarded exactly the fault Parth found.

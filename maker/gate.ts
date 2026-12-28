@@ -81,6 +81,9 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
   const says = (text: string, phrase: string) => ` ${clean(text)} `.includes(` ${clean(phrase)} `)
   const phrases = q.accepted.flatMap((a) => a.match)
   const choices = q.wrong.some((w) => w.match.some((m) => says(q.text, m)))
+  // Players ask "away from what?" when a question points at something it doesn't name.
+  const vague = q.hook && /\b(?:it|there|then|they|them)\b/i.exec(q.text)?.[0]
+  if (vague) out.push(`text: "${vague}" is not clear. Name the thing instead: "${q.text}"`)
   // Nobody checks the jokes on everyday answers, so they may not hold anything that looks like a fact.
   if (/\d/.test(q.hook?.scene ?? '')) out.push(`the light line may not hold a number: "${q.hook!.scene}"`)
   if (q.hook && q.writers?.length) for (const a of q.accepted) if (/\d/.test(a.why ?? '')) out.push(`answer "${a.name}": a joke may not hold a number: "${a.why}"`)

@@ -6,7 +6,7 @@ import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Provider, t
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
 import { bigHeadlines, isBig } from './currents'
 import { FEEDS, isDull, keep, LISTS, parseFeed, parsePib, type Headline } from './collect'
-import { choices, fillTopic, isFresh, mend, pick, standAlone, type Candidate, type Story } from './draft'
+import { choices, fillTopic, isFresh, mend, pick, readAlone, type Candidate, type Story } from './draft'
 import { checkDraft, claims, mainUrl, type Draft, type PastDay, type SavedPage } from './gate'
 import { buildPackets, scoreSolve, scoreSupport, solveMark, notPassed, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
 import { grade, passes, type Known, type Reply } from './grade'
@@ -305,9 +305,9 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const rows = problems(drafts())
     for (const { q, bad } of rows) console.log(bad.length ? `DROP ${q.id}\n  ${bad.join('\n  ')}` : `ok   ${q.id}`)
     console.log(`${rows.filter((r) => !r.bad.length).length} of ${rows.length} pass the code checks`)
-  } else if (command === 'alone') { // For drafts written by hand: which questions make sense without their news?
-    const alone = await withTools(root, outside ?? real(root), rest[0] === 'last', (t) => standAlone(drafts(), t))
-    for (const q of drafts()) console.log(`${alone.includes(q.id) ? 'SKIPS THE NEWS' : 'needs the news'}  ${q.id}: ${q.text}`)
+  } else if (command === 'alone') { // For drafts written by hand: is each question clear, and is its news in it?
+    const verdicts = await withTools(root, outside ?? real(root), rest[0] === 'last', (t) => readAlone(drafts(), t))
+    for (const q of drafts()) console.log(`${verdicts.get(q.id)}  ${q.id}: ${q.text}`)
   } else if (command === 'testers') { // For drafts written by hand: shows what the testers would change, and leaves the drafts alone.
     const tested = await withTools(root, outside ?? real(root), rest[0] === 'last', (t) => test(drafts(), t))
     for (const q of tested) console.log(`\n${q.id}: ${q.text}\n${q.testers ? `${q.accepted.map((a) => `- ${a.name}: ${a.category}, ${q.testers!.said[a.name] ?? 0} of ${q.testers!.people}`).join('\n')}\n  added: ${q.testers.added.join(', ') || 'nothing'}\n  still not on the list: ${q.testers.missed.join(', ') || 'nothing'}\n  ${Math.round(q.testers.covered * 100)}% of what they typed counts\n  other words tried: ${q.testers.reworded.tried}, refused before and now added: ${q.testers.reworded.added.join(', ') || 'none'}` : 'NO TESTERS PLAYED THIS'}`)

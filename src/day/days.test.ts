@@ -61,7 +61,7 @@ test.each([
   ...real('2026-12-28-3', 'right', 'call the bank', 'call my mom', 'cry a lot', 'check the number again'),
   ...real('2026-12-28-4', 'right', 'ice creams', 'cold water', 'coolers'),
   ...real('backup-2', 'right', 'an elephant', 'my school bag', 'myself'),
-  ...real('backup-7', 'right', 'indian trains', 'my friends', 'online classes', 'the gym'),
+  ...real('backup-7', 'right', 'my homework', 'saving some money', 'cleaning my cupboard', 'the gym'),
   ...real('2026-12-28-5', 'right', 'voting machines', 'blue ink', 'the police', 'lots of patience'),
   ...real('2026-12-28-6', 'right', 'an alien', 'the earth', 'potholes', 'footprints'),
   ...real('2026-12-28-7', 'right', 'maths homework', 'my dog', 'lots of money', 'my best friend'),
