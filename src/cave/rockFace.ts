@@ -111,6 +111,9 @@ export function widen(scene: string, reach = FAR): string {
   find('#floor').setAttribute('stroke', '#241640')
   find('#floor').insertAdjacentHTML('afterend', repeat('floor', -5, 395, far ? 3 : 1))
 
+  // Only big screens need the long rays. On a phone they would make the sky far bigger than the screen.
+  if (far) find('[data-rays] path').setAttribute('transform', 'translate(300 230) scale(2.5) translate(-300 -230)')
+
   const rocks = find('svg[data-near] > g')
   find('#boulder-a').insertAdjacentHTML('beforebegin', rockFace(reach))
   rocks.insertAdjacentHTML('beforeend', (far ? [

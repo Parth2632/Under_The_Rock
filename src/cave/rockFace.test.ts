@@ -23,3 +23,16 @@ test('a phone gets rock just past its edges, and far less of it than a big scree
   expect(Math.max(...xs)).toBeGreaterThan(590)
   expect(widen(scene, 260).length).toBeLessThan(scene.length + 25_000)
 })
+test('sun rays reach the edges of each screen, without a huge sky on phones', () => {
+  const reach = (html: string) => {
+    const page = document.createElement('div'); page.innerHTML = html
+    const path = page.querySelector('[data-rays] path')!, xs = path.getAttribute('d')!.match(/-?[\d.]+ -?[\d.]+/g)!.map((p) => Number(p.split(' ')[0]))
+    const size = Number(path.getAttribute('transform')?.match(/scale\(([\d.]+)\)/)?.[1] ?? 1)
+    return [300 + (Math.min(...xs) - 300) * size, 300 + (Math.max(...xs) - 300) * size]
+  }
+  const [left, right] = reach(widen(scene, 260))
+  expect(left).toBeLessThanOrEqual(-260); expect(left).toBeGreaterThan(-400)
+  expect(right).toBeGreaterThanOrEqual(650); expect(right).toBeLessThan(950)
+  expect(reach(widen(scene))[0]).toBeLessThanOrEqual(-1100)
+  expect(reach(widen(scene))[1]).toBeGreaterThanOrEqual(1490)
+})
