@@ -20,19 +20,21 @@ const draft = (): Draft => ({
 const check = (q: Draft) => checkDraft(q, { pages: [page], past: [], date })
 interface Say { same?: { said: string; as: string }[]; more?: { name: string; match: string[]; why: string }[]; ways?: { answer: string; said: string[] }[] }
 /** Pretend services. `said` is what each of the 12 people types. */
-function setup(said: string[][], { same = [], more = [], ways = [] }: Say = {}) {
+function setup(said: string[][], { same = [], more = [], ways = [] }: Say = {}, keys: Tools['keys'] = { GROQ_API_KEY: 'g' }) {
+  const models: string[] = []
   const asked: { job: string; item: Record<string, unknown> }[] = []
   const tools: Tools = {
-    last: false, saved: new Map(), keys: { GROQ_API_KEY: 'g' }, sleep: async () => {},
+    last: false, saved: new Map(), keys, sleep: async () => {},
     budget: { allows: () => true, spend: () => {}, left: () => ({ tokens: 0, requests: 0 }), close: () => {} },
     get: (async (_: string, init: RequestInit) => {
-      const { messages } = JSON.parse(String(init.body)), [item] = JSON.parse(messages[1].content), job = messages[0].content.split('\n')[0]
+      const { messages, model } = JSON.parse(String(init.body)), [item] = JSON.parse(messages[1].content), job = messages[0].content.split('\n')[0]
       asked.push({ job, item })
+      models.push(model)
       const reply = job === 'testers' ? { id: item.id, people: said.map((answers, i) => ({ who: `p${i}`, answers })) } : job === 'finder' ? { id: item.id, same, more } : { id: item.id, ways }
       return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: [reply] }) } }] }))
     }) as unknown as typeof fetch,
   }
-  return { asked, go: (q = draft()) => widen(q, { testers: 'testers', finder: 'finder', rewriter: 'rewriter' }, check, tools) }
+  return { asked, models, go: (q = draft()) => widen(q, { testers: 'testers', finder: 'finder', rewriter: 'rewriter' }, check, tools) }
 }
 const times = (n: number, ...answers: string[]) => Array.from({ length: n }, () => answers)
 const byName = (q: Draft) => Object.fromEntries(q.accepted.map((a) => [a.name, a.category]))
@@ -40,17 +42,16 @@ const byName = (q: Draft) => Object.fromEntries(q.accepted.map((a) => [a.name, a
 test('the pretend question is a good one', () => expect(check(draft())).toEqual([]))
 test('the category comes from how many testers thought of an answer, and the easiest comes first', async () => {
   const q = await setup([...times(8, 'diesel'), ...times(2, 'petrol'), ...times(1, 'gas'), ...times(1)]).go()
-  expect(byName(q)).toMatchObject({ Diesel: 'Common', Petrol: 'Uncommon', Gas: 'Rare', Batteries: 'Rare' })
+  expect(byName(q)).toMatchObject({ Diesel: 'Common', Petrol: 'Common', Gas: 'Uncommon', Coal: 'Rare' })
   expect(q.accepted.map((a) => a.name).slice(0, 3)).toEqual(['Diesel', 'Petrol', 'Gas'])
   expect(check(q)).toEqual([])
 })
 test('one tester saying the same thing twice counts once', async () => {
-  const q = await setup([['petrol', 'petrol', 'Petrol'], ...times(5, 'gas'), ...times(6)]).go()
-  expect(byName(q)).toMatchObject({ Gas: 'Common', Petrol: 'Rare' })
+  const q = await setup([['petrol', 'petrol', 'Petrol'], ...times(5, 'coal'), ...times(6, 'ink', 'ink')]).go()
+  expect(q.testers!.said).toEqual({ Petrol: 1, Coal: 5, Ink: 6 })
 })
 test('the best known answer is always Common and the least known always Rare, so there is something easy and something to dig for', () => {
-  const few = sortAnswers(draft().accepted, { Gas: 1 }, 12)
-  expect([few[0].name, few[0].category]).toEqual(['Gas', 'Common'])
+  expect(sortAnswers(draft().accepted, { Gas: 1 }, 12)[0].category).toBe('Common')
   const all = sortAnswers(draft().accepted, Object.fromEntries(names.map((n) => [n, 12])), 12)
   expect(all.at(-1)!.category).toBe('Rare')
 })
@@ -64,11 +65,11 @@ test('testers never see the news line or the answers', async () => {
 })
 test('a new answer gets in only when a tester typed it, never as the finder\'s own idea', async () => {
   const more = [{ name: 'Cooking oil', match: ['cooking oil'], why: 'Smells like pakoras.' }, { name: 'Sunlight', match: ['sunlight'], why: 'Free refills.' }]
-  const q = await setup(times(12, 'petrol', 'cooking oil', 'magic'), { more }).go()
+  const q = await setup(times(12, 'cooking oil', 'magic'), { more }).go()
   expect(byName(q)).toMatchObject({ 'Cooking oil': 'Common' })
   expect(byName(q)).not.toHaveProperty('Sunlight')
   expect(q.testers).toMatchObject({ people: 12, added: ['Cooking oil'], missed: ['magic'] })
-  expect(q.testers!.covered).toBeCloseTo(2 / 3)
+  expect(q.testers!.covered).toBeCloseTo(1 / 2)
 })
 test('another way to say a listed answer is added to it, but only words a tester really typed', async () => {
   const q = await setup(times(12, 'cng'), { same: [{ said: 'cng', as: 'Gas' }, { said: 'water', as: 'Gas' }, { said: 'cng', as: 'Nothing we have' }] }).go()
@@ -94,4 +95,19 @@ test('too few testers is no test at all: the question stays as it was, and says 
   const q = await setup(times(3, 'gas')).go()
   expect(q).toEqual(draft())
   expect(q.testers).toBeUndefined()
+})
+test('testers can make an answer easier but never rarer: "nobody typed it" is weak proof from an AI', async () => { // seen live: candles for a birthday party
+  const q = await setup([...times(8, 'coal'), ...times(4, 'ink')]).go()
+  expect(byName(q)).toMatchObject({ Petrol: 'Common', Diesel: 'Uncommon', Coal: 'Common', Ink: 'Common', Glue: 'Rare' })
+})
+test('twelve people who all give the same list are one person, so nothing they said counts', async () => { // seen live: 6 different answers out of 48
+  const { asked, go } = setup(times(12, 'coal', 'ink', 'glue', 'paint'))
+  expect(await go()).toEqual(draft())
+  expect(asked).toHaveLength(1)
+})
+test('the small backup model never plays or rewords while the better one has a key', async () => {
+  const { models, go } = setup(times(12, 'petrol'), {}, { GROQ_API_KEY: 'g', GEMINI_API_KEY: 'm' })
+  await go()
+  expect(models.every((m) => m.includes('gemini'))).toBe(true)
+  expect(models).toHaveLength(2)
 })

@@ -232,7 +232,7 @@ test('currents being down never stops a day', async () => {
 test('testers play every question before the review, and their answers set the categories', async () => {
   await make()
   const drafts = JSON.parse(readFileSync(file('drafts.json'), 'utf8')) as { accepted: { name: string; category: string }[] }[]
-  for (const d of drafts) expect(d.accepted.map((a) => `${a.name} ${a.category}`)).toEqual(['Diesel Common', 'Petrol Uncommon', ...fuels.slice(2).map((f) => `${f} Rare`)])
+  for (const d of drafts) expect(d.accepted.map((a) => `${a.name} ${a.category}`)).toEqual(['Diesel Common', 'Petrol Common', ...fuels.slice(2).map((f) => `${f} Rare`)])
   const review = readFileSync(file('review.md'), 'utf8'), day = readFileSync(file('day.json'), 'utf8')
   for (const part of ['**Diesel** (Common, 9 of 12 testers)', "Testers also said, and it doesn't count: chai"]) expect(review).toContain(part)
   expect(day).not.toContain('testers')

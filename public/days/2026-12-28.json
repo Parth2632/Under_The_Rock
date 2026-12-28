@@ -5,374 +5,515 @@
       "id": "2026-12-28-1",
       "topic": "Fun",
       "style": "pinball",
-      "picture": "wave",
-      "text": "Name a salty snack.",
+      "picture": "planets",
+      "text": "Name something you need for a birthday party.",
       "hook": {
-        "text": "Rivers carry about four billion tons of salt to the sea every year. The sea has not said thank you.",
+        "text": "Space station crews celebrate birthdays too, while they circle the planet every 90 minutes.",
         "source": {
-          "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
-          "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
-          "quote": "Throughout the world, rivers carry an estimated four billion tons of dissolved salts to the ocean annually."
+          "title": "NASA: Christmas in Low Earth Orbit",
+          "url": "https://www.nasa.gov/image-article/christmas-in-low-earth-orbit/",
+          "quote": "International Space Station crews have marked Thanksgiving, Christmas, Hanukkah, the new year, birthdays, and national holidays as they circle the planet every 90 minutes."
         }
       },
-      "fact": "Rain refills rivers and streams with freshwater, which is why they don't taste salty.",
+      "fact": "The International Space Station goes around the Earth once every 90 minutes.",
       "factSource": {
-        "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
-        "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
-        "quote": "Rain replenishes freshwater in rivers and streams, so they don't taste salty."
+        "title": "NASA: Christmas in Low Earth Orbit",
+        "url": "https://www.nasa.gov/image-article/christmas-in-low-earth-orbit/",
+        "quote": "International Space Station crews have marked Thanksgiving, Christmas, Hanukkah, the new year, birthdays, and national holidays as they circle the planet every 90 minutes."
       },
       "story": [
         {
-          "text": "In the beginning, the early seas were probably only slightly salty.",
+          "text": "On 17 December 2026, an astronaut posted a photo from orbit, saying it was beginning to look a lot like Christmas up there.",
           "source": {
-            "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
-            "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
-            "quote": "In the beginning, the primeval seas were probably only slightly salty."
+            "title": "NASA: Christmas in Low Earth Orbit",
+            "url": "https://www.nasa.gov/image-article/christmas-in-low-earth-orbit/",
+            "quote": "posted this image to X on Dec. 17, 2026, with the caption \" It's beginning to look a lot like Christmas in low Earth orbit"
           }
         },
         {
-          "text": "Over time, rain broke up rocks on land and carried their minerals to the ocean, making it saltier.",
+          "text": "Space station crews have also marked the new year, birthdays and national holidays.",
           "source": {
-            "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
-            "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
-            "quote": "But over time, as rain fell to the Earth and ran over the land, breaking up rocks and transporting their minerals to the ocean, the ocean has become saltier."
+            "title": "NASA: Christmas in Low Earth Orbit",
+            "url": "https://www.nasa.gov/image-article/christmas-in-low-earth-orbit/",
+            "quote": "International Space Station crews have marked Thanksgiving, Christmas, Hanukkah, the new year, birthdays, and national holidays as they circle the planet every 90 minutes."
           }
         },
         {
-          "text": "Throughout the world, rivers carry an estimated four billion tons of dissolved salts to the ocean every year.",
+          "text": "They do it while circling the planet every 90 minutes.",
           "source": {
-            "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
-            "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
-            "quote": "Throughout the world, rivers carry an estimated four billion tons of dissolved salts to the ocean annually."
-          }
-        },
-        {
-          "text": "About the same amount of salt probably settles on the ocean bottom as sediment, balancing what comes in.",
-          "source": {
-            "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
-            "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
-            "quote": "About the same tonnage of salt from ocean water probably is deposited as sediment on the ocean bottom and thus, yearly gains may offset yearly losses."
+            "title": "NASA: Christmas in Low Earth Orbit",
+            "url": "https://www.nasa.gov/image-article/christmas-in-low-earth-orbit/",
+            "quote": "International Space Station crews have marked Thanksgiving, Christmas, Hanukkah, the new year, birthdays, and national holidays as they circle the planet every 90 minutes."
           }
         }
       ],
       "accepted": [
         {
+          "name": "Cake",
+          "match": [
+            "cake",
+            "birthday cake",
+            "chocolate cake",
+            "cupcake",
+            "cupcakes",
+            "pastry",
+            "muffin",
+            "muffins",
+            "brownie"
+          ],
+          "category": "Common",
+          "why": "The real guest of honour."
+        },
+        {
+          "name": "Balloons",
+          "match": [
+            "balloon",
+            "balloons",
+            "gubbara",
+            "gubbare",
+            "balloon arch",
+            "balon",
+            "baloon",
+            "baloons"
+          ],
+          "category": "Common",
+          "why": "One will burst. Someone will scream."
+        },
+        {
+          "name": "Candles",
+          "match": [
+            "candle",
+            "candles",
+            "mombatti",
+            "sparkler",
+            "magic candle"
+          ],
+          "category": "Common",
+          "why": "And nobody has a lighter."
+        },
+        {
+          "name": "Friends",
+          "match": [
+            "friend",
+            "friends",
+            "dost",
+            "bestie",
+            "besties",
+            "guests",
+            "squad",
+            "gang",
+            "buddies",
+            "mates",
+            "guest"
+          ],
+          "category": "Common",
+          "why": "Half of them are \"five minutes away\"."
+        },
+        {
+          "name": "Gifts",
+          "match": [
+            "gift",
+            "gifts",
+            "present",
+            "presents",
+            "return gift",
+            "return gifts",
+            "surprise",
+            "toys",
+            "toy"
+          ],
+          "category": "Common",
+          "why": "\"You didn't have to!\" Yes, they did."
+        },
+        {
+          "name": "Music",
+          "match": [
+            "music",
+            "song",
+            "songs",
+            "speaker",
+            "dj",
+            "playlist",
+            "bluetooth speaker",
+            "dance",
+            "gaane",
+            "gaana"
+          ],
+          "category": "Common",
+          "why": "One cousin controls it all night."
+        },
+        {
+          "name": "Party food",
+          "match": [
+            "food",
+            "pizza",
+            "burger",
+            "khana",
+            "samosa",
+            "momos",
+            "pasta",
+            "snack",
+            "snacks",
+            "finger food",
+            "starters",
+            "catering"
+          ],
+          "category": "Common",
+          "why": "Everyone's here for this."
+        },
+        {
+          "name": "Decorations",
+          "match": [
+            "decoration",
+            "decorations",
+            "decor",
+            "sajawat"
+          ],
+          "category": "Common",
+          "why": "You'll put it up for two hours. It'll come down in one."
+        },
+        {
+          "name": "Party hats",
+          "match": [
+            "party hat",
+            "party hats",
+            "birthday hat",
+            "birthday cap",
+            "hat",
+            "cap",
+            "crown",
+            "topi"
+          ],
+          "category": "Uncommon",
+          "why": "The elastic hurts. You wear it anyway."
+        },
+        {
           "name": "Chips",
           "match": [
             "chips",
-            "chip",
             "wafers",
-            "wafer",
-            "crisps",
             "lays",
-            "potato chips",
-            "uncle chips",
-            "banana chips"
-          ],
-          "category": "Common",
-          "why": "Half air, half regret."
-        },
-        {
-          "name": "Namkeen",
-          "match": [
-            "namkeen",
-            "mixture",
-            "mixtures",
-            "chivda",
-            "chiwda",
-            "farsan",
-            "haldiram",
-            "haldirams",
-            "chanachur"
-          ],
-          "category": "Common",
-          "why": "Officially for guests. Unofficially gone."
-        },
-        {
-          "name": "Bhujia",
-          "match": [
-            "bhujia",
-            "sev",
-            "aloo bhujia",
-            "bikaneri bhujia",
-            "sev bhujia"
-          ],
-          "category": "Common",
-          "why": "You came for one spoon."
-        },
-        {
-          "name": "Peanuts",
-          "match": [
-            "peanut",
-            "peanuts",
-            "moongfali",
-            "mungfali",
-            "groundnut",
-            "salted peanuts",
-            "masala peanuts",
-            "singdana"
-          ],
-          "category": "Common",
-          "why": "Comes with free shells on the train floor."
-        },
-        {
-          "name": "Popcorn",
-          "match": [
-            "popcorn",
-            "pop corn"
-          ],
-          "category": "Common",
-          "why": "Costs more than the film."
-        },
-        {
-          "name": "Samosa",
-          "match": [
-            "samosa",
-            "samosas"
-          ],
-          "category": "Common",
-          "why": "Its corner is the best bit. No debate."
-        },
-        {
-          "name": "French fries",
-          "match": [
-            "fries",
-            "french fries",
-            "finger chips",
-            "potato fries"
-          ],
-          "category": "Uncommon",
-          "why": "You said you weren't hungry. They heard."
-        },
-        {
-          "name": "Kurkure",
-          "match": [
             "kurkure",
-            "cheetos",
-            "cheese balls",
-            "corn puffs",
-            "puffs",
-            "taka tak"
-          ],
-          "category": "Uncommon",
-          "why": "Leaves evidence on every finger."
-        },
-        {
-          "name": "Pakora",
-          "match": [
-            "pakora",
-            "pakoda",
-            "pakode",
-            "bhajiya",
-            "bhaji",
-            "bhajji",
-            "fritters"
-          ],
-          "category": "Uncommon",
-          "why": "Needs rain to work."
-        },
-        {
-          "name": "Murukku",
-          "match": [
-            "murukku",
-            "chakli",
-            "muruku",
-            "chakri"
-          ],
-          "category": "Uncommon",
-          "why": "A jaw workout."
-        },
-        {
-          "name": "Mathri",
-          "match": [
-            "mathri",
-            "mathi",
-            "namak para",
-            "namakpara",
-            "nimki",
-            "namak pare"
-          ],
-          "category": "Uncommon",
-          "why": "Every train journey has one tin."
-        },
-        {
-          "name": "Papad",
-          "match": [
-            "papad",
-            "papadum",
-            "appalam",
-            "pappadam"
-          ],
-          "category": "Uncommon",
-          "why": "Louder than the family."
-        },
-        {
-          "name": "Salted biscuits",
-          "match": [
-            "salty biscuit",
-            "salted biscuits",
-            "crackers",
-            "cracker",
-            "monaco",
-            "krackjack",
-            "salted cookies",
-            "biscuit"
+            "namkeen",
+            "popcorn",
+            "crisps",
+            "fries",
+            "french fries"
           ],
           "category": "Uncommon"
         },
         {
-          "name": "Khakhra",
+          "name": "Cold drinks",
           "match": [
-            "khakhra",
-            "khakra"
+            "cold drink",
+            "cold drinks",
+            "coke",
+            "pepsi",
+            "soft drink",
+            "juice",
+            "cola",
+            "sprite",
+            "thums up",
+            "soda",
+            "drinks",
+            "drink"
           ],
-          "category": "Rare",
-          "why": "A roti that went to the gym."
+          "category": "Uncommon"
         },
         {
-          "name": "Pickle",
+          "name": "Party poppers",
           "match": [
-            "pickle",
-            "achaar",
-            "achar",
-            "pickles"
+            "party popper",
+            "party poppers",
+            "popper",
+            "confetti",
+            "snow spray",
+            "party bomb",
+            "poppers",
+            "noise maker"
           ],
-          "category": "Rare",
-          "why": "Not a snack, says nobody with a spoon."
+          "category": "Uncommon",
+          "why": "You'll find bits of it in March."
         },
         {
-          "name": "Pretzels",
+          "name": "Phone",
           "match": [
-            "pretzel",
-            "pretzels"
+            "phone",
+            "camera",
+            "photos",
+            "photo",
+            "photographer",
+            "selfie",
+            "selfie stick",
+            "polaroid",
+            "mobile",
+            "smartphone"
           ],
-          "category": "Rare",
-          "why": "A knot you can eat."
+          "category": "Uncommon",
+          "why": "Cake first? No. Story first."
         },
         {
-          "name": "Salted cashews",
+          "name": "Games",
           "match": [
-            "cashew",
-            "cashews",
-            "kaju",
-            "almond",
-            "almonds",
-            "badam",
-            "pista",
-            "pistachio",
-            "nuts",
-            "salted nuts",
-            "dry fruits"
+            "game",
+            "games",
+            "musical chairs",
+            "passing the parcel",
+            "uno",
+            "truth or dare",
+            "antakshari"
           ],
-          "category": "Rare",
-          "why": "Kept in a box that says \"for guests\"."
+          "category": "Uncommon"
         },
         {
-          "name": "Roasted chana",
+          "name": "Birthday banner",
           "match": [
-            "chana",
-            "roasted chana",
-            "chickpea",
-            "chickpeas",
-            "bhuna chana",
-            "chana jor garam",
-            "gram"
+            "banner",
+            "birthday banner",
+            "ribbon",
+            "ribbons",
+            "streamers",
+            "fairy lights",
+            "lights",
+            "foil curtain",
+            "poster",
+            "happy birthday sign"
           ],
-          "category": "Rare",
-          "why": "Free gym advice included."
+          "category": "Uncommon",
+          "why": "One letter always falls off."
         },
         {
-          "name": "Raw mango with salt",
+          "name": "New clothes",
           "match": [
-            "raw mango",
-            "kachcha aam",
-            "kacha aam",
-            "kairi",
-            "mango with salt",
-            "guava with salt",
-            "amrood"
+            "new clothes",
+            "outfit",
+            "new dress",
+            "dress",
+            "clothes",
+            "birthday dress",
+            "shoes",
+            "kurta",
+            "shirt"
           ],
-          "category": "Rare",
-          "why": "Your teeth remember."
+          "category": "Uncommon"
         },
         {
-          "name": "Olives",
+          "name": "Birthday person",
           "match": [
-            "olive",
-            "olives"
+            "birthday boy",
+            "birthday girl",
+            "birthday person",
+            "me",
+            "myself"
+          ],
+          "category": "Uncommon",
+          "why": "Easy to forget. Important."
+        },
+        {
+          "name": "Knife",
+          "match": [
+            "knife",
+            "cake knife",
+            "plastic knife",
+            "chaku",
+            "cake cutter"
+          ],
+          "category": "Rare",
+          "why": "It's in the kitchen. It's always in the kitchen."
+        },
+        {
+          "name": "Paper plates",
+          "match": [
+            "plates",
+            "paper plates",
+            "plate",
+            "spoons",
+            "spoon",
+            "cups",
+            "paper cups",
+            "glasses",
+            "tissues",
+            "tissue",
+            "napkins",
+            "forks",
+            "disposable plates"
+          ],
+          "category": "Rare",
+          "why": "Bends at the worst moment."
+        },
+        {
+          "name": "Money",
+          "match": [
+            "money",
+            "paisa",
+            "paise",
+            "cash",
+            "budget",
+            "upi",
+            "rupees"
+          ],
+          "category": "Rare",
+          "why": "\"Treat kab de raha hai?\""
+        },
+        {
+          "name": "Matchbox",
+          "match": [
+            "matchbox",
+            "lighter",
+            "matchstick",
+            "matches",
+            "maachis"
           ],
           "category": "Rare"
         },
         {
-          "name": "Seaweed",
+          "name": "Ice cream",
           "match": [
-            "seaweed",
-            "nori"
-          ],
-          "category": "Rare",
-          "why": "Straight from the source of the salt."
-        },
-        {
-          "name": "Nachos",
-          "match": [
-            "nachos",
-            "nacho",
-            "doritos",
-            "tortilla chips"
+            "ice cream",
+            "icecream",
+            "kulfi"
           ],
           "category": "Rare"
         },
         {
-          "name": "Cheese",
+          "name": "Invitation",
           "match": [
-            "cheese",
-            "salted cheese",
-            "cheese cubes"
+            "invitation",
+            "invite",
+            "invites",
+            "invitations",
+            "invitation card",
+            "guest list",
+            "whatsapp group",
+            "invitation message"
+          ],
+          "category": "Rare",
+          "why": "Sent on the same morning."
+        },
+        {
+          "name": "Parents' permission",
+          "match": [
+            "permission",
+            "parents permission",
+            "parents",
+            "mom",
+            "mummy",
+            "papa",
+            "family",
+            "mumma",
+            "approval"
+          ],
+          "category": "Rare",
+          "why": "The hardest item on the list."
+        },
+        {
+          "name": "A place",
+          "match": [
+            "place",
+            "house",
+            "venue",
+            "hall",
+            "room",
+            "terrace",
+            "home",
+            "ghar",
+            "restaurant",
+            "cafe",
+            "location"
           ],
           "category": "Rare"
         },
         {
-          "name": "Makhana",
+          "name": "Date of birth",
           "match": [
-            "makhana",
-            "fox nuts",
-            "foxnut",
-            "lotus seeds",
-            "phool makhana"
+            "birth date",
+            "date",
+            "age",
+            "date of birth",
+            "dob"
           ],
           "category": "Rare",
-          "why": "Popcorn with a degree."
+          "why": "Technically correct. Take the points."
         },
         {
-          "name": "Khichiya",
+          "name": "Toffees",
           "match": [
-            "fryums",
-            "far far",
-            "khichiya",
-            "bobby",
-            "pipe fryums"
+            "toffee",
+            "toffees",
+            "chocolate",
+            "chocolates",
+            "candy",
+            "candies",
+            "eclairs",
+            "sweets",
+            "mints"
           ],
           "category": "Rare",
-          "why": "The yellow ones that fit on fingers."
+          "why": "Two for each classmate. You kept count."
+        },
+        {
+          "name": "Tape",
+          "match": [
+            "tape",
+            "cello tape",
+            "sellotape",
+            "double tape"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Good mood",
+          "match": [
+            "mood",
+            "good mood",
+            "vibe",
+            "vibes",
+            "fun",
+            "energy",
+            "smile",
+            "happiness"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Chairs",
+          "match": [
+            "chair",
+            "chairs",
+            "table",
+            "tables",
+            "stools",
+            "stool"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Cleaning up",
+          "match": [
+            "dustbin",
+            "garbage bag",
+            "broom",
+            "cleaner",
+            "cleaning",
+            "cleanup"
+          ],
+          "category": "Rare",
+          "why": "Suddenly everyone has to go home."
         }
       ],
       "wrong": [],
       "near": [
         {
           "match": [
-            "snack",
-            "namkeen snack",
-            "salty"
+            "something to eat"
           ],
           "hint": "Which one?"
         },
         {
           "match": [
-            "sweet",
-            "mithai",
-            "chocolate"
+            "people"
           ],
-          "hint": "Wrong end of the shop. Think salty."
+          "hint": "Who?"
         }
       ]
     },
@@ -445,7 +586,11 @@
             "shoes",
             "shoe",
             "footwear pair",
-            "crocs"
+            "crocs",
+            "footwears",
+            "jooti",
+            "joota",
+            "slip ons"
           ],
           "category": "Common",
           "why": "The sea returns one. Never two."
@@ -472,7 +617,8 @@
             "bike keys",
             "chabi",
             "chaabi",
-            "room key"
+            "room key",
+            "chabiyan"
           ],
           "category": "Common",
           "why": "Now you live here."
@@ -502,7 +648,8 @@
             "coins",
             "paisa",
             "paise",
-            "notes"
+            "notes",
+            "rupees"
           ],
           "category": "Common",
           "why": "The sea does not take UPI."
@@ -544,7 +691,9 @@
             "anklet",
             "payal",
             "gold chain",
-            "watch"
+            "watch",
+            "baliyan",
+            "bali"
           ],
           "category": "Uncommon"
         },
@@ -554,7 +703,8 @@
             "hat",
             "cap",
             "topi",
-            "sun hat"
+            "sun hat",
+            "headwear"
           ],
           "category": "Uncommon",
           "why": "The wind had plans."
@@ -635,7 +785,9 @@
             "friends",
             "group",
             "family",
-            "dost"
+            "dost",
+            "buddies",
+            "mates"
           ],
           "category": "Rare",
           "why": "\"We're near the coconut guy.\" Which one?"
@@ -666,7 +818,8 @@
             "camera",
             "gopro",
             "go pro",
-            "selfie stick"
+            "selfie stick",
+            "dslr"
           ],
           "category": "Rare"
         },
@@ -679,7 +832,8 @@
             "sandwich",
             "bhel",
             "chips",
-            "lunch"
+            "lunch",
+            "khana"
           ],
           "category": "Rare",
           "why": "A crow was watching the whole time."
@@ -689,7 +843,10 @@
           "match": [
             "sunscreen",
             "sun cream",
-            "tan"
+            "tan",
+            "spf",
+            "sun lotion",
+            "sunblock"
           ],
           "category": "Rare"
         },
@@ -698,7 +855,8 @@
           "match": [
             "sandcastle",
             "sand castle",
-            "castle"
+            "castle",
+            "sand fort"
           ],
           "category": "Rare",
           "why": "Built in an hour. Reviewed by one wave."
@@ -709,7 +867,8 @@
             "bag",
             "backpack",
             "beach bag",
-            "handbag"
+            "handbag",
+            "pouch"
           ],
           "category": "Rare"
         },
@@ -746,7 +905,8 @@
             "clutcher",
             "rubber band",
             "hair tie",
-            "scrunchie"
+            "scrunchie",
+            "hair pin"
           ],
           "category": "Rare"
         },
@@ -767,7 +927,8 @@
           "match": [
             "umbrella",
             "chhata",
-            "chhatri"
+            "chhatri",
+            "parasol"
           ],
           "category": "Rare"
         },
@@ -779,6 +940,38 @@
           ],
           "category": "Rare",
           "why": "Filmi. We'll allow it."
+        },
+        {
+          "name": "Handkerchief",
+          "match": [
+            "handkerchief",
+            "hanky",
+            "rumaal",
+            "rumal"
+          ],
+          "category": "Rare",
+          "why": "It caught the wind and started a new life."
+        },
+        {
+          "name": "Dentures",
+          "match": [
+            "dentures",
+            "false teeth",
+            "fake teeth"
+          ],
+          "category": "Rare",
+          "why": "The ocean smiled right back."
+        },
+        {
+          "name": "Charger",
+          "match": [
+            "charger",
+            "power bank",
+            "powerbank",
+            "charging cable"
+          ],
+          "category": "Rare",
+          "why": "Who brought a charger to the beach?"
         }
       ],
       "wrong": [],
@@ -1219,6 +1412,43 @@
             "luggage tag"
           ],
           "category": "Rare"
+        },
+        {
+          "name": "Shop board",
+          "match": [
+            "shop board",
+            "signboard",
+            "sign board",
+            "dukaan ka board"
+          ],
+          "category": "Rare",
+          "why": "The proudest letters on the whole street."
+        },
+        {
+          "name": "Laptop",
+          "match": [
+            "laptop",
+            "laptop sticker",
+            "computer"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Phone case",
+          "match": [
+            "phone case",
+            "phone cover",
+            "mobile cover"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Trophy",
+          "match": [
+            "trophies"
+          ],
+          "category": "Rare",
+          "why": "Even for participation. It counts."
         }
       ],
       "wrong": [],
@@ -1297,7 +1527,8 @@
             "a c",
             "air conditioner",
             "air conditioning",
-            "air con"
+            "air con",
+            "cooling machine"
           ],
           "category": "Common",
           "why": "Set to 24. Then 18. Then a fight."
@@ -1331,7 +1562,8 @@
             "aam",
             "aam ras",
             "aamras",
-            "mango shake"
+            "mango shake",
+            "alphonso"
           ],
           "category": "Common",
           "why": "The only reason we forgive May."
@@ -1425,7 +1657,9 @@
             "thums up",
             "sprite",
             "limca",
-            "cola"
+            "cola",
+            "cold drink",
+            "cold drinks"
           ],
           "category": "Uncommon"
         },
@@ -1486,7 +1720,20 @@
             "shimla",
             "manali",
             "nani ka ghar",
-            "nani house"
+            "nani house",
+            "summer break",
+            "school break",
+            "school chutti"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Cold coffee",
+          "match": [
+            "cold coffee",
+            "iced coffee",
+            "cold brew",
+            "iced tea"
           ],
           "category": "Uncommon"
         },
@@ -1528,7 +1775,8 @@
             "sleep",
             "afternoon nap",
             "sleeping",
-            "siesta"
+            "siesta",
+            "dopahar ki neend"
           ],
           "category": "Rare"
         },
@@ -1544,7 +1792,9 @@
             "sunglasses",
             "scarf",
             "dupatta",
-            "gamcha"
+            "gamcha",
+            "sun lotion",
+            "spf"
           ],
           "category": "Rare"
         },
@@ -1568,7 +1818,8 @@
           "match": [
             "ipl",
             "cricket",
-            "cricket match"
+            "cricket match",
+            "t20"
           ],
           "category": "Rare"
         },
@@ -1594,7 +1845,10 @@
             "mall",
             "going to mall",
             "metro",
-            "office ac"
+            "office ac",
+            "ghar pe rehna",
+            "wfh",
+            "work from home"
           ],
           "category": "Rare",
           "why": "\"Just looking\", for four hours."
@@ -1661,6 +1915,19 @@
           ],
           "category": "Rare",
           "why": "Thanda thanda."
+        },
+        {
+          "name": "Reels",
+          "match": [
+            "reels",
+            "netflix",
+            "phone",
+            "gaming",
+            "games",
+            "youtube"
+          ],
+          "category": "Rare",
+          "why": "The body is hot. The thumb is fine."
         }
       ],
       "wrong": [],
@@ -1752,7 +2019,9 @@
           "match": [
             "bank",
             "banks",
-            "cash counter"
+            "cash counter",
+            "sbi",
+            "hdfc"
           ],
           "category": "Common",
           "why": "\"Lunch break\", says the board."
@@ -1794,7 +2063,8 @@
             "election",
             "voting booth",
             "elections",
-            "vote"
+            "vote",
+            "polling place"
           ],
           "category": "Common",
           "why": "The one with a free ink stain."
@@ -1803,7 +2073,8 @@
           "name": "ATM",
           "match": [
             "atm",
-            "atm machine"
+            "atm machine",
+            "cash machine"
           ],
           "category": "Common",
           "why": "The person in front has six cards."
@@ -1829,7 +2100,9 @@
             "theater",
             "cinema hall",
             "movie hall",
-            "film"
+            "film",
+            "pvr",
+            "cineplex"
           ],
           "category": "Uncommon"
         },
@@ -1840,7 +2113,8 @@
             "security check",
             "check in",
             "immigration",
-            "boarding gate"
+            "boarding gate",
+            "air port"
           ],
           "category": "Uncommon",
           "why": "Then everyone stands up before landing."
@@ -1894,7 +2168,8 @@
             "bus stop",
             "bus stand",
             "bus",
-            "bus station"
+            "bus station",
+            "subway"
           ],
           "category": "Uncommon"
         },
@@ -1923,7 +2198,8 @@
             "match",
             "concert",
             "ipl match",
-            "concerts"
+            "concerts",
+            "cricket ground"
           ],
           "category": "Uncommon"
         },
@@ -1961,6 +2237,16 @@
           "why": "Nobody pushes in at a golgappa stall. Nobody."
         },
         {
+          "name": "Snack bar",
+          "match": [
+            "snack bar",
+            "popcorn counter",
+            "cafeteria"
+          ],
+          "category": "Uncommon",
+          "why": "The ad said nothing about the queue."
+        },
+        {
           "name": "Buffet at a wedding",
           "match": [
             "wedding",
@@ -1985,7 +2271,8 @@
             "wonderla",
             "disneyland",
             "fair",
-            "mela"
+            "mela",
+            "adventure park"
           ],
           "category": "Rare",
           "why": "Two hours. Two minutes."
@@ -1999,7 +2286,8 @@
             "theka",
             "daru ki dukaan",
             "liquor store",
-            "beer shop"
+            "beer shop",
+            "wine store"
           ],
           "category": "Rare",
           "why": "Very disciplined, somehow."
@@ -2036,7 +2324,8 @@
             "tanker",
             "public tap",
             "water tap",
-            "tap"
+            "tap",
+            "water truck"
           ],
           "category": "Rare"
         },
@@ -2112,6 +2401,35 @@
             "gas cylinder",
             "cylinder",
             "kerosene"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Exam hall",
+          "match": [
+            "exam hall",
+            "exam centre",
+            "exam center"
+          ],
+          "category": "Rare",
+          "why": "Everyone is revising. Nobody is remembering."
+        },
+        {
+          "name": "Gym",
+          "match": [
+            "gym",
+            "gym entry",
+            "gym machine"
+          ],
+          "category": "Rare",
+          "why": "Only in January."
+        },
+        {
+          "name": "Gaming cafe",
+          "match": [
+            "gaming cafe",
+            "arcade",
+            "gaming zone"
           ],
           "category": "Rare"
         }
@@ -2194,7 +2512,10 @@
             "pizza",
             "plate",
             "khana",
-            "dish"
+            "dish",
+            "biryani",
+            "food orders",
+            "swiggy order"
           ],
           "category": "Common",
           "why": "Cold now. But well lit."
@@ -2209,7 +2530,8 @@
             "self",
             "face",
             "their face",
-            "yourself"
+            "yourself",
+            "apni photo"
           ],
           "category": "Common",
           "why": "Forty taken. One posted. None deleted."
@@ -2220,7 +2542,8 @@
             "sunset",
             "sunsets",
             "sunrise",
-            "sun"
+            "sun",
+            "dhalta suraj"
           ],
           "category": "Common",
           "why": "It looked better in real life."
@@ -2249,7 +2572,9 @@
             "puppy",
             "puppies",
             "doggo",
-            "kutta"
+            "kutta",
+            "pets",
+            "pet"
           ],
           "category": "Common",
           "why": "No such thing as too many."
@@ -2261,7 +2586,8 @@
             "cats",
             "kitten",
             "kittens",
-            "billi"
+            "billi",
+            "kitty"
           ],
           "category": "Common",
           "why": "The cat approved none of these."
@@ -2275,7 +2601,8 @@
             "moon",
             "stars",
             "rainbow",
-            "night sky"
+            "night sky",
+            "aasman"
           ],
           "category": "Uncommon",
           "why": "A tiny white dot. \"Look, the Moon!\""
@@ -2288,7 +2615,8 @@
             "shaadi",
             "bride",
             "marriage",
-            "groom"
+            "groom",
+            "baraat"
           ],
           "category": "Uncommon",
           "why": "Four thousand photos. Still not delivered."
@@ -2320,7 +2648,9 @@
             "plant",
             "tree",
             "trees",
-            "garden"
+            "garden",
+            "phool",
+            "gulaab"
           ],
           "category": "Uncommon",
           "why": "Good morning messages have to come from somewhere."
@@ -2335,7 +2665,8 @@
             "family",
             "party",
             "parties",
-            "dost"
+            "dost",
+            "gang"
           ],
           "category": "Uncommon",
           "why": "\"One more, my eyes were closed.\""
@@ -2350,7 +2681,10 @@
             "saree",
             "ootd",
             "shoes",
-            "sneakers"
+            "sneakers",
+            "fit",
+            "fit check",
+            "fits"
           ],
           "category": "Uncommon"
         },
@@ -2433,7 +2767,8 @@
             "bikes",
             "new car",
             "motorcycle",
-            "scooter"
+            "scooter",
+            "gaadi"
           ],
           "category": "Rare",
           "why": "With a coconut under the wheel."
@@ -2449,7 +2784,8 @@
             "gf",
             "bf",
             "couple",
-            "crush"
+            "crush",
+            "spouse"
           ],
           "category": "Rare"
         },
@@ -2505,7 +2841,8 @@
             "road",
             "roads",
             "streets",
-            "street"
+            "street",
+            "baarish"
           ],
           "category": "Rare",
           "why": "Add a sad song."
@@ -2522,7 +2859,9 @@
             "bill",
             "receipt",
             "receipts",
-            "parking spot"
+            "parking spot",
+            "papers",
+            "certificates"
           ],
           "category": "Rare",
           "why": "All in the same folder as the sunsets."
@@ -2547,7 +2886,8 @@
           "match": [
             "book",
             "books",
-            "reading"
+            "reading",
+            "kitab"
           ],
           "category": "Rare",
           "why": "Next to a coffee. Always."
@@ -2561,7 +2901,8 @@
             "actors",
             "hero",
             "models",
-            "cricketers"
+            "cricketers",
+            "celebs"
           ],
           "category": "Rare"
         },
@@ -2576,9 +2917,20 @@
             "monkey",
             "tiger",
             "cow",
-            "elephant"
+            "elephant",
+            "parrot"
           ],
           "category": "Rare"
+        },
+        {
+          "name": "Memes",
+          "match": [
+            "meme",
+            "memes",
+            "screenshot"
+          ],
+          "category": "Rare",
+          "why": "Saved to send later. Never sent."
         }
       ],
       "wrong": [],
@@ -2694,7 +3046,8 @@
             "practical file",
             "practicals",
             "lab report",
-            "file"
+            "file",
+            "asgnmt"
           ],
           "category": "Common",
           "why": "Same spelling mistakes. Same marks."
@@ -2727,7 +3080,13 @@
             "fashion sense",
             "outfits",
             "kapde",
-            "clothing"
+            "clothing",
+            "fashion",
+            "style",
+            "fit",
+            "fits",
+            "shoes",
+            "sneakers"
           ],
           "category": "Common",
           "why": "Same shirt. Same party. Silence."
@@ -2808,7 +3167,9 @@
             "talking style",
             "slang",
             "language",
-            "mimicry"
+            "mimicry",
+            "tone",
+            "bolne ka style"
           ],
           "category": "Uncommon",
           "why": "Back from two weeks in London."
@@ -2821,7 +3182,8 @@
             "memes",
             "meme",
             "funny lines",
-            "dialogues"
+            "dialogues",
+            "mazaak"
           ],
           "category": "Uncommon",
           "why": "Told louder, so it's theirs now."
@@ -2853,7 +3215,8 @@
             "behavior",
             "manners",
             "attitude",
-            "swag"
+            "swag",
+            "aadat"
           ],
           "category": "Uncommon"
         },
@@ -2878,7 +3241,8 @@
             "tune",
             "tunes",
             "playlist",
-            "lyrics"
+            "lyrics",
+            "gaane"
           ],
           "category": "Rare"
         },
@@ -2940,7 +3304,8 @@
             "posture",
             "poses",
             "pose",
-            "photo pose"
+            "photo pose",
+            "chaal"
           ],
           "category": "Rare"
         },
@@ -2953,7 +3318,8 @@
             "netflix",
             "passwords",
             "ott",
-            "subscription"
+            "subscription",
+            "pwd"
           ],
           "category": "Rare",
           "why": "One account. Nine cousins."
@@ -3063,10 +3429,47 @@
             "college choice",
             "subjects",
             "stream",
-            "branch"
+            "branch",
+            "profession"
           ],
           "category": "Rare",
           "why": "Sharma ji's son started this."
+        },
+        {
+          "name": "Catchphrase",
+          "match": [
+            "catchphrase",
+            "dialogue",
+            "lingo"
+          ],
+          "category": "Rare",
+          "why": "One friend says it. By Friday, everybody does."
+        },
+        {
+          "name": "Study tips",
+          "match": [
+            "study tips",
+            "study plan",
+            "timetable"
+          ],
+          "category": "Rare",
+          "why": "Copied perfectly. Followed never."
+        },
+        {
+          "name": "Vibe",
+          "match": [
+            "vibe",
+            "aesthetic"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Edit style",
+          "match": [
+            "edit style",
+            "edits"
+          ],
+          "category": "Rare"
         }
       ],
       "wrong": [],

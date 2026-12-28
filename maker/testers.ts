@@ -1,4 +1,4 @@
-import { CATEGORIES, type Accepted, type Category } from '../src/day/types'
+import { CATEGORIES, type Accepted } from '../src/day/types'
 import { clean, judge } from '../src/judge/judge'
 import { askAll, BadReply, list, WRITERS, type Tools } from './ask'
 import { things } from './draft'
@@ -6,7 +6,7 @@ import type { Draft } from './gate'
 
 /**
  * Plays each question before anyone else does, so a right answer said in other words isn't refused on the day.
- * 1. Twelve made-up people type what they'd type, without our answers. Code counts who said what: that makes the categories.
+ * 1. Twelve made-up people type what they'd type, without our answers. Code counts who said what, and an answer many of them typed becomes easier.
  * 2. A finder looks at what we don't have, and says what fits the question.
  * 3. A rewriter says every answer in other words. Code tries each one, and adds only those the game would have refused.
  * All of it happens once, before the day opens, so nothing is asked of an AI while people play. It stays an estimate until real people play.
@@ -18,6 +18,11 @@ const REWORDED = list({ id: text, ways: things({ answer: text, said: texts }) })
 interface Person { who: string; answers: string[] }
 interface Found { same: { said: string; as: string }[]; more: { name: string; match: string[]; why: string }[] }
 export interface Rules { testers: string; finder: string; rewriter: string }
+
+/** Twelve different people never give nearly the same list. Below this share of different answers, one AI only repeated itself. */
+const VARIED = 0.4, ENOUGH_TYPED = 36
+/** Playing as twelve people is hard. The small backup model gave 6 different answers out of 48, so it only plays when there is no better one. */
+const players = (tools: Tools) => (tools.keys[WRITERS[0].keyName] ? WRITERS.slice(0, 1) : WRITERS)
 
 /** Fewer than this many people say too little about how common an answer is. */
 const FEWEST = 8
@@ -44,22 +49,28 @@ function count(q: Draft, people: Person[]) {
   return { said, others: [...others.values()].slice(0, MOST_NEW), covered: typed ? hits / typed : 0 }
 }
 
-/** Easiest first. The best known one is always Common, and the last one always Rare, so every question has something easy and something to dig for. */
+/** Easiest first. Testers can only make an answer easier: an AI that never typed "candles" doesn't prove candles are rare. The first is always Common and the last always Rare, so every question has something easy and something to dig for. */
 export function sortAnswers(accepted: Accepted[], said: Record<string, number>, people: number): Accepted[] {
   if (!accepted.some((a) => said[a.name])) return accepted
-  const category = (a: Accepted, i: number): Category => {
+  const rank = (a: Accepted): number => {
     const share = (said[a.name] ?? 0) / people
-    return CATEGORIES[i === 0 ? 0 : i === accepted.length - 1 ? 2 : share >= COMMON ? 0 : share >= UNCOMMON ? 1 : 2]
+    return Math.min(CATEGORIES.indexOf(a.category ?? 'Rare'), share >= COMMON ? 0 : share >= UNCOMMON ? 1 : 2)
   }
-  return [...accepted].sort((a, b) => (said[b.name] ?? 0) - (said[a.name] ?? 0)).map((a, i) => ({ ...a, category: category(a, i) }))
+  return accepted.map((a) => ({ a, rank: rank(a) })).sort((x, y) => x.rank - y.rank || (said[y.a.name] ?? 0) - (said[x.a.name] ?? 0))
+    .map(({ a, rank }, i) => ({ ...a, category: CATEGORIES[i === 0 ? 0 : i === accepted.length - 1 ? 2 : rank] }))
 }
 
 /** Lets the testers play one question, then adds what they found, adds other ways to say it, and sorts the answers. */
 export async function widen(q: Draft, rules: Rules, check: (q: Draft) => string[], tools: Tools): Promise<Draft> {
   try {
-    const played = await askAll(rules.testers, PLAYED, [{ id: q.id, question: q.text } as { id: string }], tools, WRITERS)
+    const played = await askAll(rules.testers, PLAYED, [{ id: q.id, question: q.text } as { id: string }], tools, players(tools))
     const { people } = played.replies[0] as unknown as { people: Person[] }
     if (people.length < FEWEST) return q
+    const typed = people.flatMap((p) => p.answers.map(clean))
+    if (typed.length >= ENOUGH_TYPED && new Set(typed).size / typed.length < VARIED) {
+      console.log(`${q.id}: the testers all said the same things, so what they said doesn't count`)
+      return q
+    }
     let best = q
     /** Kept only if every code check still passes. */
     const keep = (accepted: Accepted[]) => {
@@ -74,20 +85,20 @@ export async function widen(q: Draft, rules: Rules, check: (q: Draft) => string[
     const added: string[] = [], { others } = count(q, people)
     if (others.length) {
       const asked = { id: q.id, question: q.text, answers: q.accepted.map((a) => a.name), said: others }
-      const { replies } = await askAll(rules.finder, FOUND, [asked as { id: string }], tools, WRITERS)
+      const { replies } = await askAll(rules.finder, FOUND, [asked as { id: string }], tools, players(tools))
       const { same, more } = replies[0] as unknown as Found
-      const typed = new Set(others.map(clean))
-      for (const s of same) if (typed.has(clean(s.said)) && isListed(s.as) && judge(s.said, best).kind !== 'right' && addWay(s.as, clean(s.said))) added.push(`${clean(s.said)} (as ${s.as})`)
+      const theirs = new Set(others.map(clean))
+      for (const s of same) if (theirs.has(clean(s.said)) && isListed(s.as) && judge(s.said, best).kind !== 'right' && addWay(s.as, clean(s.said))) added.push(`${clean(s.said)} (as ${s.as})`)
       for (const m of more) {
         const match = [...new Set([m.name, ...m.match].map(clean))].filter((w) => w && judge(w, best).kind !== 'right')
         // Only what a tester really typed gets in, so the finder can't add ideas of its own.
-        if (best.accepted.length >= MOST_ANSWERS || !match.some((w) => typed.has(w))) continue
+        if (best.accepted.length >= MOST_ANSWERS || !match.some((w) => theirs.has(w))) continue
         if (keep([...best.accepted, { name: m.name, match, ...(m.why && { why: m.why }), category: 'Rare' }])) added.push(m.name)
       }
     }
 
     const ask = { id: q.id, question: q.text, answers: best.accepted.map((a) => a.name) }
-    const { replies } = await askAll(rules.rewriter, REWORDED, [ask as { id: string }], tools, WRITERS)
+    const { replies } = await askAll(rules.rewriter, REWORDED, [ask as { id: string }], tools, players(tools))
     const reworded = { tried: 0, added: [] as string[] }
     for (const { answer, said } of (replies[0] as unknown as { ways: { answer: string; said: string[] }[] }).ways) {
       if (!isListed(answer)) continue
