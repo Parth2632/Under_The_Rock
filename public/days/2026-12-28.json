@@ -1,0 +1,3094 @@
+{
+  "date": "2026-12-28",
+  "questions": [
+    {
+      "id": "2026-12-28-1",
+      "topic": "Fun",
+      "style": "pinball",
+      "picture": "wave",
+      "text": "Name a salty snack.",
+      "hook": {
+        "text": "Rivers carry about four billion tons of salt to the sea every year. The sea has not said thank you.",
+        "source": {
+          "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
+          "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
+          "quote": "Throughout the world, rivers carry an estimated four billion tons of dissolved salts to the ocean annually."
+        }
+      },
+      "fact": "Rain refills rivers and streams with freshwater, which is why they don't taste salty.",
+      "factSource": {
+        "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
+        "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
+        "quote": "Rain replenishes freshwater in rivers and streams, so they don't taste salty."
+      },
+      "story": [
+        {
+          "text": "In the beginning, the early seas were probably only slightly salty.",
+          "source": {
+            "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
+            "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
+            "quote": "In the beginning, the primeval seas were probably only slightly salty."
+          }
+        },
+        {
+          "text": "Over time, rain broke up rocks on land and carried their minerals to the ocean, making it saltier.",
+          "source": {
+            "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
+            "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
+            "quote": "But over time, as rain fell to the Earth and ran over the land, breaking up rocks and transporting their minerals to the ocean, the ocean has become saltier."
+          }
+        },
+        {
+          "text": "Throughout the world, rivers carry an estimated four billion tons of dissolved salts to the ocean every year.",
+          "source": {
+            "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
+            "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
+            "quote": "Throughout the world, rivers carry an estimated four billion tons of dissolved salts to the ocean annually."
+          }
+        },
+        {
+          "text": "About the same amount of salt probably settles on the ocean bottom as sediment, balancing what comes in.",
+          "source": {
+            "title": "NOAA: Why is the ocean salty, but rivers flowing into it are not?",
+            "url": "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
+            "quote": "About the same tonnage of salt from ocean water probably is deposited as sediment on the ocean bottom and thus, yearly gains may offset yearly losses."
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "name": "Chips",
+          "match": [
+            "chips",
+            "chip",
+            "wafers",
+            "wafer",
+            "crisps",
+            "lays",
+            "potato chips",
+            "uncle chips",
+            "banana chips"
+          ],
+          "category": "Common",
+          "why": "Half air, half regret."
+        },
+        {
+          "name": "Namkeen",
+          "match": [
+            "namkeen",
+            "mixture",
+            "mixtures",
+            "chivda",
+            "chiwda",
+            "farsan",
+            "haldiram",
+            "haldirams",
+            "chanachur"
+          ],
+          "category": "Common",
+          "why": "Officially for guests. Unofficially gone."
+        },
+        {
+          "name": "Bhujia",
+          "match": [
+            "bhujia",
+            "sev",
+            "aloo bhujia",
+            "bikaneri bhujia",
+            "sev bhujia"
+          ],
+          "category": "Common",
+          "why": "You came for one spoon."
+        },
+        {
+          "name": "Peanuts",
+          "match": [
+            "peanut",
+            "peanuts",
+            "moongfali",
+            "mungfali",
+            "groundnut",
+            "salted peanuts",
+            "masala peanuts",
+            "singdana"
+          ],
+          "category": "Common",
+          "why": "Comes with free shells on the train floor."
+        },
+        {
+          "name": "Popcorn",
+          "match": [
+            "popcorn",
+            "pop corn"
+          ],
+          "category": "Common",
+          "why": "Costs more than the film."
+        },
+        {
+          "name": "Samosa",
+          "match": [
+            "samosa",
+            "samosas"
+          ],
+          "category": "Common",
+          "why": "Its corner is the best bit. No debate."
+        },
+        {
+          "name": "French fries",
+          "match": [
+            "fries",
+            "french fries",
+            "finger chips",
+            "potato fries"
+          ],
+          "category": "Uncommon",
+          "why": "You said you weren't hungry. They heard."
+        },
+        {
+          "name": "Kurkure",
+          "match": [
+            "kurkure",
+            "cheetos",
+            "cheese balls",
+            "corn puffs",
+            "puffs",
+            "taka tak"
+          ],
+          "category": "Uncommon",
+          "why": "Leaves evidence on every finger."
+        },
+        {
+          "name": "Pakora",
+          "match": [
+            "pakora",
+            "pakoda",
+            "pakode",
+            "bhajiya",
+            "bhaji",
+            "bhajji",
+            "fritters"
+          ],
+          "category": "Uncommon",
+          "why": "Needs rain to work."
+        },
+        {
+          "name": "Murukku",
+          "match": [
+            "murukku",
+            "chakli",
+            "muruku",
+            "chakri"
+          ],
+          "category": "Uncommon",
+          "why": "A jaw workout."
+        },
+        {
+          "name": "Mathri",
+          "match": [
+            "mathri",
+            "mathi",
+            "namak para",
+            "namakpara",
+            "nimki",
+            "namak pare"
+          ],
+          "category": "Uncommon",
+          "why": "Every train journey has one tin."
+        },
+        {
+          "name": "Papad",
+          "match": [
+            "papad",
+            "papadum",
+            "appalam",
+            "pappadam"
+          ],
+          "category": "Uncommon",
+          "why": "Louder than the family."
+        },
+        {
+          "name": "Salted biscuits",
+          "match": [
+            "salty biscuit",
+            "salted biscuits",
+            "crackers",
+            "cracker",
+            "monaco",
+            "krackjack",
+            "salted cookies",
+            "biscuit"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Khakhra",
+          "match": [
+            "khakhra",
+            "khakra"
+          ],
+          "category": "Rare",
+          "why": "A roti that went to the gym."
+        },
+        {
+          "name": "Pickle",
+          "match": [
+            "pickle",
+            "achaar",
+            "achar",
+            "pickles"
+          ],
+          "category": "Rare",
+          "why": "Not a snack, says nobody with a spoon."
+        },
+        {
+          "name": "Pretzels",
+          "match": [
+            "pretzel",
+            "pretzels"
+          ],
+          "category": "Rare",
+          "why": "A knot you can eat."
+        },
+        {
+          "name": "Salted cashews",
+          "match": [
+            "cashew",
+            "cashews",
+            "kaju",
+            "almond",
+            "almonds",
+            "badam",
+            "pista",
+            "pistachio",
+            "nuts",
+            "salted nuts",
+            "dry fruits"
+          ],
+          "category": "Rare",
+          "why": "Kept in a box that says \"for guests\"."
+        },
+        {
+          "name": "Roasted chana",
+          "match": [
+            "chana",
+            "roasted chana",
+            "chickpea",
+            "chickpeas",
+            "bhuna chana",
+            "chana jor garam",
+            "gram"
+          ],
+          "category": "Rare",
+          "why": "Free gym advice included."
+        },
+        {
+          "name": "Raw mango with salt",
+          "match": [
+            "raw mango",
+            "kachcha aam",
+            "kacha aam",
+            "kairi",
+            "mango with salt",
+            "guava with salt",
+            "amrood"
+          ],
+          "category": "Rare",
+          "why": "Your teeth remember."
+        },
+        {
+          "name": "Olives",
+          "match": [
+            "olive",
+            "olives"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Seaweed",
+          "match": [
+            "seaweed",
+            "nori"
+          ],
+          "category": "Rare",
+          "why": "Straight from the source of the salt."
+        },
+        {
+          "name": "Nachos",
+          "match": [
+            "nachos",
+            "nacho",
+            "doritos",
+            "tortilla chips"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Cheese",
+          "match": [
+            "cheese",
+            "salted cheese",
+            "cheese cubes"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Makhana",
+          "match": [
+            "makhana",
+            "fox nuts",
+            "foxnut",
+            "lotus seeds",
+            "phool makhana"
+          ],
+          "category": "Rare",
+          "why": "Popcorn with a degree."
+        },
+        {
+          "name": "Khichiya",
+          "match": [
+            "fryums",
+            "far far",
+            "khichiya",
+            "bobby",
+            "pipe fryums"
+          ],
+          "category": "Rare",
+          "why": "The yellow ones that fit on fingers."
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "snack",
+            "namkeen snack",
+            "salty"
+          ],
+          "hint": "Which one?"
+        },
+        {
+          "match": [
+            "sweet",
+            "mithai",
+            "chocolate"
+          ],
+          "hint": "Wrong end of the shop. Think salty."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-2",
+      "topic": "India",
+      "style": "smash",
+      "picture": "wave",
+      "text": "Name something people lose at the beach.",
+      "hook": {
+        "text": "India's self-driving underwater vehicle has finished three days of deep dive trials in the Arabian Sea. Sadly, it wasn't looking for your stuff.",
+        "source": {
+          "title": "PIB: DRDO conducts successful deep dive trials of High Endurance Autonomous Underwater Vehicle",
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355199",
+          "quote": "Press Release Page | Press Information Bureau Ministry of Defence DRDO conducts successful deep dive trials of High Endurance Autonomous Underwater Vehicle Posted On: 25 DEC 2026 12:22PM by PIB Delhi The Deep Dive of High Endurance Autonomous Underwater Vehicle (HEAUV) was successfully completed by the Naval Science & Technological Laboratory (NSTL), DRDO in the Arabian Sea during three days of trials in December 2026."
+        }
+      },
+      "fact": "More sea trials are planned at higher depths with long-range communication.",
+      "factSource": {
+        "title": "PIB: DRDO conducts successful deep dive trials of High Endurance Autonomous Underwater Vehicle",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355199",
+        "quote": "Additional sea trials are planned at higher depths and with a higher degree of autonomy including long-range communication to demonstrate autonomous capabilities."
+      },
+      "story": [
+        {
+          "text": "DRDO completed deep dive trials of its High Endurance Autonomous Underwater Vehicle (HEAUV) in the Arabian Sea during three days in December 2026.",
+          "source": {
+            "title": "PIB: DRDO conducts successful deep dive trials of High Endurance Autonomous Underwater Vehicle",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355199",
+            "quote": "Press Release Page | Press Information Bureau Ministry of Defence DRDO conducts successful deep dive trials of High Endurance Autonomous Underwater Vehicle Posted On: 25 DEC 2026 12:22PM by PIB Delhi The Deep Dive of High Endurance Autonomous Underwater Vehicle (HEAUV) was successfully completed by the Naval Science & Technological Laboratory (NSTL), DRDO in the Arabian Sea during three days of trials in December 2026."
+          }
+        },
+        {
+          "text": "During the trials, the vehicle made multiple dives and demonstrated autonomous navigation, guidance, control and its indigenously developed autopilot.",
+          "source": {
+            "title": "PIB: DRDO conducts successful deep dive trials of High Endurance Autonomous Underwater Vehicle",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355199",
+            "quote": "During the trials, HEAUV carried out multiple dives, while demonstrating the autonomous navigation, guidance and control as well as the indigenously developed autopilot."
+          }
+        },
+        {
+          "text": "Its indigenous SONARs were able to detect targets and map the seabed.",
+          "source": {
+            "title": "PIB: DRDO conducts successful deep dive trials of High Endurance Autonomous Underwater Vehicle",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355199",
+            "quote": "HEAUV carried out several experiments with its indigenous SONARs developed by Naval Physical & Oceanographic Laboratory (NPOL), DRDO, which could successfully detect these targets and map the seabed."
+          }
+        },
+        {
+          "text": "The test was run jointly by NSTL, NPOL, CAIR, the Indian Navy and Cochin Shipyard Limited.",
+          "source": {
+            "title": "PIB: DRDO conducts successful deep dive trials of High Endurance Autonomous Underwater Vehicle",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355199",
+            "quote": "The test was conducted jointly by NSTL; NPOL; Centre for Artificial Intelligence & Robotics (CAIR), DRDO; Indian Navy and Cochin Shipyard Limited."
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "name": "Slippers",
+          "match": [
+            "slipper",
+            "slippers",
+            "chappal",
+            "chappals",
+            "flip flops",
+            "flipflops",
+            "sandal",
+            "sandals",
+            "shoes",
+            "shoe",
+            "footwear pair",
+            "crocs"
+          ],
+          "category": "Common",
+          "why": "The sea returns one. Never two."
+        },
+        {
+          "name": "Phone",
+          "match": [
+            "phone",
+            "mobile",
+            "cellphone",
+            "mobile phone",
+            "iphone",
+            "smartphone"
+          ],
+          "category": "Common",
+          "why": "Water resistant, said the box."
+        },
+        {
+          "name": "Keys",
+          "match": [
+            "key",
+            "keys",
+            "car keys",
+            "bike keys",
+            "chabi",
+            "chaabi",
+            "room key"
+          ],
+          "category": "Common",
+          "why": "Now you live here."
+        },
+        {
+          "name": "Sunglasses",
+          "match": [
+            "sunglasses",
+            "sunglass",
+            "shades",
+            "goggles",
+            "specs",
+            "glasses",
+            "spectacles",
+            "chashma"
+          ],
+          "category": "Common",
+          "why": "A wave is wearing them now."
+        },
+        {
+          "name": "Money",
+          "match": [
+            "money",
+            "cash",
+            "wallet",
+            "purse",
+            "coins",
+            "paisa",
+            "paise",
+            "notes"
+          ],
+          "category": "Common",
+          "why": "The sea does not take UPI."
+        },
+        {
+          "name": "Ring",
+          "match": [
+            "ring",
+            "rings",
+            "wedding ring",
+            "engagement ring",
+            "angoothi"
+          ],
+          "category": "Uncommon",
+          "why": "Good luck explaining that at home."
+        },
+        {
+          "name": "Ball",
+          "match": [
+            "ball",
+            "football",
+            "volleyball",
+            "beach ball",
+            "cricket ball",
+            "frisbee"
+          ],
+          "category": "Uncommon",
+          "why": "Out. And gone."
+        },
+        {
+          "name": "Earrings",
+          "match": [
+            "earring",
+            "earrings",
+            "jhumka",
+            "chain",
+            "necklace",
+            "bracelet",
+            "anklet",
+            "payal",
+            "gold chain",
+            "watch"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Hat",
+          "match": [
+            "hat",
+            "cap",
+            "topi",
+            "sun hat"
+          ],
+          "category": "Uncommon",
+          "why": "The wind had plans."
+        },
+        {
+          "name": "Towel",
+          "match": [
+            "towel",
+            "towels",
+            "tauliya",
+            "gamcha"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Kids",
+          "match": [
+            "kid",
+            "kids",
+            "child",
+            "children",
+            "bachcha",
+            "bacche",
+            "baby",
+            "siblings",
+            "brother",
+            "sister"
+          ],
+          "category": "Uncommon",
+          "why": "Usually found near the ice cream."
+        },
+        {
+          "name": "Clothes",
+          "match": [
+            "clothes",
+            "shirt",
+            "tshirt",
+            "t shirt",
+            "shorts",
+            "swimsuit",
+            "bikini",
+            "swimming costume",
+            "swimming trunks",
+            "trunks",
+            "pants",
+            "kapde"
+          ],
+          "category": "Uncommon",
+          "why": "That walk back to the hotel. Long."
+        },
+        {
+          "name": "Earphones",
+          "match": [
+            "earphone",
+            "earphones",
+            "earbuds",
+            "airpods",
+            "headphones",
+            "buds"
+          ],
+          "category": "Rare",
+          "why": "One of them, always."
+        },
+        {
+          "name": "Track of time",
+          "match": [
+            "time",
+            "track of time",
+            "sense of time"
+          ],
+          "category": "Rare",
+          "why": "The best thing to lose there."
+        },
+        {
+          "name": "Friends",
+          "match": [
+            "friend",
+            "friends",
+            "group",
+            "family",
+            "dost"
+          ],
+          "category": "Rare",
+          "why": "\"We're near the coconut guy.\" Which one?"
+        },
+        {
+          "name": "Their footing",
+          "match": [
+            "balance",
+            "footing",
+            "control"
+          ],
+          "category": "Rare",
+          "why": "A wave says hello from behind."
+        },
+        {
+          "name": "Bottle",
+          "match": [
+            "bottle",
+            "water bottle",
+            "bottles"
+          ],
+          "category": "Rare",
+          "why": "Please go back for that one."
+        },
+        {
+          "name": "Camera",
+          "match": [
+            "camera",
+            "gopro",
+            "go pro",
+            "selfie stick"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Food",
+          "match": [
+            "food",
+            "snacks",
+            "ice cream",
+            "sandwich",
+            "bhel",
+            "chips",
+            "lunch"
+          ],
+          "category": "Rare",
+          "why": "A crow was watching the whole time."
+        },
+        {
+          "name": "Sunscreen",
+          "match": [
+            "sunscreen",
+            "sun cream",
+            "tan"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Sandcastle",
+          "match": [
+            "sandcastle",
+            "sand castle",
+            "castle"
+          ],
+          "category": "Rare",
+          "why": "Built in an hour. Reviewed by one wave."
+        },
+        {
+          "name": "Bag",
+          "match": [
+            "bag",
+            "backpack",
+            "beach bag",
+            "handbag"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Contact lens",
+          "match": [
+            "lens",
+            "lenses",
+            "contact lens",
+            "contact lenses"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Their worries",
+          "match": [
+            "stress",
+            "tension",
+            "worries",
+            "worry",
+            "tensions",
+            "anxiety",
+            "mood"
+          ],
+          "category": "Rare",
+          "why": "Best trade of the day."
+        },
+        {
+          "name": "Hair clip",
+          "match": [
+            "hair clip",
+            "hairband",
+            "hair band",
+            "clutcher",
+            "rubber band",
+            "hair tie",
+            "scrunchie"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Their dignity",
+          "match": [
+            "dignity",
+            "respect",
+            "izzat",
+            "pride",
+            "shame"
+          ],
+          "category": "Rare",
+          "why": "There is a video."
+        },
+        {
+          "name": "Umbrella",
+          "match": [
+            "umbrella",
+            "chhata",
+            "chhatri"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Heart",
+          "match": [
+            "heart",
+            "dil"
+          ],
+          "category": "Rare",
+          "why": "Filmi. We'll allow it."
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "jewellery",
+            "jewelry",
+            "accessory",
+            "accessories"
+          ],
+          "hint": "Which one?"
+        },
+        {
+          "match": [
+            "footwear"
+          ],
+          "hint": "Say it the way your mother throws it."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-3",
+      "topic": "Money and you",
+      "style": "drill",
+      "picture": "coin",
+      "text": "Name something with your name written on it.",
+      "hook": {
+        "text": "For big RTGS transfers, banks go only by the account number, partly because Indian names get spelt in so many ways.",
+        "source": {
+          "title": "RBI: How RTGS money transfers work",
+          "url": "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=65",
+          "quote": "Transactions in RTGS happen in real time and it is not possible to match name and account number before affording credit to the beneficiary. Since name in the Indian context is spelt differently and would not really match with that available with the beneficiary bank, the process of affording credit solely based on the account number of the beneficiary has been enabled."
+        }
+      },
+      "fact": "RTGS skips name matching because Indian names are often spelt in different ways.",
+      "factSource": {
+        "title": "RBI: How RTGS money transfers work",
+        "url": "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=65",
+        "quote": "Transactions in RTGS happen in real time and it is not possible to match name and account number before affording credit to the beneficiary. Since name in the Indian context is spelt differently and would not really match with that available with the beneficiary bank, the process of affording credit solely based on the account number of the beneficiary has been enabled."
+      },
+      "story": [
+        {
+          "text": "RTGS handles large money transfers of ₹ 2,00,000 or more, with no upper limit.",
+          "source": {
+            "title": "RBI: How RTGS money transfers work",
+            "url": "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=65",
+            "quote": "The minimum amount to be remitted through RTGS is ₹ 2,00,000/- with no upper or maximum ceiling."
+          }
+        },
+        {
+          "text": "It has been available 24 hours a day, all year, since December 14, 2020.",
+          "source": {
+            "title": "RBI: How RTGS money transfers work",
+            "url": "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=65",
+            "quote": "RTGS is available 24x7x365 basis with effect from December 14, 2020."
+          }
+        },
+        {
+          "text": "Because transfers happen in real time, banks do not match the name and account number before crediting the money.",
+          "source": {
+            "title": "RBI: How RTGS money transfers work",
+            "url": "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=65",
+            "quote": "Transactions in RTGS happen in real time and it is not possible to match name and account number before affording credit to the beneficiary."
+          }
+        },
+        {
+          "text": "The receiving bank must credit the receiver’s account within 30 minutes of getting the transfer message.",
+          "source": {
+            "title": "RBI: How RTGS money transfers work",
+            "url": "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=65",
+            "quote": "The beneficiary bank must credit the beneficiary's account within 30 minutes of receiving the fund transfer message."
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "name": "Aadhaar card",
+          "match": [
+            "aadhaar",
+            "aadhar",
+            "adhar",
+            "aadhar card",
+            "aadhaar card",
+            "adhaar",
+            "id card",
+            "identity card",
+            "college id",
+            "school id",
+            "office id",
+            "i card",
+            "voter id",
+            "voter card"
+          ],
+          "category": "Common",
+          "why": "And a photo that looks like someone else."
+        },
+        {
+          "name": "Notebook",
+          "match": [
+            "notebook",
+            "notebooks",
+            "copy",
+            "school notebook",
+            "books",
+            "book",
+            "textbook",
+            "diary",
+            "register"
+          ],
+          "category": "Common",
+          "why": "Name, class, section, roll number. Muscle memory."
+        },
+        {
+          "name": "Passport",
+          "match": [
+            "passport"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Bank passbook",
+          "match": [
+            "passbook",
+            "bank passbook",
+            "cheque book",
+            "chequebook",
+            "cheque",
+            "check",
+            "bank account"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Debit card",
+          "match": [
+            "debit card",
+            "credit card",
+            "atm card",
+            "atm",
+            "bank card"
+          ],
+          "category": "Common",
+          "why": "In tiny shiny letters."
+        },
+        {
+          "name": "Certificate",
+          "match": [
+            "certificate",
+            "certificates",
+            "degree",
+            "birth certificate",
+            "marksheet",
+            "mark sheet",
+            "report card",
+            "diploma",
+            "medal",
+            "trophy"
+          ],
+          "category": "Common",
+          "why": "Framed by your parents. In the drawing room."
+        },
+        {
+          "name": "Driving licence",
+          "match": [
+            "licence",
+            "license",
+            "driving license",
+            "driving licence",
+            "dl"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "PAN card",
+          "match": [
+            "pan",
+            "pan card"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Name plate",
+          "match": [
+            "name plate",
+            "nameplate",
+            "door",
+            "house",
+            "gate",
+            "door plate",
+            "house plate"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Exam paper",
+          "match": [
+            "exam paper",
+            "answer sheet",
+            "test paper",
+            "exam sheet",
+            "admit card",
+            "hall ticket",
+            "exam"
+          ],
+          "category": "Uncommon",
+          "why": "The only part you were sure about."
+        },
+        {
+          "name": "Wedding card",
+          "match": [
+            "wedding card",
+            "wedding invitation",
+            "invitation",
+            "invitation card",
+            "wedding invite",
+            "shaadi card"
+          ],
+          "category": "Uncommon",
+          "why": "\"and family\", if you're lucky."
+        },
+        {
+          "name": "Birthday cake",
+          "match": [
+            "cake",
+            "birthday cake"
+          ],
+          "category": "Uncommon",
+          "why": "Spelt wrong. Eaten anyway."
+        },
+        {
+          "name": "Parcel",
+          "match": [
+            "parcel",
+            "package",
+            "amazon parcel",
+            "amazon package",
+            "delivery box",
+            "courier",
+            "letter",
+            "letters",
+            "envelope",
+            "mail"
+          ],
+          "category": "Uncommon",
+          "why": "The best kind of post."
+        },
+        {
+          "name": "Ticket",
+          "match": [
+            "ticket",
+            "tickets",
+            "train ticket",
+            "flight ticket",
+            "boarding pass",
+            "air ticket"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Jersey",
+          "match": [
+            "jersey",
+            "t shirt",
+            "tshirt",
+            "sports jersey",
+            "uniform",
+            "shirt",
+            "hoodie"
+          ],
+          "category": "Rare",
+          "why": "With a number you had to fight for."
+        },
+        {
+          "name": "Coffee cup",
+          "match": [
+            "coffee cup",
+            "cup",
+            "starbucks cup",
+            "starbucks",
+            "mug",
+            "coffee mug"
+          ],
+          "category": "Rare",
+          "why": "\"Priya\". \"Pria\". \"Prayer\"."
+        },
+        {
+          "name": "Tiffin box",
+          "match": [
+            "tiffin",
+            "tiffin box",
+            "lunch box",
+            "lunchbox",
+            "water bottle",
+            "bottle",
+            "steel utensils",
+            "utensils",
+            "bartan",
+            "plate"
+          ],
+          "category": "Rare",
+          "why": "Steel. Engraved. Older than you."
+        },
+        {
+          "name": "Email",
+          "match": [
+            "email",
+            "email id",
+            "gmail",
+            "instagram",
+            "facebook",
+            "social media",
+            "profile",
+            "whatsapp"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "School desk",
+          "match": [
+            "desk",
+            "bench",
+            "school desk",
+            "school bench",
+            "wall",
+            "tree"
+          ],
+          "category": "Rare",
+          "why": "With a compass. We know it was you."
+        },
+        {
+          "name": "Bill",
+          "match": [
+            "bill",
+            "bills",
+            "electricity bill",
+            "invoice",
+            "phone bill",
+            "receipt"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Pencil box",
+          "match": [
+            "pencil",
+            "pencil box",
+            "pen",
+            "geometry box",
+            "compass box"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Keychain",
+          "match": [
+            "keychain",
+            "key chain",
+            "key ring",
+            "necklace",
+            "pendant",
+            "bracelet",
+            "locket"
+          ],
+          "category": "Rare",
+          "why": "From a hill station. Every hill station."
+        },
+        {
+          "name": "Tattoo",
+          "match": [
+            "tattoo",
+            "arm",
+            "hand",
+            "skin",
+            "mehndi",
+            "mehendi"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Prescription",
+          "match": [
+            "prescription",
+            "medical report",
+            "hospital file",
+            "medicine",
+            "blood report"
+          ],
+          "category": "Rare",
+          "why": "The only word the doctor wrote clearly."
+        },
+        {
+          "name": "Rice grain",
+          "match": [
+            "rice",
+            "rice grain",
+            "grain of rice"
+          ],
+          "category": "Rare",
+          "why": "Sold at every mela."
+        },
+        {
+          "name": "Resume",
+          "match": [
+            "resume",
+            "cv",
+            "visiting card",
+            "business card",
+            "job offer",
+            "offer letter",
+            "payslip",
+            "salary slip"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Property papers",
+          "match": [
+            "property papers",
+            "house papers",
+            "will",
+            "rent agreement",
+            "agreement",
+            "contract",
+            "car papers",
+            "rc",
+            "ration card"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "School bag",
+          "match": [
+            "bag",
+            "school bag",
+            "luggage",
+            "suitcase",
+            "luggage tag"
+          ],
+          "category": "Rare"
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "document",
+            "documents",
+            "papers",
+            "paper",
+            "id",
+            "identity"
+          ],
+          "hint": "Which one?"
+        },
+        {
+          "match": [
+            "card",
+            "cards"
+          ],
+          "hint": "Which card?"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-4",
+      "topic": "World",
+      "style": "meteor",
+      "picture": "calendar",
+      "text": "Name something that gets you through an Indian summer.",
+      "hook": {
+        "text": "The UN's weather agency says 2026 will be one of the hottest years ever recorded, and 2027 should be even hotter.",
+        "source": {
+          "title": "UN News: As super El Niño peaks, impact will last through 2027",
+          "url": "https://news.un.org/en/story/2026/12/1169045",
+          "quote": "\"2026 will be one of the hottest years ever recorded and 2027 should be even hotter,\" said Ms. Saulo."
+        }
+      },
+      "fact": "In November, sea surface temperatures in El Niño's reference region in the Pacific Ocean were 3.2°C above average.",
+      "factSource": {
+        "title": "UN News: As super El Niño peaks, impact will last through 2027",
+        "url": "https://news.un.org/en/story/2026/12/1169045",
+        "quote": "In November, the sea surface temperature exceeded the average by 3.2°C in El Niño's region in the heart of the Pacific Ocean, the reference area for measuring the phenomenon's intensity."
+      },
+      "story": [
+        {
+          "text": "The WMO expects the El Niño phenomenon to weaken in the first months of 2027, while its effects continue longer.",
+          "source": {
+            "title": "UN News: As super El Niño peaks, impact will last through 2027",
+            "url": "https://news.un.org/en/story/2026/12/1169045",
+            "quote": "\"We expect the El Niño phenomenon to weaken during the first months of 2027, but populations and economies will feel the effects long after,\" said Celeste Saulo, WMO Secretary-General."
+          }
+        },
+        {
+          "text": "In the easternmost part of the equatorial Pacific, sea surface temperatures were 5.7°C above the 1991-2020 reference period.",
+          "source": {
+            "title": "UN News: As super El Niño peaks, impact will last through 2027",
+            "url": "https://news.un.org/en/story/2026/12/1169045",
+            "quote": "In the easternmost part of the equatorial Pacific, the gap even reached 5.7°C compared to the 1991-2020 reference period."
+          }
+        },
+        {
+          "text": "Ms. Saulo said 2026 will be one of the hottest years ever recorded and 2027 should be even hotter.",
+          "source": {
+            "title": "UN News: As super El Niño peaks, impact will last through 2027",
+            "url": "https://news.un.org/en/story/2026/12/1169045",
+            "quote": "\"2026 will be one of the hottest years ever recorded and 2027 should be even hotter,\" said Ms. Saulo."
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "name": "AC",
+          "match": [
+            "ac",
+            "a c",
+            "air conditioner",
+            "air conditioning",
+            "air con"
+          ],
+          "category": "Common",
+          "why": "Set to 24. Then 18. Then a fight."
+        },
+        {
+          "name": "Fan",
+          "match": [
+            "fan",
+            "ceiling fan",
+            "pankha",
+            "table fan"
+          ],
+          "category": "Common",
+          "why": "Speed five or nothing."
+        },
+        {
+          "name": "Cooler",
+          "match": [
+            "cooler",
+            "desert cooler",
+            "air cooler"
+          ],
+          "category": "Common",
+          "why": "Sounds like a helicopter. Works like a hug."
+        },
+        {
+          "name": "Mango",
+          "match": [
+            "mango",
+            "mangoes",
+            "aam",
+            "aam ras",
+            "aamras",
+            "mango shake"
+          ],
+          "category": "Common",
+          "why": "The only reason we forgive May."
+        },
+        {
+          "name": "Cold water",
+          "match": [
+            "water",
+            "cold water",
+            "thanda pani",
+            "paani",
+            "pani",
+            "fridge water",
+            "chilled water"
+          ],
+          "category": "Common",
+          "why": "From the bottle nobody refills."
+        },
+        {
+          "name": "Ice cream",
+          "match": [
+            "ice cream",
+            "icecream",
+            "kulfi",
+            "gola",
+            "baraf ka gola",
+            "ice gola",
+            "popsicle",
+            "ice lolly"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Nimbu pani",
+          "match": [
+            "nimbu pani",
+            "lemonade",
+            "lemon water",
+            "shikanji",
+            "nimbu paani",
+            "lemon juice",
+            "lime soda"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Coconut water",
+          "match": [
+            "coconut water",
+            "nariyal pani",
+            "coconut",
+            "tender coconut"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Lassi",
+          "match": [
+            "lassi",
+            "chaas",
+            "chhaas",
+            "buttermilk",
+            "mattha",
+            "curd",
+            "dahi"
+          ],
+          "category": "Uncommon",
+          "why": "Lunch, then a nap you didn't plan."
+        },
+        {
+          "name": "Watermelon",
+          "match": [
+            "watermelon",
+            "tarbooz",
+            "tarbuj",
+            "melon",
+            "muskmelon",
+            "kharbuja"
+          ],
+          "category": "Uncommon",
+          "why": "Ninety arguments about how to tap it."
+        },
+        {
+          "name": "Soft drinks",
+          "match": [
+            "coke",
+            "pepsi",
+            "soft drink",
+            "soft drinks",
+            "soda",
+            "thums up",
+            "sprite",
+            "limca",
+            "cola"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Matka",
+          "match": [
+            "matka",
+            "clay pot",
+            "earthen pot",
+            "ghada",
+            "surahi",
+            "pot"
+          ],
+          "category": "Uncommon",
+          "why": "The original fridge."
+        },
+        {
+          "name": "Cold shower",
+          "match": [
+            "shower",
+            "cold shower",
+            "bath",
+            "cold bath",
+            "bathing",
+            "nahana",
+            "swimming",
+            "swimming pool",
+            "pool"
+          ],
+          "category": "Uncommon",
+          "why": "The tap has other ideas by noon."
+        },
+        {
+          "name": "Cotton clothes",
+          "match": [
+            "cotton",
+            "cotton clothes",
+            "shorts",
+            "kurta",
+            "cotton kurta",
+            "loose clothes",
+            "vest",
+            "banyan",
+            "half pants"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Summer holidays",
+          "match": [
+            "holiday",
+            "holidays",
+            "summer vacation",
+            "vacation",
+            "hill station",
+            "trip to hills",
+            "mountains",
+            "shimla",
+            "manali",
+            "nani ka ghar",
+            "nani house"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Aam panna",
+          "match": [
+            "aam panna",
+            "aam pana",
+            "jaljeera",
+            "sattu",
+            "rooh afza",
+            "roohafza",
+            "sharbat",
+            "sherbet",
+            "thandai",
+            "kokum"
+          ],
+          "category": "Rare",
+          "why": "The pink bottle has entered the chat."
+        },
+        {
+          "name": "Fridge",
+          "match": [
+            "fridge",
+            "refrigerator",
+            "freezer",
+            "ice",
+            "ice cubes",
+            "barf",
+            "baraf"
+          ],
+          "category": "Rare",
+          "why": "Stand in front of it. \"What are you looking for?\" Nothing."
+        },
+        {
+          "name": "Afternoon nap",
+          "match": [
+            "nap",
+            "sleep",
+            "afternoon nap",
+            "sleeping",
+            "siesta"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Sunscreen",
+          "match": [
+            "sunscreen",
+            "sun cream",
+            "sunblock",
+            "umbrella",
+            "cap",
+            "hat",
+            "sunglasses",
+            "scarf",
+            "dupatta",
+            "gamcha"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Curtains",
+          "match": [
+            "curtain",
+            "curtains",
+            "khus",
+            "khus curtain",
+            "wet curtain",
+            "parda",
+            "shade",
+            "tree",
+            "trees"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "IPL",
+          "match": [
+            "ipl",
+            "cricket",
+            "cricket match"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Terrace at night",
+          "match": [
+            "terrace",
+            "chhat",
+            "roof",
+            "sleeping on terrace",
+            "balcony",
+            "terrace at night"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Staying indoors",
+          "match": [
+            "staying home",
+            "stay home",
+            "indoors",
+            "staying inside",
+            "mall",
+            "going to mall",
+            "metro",
+            "office ac"
+          ],
+          "category": "Rare",
+          "why": "\"Just looking\", for four hours."
+        },
+        {
+          "name": "Rain",
+          "match": [
+            "rain",
+            "monsoon",
+            "first rain",
+            "barish",
+            "baarish",
+            "rains"
+          ],
+          "category": "Rare",
+          "why": "Everyone goes outside to smell it."
+        },
+        {
+          "name": "Cucumber",
+          "match": [
+            "cucumber",
+            "kheera",
+            "kakdi",
+            "onion",
+            "pyaz",
+            "salad"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Hand fan",
+          "match": [
+            "hand fan",
+            "newspaper",
+            "haath pankha",
+            "paper fan"
+          ],
+          "category": "Rare",
+          "why": "Yesterday's news. Finally useful."
+        },
+        {
+          "name": "Inverter",
+          "match": [
+            "inverter",
+            "generator",
+            "battery",
+            "electricity",
+            "power",
+            "bijli"
+          ],
+          "category": "Rare",
+          "why": "The real head of the family."
+        },
+        {
+          "name": "Powder",
+          "match": [
+            "talcum powder",
+            "powder",
+            "prickly heat powder",
+            "nycil",
+            "dermicool",
+            "deodorant",
+            "deo"
+          ],
+          "category": "Rare",
+          "why": "Thanda thanda."
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "drink",
+            "drinks",
+            "cold drink",
+            "cool drinks",
+            "thanda"
+          ],
+          "hint": "Which one?"
+        },
+        {
+          "match": [
+            "fruit",
+            "fruits"
+          ],
+          "hint": "Which fruit?"
+        },
+        {
+          "match": [
+            "cloth",
+            "clothes"
+          ],
+          "hint": "What kind?"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-5",
+      "topic": "Politics and civics",
+      "style": "pinball",
+      "picture": "gavel",
+      "text": "Name a place where people stand in a long queue.",
+      "hook": {
+        "text": "India's Constitution gives the job of running national and state elections to one body, the Election Commission.",
+        "source": {
+          "title": "Constitution of India: Article 324: Superintendence, direction and control of elections to be vested in an Election Commission",
+          "url": "https://www.constitutionofindia.net/articles/article-324-superintendence-direction-and-control-of-elections-to-be-vested-in-an-election-commission/",
+          "quote": "The superintendence, direction and control of the preparation of the electoral rolls for, and the conduct of, all elections to Parliament and to the Legislature of every State and of elections to the offices of President and Vice-President held under this Constitution shall be vested in a Commission (referred to in this Constitution as the Election Commission)."
+        }
+      },
+      "fact": "The Chief Election Commissioner acts as the Chairman of the Election Commission when other commissioners are appointed.",
+      "factSource": {
+        "title": "Constitution of India: Article 324: Superintendence, direction and control of elections to be vested in an Election Commission",
+        "url": "https://www.constitutionofindia.net/articles/article-324-superintendence-direction-and-control-of-elections-to-be-vested-in-an-election-commission/",
+        "quote": "the Chief Election Commissioner shall act as the Chairman of the Election Commission."
+      },
+      "story": [
+        {
+          "text": "When other Election Commissioners are appointed, the Chief Election Commissioner acts as the Chairman of the Election Commission.",
+          "source": {
+            "title": "Constitution of India: Article 324: Superintendence, direction and control of elections to be vested in an Election Commission",
+            "url": "https://www.constitutionofindia.net/articles/article-324-superintendence-direction-and-control-of-elections-to-be-vested-in-an-election-commission/",
+            "quote": "the Chief Election Commissioner shall act as the Chairman of the Election Commission."
+          }
+        },
+        {
+          "text": "The Election Commission consists of the Chief Election Commissioner and other Election Commissioners appointed by the President.",
+          "source": {
+            "title": "Constitution of India: Article 324: Superintendence, direction and control of elections to be vested in an Election Commission",
+            "url": "https://www.constitutionofindia.net/articles/article-324-superintendence-direction-and-control-of-elections-to-be-vested-in-an-election-commission/",
+            "quote": "The Election Commission shall consist of the Chief Election Commissioner and such number of other Election Commissioners, if any, as the President may from time to time fix and the appointment of the Chief Election Commissioner and other Election Commissioners shall, subject to the provisions of any law made in that behalf by Parliament, be made by the President."
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "name": "Railway station",
+          "match": [
+            "railway station",
+            "train station",
+            "station",
+            "ticket counter",
+            "railway counter",
+            "ticket window",
+            "train ticket",
+            "irctc",
+            "railway",
+            "railways"
+          ],
+          "category": "Common",
+          "why": "The other line always moves faster."
+        },
+        {
+          "name": "Bank",
+          "match": [
+            "bank",
+            "banks",
+            "cash counter"
+          ],
+          "category": "Common",
+          "why": "\"Lunch break\", says the board."
+        },
+        {
+          "name": "Hospital",
+          "match": [
+            "hospital",
+            "clinic",
+            "doctor",
+            "opd",
+            "doctors clinic",
+            "pathology lab",
+            "medical"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Temple",
+          "match": [
+            "temple",
+            "mandir",
+            "darshan",
+            "tirupati",
+            "gurudwara",
+            "church",
+            "mosque",
+            "dargah",
+            "shrine"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Polling booth",
+          "match": [
+            "polling booth",
+            "voting",
+            "polling station",
+            "election",
+            "voting booth",
+            "elections",
+            "vote"
+          ],
+          "category": "Common",
+          "why": "The one with a free ink stain."
+        },
+        {
+          "name": "ATM",
+          "match": [
+            "atm",
+            "atm machine"
+          ],
+          "category": "Common",
+          "why": "The person in front has six cards."
+        },
+        {
+          "name": "Ration shop",
+          "match": [
+            "ration",
+            "ration shop",
+            "ration store",
+            "fair price shop",
+            "pds"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Movie theatre",
+          "match": [
+            "movie",
+            "cinema",
+            "movie theatre",
+            "theatre",
+            "theater",
+            "cinema hall",
+            "movie hall",
+            "film"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Airport",
+          "match": [
+            "airport",
+            "security check",
+            "check in",
+            "immigration",
+            "boarding gate"
+          ],
+          "category": "Uncommon",
+          "why": "Then everyone stands up before landing."
+        },
+        {
+          "name": "Supermarket",
+          "match": [
+            "supermarket",
+            "billing counter",
+            "mall",
+            "dmart",
+            "d mart",
+            "grocery store",
+            "big bazaar",
+            "checkout"
+          ],
+          "category": "Uncommon",
+          "why": "One item. Behind a wedding's worth."
+        },
+        {
+          "name": "Petrol pump",
+          "match": [
+            "petrol pump",
+            "petrol",
+            "gas station",
+            "cng pump",
+            "cng",
+            "fuel station",
+            "fuel"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Toilet",
+          "match": [
+            "toilet",
+            "washroom",
+            "bathroom",
+            "public toilet",
+            "loo",
+            "restroom"
+          ],
+          "category": "Uncommon",
+          "why": "The longest five minutes."
+        },
+        {
+          "name": "Metro station",
+          "match": [
+            "metro",
+            "metro station",
+            "bus stop",
+            "bus stand",
+            "bus",
+            "bus station"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Passport office",
+          "match": [
+            "passport office",
+            "passport",
+            "visa office",
+            "embassy",
+            "visa",
+            "aadhaar centre",
+            "aadhar center",
+            "rto",
+            "post office",
+            "government offices"
+          ],
+          "category": "Uncommon",
+          "why": "Bring two photos. No, not that size."
+        },
+        {
+          "name": "Stadium",
+          "match": [
+            "stadium",
+            "cricket match",
+            "match",
+            "concert",
+            "ipl match",
+            "concerts"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "School",
+          "match": [
+            "school",
+            "college",
+            "school admission",
+            "admission",
+            "assembly",
+            "school assembly",
+            "canteen",
+            "mess",
+            "hostel mess"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Food stall",
+          "match": [
+            "food stall",
+            "momos stall",
+            "golgappa",
+            "pani puri",
+            "golgappa stall",
+            "street food",
+            "chaat",
+            "restaurant",
+            "mcdonalds",
+            "dhaba",
+            "food counter"
+          ],
+          "category": "Uncommon",
+          "why": "Nobody pushes in at a golgappa stall. Nobody."
+        },
+        {
+          "name": "Buffet at a wedding",
+          "match": [
+            "wedding",
+            "buffet",
+            "wedding buffet",
+            "shaadi",
+            "wedding food",
+            "marriage"
+          ],
+          "category": "Rare",
+          "why": "A polite war over paneer."
+        },
+        {
+          "name": "Theme park",
+          "match": [
+            "theme park",
+            "amusement park",
+            "water park",
+            "rides",
+            "ride",
+            "imagica",
+            "wonderla",
+            "disneyland",
+            "fair",
+            "mela"
+          ],
+          "category": "Rare",
+          "why": "Two hours. Two minutes."
+        },
+        {
+          "name": "Liquor shop",
+          "match": [
+            "liquor shop",
+            "wine shop",
+            "alcohol shop",
+            "theka",
+            "daru ki dukaan",
+            "liquor store",
+            "beer shop"
+          ],
+          "category": "Rare",
+          "why": "Very disciplined, somehow."
+        },
+        {
+          "name": "Phone launch",
+          "match": [
+            "apple store",
+            "iphone",
+            "iphone launch",
+            "phone launch",
+            "sale",
+            "black friday"
+          ],
+          "category": "Rare",
+          "why": "For a slightly better camera."
+        },
+        {
+          "name": "Toll plaza",
+          "match": [
+            "toll",
+            "toll plaza",
+            "toll booth",
+            "traffic",
+            "traffic signal",
+            "tolls"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Water tanker",
+          "match": [
+            "water tanker",
+            "tanker",
+            "public tap",
+            "water tap",
+            "tap"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Bakery",
+          "match": [
+            "bakery",
+            "sweet shop",
+            "mithai shop",
+            "milk booth",
+            "dairy",
+            "milk shop",
+            "mother dairy"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Court",
+          "match": [
+            "court",
+            "police station"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Museum",
+          "match": [
+            "museum",
+            "taj mahal",
+            "monument",
+            "red fort",
+            "zoo",
+            "tourist place"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Job interview",
+          "match": [
+            "job interview",
+            "interview",
+            "job fair",
+            "placement",
+            "placements"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Lift",
+          "match": [
+            "lift",
+            "elevator"
+          ],
+          "category": "Rare",
+          "why": "Third floor. Takes the stairs? Never."
+        },
+        {
+          "name": "Salon",
+          "match": [
+            "salon",
+            "barber",
+            "parlour",
+            "nai",
+            "barber shop",
+            "beauty parlour"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Gas agency",
+          "match": [
+            "gas agency",
+            "gas cylinder",
+            "cylinder",
+            "kerosene"
+          ],
+          "category": "Rare"
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "shop",
+            "store",
+            "government office",
+            "office"
+          ],
+          "hint": "What kind?"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-6",
+      "topic": "Science and tech",
+      "style": "smash",
+      "picture": "planets",
+      "text": "Name something people take too many photos of.",
+      "hook": {
+        "text": "NASA's next Moon drones are getting a new camera system, called Lunar Dashcam.",
+        "source": {
+          "title": "NASA: NASA's MoonFall Lunar Drones Taking Shape at JPL",
+          "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+          "quote": "Advanced simplicity To get up-close views of the Moon's surface, the mission will feature a new camera system called Lunar Dashcam, developed at JPL and based on the entry, descent, and landing camera system that captured the arrival of NASA's Perseverance rover at Mars."
+        }
+      },
+      "fact": "Lunar Dashcam packs 10 ultrahigh-definition cameras to film the Moon's surface and make maps.",
+      "factSource": {
+        "title": "NASA: NASA's MoonFall Lunar Drones Taking Shape at JPL",
+        "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+        "quote": "Lunar Dashcam features 10 ultrahigh-definition (24-megapixel) cameras for taking time-lapse images of the landscape, making maps, and documenting the effects of drones' thrusters and footpads on lunar regolith - data that could support future Moon landings."
+      },
+      "story": [
+        {
+          "text": "NASA plans to send three three-legged drones to the Moon by the end of 2028, with a fourth staying on Earth as a spare.",
+          "source": {
+            "title": "NASA: NASA's MoonFall Lunar Drones Taking Shape at JPL",
+            "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+            "quote": "Credit: NASA/JPL-Caltech By the end of 2028, a trio of three-legged drones - each about 6.6 feet (2 meters) in diameter and 3.8 feet (1.2 meters) tall - will fly to the Moon (a fourth drone will stay on Earth as a spare)."
+          }
+        },
+        {
+          "text": "Each drone will use six small rocket engines to land on its own in separate locations.",
+          "source": {
+            "title": "NASA: NASA's MoonFall Lunar Drones Taking Shape at JPL",
+            "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+            "quote": "Each 550-pound (250-kilogram) drone will employ six small rocket engines to autonomously land in separate, strategically important locations."
+          }
+        },
+        {
+          "text": "During one lunar day of about 14 Earth days, each drone aims to make up to four hops covering about 5 kilometers.",
+          "source": {
+            "title": "NASA: NASA's MoonFall Lunar Drones Taking Shape at JPL",
+            "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+            "quote": "Then, during the daylight hours of a single lunar day (about 14 Earth days), the drones will make up to four parabolic hops, with each drone aiming to cover about 3.1 miles (5 kilometers) in total."
+          }
+        },
+        {
+          "text": "The mission will feature a new camera system called Lunar Dashcam, based on the system that filmed NASA's Perseverance rover arriving at Mars.",
+          "source": {
+            "title": "NASA: NASA's MoonFall Lunar Drones Taking Shape at JPL",
+            "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+            "quote": "Advanced simplicity To get up-close views of the Moon's surface, the mission will feature a new camera system called Lunar Dashcam, developed at JPL and based on the entry, descent, and landing camera system that captured the arrival of NASA's Perseverance rover at Mars."
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "name": "Food",
+          "match": [
+            "food",
+            "meal",
+            "lunch",
+            "dinner",
+            "pizza",
+            "plate",
+            "khana",
+            "dish"
+          ],
+          "category": "Common",
+          "why": "Cold now. But well lit."
+        },
+        {
+          "name": "Themselves",
+          "match": [
+            "selfie",
+            "selfies",
+            "themselves",
+            "myself",
+            "self",
+            "face",
+            "their face",
+            "yourself"
+          ],
+          "category": "Common",
+          "why": "Forty taken. One posted. None deleted."
+        },
+        {
+          "name": "Sunset",
+          "match": [
+            "sunset",
+            "sunsets",
+            "sunrise",
+            "sun"
+          ],
+          "category": "Common",
+          "why": "It looked better in real life."
+        },
+        {
+          "name": "Babies",
+          "match": [
+            "baby",
+            "babies",
+            "kids",
+            "kid",
+            "child",
+            "children",
+            "newborn",
+            "son",
+            "daughter"
+          ],
+          "category": "Common",
+          "why": "Asleep. Asleep. Asleep. Blurry."
+        },
+        {
+          "name": "Dogs",
+          "match": [
+            "dog",
+            "dogs",
+            "puppy",
+            "puppies",
+            "doggo",
+            "kutta"
+          ],
+          "category": "Common",
+          "why": "No such thing as too many."
+        },
+        {
+          "name": "Cats",
+          "match": [
+            "cat",
+            "cats",
+            "kitten",
+            "kittens",
+            "billi"
+          ],
+          "category": "Common",
+          "why": "The cat approved none of these."
+        },
+        {
+          "name": "Sky",
+          "match": [
+            "sky",
+            "clouds",
+            "cloud",
+            "moon",
+            "stars",
+            "rainbow",
+            "night sky"
+          ],
+          "category": "Uncommon",
+          "why": "A tiny white dot. \"Look, the Moon!\""
+        },
+        {
+          "name": "Weddings",
+          "match": [
+            "wedding",
+            "weddings",
+            "shaadi",
+            "bride",
+            "marriage",
+            "groom"
+          ],
+          "category": "Uncommon",
+          "why": "Four thousand photos. Still not delivered."
+        },
+        {
+          "name": "Holidays",
+          "match": [
+            "vacation",
+            "trip",
+            "travel",
+            "holiday",
+            "holidays",
+            "trips",
+            "beach",
+            "mountains",
+            "mountain",
+            "sea",
+            "waterfall"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Flowers",
+          "match": [
+            "flower",
+            "flowers",
+            "rose",
+            "plants",
+            "plant",
+            "tree",
+            "trees",
+            "garden"
+          ],
+          "category": "Uncommon",
+          "why": "Good morning messages have to come from somewhere."
+        },
+        {
+          "name": "Friends",
+          "match": [
+            "friend",
+            "friends",
+            "group photo",
+            "group",
+            "family",
+            "party",
+            "parties",
+            "dost"
+          ],
+          "category": "Uncommon",
+          "why": "\"One more, my eyes were closed.\""
+        },
+        {
+          "name": "Outfits",
+          "match": [
+            "clothes",
+            "outfit",
+            "outfits",
+            "dress",
+            "saree",
+            "ootd",
+            "shoes",
+            "sneakers"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Coffee",
+          "match": [
+            "coffee",
+            "tea",
+            "chai",
+            "latte",
+            "coffee cup",
+            "drinks"
+          ],
+          "category": "Uncommon",
+          "why": "A leaf in the foam. Alert the press."
+        },
+        {
+          "name": "Monuments",
+          "match": [
+            "monument",
+            "monuments",
+            "taj mahal",
+            "building",
+            "buildings",
+            "tourist places",
+            "places"
+          ],
+          "category": "Uncommon",
+          "why": "Everyone holding it by the top."
+        },
+        {
+          "name": "Gym mirror",
+          "match": [
+            "gym",
+            "mirror",
+            "muscles",
+            "gym selfie",
+            "mirror selfie",
+            "biceps",
+            "abs",
+            "body"
+          ],
+          "category": "Rare",
+          "why": "Between sets. All the sets."
+        },
+        {
+          "name": "Class notes",
+          "match": [
+            "notes",
+            "class notes",
+            "blackboard",
+            "whiteboard",
+            "board",
+            "slides",
+            "presentation",
+            "assignment",
+            "screenshots",
+            "screen"
+          ],
+          "category": "Rare",
+          "why": "Never opened again."
+        },
+        {
+          "name": "Birthday cake",
+          "match": [
+            "cake",
+            "birthday cake",
+            "birthday",
+            "birthdays",
+            "candles"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Cars",
+          "match": [
+            "car",
+            "cars",
+            "bike",
+            "bikes",
+            "new car",
+            "motorcycle",
+            "scooter"
+          ],
+          "category": "Rare",
+          "why": "With a coconut under the wheel."
+        },
+        {
+          "name": "Partner",
+          "match": [
+            "girlfriend",
+            "boyfriend",
+            "wife",
+            "husband",
+            "partner",
+            "gf",
+            "bf",
+            "couple",
+            "crush"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Concerts",
+          "match": [
+            "concert",
+            "concerts",
+            "stage",
+            "singer",
+            "live show"
+          ],
+          "category": "Rare",
+          "why": "A great view of someone else's phone."
+        },
+        {
+          "name": "Plane window",
+          "match": [
+            "plane window",
+            "airplane wing",
+            "wing",
+            "flight",
+            "aeroplane",
+            "airplane",
+            "window seat",
+            "airport",
+            "boarding pass"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Feet",
+          "match": [
+            "feet",
+            "foot",
+            "legs",
+            "nails",
+            "nail art",
+            "hands",
+            "mehndi",
+            "hair",
+            "haircut"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Rain on a window",
+          "match": [
+            "rain",
+            "window",
+            "snow",
+            "fog",
+            "road",
+            "roads",
+            "streets",
+            "street"
+          ],
+          "category": "Rare",
+          "why": "Add a sad song."
+        },
+        {
+          "name": "Documents",
+          "match": [
+            "documents",
+            "aadhaar",
+            "aadhar",
+            "document",
+            "id card",
+            "bills",
+            "bill",
+            "receipt",
+            "receipts",
+            "parking spot"
+          ],
+          "category": "Rare",
+          "why": "All in the same folder as the sunsets."
+        },
+        {
+          "name": "Rangoli",
+          "match": [
+            "rangoli",
+            "diya",
+            "diyas",
+            "diwali",
+            "lights",
+            "fireworks",
+            "festival",
+            "decorations",
+            "crackers"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Books",
+          "match": [
+            "book",
+            "books",
+            "reading"
+          ],
+          "category": "Rare",
+          "why": "Next to a coffee. Always."
+        },
+        {
+          "name": "Celebrities",
+          "match": [
+            "celebrity",
+            "celebrities",
+            "actor",
+            "actors",
+            "hero",
+            "models",
+            "cricketers"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Birds",
+          "match": [
+            "bird",
+            "birds",
+            "pigeon",
+            "peacock",
+            "squirrel",
+            "monkey",
+            "tiger",
+            "cow",
+            "elephant"
+          ],
+          "category": "Rare"
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "animal",
+            "animals",
+            "pet",
+            "pets"
+          ],
+          "hint": "Which one?"
+        },
+        {
+          "match": [
+            "nature"
+          ],
+          "hint": "Which bit of it?"
+        },
+        {
+          "match": [
+            "people"
+          ],
+          "hint": "Who?"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-7",
+      "topic": "This day in history",
+      "style": "drill",
+      "picture": "flask",
+      "text": "Name something people copy from each other.",
+      "hook": {
+        "text": "The inventor of a way to copy tiny amounts of DNA was born on 28 December 1944. He won a Nobel Prize for it.",
+        "source": {
+          "title": "nobelprize.org: 28 December 1944: Kary B. Mullis was born, who won the 1993 Nobel Prize for Chemistry for his invention of the polymerase chain reaction (PCR) method",
+          "url": "https://www.nobelprize.org/prizes/chemistry/1993/mullis/facts/",
+          "quote": "Nobel Prize in Chemistry 1993 Born: 28 December 1944, Lenoir, NC, USA Died: 7 August 2019, Newport Beach, CA, USA Prize motivation: \"for his invention of the polymerase chain reaction (PCR) method\" Prize share: 1/2 Work An organism's genome is stored inside DNA molecules, but analyzing this genetic information requires quite a large amount of DNA. In 1985, Kary Mullis invented the process known as polymerase chain reaction (PCR), in which a small amount of DNA can be copied in large quantities over a short period of time."
+        }
+      },
+      "fact": "PCR has been of major importance in both medical research and forensic science.",
+      "factSource": {
+        "title": "nobelprize.org: 28 December 1944: Kary B. Mullis was born, who won the 1993 Nobel Prize for Chemistry for his invention of the polymerase chain reaction (PCR) method",
+        "url": "https://www.nobelprize.org/prizes/chemistry/1993/mullis/facts/",
+        "quote": "PCR has been of major importance in both medical research and forensic science."
+      },
+      "story": [
+        {
+          "text": "Kary B. Mullis was born on 28 December 1944 in Lenoir, NC, USA.",
+          "source": {
+            "title": "nobelprize.org: 28 December 1944: Kary B. Mullis was born, who won the 1993 Nobel Prize for Chemistry for his invention of the polymerase chain reaction (PCR) method",
+            "url": "https://www.nobelprize.org/prizes/chemistry/1993/mullis/facts/",
+            "quote": "Kary B. Mullis Nobel Prize in Chemistry 1993 Born: 28 December 1944, Lenoir, NC, USA Died: 7 August 2019, Newport Beach, CA, USA Prize motivation: \"for his invention of the polymerase chain reaction (PCR) method\" Prize share: 1/2 Work An organism's genome is stored inside DNA molecules, but analyzing this genetic information requires quite a large amount of DNA."
+          }
+        },
+        {
+          "text": "In 1985, he invented PCR, which copies a small amount of DNA into large quantities over a short period of time.",
+          "source": {
+            "title": "nobelprize.org: 28 December 1944: Kary B. Mullis was born, who won the 1993 Nobel Prize for Chemistry for his invention of the polymerase chain reaction (PCR) method",
+            "url": "https://www.nobelprize.org/prizes/chemistry/1993/mullis/facts/",
+            "quote": "In 1985, Kary Mullis invented the process known as polymerase chain reaction (PCR), in which a small amount of DNA can be copied in large quantities over a short period of time."
+          }
+        },
+        {
+          "text": "Heat separates the DNA molecule's two strands so new DNA building blocks can bond to each strand.",
+          "source": {
+            "title": "nobelprize.org: 28 December 1944: Kary B. Mullis was born, who won the 1993 Nobel Prize for Chemistry for his invention of the polymerase chain reaction (PCR) method",
+            "url": "https://www.nobelprize.org/prizes/chemistry/1993/mullis/facts/",
+            "quote": "By applying heat, the DNA molecule's two strands are separated and the DNA building blocks that have been added are bonded to each strand."
+          }
+        },
+        {
+          "text": "He received a half share of the 1993 Nobel Prize in Chemistry for inventing this method.",
+          "source": {
+            "title": "nobelprize.org: 28 December 1944: Kary B. Mullis was born, who won the 1993 Nobel Prize for Chemistry for his invention of the polymerase chain reaction (PCR) method",
+            "url": "https://www.nobelprize.org/prizes/chemistry/1993/mullis/facts/",
+            "quote": "Kary B. Mullis Nobel Prize in Chemistry 1993 Born: 28 December 1944, Lenoir, NC, USA Died: 7 August 2019, Newport Beach, CA, USA Prize motivation: \"for his invention of the polymerase chain reaction (PCR) method\" Prize share: 1/2 Work An organism's genome is stored inside DNA molecules, but analyzing this genetic information requires quite a large amount of DNA."
+          }
+        }
+      ],
+      "accepted": [
+        {
+          "name": "Homework",
+          "match": [
+            "homework",
+            "home work",
+            "hw",
+            "school homework"
+          ],
+          "category": "Common",
+          "why": "\"Change a few words.\""
+        },
+        {
+          "name": "Notes",
+          "match": [
+            "notes",
+            "class notes",
+            "lecture notes",
+            "study notes"
+          ],
+          "category": "Common",
+          "why": "From the one person who listened."
+        },
+        {
+          "name": "Assignment",
+          "match": [
+            "assignment",
+            "assignments",
+            "project",
+            "projects",
+            "lab file",
+            "practical file",
+            "practicals",
+            "lab report",
+            "file"
+          ],
+          "category": "Common",
+          "why": "Same spelling mistakes. Same marks."
+        },
+        {
+          "name": "Exam answers",
+          "match": [
+            "exam",
+            "exam answers",
+            "answers",
+            "answer",
+            "exams",
+            "test",
+            "answer sheet",
+            "test answers",
+            "cheating",
+            "paper"
+          ],
+          "category": "Common",
+          "why": "Including the name, once."
+        },
+        {
+          "name": "Clothes",
+          "match": [
+            "clothes",
+            "outfit",
+            "dress",
+            "dressing style",
+            "dressing sense",
+            "fashion sense",
+            "outfits",
+            "kapde",
+            "clothing"
+          ],
+          "category": "Common",
+          "why": "Same shirt. Same party. Silence."
+        },
+        {
+          "name": "Hairstyle",
+          "match": [
+            "hairstyle",
+            "hair",
+            "haircut",
+            "hair style",
+            "hair cut",
+            "hair colour",
+            "beard"
+          ],
+          "category": "Common",
+          "why": "The barber says \"sure\". The barber lies."
+        },
+        {
+          "name": "Recipes",
+          "match": [
+            "recipe",
+            "recipes",
+            "food",
+            "cooking",
+            "dishes"
+          ],
+          "category": "Uncommon",
+          "why": "One secret ingredient always goes missing."
+        },
+        {
+          "name": "Code",
+          "match": [
+            "code",
+            "coding",
+            "program",
+            "programs",
+            "github",
+            "software"
+          ],
+          "category": "Uncommon",
+          "why": "It works. Don't touch it."
+        },
+        {
+          "name": "Dance steps",
+          "match": [
+            "dance",
+            "dance steps",
+            "dance moves",
+            "steps",
+            "moves",
+            "reels",
+            "reel",
+            "trends",
+            "trend",
+            "tiktok"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Ideas",
+          "match": [
+            "idea",
+            "ideas",
+            "business idea",
+            "business ideas",
+            "startup idea"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Accent",
+          "match": [
+            "accent",
+            "accents",
+            "way of talking",
+            "voice",
+            "talking style",
+            "slang",
+            "language",
+            "mimicry"
+          ],
+          "category": "Uncommon",
+          "why": "Back from two weeks in London."
+        },
+        {
+          "name": "Jokes",
+          "match": [
+            "joke",
+            "jokes",
+            "memes",
+            "meme",
+            "funny lines",
+            "dialogues"
+          ],
+          "category": "Uncommon",
+          "why": "Told louder, so it's theirs now."
+        },
+        {
+          "name": "Status",
+          "match": [
+            "status",
+            "whatsapp status",
+            "caption",
+            "captions",
+            "instagram caption",
+            "instagram captions",
+            "posts",
+            "instagram posts",
+            "tweets",
+            "bio",
+            "stories"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Habits",
+          "match": [
+            "habit",
+            "habits",
+            "bad habits",
+            "behaviour",
+            "behavior",
+            "manners",
+            "attitude",
+            "swag"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Signature",
+          "match": [
+            "signature",
+            "signatures",
+            "handwriting",
+            "sign",
+            "parents signature"
+          ],
+          "category": "Rare",
+          "why": "For the report card. Don't."
+        },
+        {
+          "name": "Songs",
+          "match": [
+            "song",
+            "songs",
+            "music",
+            "tune",
+            "tunes",
+            "playlist",
+            "lyrics"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Baby names",
+          "match": [
+            "baby name",
+            "baby names",
+            "naam",
+            "nickname"
+          ],
+          "category": "Rare",
+          "why": "Four Aaravs in one class."
+        },
+        {
+          "name": "Food order",
+          "match": [
+            "order",
+            "food order",
+            "menu order",
+            "same order",
+            "what they order"
+          ],
+          "category": "Rare",
+          "why": "\"I'll have the same.\" Then steals fries."
+        },
+        {
+          "name": "Phone wallpaper",
+          "match": [
+            "wallpaper",
+            "phone",
+            "phone model",
+            "phone cover",
+            "ringtone",
+            "gadgets",
+            "iphone"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Yawns",
+          "match": [
+            "yawn",
+            "yawns",
+            "yawning",
+            "laugh",
+            "laughter",
+            "smile"
+          ],
+          "category": "Rare",
+          "why": "You're about to do it now."
+        },
+        {
+          "name": "Walk",
+          "match": [
+            "walk",
+            "walking style",
+            "walking",
+            "posture",
+            "poses",
+            "pose",
+            "photo pose"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Password",
+          "match": [
+            "password",
+            "wifi password",
+            "netflix password",
+            "netflix",
+            "passwords",
+            "ott",
+            "subscription"
+          ],
+          "category": "Rare",
+          "why": "One account. Nine cousins."
+        },
+        {
+          "name": "Workout",
+          "match": [
+            "workout",
+            "exercise",
+            "gym routine",
+            "gym",
+            "diet",
+            "diet plan",
+            "routine"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Travel plans",
+          "match": [
+            "trip",
+            "travel plans",
+            "travel plan",
+            "vacation plans",
+            "holiday plan",
+            "itinerary"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Wedding ideas",
+          "match": [
+            "wedding",
+            "wedding ideas",
+            "wedding theme",
+            "decoration",
+            "home decor",
+            "decor",
+            "interior",
+            "party theme"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Drawing",
+          "match": [
+            "drawing",
+            "drawings",
+            "art",
+            "painting",
+            "sketch",
+            "design",
+            "designs",
+            "logo",
+            "mehndi design"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Resume",
+          "match": [
+            "resume",
+            "cv",
+            "cover letter",
+            "email",
+            "emails",
+            "linkedin",
+            "application"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Makeup",
+          "match": [
+            "makeup",
+            "make up",
+            "makeup look",
+            "nail art",
+            "tattoo",
+            "tattoos"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Game moves",
+          "match": [
+            "game",
+            "cricket shot",
+            "batting style",
+            "bowling action",
+            "batting",
+            "bowling",
+            "shots",
+            "chess moves",
+            "celebration"
+          ],
+          "category": "Rare",
+          "why": "In the gully, everyone bats like a legend."
+        },
+        {
+          "name": "Career choice",
+          "match": [
+            "career",
+            "career choice",
+            "engineering",
+            "job",
+            "college choice",
+            "subjects",
+            "stream",
+            "branch"
+          ],
+          "category": "Rare",
+          "why": "Sharma ji's son started this."
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "work",
+            "school work",
+            "schoolwork",
+            "studies"
+          ],
+          "hint": "What kind?"
+        },
+        {
+          "match": [
+            "looks",
+            "style",
+            "fashion"
+          ],
+          "hint": "Which part?"
+        }
+      ]
+    }
+  ]
+}

@@ -65,7 +65,7 @@ test('only the main buttons tap: not Skip or Crack it, which have their own soun
 })
 test('everyday sounds are over quickly', () => {
   const s = make(); off = s.attach(); tap()
-  const most = { click: 0.08, skip: 0.25, hit: 0.15, crack: 0.75, miss: 0.25, bats: 0.35, knock: 0.1 } as const
+  const most = { click: 0.08, skip: 0.25, hit: 0.15, crack: 0.75, miss: 0.25, knock: 0.1 } as const
   for (const [name, limit] of Object.entries(most)) { started.length = 0; s.play(name as keyof typeof most); expect(Math.max(...started.map((n) => n.end!)), name).toBeLessThan(limit) }
 })
 test('someone who had turned only the music off still hears the clicks', () => {

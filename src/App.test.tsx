@@ -3,7 +3,7 @@ import type { AccountState } from './game/account'
 import userEvent from '@testing-library/user-event'
 import { readFileSync } from 'node:fs'
 import App, { type AppProps } from './App'
-import { makeDay } from './day/fixture'
+import { everyday, makeDay } from './day/fixture'
 import { todayInIndia } from './day/loadDay'
 import { makeStore } from './game/storage'
 import type { Sound } from './sound/sound'
@@ -14,7 +14,7 @@ vi.mock('./cave/rooms', async (real) => ({ ...await real<typeof import('./cave/r
 function fakeEngine() {
   return {
     onSound: () => {}, setSolved: vi.fn(), setPaintings: vi.fn((_looks: unknown[], _current: number) => {}), lookAt: vi.fn(), knock: vi.fn(), torch: vi.fn(), hideSign: vi.fn(), skipLaunch: vi.fn(), destroy: vi.fn(),
-    throwAnswer: vi.fn(() => Promise.resolve()),
+    tryWord: vi.fn(), throwAnswer: vi.fn(() => Promise.resolve()),
     swapSign: vi.fn((change: () => void) => { change(); return Promise.resolve() }),
     launch: vi.fn(() => Promise.resolve()),
   }
@@ -85,16 +85,53 @@ test('Did you mean: yes uses the suggestion', async () => {
 })
 test('Did you mean: no uses the typed word', async () => {
   await open(); await type('load'); await press('No')
-  expect(await screen.findByText(/Not on our list/)).toBeVisible()
+  expect(await screen.findByText(/isn't on our list/)).toBeVisible()
 })
-test.each([['not listed', 'pizza', /Not on our list/], ['known to be wrong', 'fixed deposit', /Not that one/]])('one answer, and the question is over: %s', async (_, answer, says) => {
+test.each([['not listed', 'pizza', /isn't on our list/], ['known to be wrong', 'fixed deposit', /Not that one/]])('a miss costs nothing, and the next try can start at once: %s', async (_, answer, says) => {
   await open(); await type(answer)
   expect(await screen.findByText(says)).toBeVisible()
-  expect(screen.getByText('Petrol')).toBeVisible()
-  expect(screen.queryByRole('textbox')).toBeNull()
-  await press('Next question')
-  expect(await screen.findByText('2 of 7')).toBeVisible()
-  expect(screen.getByRole('img', { name: '0 of 7 cracked' })).toBeVisible()
+  expect(screen.getByRole('textbox')).toHaveValue('')
+  expect(screen.getByRole('textbox')).toHaveFocus() // so a phone keeps its keyboard open
+  expect(engine.throwAnswer).not.toHaveBeenCalled()
+  await type('petrol')
+  expect(await screen.findByText('+100')).toBeVisible()
+})
+const everydayDay = async () => ({ day: { ...day(), date: '2026-12-28', questions: day().questions.map(everyday) }, repeat: false })
+test('news starts the question, and everyday answers come without a proof label', async () => {
+  await open({ load: everydayDay })
+  expect(screen.getByText('News line of q1.')).toBeVisible()
+  expect(screen.getByLabelText('Name something people drink.')).toBeVisible()
+  await type('kanji')
+  expect(await screen.findByText('The real story')).toBeVisible()
+  expect(screen.queryByText('Official record')).toBeNull()
+  expect(screen.getByRole('link', { name: 'Test source 5' })).toBeVisible()
+})
+test('a right answer is kept while the player digs for a rarer one', async () => {
+  await open({ load: everydayDay }); await type('chai')
+  expect(await screen.findByText('Chai: 40 points kept.')).toBeVisible()
+  expect(engine.tryWord).toHaveBeenLastCalledWith({ right: true, crack: 0, points: 40 })
+  expect(screen.getByText('0 points')).toBeVisible()
+  await type('chai'); expect(await screen.findByText(/already yours/)).toBeVisible()
+  await type('juice'); expect(await screen.findByText('Juice: 70 points kept.')).toBeVisible()
+  await type('milk'); expect(await screen.findByText(/Juice is still your best/)).toBeVisible()
+  await press('Take 70')
+  expect(await screen.findByText('+70')).toBeVisible()
+  expect(engine.throwAnswer).toHaveBeenCalledTimes(1)
+  expect(engine.throwAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ word: 'Juice', points: 70 }))
+  expect(screen.getByText('You found 3 of 12.')).toBeVisible()
+  expect(screen.getAllByText(', yours')).toHaveLength(3)
+})
+test('a kept answer survives a refresh, and time running out', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T06:00:00Z') })
+  try {
+    await open({ load: everydayDay }); await type('chai'); cleanup()
+    vi.setSystemTime(new Date('2026-12-28T06:00:10Z'))
+    await open({ load: everydayDay })
+    expect(await screen.findByRole('button', { name: 'Take 40' })).toBeVisible(); cleanup()
+    vi.setSystemTime(new Date('2026-12-28T06:01:00Z'))
+    await open({ load: everydayDay })
+    expect(await screen.findByText('+40')).toBeVisible()
+  } finally { vi.useRealTimers() }
 })
 test('a known-wrong answer shows where its reason comes from', async () => {
   await open(); await type('fixed deposit')
@@ -199,7 +236,7 @@ test('a message on the sign is laid out as a line of text, not as a full page', 
   try {
     await open()
     await type('banana')
-    const head = await screen.findByText(/Not on our list/)
+    const head = await screen.findByText(/isn't on our list/)
     expect(getComputedStyle(head).display).not.toBe('grid')
   } finally {
     style.remove()

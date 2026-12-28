@@ -7,9 +7,10 @@ const asObject = (v: unknown): Unknown => (typeof v === 'object' && v !== null ?
 const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const hasText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== ''
 
-/** Parth asked for open questions on 26 December 2026. The days online before that stay as they are. */
+/** From this day, news starts a question and everyday life answers it. The days online before that stay as they are. */
 export const isOpenDay = (date: string): boolean => date >= '2026-12-28'
-export const MIN_ANSWERS = 4
+/** People type all sorts of things, so a short list feels unfair. */
+export const MIN_ANSWERS = 12
 
 /** The site name of an https link, or null for anything else. */
 function httpsSite(url: unknown): string | null {
@@ -62,25 +63,36 @@ export function questionProblems(q: Unknown, where: string, isOpen = false): str
     problems.push(...sourceProblems(line.source, `${where}, story ${i + 1}`))
   })
 
+  const everyday = q.hook !== undefined
+  if (everyday) {
+    const hook = asObject(q.hook)
+    if (!hasText(hook.text)) problems.push(`${where}, news: no text`)
+    problems.push(...sourceProblems(hook.source, `${where}, news`))
+  } else if (isOpen) problems.push(`${where}: no line of news to start it`)
+
   const accepted = asList(q.accepted).map(asObject)
   const wrong = asList(q.wrong).map(asObject)
   if (accepted.length === 0) problems.push(`${where}: no accepted answer`)
   else if (isOpen && accepted.length < MIN_ANSWERS) problems.push(`${where}: needs at least ${MIN_ANSWERS} right answers, found ${accepted.length}`)
-  const sorted = isOpen || accepted.some((a) => a.category !== undefined)
+  if (isOpen) for (const c of ['Common', 'Rare']) if (!accepted.some((a) => a.category === c)) problems.push(`${where}: no ${c} answer`)
+  const sorted = isOpen || everyday || accepted.some((a) => a.category !== undefined)
 
   accepted.forEach((a, i) => {
     const here = `${where}, accepted ${i + 1}`
     if (!hasText(a.name)) problems.push(`${here}: no name`)
-    if (!PROOF_LABELS.includes(a.proof as never)) problems.push(`${here}: unknown proof label`)
+    const claims = !everyday || a.sources !== undefined
+    if (claims && !PROOF_LABELS.includes(a.proof as never)) problems.push(`${here}: unknown proof label`)
     if (sorted && a.category === undefined) problems.push(`${here}: no category`)
     else if (a.category !== undefined && !CATEGORIES.includes(a.category as never)) problems.push(`${here}: unknown category`)
-    problems.push(...answerProblems(a, here))
+    problems.push(...(claims ? answerProblems(a, here) : phrases(a).length === 0 ? [`${here}: no phrases to match`] : []))
     const sites = new Set(asList(a.sources).map((s) => httpsSite(asObject(s).url)).filter(Boolean))
     if (a.proof === 'Reported by 2 or more' && sites.size < 2) {
       problems.push(`${here}: "Reported by 2 or more" needs 2 different sites`)
     }
   })
   wrong.forEach((w, i) => problems.push(...answerProblems(w, `${where}, wrong ${i + 1}`)))
+
+  for (const n of asList(q.near).map(asObject)) if (phrases(n).length === 0 || !hasText(n.hint)) problems.push(`${where}: a near answer needs phrases and a hint`)
 
   if (q.block !== undefined && (!Array.isArray(q.block) || !q.block.every(hasText))) problems.push(`${where}: block must be a list of phrases`)
 

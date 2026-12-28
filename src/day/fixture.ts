@@ -1,10 +1,19 @@
-import { HIT_STYLES, PICTURES, TOPICS, type Day, type Source } from './types'
+import { CATEGORIES, HIT_STYLES, PICTURES, TOPICS, type Day, type Question, type Source } from './types'
 
 const source = (n: number): Source => ({
   title: `Test source ${n}`,
   url: `https://site${n}.example/page`,
   quote: `Test line ${n}.`,
 })
+
+const DRINKS = ['Chai', 'Coffee', 'Water', 'Milk', 'Juice', 'Lassi', 'Soup', 'Sherbet', 'Buttermilk', 'Kanji', 'Thandai', 'Rasam']
+/** Turns a test question into the kind made from 28 December 2026: news starts it, everyday life answers it. */
+export function everyday(q: Question): Question {
+  return {
+    ...q, text: 'Name something people drink.', hook: { text: `News line of ${q.id}.`, source: source(5) }, wrong: [],
+    accepted: DRINKS.map((name, i) => ({ name, match: [name.toLowerCase()], category: CATEGORIES[Math.floor(i / 4)] })),
+  }
+}
 
 /** A valid made-up day for tests. Each call returns a fresh copy. */
 export function makeDay(): Day {

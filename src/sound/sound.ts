@@ -5,7 +5,7 @@
 
 export const SOUND_MODES = ['on', 'off'] as const
 export type SoundMode = (typeof SOUND_MODES)[number]
-export const SOUND_NAMES = ['click', 'skip', 'hit', 'crack', 'miss', 'bats', 'knock', 'home', 'rumble', 'fall', 'count', 'liftoff', 'hush'] as const
+export const SOUND_NAMES = ['click', 'skip', 'hit', 'crack', 'miss', 'knock', 'home', 'rumble', 'fall', 'count', 'liftoff', 'hush'] as const
 export type SoundName = (typeof SOUND_NAMES)[number]
 
 export interface Sound {
@@ -95,7 +95,6 @@ const EFFECTS: Record<SoundName, (s: Studio, at: number, solved: number) => void
   },
   // One low knock. It says no, and doesn't tease.
   miss: (s, at) => tone(s, at, 0.24, about(185), 120, 0.2, 'sine', 0.006),
-  bats: (s, at) => { for (let i = 0; i < 3; i++) rush(s, at + i * 0.08, 0.06, 0.015, 0.06, 'bandpass', 700 + i * 90, 550) },
   knock: (s, at) => thud(s, at, 0.13, 170, 0.06),
   home: (s, at) => roll(s, at, [60, 64, 67, 72], 0.2, 0.7),
   rumble: (s, at) => rush(s, at, 0.26, 0.8, 1.5, 'lowpass', 110, 240),

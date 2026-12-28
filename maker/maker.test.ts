@@ -104,10 +104,10 @@ describe('the code checks', () => {
     expect(problems((d) => { d.jokes = ['A cyclone of paperwork.'] })).not.toContain('sad story')
   })
   test('the question gives the answer away', () => expect(problems((d) => { d.text = 'Do cars in the towns drink petrol?' })).toContain('gives away'))
-  test('from 28 December a question needs four right answers, each with a category', () => {
+  test('from 28 December a question needs a news line and twelve right answers, each with a category', () => {
     const on = (d: Draft) => checkDraft(d, { pages: [{ ...pages[0], posted: '2026-12-27' }], past, date: '2026-12-28' }).join()
-    expect(on(draft())).toContain('at least 4 right answers')
-    expect(on(draft((d) => { d.accepted = ['Petrol', 'Diesel', 'Gas', 'Coal'].map((name, i) => ({ ...d.accepted[0], name, match: [name.toLowerCase()], category: i ? 'Rare' : 'Common' })) }))).toBe('')
+    expect(on(draft())).toContain('at least 12 right answers')
+    expect(on(draft((d) => { d.hook = d.story[0]; d.wrong = []; d.accepted = ['Petrol', 'Diesel', 'Gas', 'Coal', 'Steam', 'Sugar', 'Paint', 'Honey', 'Butter', 'Ink', 'Glue', 'Milk'].map((name, i) => ({ name, match: [name.toLowerCase()], category: i ? 'Rare' : 'Common' })) }))).toBe('')
   })
   test('a broken draft is reported, not a crash', () => expect(problems((d) => { delete (d as Partial<Draft>).story })).not.toBe(''))
 })
@@ -174,15 +174,15 @@ describe('the answer key', () => {
 test('a question is checked against all of its proof, not only its answer\'s', () => {
   const q = draft(), { support } = buildPackets([q], pages, 1)
   const item = support.find((i) => i.line.startsWith('Question: '))!
-  for (const quote of [q.factSource.quote, ...q.story.map((l) => l.source.quote), q.accepted[0].sources[0].quote]) expect(item.quote).toContain(quote)
+  for (const quote of [q.factSource.quote, ...q.story.map((l) => l.source.quote), q.accepted[0].sources![0].quote]) expect(item.quote).toContain(quote)
 })
 
 describe('the blind player\'s pages', () => {
   test('are cut to the part around the proof', () => {
-    const q = draft(), url = q.accepted[0].sources[0].url
+    const q = draft(), url = q.accepted[0].sources![0].url
     const long = pages.map((p) => (p.url === url ? { ...p, text: `${'menu '.repeat(9000)}${p.text}${' footer'.repeat(9000)}` } : p))
     const [item] = buildPackets([q], long, 1).solve
-    expect(item.pages[0]).toContain(q.accepted[0].sources[0].quote)
+    expect(item.pages[0]).toContain(q.accepted[0].sources![0].quote)
     expect(item.pages[0].length).toBeLessThan(9000)
   })
 })

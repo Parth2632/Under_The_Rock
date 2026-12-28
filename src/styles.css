@@ -100,6 +100,29 @@ a { color: #5b2f9e; font-weight: 700; }
 }
 .ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 6px; background: #e2d6f5; color: var(--ink); font-size: 17px; font-weight: 700; }
 .ask span { flex: 1; }
+/* The answer to each try, close to the eyes and the thumb. A miss nods sideways, a kept answer pops. */
+.said { padding: 8px 12px; border-radius: 6px; background: #2f1a55; color: #fff; font-size: 17px; line-height: 1.25; animation: nudge .22s ease-out; }
+.said.kept { background: #ffe08a; color: var(--ink); animation: pop-in .2s cubic-bezier(.2, .9, .3, 1.2); }
+.said .proof a { color: inherit; }
+@keyframes nudge { 30% { transform: translateX(-6px); } 65% { transform: translateX(4px); } }
+@keyframes pop-in { from { transform: scale(.95); opacity: 0; } }
+button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
+.hook { font-size: 16px; line-height: 1.3; text-wrap: pretty; }
+.hook + .question { margin-top: 8px; font-size: 27px; line-height: 1.12; }
+[data-typing='true'] .hook + .question { margin-top: 4px; font-size: 22px; }
+[data-typing='true'] .hook { display: none; }
+/* Every answer, face down until its turn. */
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.board { margin-top: 10px; padding-top: 8px; border-top: 2px solid #24164033; font-size: 16px; }
+.board .small { margin-top: 8px; color: #4a2c74; font-size: 14px; }
+.board .more { min-height: 44px; margin: -8px 8px -8px 0; padding: 8px 0; background: none; box-shadow: none; color: inherit; font: inherit; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.shelf { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: baseline; gap: 4px 8px; margin-top: 8px; }
+.shelf .category { justify-self: start; }
+.shelf ul { display: flex; flex-wrap: wrap; gap: 5px; padding: 0; list-style: none; }
+.shelf li { padding: 2px 8px; border-radius: 4px; background: #24164014; animation: turn .2s ease-out backwards; }
+.shelf .mine { background: var(--ink); color: #ffe08a; font-weight: 700; }
+@keyframes turn { from { transform: rotateX(80deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .said, .said.kept, .shelf li { animation-name: fade; } }
 .sound { position: absolute; top: 0; right: 4px; z-index: 2; display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; background: none; box-shadow: none; color: #fff; }
 .sound:active:not(:disabled) { transform: scale(.92); box-shadow: none; }
 [data-roomy] .sound { top: 3px; right: 12px; }
@@ -254,7 +277,7 @@ a { color: #5b2f9e; font-weight: 700; }
 [data-view='side'] .bar { left: var(--column-x); right: auto; width: var(--column); padding: 0 0 max(12px, env(safe-area-inset-bottom)); }
 [data-view='side'] .question { font-size: 22px; }
 [data-one-row] .bar { grid-template-columns: minmax(190px, 2fr) 3fr; }
-[data-one-row] .bar .ask, [data-one-row] .bar > .main { grid-column: 1 / -1; }
+[data-one-row] .bar .ask, [data-one-row] .bar .said, [data-one-row] .bar > .main { grid-column: 1 / -1; }
 [data-one-row] .row.small { align-items: center; }
 [data-one-row] .row.small button { min-width: 66px; min-height: 50px; padding: 0 10px; }
 [data-view='side'][data-typing='true'] .head, [data-view='side'][data-typing='true'] .band, [data-view='side'][data-typing='true'] .track, [data-view='side'][data-typing='true'] .quiet { display: none; }

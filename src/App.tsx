@@ -107,7 +107,7 @@ function Round({ day, repeat, today, store, makeEngine, sound, crowd, account, o
       {launching && <button type="button" className="skip-launch" onClick={round.skipLaunch}>Skip</button>}
       {!out && !launching && (
         <AnswerBar
-          game={game} ask={round.ask} busy={busy} waiting={round.waiting} allSolved={solved.every(Boolean)}
+          game={game} ask={round.ask} said={round.said} busy={busy} waiting={round.waiting} allSolved={solved.every(Boolean)}
           onBegin={round.begin} onStart={round.startClock} onSubmit={round.submit} onSkip={round.skip} onNext={round.next}
         />
       )}

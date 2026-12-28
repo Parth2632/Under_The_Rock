@@ -3,25 +3,32 @@ import type { CaveMotion } from '../cave/CaveEngine'
 import type { Day, Source } from '../day/types'
 import type { Account } from '../game/account'
 import type { Crowd } from '../game/crowdLink'
-import { newGame, play, pointsOf, QUESTIONS, SECONDS, secondsLeft, type Game } from '../game/game'
+import { newGame, play, POINTS, pointsOf, QUESTIONS, SECONDS, secondsLeft, type Game } from '../game/game'
 import { scoreByTopic } from '../game/history'
 import type { Store } from '../game/storage'
 import type { Sound } from '../sound/sound'
 import { TOPIC_LOOKS } from './topics'
 import { judge, type Judged } from '../judge/judge'
 
-export interface Message { head: string; text: string; sources?: Source[] }
+/** What the player hears about their last try, just above the answer box. */
+export interface Said { id: number; right: boolean; head: string; text: string; sources?: Source[] }
 export interface Ask { typed: string; suggestions: string[] }
 
 const solvedList = (g: Game) => Array.from({ length: QUESTIONS }, (_, i) => g.results[i]?.solved ?? false)
 /** How far into the day a game is. */
 const progress = (g: Game) => (g.phase === 'out' ? QUESTIONS * 2 : g.index * 2 + (g.phase === 'told' ? 1 : 0))
 
-function messageFor(judged: Judged): Message | null {
-  const readAs = 'readAs' in judged && judged.readAs ? `We read that as “${judged.readAs}”.` : ''
-  if (judged.kind === 'unlisted') return { head: 'Not on our list.', text: 'Every answer here needs a source we can show.' }
-  if (judged.kind === 'wrong') return { head: 'Not that one.', text: [readAs, judged.answer.why].filter(Boolean).join(' '), sources: judged.answer.sources }
-  return readAs ? { head: readAs, text: '' } : null
+const readAs = (judged: Judged) => ('readAs' in judged && judged.readAs ? `We read that as “${judged.readAs}”.` : '')
+
+/** One short line, because the clock is running. */
+function say(raw: string, judged: Judged, before: Game, after: Game): Omit<Said, 'id'> {
+  if (judged.kind === 'wrong') return { right: false, head: 'Not that one.', text: [readAs(judged), judged.answer.why].filter(Boolean).join(' '), sources: judged.answer.sources }
+  if (judged.kind === 'close') return { right: false, head: `“${raw.trim()}” is close!`, text: judged.hint }
+  if (judged.kind !== 'right') return { right: false, head: `“${raw.trim()}”`, text: "isn't on our list. Try another!" }
+  const { name, why = '' } = judged.answer
+  if (after === before) return { right: false, head: name, text: 'is already yours. Try another!' }
+  if (after.best?.answer !== name) return { right: true, head: name, text: `counts too, but ${after.best?.answer} is still your best.` }
+  return { right: true, head: `${name}: ${after.best.points} points kept.`, text: why || 'Dig for a rarer one?' }
 }
 
 /** Plays one day: connects the rules, the cave and saved progress. */
@@ -35,10 +42,12 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     return saved
   })
   const [begun, setBegun] = useState(false)
-  const [message, setMessage] = useState<Message | null>(null)
+  const [message, setMessage] = useState('')
+  const [said, setSaid] = useState<Said | null>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
   const [busy, setBusy] = useState(false)
   const [launching, setLaunching] = useState(false)
+  const tries = useRef(0)
   const lock = useRef(false) // state updates too late to stop a double tap
   const engine = useRef<CaveMotion | null>(null)
   const waiting = game.phase === 'asking' && game.index === 0 && game.ends === undefined && !begun
@@ -70,7 +79,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
   const isBehind = (): boolean => {
     const saved = store.load(key)
     if (!saved || progress(saved) <= progress(game)) return false
-    setAsk(null); setMessage(null); setGame(saved)
+    setAsk(null); setSaid(null); setMessage(''); setGame(saved)
     if (engine.current) { engine.current.lookAt(saved.phase === 'out' ? -1 : saved.index); show(engine.current, saved) }
     return true
   }
@@ -86,26 +95,38 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
   /** Changes the sign, also when a tap comes a moment before the cave is ready. */
   const swapSign = async (change: () => void) => { if (engine.current) await engine.current.swapSign(change); else change() }
 
+  /** The saved game, because another window may have found an answer to this same question. */
+  const latest = (): Game => { const saved = store.load(key); return saved && progress(saved) === progress(game) ? saved : game }
+
   /** The player tapped the answer box or typed, so the 30 seconds begin. Reading is free. A window opened twice shares one clock. */
   const startClock = () => {
     if (lock.current || game.phase !== 'asking' || game.ends !== undefined || isBehind()) return
-    const saved = store.load(key), from = saved && progress(saved) === progress(game) ? saved : game
+    const from = latest()
     const next = play(from, { type: 'start', now: Date.now() })
     if (next !== from) save(next)
     setGame(next)
   }
 
-  /** Shows how a question ended, without a throw. */
-  const end = (next: Game) => {
-    save(next)
-    sound.play('skip')
+  /** Shows how a question ended. The answer that counts flies at the wall once, however many were tried. */
+  const end = (next: Game, note = '') => {
+    save(next) // before the animation, so closing the page can't lose it
     setAsk(null)
-    void during(async () => { await swapSign(() => { setGame(next); setMessage(null) }) })
+    const { solved, points, answer = '' } = next.results[game.index]
+    if (solved) {
+      sound.progress(solvedList(next).filter(Boolean).length) // before the crack, whose coin rings higher each time
+      void during(async () => {
+        await engine.current?.throwAnswer({ word: answer, crack: game.index, style: day.questions[game.index].style, points })
+        setGame(next); setSaid(null); setMessage(note)
+      })
+      return
+    }
+    sound.play('skip')
+    void during(async () => { await swapSign(() => { setGame(next); setSaid(null); setMessage('') }) })
   }
   const expire = () => {
     if (lock.current || game.ends === undefined || isBehind()) return
-    const next = play(game, { type: 'timeout', now: game.ends })
-    if (next !== game) end(next)
+    const from = latest(), next = play(from, { type: 'timeout', now: game.ends })
+    if (next !== from) end(next)
   }
 
   useEffect(() => {
@@ -124,16 +145,12 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     if (judged.kind === 'ask') { setAsk({ typed: raw, suggestions: judged.suggestions }); return }
     setAsk(null)
 
-    const next = play(game, { type: 'answer', judged })
-    if (next === game) return
-    save(next) // before the animation, so closing the page can't lose it
-    sound.progress(solvedList(next).filter(Boolean).length) // before the crack, whose coin rings higher each time
-    void during(async () => {
-      const points = next.results[game.index]?.points ?? 0
-      await engine.current?.throwAnswer({ word: raw.trim(), kind: judged.kind, crack: game.index, style: question.style, points })
-      setGame(next)
-      setMessage(messageFor(judged))
-    })
+    const from = latest(), next = play(from, { type: 'answer', judged })
+    if (next.phase === 'told') { end(next, readAs(judged)); return }
+    if (next !== from) { save(next); setGame(next) }
+    const line = say(raw, judged, from, next)
+    engine.current?.tryWord({ right: line.right, crack: game.index, points: line.right && judged.kind === 'right' ? POINTS[judged.answer.category ?? 'Common'] : 0 })
+    setSaid({ ...line, id: tries.current++ })
   }
 
   const begin = () => {
@@ -142,8 +159,8 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
   }
   const skip = () => {
     if (lock.current || isBehind()) return
-    const next = play(game, { type: 'skip' })
-    if (next !== game) end(next)
+    const from = latest(), next = play(from, { type: 'skip' })
+    if (next !== from) end(next)
   }
   const next = () => {
     if (lock.current || isBehind()) return
@@ -152,7 +169,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     save(after)
     void during(async () => {
       if (after.phase !== 'out') {
-        await swapSign(() => { setGame(after); setMessage(null); engine.current?.lookAt(after.index) })
+        await swapSign(() => { setGame(after); setMessage(''); engine.current?.lookAt(after.index) })
         return
       }
       engine.current?.lookAt(-1)
@@ -165,5 +182,5 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     })
   }
 
-  return { game, message, ask, busy, launching, waiting, onReady, begin, startClock, submit, skip, next, skipLaunch: () => engine.current?.skipLaunch(), solved: solvedList(game) }
+  return { game, message, said, ask, busy, launching, waiting, onReady, begin, startClock, submit, skip, next, skipLaunch: () => engine.current?.skipLaunch(), solved: solvedList(game) }
 }

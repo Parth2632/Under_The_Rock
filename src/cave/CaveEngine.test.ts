@@ -3,7 +3,7 @@ import { CaveEngine, type Throw } from './CaveEngine'
 import scene from './scene.svg.txt?raw'
 
 const none = Array(7).fill(false)
-const base: Throw = { word: 'petrol', kind: 'right', crack: 0, style: 'smash', points: 100 }
+const base: Throw = { word: 'petrol', crack: 0, style: 'smash', points: 100 }
 
 let root: HTMLElement
 let e: CaveEngine
@@ -34,7 +34,7 @@ test('drawing 3 solved leaves 3 cracks open', () => {
   e.setSolved([true, true, true, false, false, false, false])
   expect(openCracks()).toBe(3)
 })
-test.each(['right', 'wrong', 'unlisted'] as const)('%s finishes', async (kind) => { await finish(e.throwAnswer({ ...base, kind })) })
+test('a throw finishes', async () => { await finish(e.throwAnswer(base)) })
 test.each(HIT_STYLES)('the %s style opens the crack fully', async (style) => {
   await finish(e.throwAnswer({ ...base, style }))
   await vi.advanceTimersByTimeAsync(1000)
@@ -47,9 +47,23 @@ test('a 40-point answer opens the crack too, and shows its own points', async ()
   expect(openCracks()).toBe(1)
   expect(popped()).toContain('40')
 })
-test.each(['wrong', 'unlisted'] as const)('%s leaves the wall closed', async (kind) => {
-  await finish(e.throwAnswer({ ...base, kind }))
+test('a miss leaves the wall closed, and the sign stays where the player reads it', async () => {
+  const slab = root.querySelector('[data-slab]')
+  e.setSolved(none); await vi.advanceTimersByTimeAsync(4000)
+  const before = slab?.getAttribute('style')
+  e.tryWord({ right: false, crack: 0, points: 0 })
+  await vi.advanceTimersByTimeAsync(1500)
   expect(openCracks()).toBe(0)
+  expect(slab?.getAttribute('style')).toBe(before)
+})
+test('a kept answer opens the crack halfway, and the last throw opens it fully', async () => {
+  e.tryWord({ right: true, crack: 0, points: 40 })
+  await vi.advanceTimersByTimeAsync(1500)
+  const half = crackShapes()[0]
+  expect(openCracks()).toBe(1)
+  expect(popped()).toContain('40')
+  await finish(e.throwAnswer({ ...base, points: 40 })); await vi.advanceTimersByTimeAsync(1000)
+  expect(crackShapes()[0]).not.toBe(half)
 })
 test('the sign changes while it is out of sight', async () => {
   const change = vi.fn()
@@ -167,14 +181,13 @@ async function lasts(p: Promise<void>) {
 }
 test('a throw takes about a second, whatever its style and result', async () => {
   for (const style of HIT_STYLES) expect(await lasts(e.throwAnswer({ ...base, style })), style).toBeLessThan(1.15)
-  for (const kind of ['wrong', 'wrong', 'wrong', 'unlisted'] as const) expect(await lasts(e.throwAnswer({ ...base, kind })), kind).toBeLessThan(1.15)
   expect(await lasts(e.swapSign(() => {}))).toBeLessThan(0.35)
 })
 test('the cave stops drawing when nothing moves, and wakes for everything the app asks', async () => {
   const still = async () => { await vi.advanceTimersByTimeAsync(8000); expect(vi.getTimerCount()).toBe(0) }
   e.setPaintings(looks, 0); e.setSolved(none); await still()
   const wakes: [string, () => unknown][] = [
-    ['throw', () => e.throwAnswer(base)], ['swap', () => e.swapSign(() => {})], ['look', () => e.lookAt(1)], ['knock', () => e.knock(195, 450)],
+    ['throw', () => e.throwAnswer(base)], ['swap', () => e.swapSign(() => {})], ['look', () => e.lookAt(1)], ['knock', () => e.knock(195, 450)], ['try', () => e.tryWord({ right: false, crack: 0, points: 0 })],
     ['torch', () => e.torch(100, 300)], ['hide', () => e.hideSign()], ['launch', () => e.launch()],
   ]
   for (const [name, wake] of wakes) {
@@ -200,17 +213,18 @@ test.each(HIT_STYLES)('the %s style sounds like one hit and one crack, and nothi
   await finish(e.throwAnswer({ ...base, style }))
   expect(heard).toEqual(['hit', 'crack'])
 })
-test('a wrong word sounds different from one that is not on the list', async () => {
-  const heard = async (kind: Throw['kind']) => { const all: string[] = []; e.onSound = (n) => all.push(n); await finish(e.throwAnswer({ ...base, kind })); return all }
-  expect(await heard('wrong')).toContain('miss')
-  expect(await heard('unlisted')).toContain('bats')
+test('a kept answer sounds different from a miss', () => {
+  const heard: string[] = []
+  e.onSound = (n) => heard.push(n)
+  e.tryWord({ right: true, crack: 0, points: 40 }); e.tryWord({ right: false, crack: 0, points: 0 })
+  expect(heard).toEqual(['hit', 'miss'])
 })
 test('with reduced motion there is still one sound for the result', async () => {
   e.destroy(); e = build(true)
   const heard: string[] = []
   e.onSound = (n) => heard.push(n)
-  await e.throwAnswer(base); await e.throwAnswer({ ...base, kind: 'wrong' }); await e.throwAnswer({ ...base, kind: 'unlisted' })
-  expect(heard).toEqual(['crack', 'miss', 'bats'])
+  await e.throwAnswer(base); e.tryWord({ right: false, crack: 0, points: 0 })
+  expect(heard).toEqual(['crack', 'miss'])
 })
 test('skipping the launch cuts its sound', async () => {
   const heard: string[] = []

@@ -6,6 +6,7 @@ import { scoreByTopic, type History } from '../game/history'
 import type { Account } from '../game/account'
 import type { Crowd } from '../game/crowdLink'
 import { AnswerName } from './AnswerName'
+import { Board } from './Board'
 import { CrowdCurve } from './CrowdCurve'
 import { KeepStreak } from './KeepStreak'
 import { Landing } from './Landing'
@@ -74,11 +75,11 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
         {back ? (
           <>
             <h2>Every accepted answer</h2>
-            {day.questions.map((q) => (
+            {day.questions.map((q, i) => (
               <section key={q.id} className="answers">
                 <h3>{q.text}</h3>
-                {q.accepted.map((a) => (
-                  <div key={a.name}><AnswerName name={a.name} category={a.category} /><Proof label={a.proof} sources={a.sources} /></div>
+                {q.hook ? <Board accepted={q.accepted} found={game.results[i]?.found} whole /> : q.accepted.map((a) => (
+                  <div key={a.name}><AnswerName name={a.name} category={a.category} /><Proof label={a.proof} sources={a.sources ?? []} /></div>
                 ))}
               </section>
             ))}

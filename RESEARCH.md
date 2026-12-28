@@ -168,3 +168,40 @@
 **Our own test:** none with players yet. To see: how many typed answers are "Not on our list" and were right.
 
 **Could not open or find:** any study of music in a quiz game.
+
+---
+
+**Question, date and size:** Quick, 27 December 2026, one finished search plus the notes above. Why was the game no fun for a daily Wonderhop player, and what should change?
+
+**Answer:** stop testing news knowledge. The news starts the question, everyday life answers it, and the real story comes after. Allow several tries within 30 seconds.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Everyday questions that need no news knowledge | C | Our first outside player, 26 December 2026: boring, and it expects you to know already | 1 player | One person, who is Parth's brother | Test with 7 questions in chat first |
+| Several tries until the time ends | C | Krillion and Wonderhop, table above | 25 and 30 seconds | What two games do, not proof it's better | Test together with the first |
+| Aim for popular or rare answers | C | [Page about Wonderhop](https://cornfordandcross.com/art/interactive-content-ideas/show-hn-wonderhop-a-daily-game-guess-what-most-people-say-or-what-none-do/), search summary only | Up to 100 a question | Second-hand | Keep our rare answers, copy no modes |
+
+**Strongest evidence against us:** everyday answers are opinions, so a news page can't prove them. It also moves us closer to Wonderhop; the news story must stay the difference.
+
+**Our own test:** baseline: "boring, not fun". Next: Parth's brother plays 7 new questions read aloud. Build only if he answers at least 5 and asks for more. Otherwise drop the idea.
+
+**Could not open or find:** a study on quiz difficulty and fun (the search was cut off).
+
+---
+
+**Question, date and size:** Normal, 28 December 2026. How do Wonderhop, Krillion and Alpha-Bit ask and score, and how do we stop refusing right answers said in other words?
+
+**Answer:** bare "Name something" prompts nobody needs to study for, free wrong tries until the time ends, and more points for rarer answers. Collect other wordings before the day opens, never while people play.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Wrong answers are refused, and you type again | B | [Wonderhop rules](https://wonderhop.io/how-to-play/en) | 7 questions, 30 seconds, up to 100 each | One game's own page | Used |
+| Bare prompts about ordinary things | C | [Krillion prompts, 27 December 2026](https://www.sportskeeda.com/mobile-games/news-today-s-krillion-answers-prompts-december-27-2026) | "Name something that is flat and round" | News pages about the game | Used, with our own prompts |
+| Wrong guesses are free | C | [Alpha-Bit rules](https://www.alldle.net/game/alpha-bit) | A timeout costs one of three hearts | Second-hand | Used, without hearts |
+| Curiosity, not feeling skilled, goes with enjoyment | B | Kao, Ballou and Gerling | 1,699 players | One game, not a quiz | Used: the story comes after |
+| Keep a right answer and dig for a rarer one | D | Our own idea | None | Nobody has tested it | Used, ask the first players |
+| Rewordings and made-up players before the day opens | D | Our own idea, from tests that reword a question | See below | AI players aren't real people | Used |
+
+**Strongest evidence against us:** everyday answers are opinions, so some fair answer will always be missing. It also brings us closer to the games above. The sourced story stays the difference.
+
+**UI libraries:** React Bits, Anime.js and Apache ECharts were looked at. None used: the game already has its own motion, and ECharts is big. Watermelon UI and Coconut UI were not looked up.

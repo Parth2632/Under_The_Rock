@@ -6,71 +6,21 @@
       "topic": "Fun",
       "style": "pinball",
       "picture": "wave",
-      "text": "Rivers pour into the sea all day, and it’s still salty about something. Where does the salt come from?",
-      "freeHint": "The rivers aren’t as innocent as they look. What do they run over?",
-      "hints": [
-        "Rain helps move it.",
-        "Most of it starts on land, in something hard. Some comes from cracks under the sea."
-      ],
+      "text": "Name something rain ruins.",
+      "hook": {
+        "text": "Rain is slightly acidic, so it slowly eats away at rocks. Your shoes never had a chance.",
+        "source": {
+          "title": "NOAA: Why is the ocean salty?",
+          "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
+          "quote": "Rainwater that falls on land is slightly acidic, so it erodes rocks."
+        }
+      },
       "fact": "Not all sea salt comes from land. Some comes out of openings in the seafloor.",
       "factSource": {
         "title": "NOAA: Why is the ocean salty?",
         "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
         "quote": "Salt in the ocean comes from two sources: runoff from the land and openings in the seafloor."
       },
-      "accepted": [
-        {
-          "name": "Rain washes it off rocks",
-          "match": [
-            "rock",
-            "stone",
-            "patthar",
-            "land",
-            "soil",
-            "mountain",
-            "erosion",
-            "river",
-            "rain",
-            "mineral",
-            "mitti",
-            "nadi",
-            "baarish"
-          ],
-          "why": "Rivers have been quietly delivering salt this whole time.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NOAA: Why is the ocean salty?",
-              "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
-              "quote": "Rocks on land are the major source of salts dissolved in seawater."
-            }
-          ]
-        },
-        {
-          "name": "Vents in the seafloor",
-          "match": [
-            "vent",
-            "seafloor",
-            "sea floor",
-            "seabed",
-            "sea bed",
-            "ocean floor",
-            "volcano",
-            "magma",
-            "hydrothermal"
-          ],
-          "why": "The sea has its own hot water supply. Better than most hostels.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NOAA: Why is the ocean salty?",
-              "url": "https://oceanservice.noaa.gov/facts/whysalty.html",
-              "quote": "Another source of salts in the ocean is hydrothermal fluids, which come from vents in the seafloor"
-            }
-          ]
-        }
-      ],
-      "wrong": [],
       "story": [
         {
           "text": "Rain is slightly acidic, so it slowly eats away at rocks on land.",
@@ -104,6 +54,429 @@
             "quote": "Another source of salts in the ocean is hydrothermal fluids, which come from vents in the seafloor"
           }
         }
+      ],
+      "accepted": [
+        {
+          "name": "Drying clothes",
+          "match": [
+            "clothes",
+            "laundry",
+            "drying clothes",
+            "wet clothes",
+            "washing",
+            "kapde",
+            "clothes on the line",
+            "clothes outside"
+          ],
+          "category": "Common",
+          "why": "Everyone runs. One sock is lost."
+        },
+        {
+          "name": "Cricket match",
+          "match": [
+            "cricket",
+            "cricket match",
+            "match",
+            "football match",
+            "game",
+            "sports",
+            "matches",
+            "ipl"
+          ],
+          "category": "Common",
+          "why": "Everyone is suddenly a weather expert."
+        },
+        {
+          "name": "Shoes",
+          "match": [
+            "shoe",
+            "shoes",
+            "white shoes",
+            "sneakers",
+            "new shoes",
+            "socks",
+            "wet socks"
+          ],
+          "category": "Common",
+          "why": "White ones. On day one."
+        },
+        {
+          "name": "Roads",
+          "match": [
+            "road",
+            "roads",
+            "street",
+            "streets",
+            "sadak",
+            "potholes",
+            "highway"
+          ],
+          "category": "Common",
+          "why": "Now a lake with speed breakers."
+        },
+        {
+          "name": "Hair",
+          "match": [
+            "hair",
+            "hairstyle",
+            "hairdo",
+            "straightened hair",
+            "haircut",
+            "hair style"
+          ],
+          "category": "Common",
+          "why": "Forty minutes of work. Gone in four."
+        },
+        {
+          "name": "Phone",
+          "match": [
+            "phone",
+            "mobile",
+            "mobile phone",
+            "electronics",
+            "laptop",
+            "gadgets",
+            "charger"
+          ],
+          "category": "Common",
+          "why": "Into the rice it goes."
+        },
+        {
+          "name": "Picnic",
+          "match": [
+            "picnic",
+            "outing",
+            "trip",
+            "trekking",
+            "trek",
+            "plans",
+            "holiday",
+            "vacation",
+            "beach day",
+            "outdoor plans"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Wedding",
+          "match": [
+            "wedding",
+            "weddings",
+            "outdoor wedding",
+            "shaadi",
+            "wedding function",
+            "baraat",
+            "tent"
+          ],
+          "category": "Uncommon",
+          "why": "The paneer floats."
+        },
+        {
+          "name": "Books",
+          "match": [
+            "book",
+            "books",
+            "notebook",
+            "notebooks",
+            "copies",
+            "paper",
+            "papers",
+            "documents",
+            "school bag",
+            "assignment"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Newspaper",
+          "match": [
+            "newspaper",
+            "news paper",
+            "akhbar"
+          ],
+          "category": "Uncommon",
+          "why": "Best read with a hairdryer."
+        },
+        {
+          "name": "Crops",
+          "match": [
+            "crop",
+            "crops",
+            "farm",
+            "farming",
+            "harvest",
+            "fasal",
+            "farmers crops"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Makeup",
+          "match": [
+            "makeup",
+            "make up",
+            "mascara",
+            "kajal",
+            "eyeliner"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Traffic",
+          "match": [
+            "traffic",
+            "commute",
+            "travel",
+            "travelling",
+            "drive",
+            "driving",
+            "office commute"
+          ],
+          "category": "Uncommon",
+          "why": "Ten minutes away, for two hours."
+        },
+        {
+          "name": "Car wash",
+          "match": [
+            "car wash",
+            "clean car",
+            "car",
+            "washed car",
+            "bike",
+            "clean bike"
+          ],
+          "category": "Uncommon",
+          "why": "Washed it today? It knows."
+        },
+        {
+          "name": "Barbecue",
+          "match": [
+            "barbecue",
+            "bbq",
+            "bonfire",
+            "campfire",
+            "camping"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Papad on the terrace",
+          "match": [
+            "papad",
+            "pickle",
+            "achar",
+            "spices",
+            "grains",
+            "wheat",
+            "masala",
+            "papad drying"
+          ],
+          "category": "Rare",
+          "why": "Grandmother's worst enemy."
+        },
+        {
+          "name": "Kite flying",
+          "match": [
+            "kite",
+            "kites",
+            "kite flying",
+            "patang"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Festival plans",
+          "match": [
+            "diwali",
+            "holi",
+            "crackers",
+            "firecrackers",
+            "festival",
+            "diwali crackers",
+            "garba",
+            "navratri",
+            "rangoli",
+            "pandal"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Matches",
+          "match": [
+            "matchbox",
+            "matchstick",
+            "matchsticks",
+            "matches box",
+            "fire",
+            "cigarette"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Mood",
+          "match": [
+            "mood",
+            "the mood",
+            "vibe",
+            "day",
+            "weekend",
+            "sunday"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "White clothes",
+          "match": [
+            "white clothes",
+            "white shirt",
+            "white dress",
+            "new clothes",
+            "suit",
+            "saree",
+            "uniform"
+          ],
+          "category": "Rare",
+          "why": "One car. One puddle."
+        },
+        {
+          "name": "Internet",
+          "match": [
+            "internet",
+            "wifi",
+            "dth",
+            "tv signal",
+            "signal",
+            "network",
+            "dish tv",
+            "tata sky",
+            "electricity",
+            "power",
+            "light"
+          ],
+          "category": "Rare",
+          "why": "\"No signal\", exactly at the last over."
+        },
+        {
+          "name": "Walls",
+          "match": [
+            "wall",
+            "walls",
+            "paint",
+            "ceiling",
+            "house",
+            "home",
+            "roof",
+            "house paint"
+          ],
+          "category": "Rare",
+          "why": "That patch looks like a country."
+        },
+        {
+          "name": "Food",
+          "match": [
+            "food",
+            "chips",
+            "biscuits",
+            "street food",
+            "ice cream",
+            "food stalls"
+          ],
+          "category": "Rare",
+          "why": "Everything soft that should be crisp."
+        },
+        {
+          "name": "Parade",
+          "match": [
+            "parade",
+            "concert",
+            "concerts",
+            "outdoor concert",
+            "party",
+            "birthday party",
+            "outdoor party",
+            "garden party",
+            "school function",
+            "sports day"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Evening walk",
+          "match": [
+            "walk",
+            "evening walk",
+            "morning walk",
+            "jogging",
+            "running",
+            "run",
+            "cycling"
+          ],
+          "category": "Rare",
+          "why": "Or a perfect excuse."
+        },
+        {
+          "name": "Sandcastle",
+          "match": [
+            "sandcastle",
+            "sand castle",
+            "sandcastles"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Photos",
+          "match": [
+            "photo",
+            "photoshoot",
+            "photography",
+            "photo shoot",
+            "camera",
+            "pictures"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Furniture",
+          "match": [
+            "furniture",
+            "sofa",
+            "mattress",
+            "wood",
+            "wooden door",
+            "door",
+            "bed",
+            "carpet"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Umbrella",
+          "match": [
+            "umbrella",
+            "chhata",
+            "chhatri"
+          ],
+          "category": "Rare",
+          "why": "It had one job."
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "plan",
+            "plans",
+            "event"
+          ],
+          "hint": "Which one?"
+        },
+        {
+          "match": [
+            "things",
+            "everything"
+          ],
+          "hint": "Be brave. Pick one."
+        }
       ]
     },
     {
@@ -111,44 +484,21 @@
       "topic": "India",
       "style": "smash",
       "picture": "gavel",
-      "text": "Your sabziwala had one. The Supreme Court building in Delhi is shaped like one. What is it?",
-      "freeHint": "What do you picture when someone says “justice”?",
-      "hints": [
-        "It’s useless with only one side.",
-        "Add one more tomato and it moves."
-      ],
+      "text": "Name something people weigh.",
+      "hook": {
+        "text": "The Supreme Court building in Delhi is shaped like the scales of justice.",
+        "source": {
+          "title": "Supreme Court of India: history",
+          "url": "https://www.sci.gov.in/history/",
+          "quote": "The building is shaped to project the image of scales of justice."
+        }
+      },
       "fact": "In its early years, all the Supreme Court’s judges sat together to hear every case.",
       "factSource": {
         "title": "Supreme Court of India: history",
         "url": "https://www.sci.gov.in/history/",
         "quote": "In the early years, all the Judges of the Supreme Court sat together (en banc) to hear the cases presented before them."
       },
-      "accepted": [
-        {
-          "name": "The scales of justice",
-          "match": [
-            "scale",
-            "scales of justice",
-            "balance",
-            "weighing scale",
-            "weighing machine",
-            "tarazu",
-            "taraju",
-            "tarazoo",
-            "तराजू"
-          ],
-          "why": "A tarazu, but the haggling is done by lawyers.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "Supreme Court of India: history",
-              "url": "https://www.sci.gov.in/history/",
-              "quote": "The building is shaped to project the image of scales of justice."
-            }
-          ]
-        }
-      ],
-      "wrong": [],
       "story": [
         {
           "text": "The Supreme Court’s building in Delhi was designed to look like the scales of justice.",
@@ -182,6 +532,425 @@
             "quote": "In the early years, all the Judges of the Supreme Court sat together (en banc) to hear the cases presented before them. Considering the increase in workload, Parliament increased the number of Judges"
           }
         }
+      ],
+      "accepted": [
+        {
+          "name": "Vegetables",
+          "match": [
+            "vegetable",
+            "vegetables",
+            "sabzi",
+            "sabji",
+            "potato",
+            "potatoes",
+            "onion",
+            "onions",
+            "tomato",
+            "tomatoes",
+            "aloo",
+            "pyaz"
+          ],
+          "category": "Common",
+          "why": "Then free dhania. That's the law."
+        },
+        {
+          "name": "Themselves",
+          "match": [
+            "themselves",
+            "yourself",
+            "myself",
+            "body",
+            "body weight",
+            "weight",
+            "person",
+            "human",
+            "people",
+            "self",
+            "own weight"
+          ],
+          "category": "Common",
+          "why": "After taking off the watch. Every gram counts."
+        },
+        {
+          "name": "Gold",
+          "match": [
+            "gold",
+            "sona",
+            "jewellery",
+            "jewelry",
+            "silver",
+            "gold jewellery",
+            "ornaments"
+          ],
+          "category": "Common",
+          "why": "Weighed very slowly. Watched very closely."
+        },
+        {
+          "name": "Luggage",
+          "match": [
+            "luggage",
+            "bag",
+            "bags",
+            "suitcase",
+            "suitcases",
+            "baggage"
+          ],
+          "category": "Common",
+          "why": "Now everyone wears three jackets."
+        },
+        {
+          "name": "Fruits",
+          "match": [
+            "fruit",
+            "fruits",
+            "apple",
+            "apples",
+            "mango",
+            "mangoes",
+            "banana",
+            "grapes",
+            "watermelon"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Rice",
+          "match": [
+            "rice",
+            "chawal",
+            "wheat",
+            "flour",
+            "atta",
+            "dal",
+            "pulses",
+            "sugar",
+            "cheeni",
+            "grains",
+            "grain"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Old newspapers",
+          "match": [
+            "newspaper",
+            "newspapers",
+            "raddi",
+            "old newspapers",
+            "scrap",
+            "kabad",
+            "old books",
+            "waste paper",
+            "paper"
+          ],
+          "category": "Uncommon",
+          "why": "The kabadiwala's scale has its own maths."
+        },
+        {
+          "name": "Babies",
+          "match": [
+            "baby",
+            "babies",
+            "newborn",
+            "child",
+            "kids"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Sweets",
+          "match": [
+            "sweet",
+            "sweets",
+            "mithai",
+            "laddu",
+            "laddoo",
+            "barfi",
+            "ladoo",
+            "jalebi"
+          ],
+          "category": "Uncommon",
+          "why": "The box is weighed too."
+        },
+        {
+          "name": "Meat",
+          "match": [
+            "meat",
+            "chicken",
+            "mutton",
+            "fish",
+            "seafood",
+            "prawns"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Parcels",
+          "match": [
+            "parcel",
+            "parcels",
+            "package",
+            "packages",
+            "courier",
+            "letter",
+            "post",
+            "box"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Gas cylinder",
+          "match": [
+            "gas cylinder",
+            "cylinder",
+            "lpg",
+            "lpg cylinder"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Spices",
+          "match": [
+            "spice",
+            "spices",
+            "masala",
+            "saffron",
+            "kesar",
+            "haldi",
+            "salt",
+            "tea",
+            "chai patti"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Baking ingredients",
+          "match": [
+            "cake",
+            "baking ingredients",
+            "ingredients",
+            "butter",
+            "maida",
+            "cake ingredients"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Gym plates",
+          "match": [
+            "dumbbell",
+            "dumbbells",
+            "gym weights",
+            "weights",
+            "plates",
+            "barbell"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Their options",
+          "match": [
+            "options",
+            "choices",
+            "decision",
+            "decisions",
+            "pros and cons",
+            "option"
+          ],
+          "category": "Rare",
+          "why": "Very clever. Take the points."
+        },
+        {
+          "name": "Evidence",
+          "match": [
+            "evidence",
+            "arguments",
+            "words",
+            "justice",
+            "facts"
+          ],
+          "category": "Rare",
+          "why": "Your honour, this one is good."
+        },
+        {
+          "name": "Trucks",
+          "match": [
+            "truck",
+            "trucks",
+            "car",
+            "cars",
+            "vehicle",
+            "vehicles",
+            "lorry",
+            "trolley"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Dry fruits",
+          "match": [
+            "dry fruits",
+            "kaju",
+            "cashew",
+            "almonds",
+            "badam",
+            "nuts",
+            "peanuts"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Cotton",
+          "match": [
+            "cotton",
+            "wool",
+            "yarn",
+            "cloth",
+            "clothes",
+            "laundry",
+            "rui"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Iron and steel",
+          "match": [
+            "iron",
+            "steel",
+            "sariya",
+            "cement",
+            "loha",
+            "copper",
+            "sand"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Animals",
+          "match": [
+            "animal",
+            "animals",
+            "cattle",
+            "goat",
+            "elephant",
+            "dog",
+            "pet",
+            "cat",
+            "cow"
+          ],
+          "category": "Rare",
+          "why": "The cat did not agree to this."
+        },
+        {
+          "name": "Boxers",
+          "match": [
+            "boxer",
+            "boxers",
+            "wrestler",
+            "wrestlers",
+            "athletes",
+            "athlete",
+            "jockey",
+            "fighters"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Medicine",
+          "match": [
+            "medicine",
+            "medicines",
+            "chemicals",
+            "chemical",
+            "powder",
+            "drugs",
+            "lab chemicals"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Milk products",
+          "match": [
+            "paneer",
+            "ghee",
+            "cheese",
+            "curd",
+            "dahi",
+            "milk",
+            "khoya"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Coins",
+          "match": [
+            "coin",
+            "coins",
+            "money",
+            "cash"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Diamonds",
+          "match": [
+            "diamond",
+            "diamonds",
+            "gems",
+            "gemstone",
+            "gemstones",
+            "ruby"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Ice cream",
+          "match": [
+            "ice cream",
+            "icecream",
+            "frozen yogurt",
+            "chocolate"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Honey",
+          "match": [
+            "honey",
+            "oil",
+            "shahad"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "School bag",
+          "match": [
+            "school bag",
+            "backpack",
+            "schoolbag"
+          ],
+          "category": "Rare",
+          "why": "Heavier than the student."
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "grocery",
+            "groceries",
+            "food",
+            "ration",
+            "kirana"
+          ],
+          "hint": "Which one?"
+        },
+        {
+          "match": [
+            "metal"
+          ],
+          "hint": "Which one? Think shiny."
+        }
       ]
     },
     {
@@ -189,111 +958,21 @@
       "topic": "Money and you",
       "style": "drill",
       "picture": "safe",
-      "text": "Your bank shuts down with ₹8 lakh of yours inside. Deep breaths. How much of it is insured?",
-      "freeHint": "Not all of it, sadly. Not nothing, happily.",
-      "hints": [
-        "It’s more than half.",
-        "Count the fingers on one hand. Now say “lakh”."
-      ],
+      "text": "Name a place where people hide cash at home.",
+      "hook": {
+        "text": "If a bank in India fails, up to ₹5 lakh of your money there is insured.",
+        "source": {
+          "title": "DICGC: deposit insurance",
+          "url": "https://www.dicgc.org.in/faqs",
+          "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
+        }
+      },
       "fact": "If a bank fails, up to ₹5 lakh of your money there is insured, including interest.",
       "factSource": {
         "title": "DICGC: deposit insurance",
         "url": "https://www.dicgc.org.in/faqs",
         "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
       },
-      "accepted": [
-        {
-          "name": "₹5 lakh",
-          "match": [
-            "5 lakh",
-            "five lakh",
-            "5 lac",
-            "five lac",
-            "5lakh",
-            "5l",
-            "5 l",
-            "500000",
-            "5 00 000",
-            "500 000",
-            "500k",
-            "paanch lakh",
-            "panch lakh",
-            "5",
-            "five"
-          ],
-          "why": "The limit is for each person, at each bank.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "DICGC: deposit insurance",
-              "url": "https://www.dicgc.org.in/faqs",
-              "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
-            }
-          ]
-        }
-      ],
-      "wrong": [
-        {
-          "match": [
-            "8 lakh",
-            "eight lakh",
-            "800000",
-            "8 00 000",
-            "all",
-            "all of it",
-            "everything",
-            "full amount",
-            "the whole amount",
-            "sab",
-            "poora"
-          ],
-          "why": "We wish. It stops at ₹5 lakh.",
-          "sources": [
-            {
-              "title": "DICGC: deposit insurance",
-              "url": "https://www.dicgc.org.in/faqs",
-              "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
-            }
-          ]
-        },
-        {
-          "match": [
-            "nothing",
-            "zero",
-            "0",
-            "none",
-            "kuch nahi"
-          ],
-          "why": "It’s not that bad. Some of it is insured.",
-          "sources": [
-            {
-              "title": "DICGC: deposit insurance",
-              "url": "https://www.dicgc.org.in/faqs",
-              "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
-            }
-          ]
-        },
-        {
-          "match": [
-            "1 lakh",
-            "one lakh",
-            "2 lakh",
-            "two lakh",
-            "3 lakh",
-            "three lakh",
-            "4 lakh",
-            "four lakh"
-          ],
-          "why": "Good news: it’s more than that.",
-          "sources": [
-            {
-              "title": "DICGC: deposit insurance",
-              "url": "https://www.dicgc.org.in/faqs",
-              "quote": "The DICGC insures principal and interest upto a maximum amount of ₹ 5 lakh."
-            }
-          ]
-        }
-      ],
       "story": [
         {
           "text": "If a bank in India fails, a public body called DICGC pays you back, up to ₹5 lakh.",
@@ -328,14 +1007,444 @@
           }
         }
       ],
-      "block": [
-        "5 crore",
-        "five crore",
-        "5 thousand",
-        "five thousand",
-        "5 percent",
-        "5 hundred",
-        "five hundred"
+      "accepted": [
+        {
+          "name": "Cupboard",
+          "match": [
+            "cupboard",
+            "almirah",
+            "almari",
+            "wardrobe",
+            "closet",
+            "godrej",
+            "steel almirah"
+          ],
+          "category": "Common",
+          "why": "Third shelf. Everyone knows."
+        },
+        {
+          "name": "Under the mattress",
+          "match": [
+            "mattress",
+            "under the mattress",
+            "bed",
+            "under the bed",
+            "gadda",
+            "under bed",
+            "bistar"
+          ],
+          "category": "Common",
+          "why": "The oldest bank in the world."
+        },
+        {
+          "name": "Locker",
+          "match": [
+            "locker",
+            "safe",
+            "tijori",
+            "vault",
+            "digital safe"
+          ],
+          "category": "Common",
+          "why": "A box that says \"look here\"."
+        },
+        {
+          "name": "Between clothes",
+          "match": [
+            "clothes",
+            "saree",
+            "sarees",
+            "between clothes",
+            "sari",
+            "folded clothes",
+            "under clothes",
+            "shirts"
+          ],
+          "category": "Common",
+          "why": "Inside the saree nobody may touch."
+        },
+        {
+          "name": "Rice container",
+          "match": [
+            "rice",
+            "rice box",
+            "rice dabba",
+            "atta",
+            "flour",
+            "dal",
+            "rice container",
+            "atta dabba",
+            "masala box",
+            "masala dabba",
+            "masala",
+            "spice box",
+            "sugar jar",
+            "kitchen jars",
+            "kitchen dabba",
+            "dabba"
+          ],
+          "category": "Common",
+          "why": "Mother's savings account."
+        },
+        {
+          "name": "Pillow",
+          "match": [
+            "pillow",
+            "pillow cover",
+            "under pillow",
+            "takiya",
+            "cushion"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Books",
+          "match": [
+            "book",
+            "books",
+            "inside books",
+            "diary",
+            "between books",
+            "dictionary",
+            "notebook",
+            "bookshelf"
+          ],
+          "category": "Common",
+          "why": "Forgotten till the next house move."
+        },
+        {
+          "name": "Drawer",
+          "match": [
+            "drawer",
+            "drawers",
+            "desk",
+            "table drawer",
+            "table",
+            "desk drawer"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Piggy bank",
+          "match": [
+            "piggy bank",
+            "gullak",
+            "piggybank",
+            "gulak"
+          ],
+          "category": "Uncommon",
+          "why": "Opened with a hairpin."
+        },
+        {
+          "name": "Purse",
+          "match": [
+            "purse",
+            "old purse",
+            "handbag",
+            "wallet",
+            "old bag",
+            "bag",
+            "old wallet",
+            "suitcase",
+            "trunk",
+            "old suitcase"
+          ],
+          "category": "Uncommon",
+          "why": "Inside a purse, inside a purse."
+        },
+        {
+          "name": "Prayer shelf",
+          "match": [
+            "mandir",
+            "temple",
+            "pooja room",
+            "puja room",
+            "puja ghar",
+            "prayer room",
+            "prayer shelf"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Pockets of old clothes",
+          "match": [
+            "pocket",
+            "pockets",
+            "coat pocket",
+            "jacket",
+            "coat",
+            "old jeans",
+            "jeans",
+            "jacket pocket"
+          ],
+          "category": "Uncommon",
+          "why": "A gift from last winter's you."
+        },
+        {
+          "name": "Fridge",
+          "match": [
+            "fridge",
+            "freezer",
+            "refrigerator"
+          ],
+          "category": "Uncommon",
+          "why": "Cold cash. Sorry."
+        },
+        {
+          "name": "Shoes",
+          "match": [
+            "shoe",
+            "shoes",
+            "shoe box",
+            "shoebox",
+            "socks",
+            "sock",
+            "shoe rack"
+          ],
+          "category": "Uncommon",
+          "why": "No thief is that brave."
+        },
+        {
+          "name": "Under the carpet",
+          "match": [
+            "carpet",
+            "under carpet",
+            "rug",
+            "under the carpet",
+            "doormat",
+            "under newspaper",
+            "shelf paper",
+            "newspaper"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Behind a photo frame",
+          "match": [
+            "photo frame",
+            "behind painting",
+            "painting",
+            "frame",
+            "behind photo",
+            "mirror",
+            "behind mirror",
+            "calendar",
+            "wall clock",
+            "clock"
+          ],
+          "category": "Rare",
+          "why": "You watch too many films. Correct."
+        },
+        {
+          "name": "Flower pot",
+          "match": [
+            "flower pot",
+            "pot",
+            "plant pot",
+            "plants",
+            "garden",
+            "balcony",
+            "vase",
+            "underground",
+            "buried in garden"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Phone cover",
+          "match": [
+            "phone cover",
+            "mobile cover",
+            "phone case",
+            "back cover"
+          ],
+          "category": "Rare",
+          "why": "Emergency fund. ₹100."
+        },
+        {
+          "name": "Medicine box",
+          "match": [
+            "medicine box",
+            "first aid box",
+            "medicine cabinet",
+            "makeup box",
+            "makeup kit",
+            "jewellery box",
+            "sewing box",
+            "sewing kit",
+            "biscuit tin",
+            "cookie tin",
+            "tin box"
+          ],
+          "category": "Rare",
+          "why": "The blue biscuit tin. Never biscuits."
+        },
+        {
+          "name": "Bathroom",
+          "match": [
+            "bathroom",
+            "toilet",
+            "flush tank",
+            "toilet tank",
+            "washroom"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Toys",
+          "match": [
+            "toy",
+            "toys",
+            "teddy",
+            "teddy bear",
+            "soft toy",
+            "doll"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Curtains",
+          "match": [
+            "curtain",
+            "curtains",
+            "curtain rod"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Behind the TV",
+          "match": [
+            "tv",
+            "behind tv",
+            "speaker",
+            "old tv",
+            "laptop bag",
+            "cpu",
+            "computer",
+            "laptop",
+            "under tv"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Sofa",
+          "match": [
+            "sofa",
+            "couch",
+            "sofa cushions",
+            "under sofa",
+            "chair"
+          ],
+          "category": "Rare",
+          "why": "It already has your coins."
+        },
+        {
+          "name": "Ceiling",
+          "match": [
+            "ceiling",
+            "false ceiling",
+            "loft",
+            "attic",
+            "roof",
+            "fan",
+            "terrace",
+            "parchhatti"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Blanket",
+          "match": [
+            "blanket",
+            "quilt",
+            "razai",
+            "blankets",
+            "quilts",
+            "bedsheet"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Water tank",
+          "match": [
+            "water tank",
+            "tank",
+            "bucket",
+            "cooler",
+            "washing machine",
+            "oven",
+            "microwave"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Wall",
+          "match": [
+            "wall",
+            "inside wall",
+            "hole in the wall",
+            "floor",
+            "under floor",
+            "floorboards",
+            "tiles",
+            "secret room"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Grandmother",
+          "match": [
+            "grandmother",
+            "dadi",
+            "nani",
+            "mother",
+            "mom",
+            "mummy"
+          ],
+          "category": "Rare",
+          "why": "Not a place. Still the safest."
+        },
+        {
+          "name": "Car",
+          "match": [
+            "car",
+            "garage",
+            "car dashboard",
+            "dashboard",
+            "scooter",
+            "dickey",
+            "glove box"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "School bag",
+          "match": [
+            "school bag",
+            "pencil box",
+            "geometry box"
+          ],
+          "category": "Rare"
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "kitchen",
+            "bedroom",
+            "room",
+            "store room"
+          ],
+          "hint": "Warm. Where in there?"
+        },
+        {
+          "match": [
+            "box",
+            "container"
+          ],
+          "hint": "Which one?"
+        }
       ]
     },
     {
@@ -343,148 +1452,21 @@
       "topic": "World",
       "style": "meteor",
       "picture": "speech",
-      "text": "The United Nations has six official languages. Hindi isn’t one. Yes, we checked twice. Name one that is.",
-      "freeHint": "Think of languages spoken in many countries at once.",
-      "hints": [
-        "Paris, Moscow, Madrid, Beijing, Cairo. Pick a city.",
-        "You’ve been reading one of them this whole time."
-      ],
+      "text": "Name a way to say hello.",
+      "hook": {
+        "text": "The United Nations works in six official languages. Hindi is not one of them.",
+        "source": {
+          "title": "UN: official languages",
+          "url": "https://www.un.org/en/our-work/official-languages",
+          "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
+        }
+      },
       "fact": "You can speak Hindi at the UN, but you have to bring your own interpreter or a written translation.",
       "factSource": {
         "title": "UN: official languages",
         "url": "https://www.un.org/en/our-work/official-languages",
         "quote": "In such cases, the delegation must provide either an interpretation or a written text of the statement in one of the official languages."
       },
-      "accepted": [
-        {
-          "name": "English",
-          "match": [
-            "english",
-            "angrezi"
-          ],
-          "why": "It was right there.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "UN: official languages",
-              "url": "https://www.un.org/en/our-work/official-languages",
-              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
-            }
-          ]
-        },
-        {
-          "name": "French",
-          "match": [
-            "french",
-            "francais"
-          ],
-          "why": "Oui.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "UN: official languages",
-              "url": "https://www.un.org/en/our-work/official-languages",
-              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
-            }
-          ]
-        },
-        {
-          "name": "Spanish",
-          "match": [
-            "spanish",
-            "espanol"
-          ],
-          "why": "Muy bien.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "UN: official languages",
-              "url": "https://www.un.org/en/our-work/official-languages",
-              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
-            }
-          ]
-        },
-        {
-          "name": "Arabic",
-          "match": [
-            "arabic",
-            "arbi"
-          ],
-          "why": "Respect. Most people forget this one.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "UN: official languages",
-              "url": "https://www.un.org/en/our-work/official-languages",
-              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
-            }
-          ]
-        },
-        {
-          "name": "Chinese",
-          "match": [
-            "chinese",
-            "mandarin"
-          ],
-          "why": "With that many speakers, it would be rude not to.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "UN: official languages",
-              "url": "https://www.un.org/en/our-work/official-languages",
-              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
-            }
-          ]
-        },
-        {
-          "name": "Russian",
-          "match": [
-            "russian",
-            "rusi"
-          ],
-          "why": "Da.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "UN: official languages",
-              "url": "https://www.un.org/en/our-work/official-languages",
-              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
-            }
-          ]
-        }
-      ],
-      "wrong": [
-        {
-          "match": [
-            "hindi"
-          ],
-          "why": "Not one of the six, though you can still give a speech in it.",
-          "sources": [
-            {
-              "title": "UN: official languages",
-              "url": "https://www.un.org/en/our-work/official-languages",
-              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
-            }
-          ]
-        },
-        {
-          "match": [
-            "german",
-            "japanese",
-            "portuguese",
-            "urdu",
-            "bengali"
-          ],
-          "why": "A big language, but not one of the six.",
-          "sources": [
-            {
-              "title": "UN: official languages",
-              "url": "https://www.un.org/en/our-work/official-languages",
-              "quote": "There are six official languages of the UN. These are Arabic, Chinese, English, French, Russian and Spanish."
-            }
-          ]
-        }
-      ],
       "story": [
         {
           "text": "The UN’s six official languages are Arabic, Chinese, English, French, Russian and Spanish.",
@@ -518,6 +1500,356 @@
             "quote": "established language days for each of the UN's six official languages"
           }
         }
+      ],
+      "accepted": [
+        {
+          "name": "Namaste",
+          "match": [
+            "namaste",
+            "namaskar",
+            "namaskaram",
+            "namasthe",
+            "pranam",
+            "नमस्ते"
+          ],
+          "category": "Common",
+          "why": "Works with full hands? No. That's the flaw."
+        },
+        {
+          "name": "Hi",
+          "match": [
+            "hi",
+            "hii",
+            "hiii",
+            "hey",
+            "heya",
+            "hiya",
+            "hie"
+          ],
+          "category": "Common",
+          "why": "The number of i's says everything."
+        },
+        {
+          "name": "Hola",
+          "match": [
+            "hola",
+            "ola"
+          ],
+          "category": "Common",
+          "why": "Three weeks of an app. This is what stayed."
+        },
+        {
+          "name": "Bonjour",
+          "match": [
+            "bonjour",
+            "salut",
+            "bonsoir"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Good morning",
+          "match": [
+            "good morning",
+            "morning",
+            "gm",
+            "good evening",
+            "good afternoon",
+            "good day",
+            "suprabhat"
+          ],
+          "category": "Common",
+          "why": "With a rose. In the family group."
+        },
+        {
+          "name": "What's up",
+          "match": [
+            "whats up",
+            "wassup",
+            "sup",
+            "wazzup",
+            "whatsup",
+            "whatsapp"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Salaam",
+          "match": [
+            "salaam",
+            "salam",
+            "assalamualaikum",
+            "assalamu alaikum",
+            "as salam alaikum",
+            "adaab",
+            "aadab"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Sat Sri Akal",
+          "match": [
+            "sat sri akal",
+            "sat shri akal",
+            "sasriakal",
+            "ssa",
+            "sat sri akaal"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Vanakkam",
+          "match": [
+            "vanakkam",
+            "vanakam"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "How are you",
+          "match": [
+            "how are you",
+            "how are you doing",
+            "how do you do",
+            "kaise ho",
+            "kaisa hai",
+            "kya haal",
+            "kya haal hai",
+            "aur batao",
+            "kaise hain"
+          ],
+          "category": "Uncommon",
+          "why": "\"Aur batao\" can go on for an hour."
+        },
+        {
+          "name": "Yo",
+          "match": [
+            "yo",
+            "yoo",
+            "yo bro"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Ram Ram",
+          "match": [
+            "ram ram",
+            "radhe radhe",
+            "jai shri krishna",
+            "jai shree krishna",
+            "jai jinendra",
+            "hari om",
+            "khamma ghani",
+            "jai mata di"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Ciao",
+          "match": [
+            "ciao",
+            "buongiorno",
+            "chao"
+          ],
+          "category": "Uncommon",
+          "why": "Hello and goodbye. Efficient."
+        },
+        {
+          "name": "Konnichiwa",
+          "match": [
+            "konnichiwa",
+            "konichiwa",
+            "moshi moshi",
+            "ohayo"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Ni hao",
+          "match": [
+            "ni hao",
+            "nihao",
+            "ni hau"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Annyeong",
+          "match": [
+            "annyeong",
+            "annyeonghaseyo",
+            "anyong",
+            "annyeong haseyo"
+          ],
+          "category": "Rare",
+          "why": "Someone watches K-dramas."
+        },
+        {
+          "name": "Howdy",
+          "match": [
+            "howdy",
+            "gday",
+            "g day",
+            "g day mate",
+            "ahoy"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Aloha",
+          "match": [
+            "aloha"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Guten Tag",
+          "match": [
+            "guten tag",
+            "hallo",
+            "guten morgen",
+            "moin"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Nomoskar",
+          "match": [
+            "nomoshkar",
+            "nomoskar",
+            "nomoshkaar"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Privet",
+          "match": [
+            "privet",
+            "zdravstvuyte",
+            "privyet"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Oye",
+          "match": [
+            "oye",
+            "oi",
+            "abe",
+            "arre",
+            "arrey",
+            "oye hoye",
+            "suno",
+            "bhai",
+            "bro",
+            "dude"
+          ],
+          "category": "Rare",
+          "why": "Heard from two streets away."
+        },
+        {
+          "name": "Kem cho",
+          "match": [
+            "kem cho",
+            "majama"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Marhaba",
+          "match": [
+            "marhaba",
+            "ahlan",
+            "merhaba"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Olá",
+          "match": [
+            "olá",
+            "oi tudo bem",
+            "bom dia"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Greetings",
+          "match": [
+            "greetings",
+            "welcome",
+            "swagat",
+            "nice to meet you",
+            "pleased to meet you",
+            "long time no see"
+          ],
+          "category": "Rare",
+          "why": "Are you a wizard?"
+        },
+        {
+          "name": "Sawasdee",
+          "match": [
+            "sawasdee",
+            "sawadee",
+            "sawadika",
+            "selamat pagi",
+            "xin chao",
+            "kia ora",
+            "mingalaba"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Jambo",
+          "match": [
+            "jambo",
+            "habari",
+            "sawubona"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Hej",
+          "match": [
+            "hej",
+            "hei",
+            "hej hej"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Namaskara",
+          "match": [
+            "namaskara",
+            "juley",
+            "julley",
+            "khurumjari",
+            "tashi delek"
+          ],
+          "category": "Rare"
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "wave",
+            "hand",
+            "handshake",
+            "hug",
+            "gesture"
+          ],
+          "hint": "Lovely, but say it in a word."
+        },
+        {
+          "match": [
+            "bye",
+            "goodbye",
+            "alvida",
+            "tata"
+          ],
+          "hint": "Too soon!"
+        }
       ]
     },
     {
@@ -525,105 +1857,21 @@
       "topic": "Politics and civics",
       "style": "smash",
       "picture": "ballot",
-      "text": "You can vote for a singer on TV, but not for the President of India. So who does vote for the President?",
-      "freeHint": "People you did vote for.",
-      "hints": [
-        "Some sit in Delhi, and some sit in your state.",
-        "They all won an election first."
-      ],
+      "text": "Name something friends can never agree on.",
+      "hook": {
+        "text": "The President of India is chosen by a group called the electoral college, not directly by the public.",
+        "source": {
+          "title": "Constitution, Article 54",
+          "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
+          "quote": "The President shall be elected by the members of an electoral college"
+        }
+      },
       "fact": "Being in Parliament isn’t enough. Only its elected members vote for the President.",
       "factSource": {
         "title": "Constitution, Article 54",
         "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
         "quote": "the elected members of both Houses of Parliament"
       },
-      "accepted": [
-        {
-          "name": "Elected MPs",
-          "match": [
-            "mp",
-            "elected member",
-            "elected people",
-            "elected representative",
-            "member of parliament",
-            "electoral college",
-            "elected leader",
-            "elected politician",
-            "legislator",
-            "lawmaker",
-            "politician",
-            "neta",
-            "people we elected",
-            "people we voted for",
-            "people who won election",
-            "representative of the people",
-            "representatives of the people",
-            "people s representative",
-            "peoples representative",
-            "members of parliament",
-            "parliament",
-            "lok sabha",
-            "rajya sabha",
-            "sansad",
-            "saansad"
-          ],
-          "why": "You voted for the voters. It’s very layered.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "Constitution, Article 54",
-              "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
-              "quote": "the elected members of both Houses of Parliament"
-            }
-          ]
-        },
-        {
-          "name": "Elected MLAs",
-          "match": [
-            "mla",
-            "vidhayak",
-            "state assembly",
-            "assembly",
-            "assemblies",
-            "vidhan sabha",
-            "legislative assembly",
-            "member of legislative assembly"
-          ],
-          "why": "So the states get a say too.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "Constitution, Article 54",
-              "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
-              "quote": "the elected members of the Legislative Assemblies of the States"
-            }
-          ]
-        }
-      ],
-      "wrong": [
-        {
-          "match": [
-            "people",
-            "public",
-            "citizen",
-            "voter",
-            "janta",
-            "everyone",
-            "people of india",
-            "citizens of india",
-            "indian people",
-            "indian citizen"
-          ],
-          "why": "That’s the trick. You choose the people who choose the President.",
-          "sources": [
-            {
-              "title": "Constitution, Article 54",
-              "url": "https://www.constitutionofindia.net/articles/article-54-election-of-president/",
-              "quote": "The President shall be elected by the members of an electoral college"
-            }
-          ]
-        }
-      ],
       "story": [
         {
           "text": "The President is chosen by a group called the electoral college, not directly by the public.",
@@ -649,6 +1897,461 @@
             "quote": "includes the National Capital Territory of Delhi and the Union territory of Puducherry"
           }
         }
+      ],
+      "accepted": [
+        {
+          "name": "Where to eat",
+          "match": [
+            "where to eat",
+            "restaurant",
+            "which restaurant",
+            "where to go for dinner",
+            "what to eat",
+            "what to order",
+            "food order",
+            "place to eat",
+            "cafe"
+          ],
+          "category": "Common",
+          "why": "\"Anything is fine.\" It is never fine."
+        },
+        {
+          "name": "Which movie to watch",
+          "match": [
+            "movie",
+            "movies",
+            "which movie",
+            "film",
+            "what to watch",
+            "netflix show",
+            "series",
+            "web series",
+            "which film"
+          ],
+          "category": "Common",
+          "why": "Two hours choosing. Asleep in ten minutes."
+        },
+        {
+          "name": "Where to go on a trip",
+          "match": [
+            "trip",
+            "trips",
+            "where to go",
+            "travel",
+            "goa",
+            "goa trip",
+            "vacation",
+            "travel destination",
+            "destination",
+            "holiday destination",
+            "where to travel"
+          ],
+          "category": "Common",
+          "why": "The group is called Goa Pakka. Since 2019."
+        },
+        {
+          "name": "Who pays",
+          "match": [
+            "money",
+            "bill",
+            "who pays",
+            "who will pay",
+            "splitting the bill",
+            "split bill",
+            "paying",
+            "the bill",
+            "bill split"
+          ],
+          "category": "Common",
+          "why": "Watch everyone look for their phone."
+        },
+        {
+          "name": "When to meet",
+          "match": [
+            "time",
+            "timing",
+            "meeting time",
+            "when to meet",
+            "date",
+            "plan date",
+            "what time",
+            "time to meet",
+            "meeting place",
+            "where to meet"
+          ],
+          "category": "Common",
+          "why": "\"On my way\", from the shower."
+        },
+        {
+          "name": "Music",
+          "match": [
+            "music",
+            "song",
+            "songs",
+            "music in the car",
+            "playlist",
+            "singer",
+            "which song"
+          ],
+          "category": "Common",
+          "why": "The driver decides. The driver is wrong."
+        },
+        {
+          "name": "Politics",
+          "match": [
+            "politics",
+            "political party",
+            "elections",
+            "political views"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "Best cricketer",
+          "match": [
+            "cricket",
+            "best cricketer",
+            "cricketer",
+            "best player",
+            "ipl team",
+            "football team",
+            "messi or ronaldo",
+            "ronaldo or messi",
+            "team",
+            "teams",
+            "cricket team",
+            "goat"
+          ],
+          "category": "Uncommon",
+          "why": "A friendship has ended over this."
+        },
+        {
+          "name": "AC temperature",
+          "match": [
+            "ac",
+            "ac temperature",
+            "temperature",
+            "fan speed",
+            "fan",
+            "room temperature"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Pizza toppings",
+          "match": [
+            "pizza",
+            "pizza topping",
+            "pizza toppings",
+            "toppings",
+            "pineapple on pizza",
+            "pineapple pizza"
+          ],
+          "category": "Uncommon",
+          "why": "Pineapple has entered the chat."
+        },
+        {
+          "name": "Who is right",
+          "match": [
+            "who is right",
+            "argument",
+            "arguments",
+            "who is wrong",
+            "opinions",
+            "opinion",
+            "who started it"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Who sits in front",
+          "match": [
+            "front seat",
+            "window seat",
+            "seat",
+            "who sits in front",
+            "seats",
+            "who will sit in front"
+          ],
+          "category": "Uncommon",
+          "why": "Shotgun was called. In 2014."
+        },
+        {
+          "name": "Tea or coffee",
+          "match": [
+            "tea or coffee",
+            "chai or coffee",
+            "tea",
+            "coffee",
+            "chai",
+            "momos or pizza",
+            "veg or non veg",
+            "veg nonveg"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Who drives",
+          "match": [
+            "who drives",
+            "who will drive",
+            "driving",
+            "car or train",
+            "cab",
+            "uber or auto",
+            "auto"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Which game to play",
+          "match": [
+            "which game",
+            "games",
+            "what to play",
+            "which game to play",
+            "uno",
+            "uno rules",
+            "ludo",
+            "rules",
+            "game rules",
+            "board games"
+          ],
+          "category": "Uncommon",
+          "why": "You can't put a +4 on a +4. Or can you?"
+        },
+        {
+          "name": "Best phone",
+          "match": [
+            "phone",
+            "iphone or android",
+            "android or iphone",
+            "best phone",
+            "laptop",
+            "mac or windows",
+            "phones"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Someone's partner",
+          "match": [
+            "girlfriend",
+            "boyfriend",
+            "gf",
+            "bf",
+            "love",
+            "girl",
+            "girls",
+            "boys",
+            "crush",
+            "each others partner",
+            "dating"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Group photo",
+          "match": [
+            "photo",
+            "photos",
+            "group photo",
+            "which photo to post",
+            "which picture to post",
+            "picture",
+            "instagram post"
+          ],
+          "category": "Rare",
+          "why": "Everyone looks good in a different one."
+        },
+        {
+          "name": "Group name",
+          "match": [
+            "group name",
+            "whatsapp group name",
+            "team name",
+            "nicknames",
+            "name"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Who is oldest or smartest",
+          "match": [
+            "who is smartest",
+            "who is best",
+            "who is better",
+            "who is the best looking",
+            "who is most handsome",
+            "marks",
+            "looks",
+            "who is taller",
+            "height"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Spice level",
+          "match": [
+            "spice",
+            "spice level",
+            "how spicy",
+            "spicy or not",
+            "biryani",
+            "best biryani",
+            "best street food",
+            "momos",
+            "maggi"
+          ],
+          "category": "Rare",
+          "why": "One person is crying. Quietly."
+        },
+        {
+          "name": "Clothes",
+          "match": [
+            "clothes",
+            "what to wear",
+            "dress code",
+            "fashion",
+            "dress",
+            "outfit",
+            "theme",
+            "colour",
+            "color"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Who goes first",
+          "match": [
+            "who goes first",
+            "turns",
+            "turn",
+            "batting",
+            "who bats first",
+            "batting first"
+          ],
+          "category": "Rare",
+          "why": "Owner of the bat. Always."
+        },
+        {
+          "name": "Gift",
+          "match": [
+            "gift",
+            "birthday gift",
+            "what to gift",
+            "birthday plan",
+            "birthday cake",
+            "cake flavour",
+            "cake"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Where to sit",
+          "match": [
+            "where to sit",
+            "table",
+            "last bench",
+            "which seat",
+            "theatre seats"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Wake up time",
+          "match": [
+            "wake up time",
+            "when to leave",
+            "leaving time",
+            "sleep time",
+            "bedtime",
+            "when to go home",
+            "when to sleep",
+            "morning plan"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Hero vs hero",
+          "match": [
+            "actor",
+            "best actor",
+            "srk or salman",
+            "marvel or dc",
+            "favourite actor",
+            "heroes",
+            "superhero",
+            "anime"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Life advice",
+          "match": [
+            "career",
+            "job",
+            "marriage",
+            "life choices",
+            "life decisions",
+            "college",
+            "advice",
+            "future"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Pets",
+          "match": [
+            "cats or dogs",
+            "dogs or cats",
+            "pet",
+            "cats",
+            "dogs"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Bathroom turn",
+          "match": [
+            "bathroom",
+            "who bathes first",
+            "cleaning",
+            "chores",
+            "who cooks",
+            "who will cook",
+            "who does dishes",
+            "dishes",
+            "cleaning the room"
+          ],
+          "category": "Rare",
+          "why": "Roommates, rise. No? Nobody?"
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "food",
+            "cuisine"
+          ],
+          "hint": "What about it?"
+        },
+        {
+          "match": [
+            "sport",
+            "sports",
+            "game"
+          ],
+          "hint": "Which part?"
+        },
+        {
+          "match": [
+            "plan",
+            "plans"
+          ],
+          "hint": "A plan for what?"
+        }
       ]
     },
     {
@@ -656,87 +2359,21 @@
       "topic": "Science and tech",
       "style": "meteor",
       "picture": "planets",
-      "text": "You can see every planet with just your eyes, except one. Which one is hiding?",
-      "freeHint": "Shanivar and Mangalvar are in the clear.",
-      "hints": [
-        "It’s big, it’s blue, and it’s very far away.",
-        "It’s the last planet from the Sun."
-      ],
+      "text": "Name something you can never find when you need it.",
+      "hook": {
+        "text": "Neptune is the only planet you can't see with just your eyes.",
+        "source": {
+          "title": "NASA: Neptune facts",
+          "url": "https://science.nasa.gov/neptune/neptune-facts/",
+          "quote": "Neptune is the only planet in our solar system not visible to the naked eye"
+        }
+      },
       "fact": "An astronomer saw Neptune more than 200 years before it was discovered, and thought it was a star.",
       "factSource": {
         "title": "NASA: Neptune facts",
         "url": "https://science.nasa.gov/neptune/neptune-facts/",
         "quote": "Galileo recorded Neptune as a fixed star during observations with his small telescope in 1612 and 1613. More than 200 years later"
       },
-      "accepted": [
-        {
-          "name": "Neptune",
-          "match": [
-            "neptune",
-            "varun"
-          ],
-          "why": "The planet that has read your message and won’t reply.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "NASA: Neptune facts",
-              "url": "https://science.nasa.gov/neptune/neptune-facts/",
-              "quote": "Neptune is the only planet in our solar system not visible to the naked eye"
-            }
-          ]
-        }
-      ],
-      "wrong": [
-        {
-          "match": [
-            "uranus",
-            "arun"
-          ],
-          "why": "So close. You can just about see Uranus from a very dark place.",
-          "sources": [
-            {
-              "title": "NASA: Neptune facts",
-              "url": "https://science.nasa.gov/neptune/neptune-facts/",
-              "quote": "Uranus is just barely visible for those with excellent eyesight under dark-sky conditions"
-            }
-          ]
-        },
-        {
-          "match": [
-            "pluto"
-          ],
-          "why": "Sorry, Pluto. It hasn’t counted as a planet since 2006.",
-          "sources": [
-            {
-              "title": "NASA: Pluto facts",
-              "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
-              "quote": "Pluto was reclassified as a dwarf planet in 2006 by the International Astronomical Union"
-            }
-          ]
-        },
-        {
-          "match": [
-            "mercury",
-            "venus",
-            "mars",
-            "jupiter",
-            "saturn",
-            "budh",
-            "shukra",
-            "mangal",
-            "guru",
-            "shani"
-          ],
-          "why": "People could see that one long before telescopes.",
-          "sources": [
-            {
-              "title": "NASA: Venus facts",
-              "url": "https://science.nasa.gov/venus/facts/",
-              "quote": "The ancient Romans could easily see seven bright objects in the sky: the Sun, the Moon, and the five brightest planets: Mercury, Venus, Mars, Jupiter, and Saturn."
-            }
-          ]
-        }
-      ],
       "story": [
         {
           "text": "Neptune is the only planet you can’t see without help. It’s more than 30 times as far from the Sun as Earth is.",
@@ -770,6 +2407,477 @@
             "quote": "the ice giant became the first planet located through mathematical predictions rather than through regular observations of the sky"
           }
         }
+      ],
+      "accepted": [
+        {
+          "name": "Keys",
+          "match": [
+            "key",
+            "keys",
+            "car keys",
+            "house keys",
+            "bike keys",
+            "chabi",
+            "chaabi"
+          ],
+          "category": "Common",
+          "why": "In the door. The whole time."
+        },
+        {
+          "name": "TV remote",
+          "match": [
+            "remote",
+            "tv remote",
+            "remote control",
+            "ac remote"
+          ],
+          "category": "Common",
+          "why": "You're sitting on it."
+        },
+        {
+          "name": "Phone charger",
+          "match": [
+            "charger",
+            "phone charger",
+            "charging cable",
+            "cable",
+            "charging wire",
+            "wire",
+            "adapter"
+          ],
+          "category": "Common",
+          "why": "\"Who took my charger?\" Everyone took it."
+        },
+        {
+          "name": "Pen",
+          "match": [
+            "pen",
+            "pens",
+            "pencil",
+            "eraser",
+            "sharpener",
+            "marker"
+          ],
+          "category": "Common",
+          "why": "You own forty. You have none."
+        },
+        {
+          "name": "Phone",
+          "match": [
+            "phone",
+            "mobile",
+            "cellphone",
+            "cell phone",
+            "mobile phone"
+          ],
+          "category": "Common",
+          "why": "\"Give me a missed call.\" It's on silent."
+        },
+        {
+          "name": "Socks",
+          "match": [
+            "sock",
+            "socks",
+            "other sock",
+            "matching socks",
+            "pair of socks",
+            "pair socks"
+          ],
+          "category": "Common",
+          "why": "There is one. There is always one."
+        },
+        {
+          "name": "Glasses",
+          "match": [
+            "glasses",
+            "specs",
+            "spectacles",
+            "chashma",
+            "sunglasses",
+            "goggles"
+          ],
+          "category": "Common",
+          "why": "On your head."
+        },
+        {
+          "name": "Scissors",
+          "match": [
+            "scissor",
+            "scissors",
+            "kainchi",
+            "knife",
+            "cutter"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Umbrella",
+          "match": [
+            "umbrella",
+            "chhata",
+            "chhatri",
+            "raincoat"
+          ],
+          "category": "Uncommon",
+          "why": "Found on the first sunny day."
+        },
+        {
+          "name": "Wallet",
+          "match": [
+            "wallet",
+            "purse",
+            "money",
+            "cash",
+            "credit card",
+            "debit card"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Auto",
+          "match": [
+            "auto",
+            "cab",
+            "taxi",
+            "rickshaw",
+            "uber",
+            "ola",
+            "auto rickshaw",
+            "bus",
+            "auto wala"
+          ],
+          "category": "Uncommon",
+          "why": "Fifty went by. Then you needed one."
+        },
+        {
+          "name": "Nail cutter",
+          "match": [
+            "nail cutter",
+            "nail clipper",
+            "nailcutter",
+            "tweezers",
+            "comb",
+            "kanghi"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Tape",
+          "match": [
+            "tape",
+            "cello tape",
+            "cellotape",
+            "end of tape",
+            "sellotape",
+            "fevicol",
+            "glue",
+            "gum",
+            "fevistick",
+            "stapler"
+          ],
+          "category": "Uncommon",
+          "why": "And the end of the tape? Never seen again."
+        },
+        {
+          "name": "Change",
+          "match": [
+            "change",
+            "loose change",
+            "chutta",
+            "khulla",
+            "coins",
+            "coin",
+            "small change"
+          ],
+          "category": "Uncommon",
+          "why": "The shopkeeper offers you a toffee."
+        },
+        {
+          "name": "Hair tie",
+          "match": [
+            "hair tie",
+            "hairband",
+            "hair band",
+            "rubber band",
+            "hair clip",
+            "hair pin",
+            "hairpin",
+            "bobby pin",
+            "clutcher",
+            "safety pin",
+            "safety pins",
+            "pin"
+          ],
+          "category": "Uncommon",
+          "why": "You bought a hundred. In June."
+        },
+        {
+          "name": "Parking",
+          "match": [
+            "parking",
+            "parking spot",
+            "parking space",
+            "parking place"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "Documents",
+          "match": [
+            "document",
+            "documents",
+            "aadhaar",
+            "aadhar",
+            "aadhaar card",
+            "aadhar card",
+            "certificate",
+            "id card",
+            "passport",
+            "file",
+            "important papers",
+            "papers",
+            "bill",
+            "warranty card"
+          ],
+          "category": "Uncommon",
+          "why": "In a safe place. Too safe."
+        },
+        {
+          "name": "Friends",
+          "match": [
+            "friend",
+            "friends",
+            "help",
+            "true friends",
+            "loyal friend",
+            "support",
+            "dost"
+          ],
+          "category": "Rare",
+          "why": "Moving house? Everyone's out of town."
+        },
+        {
+          "name": "Network",
+          "match": [
+            "network",
+            "signal",
+            "mobile network",
+            "wifi",
+            "internet",
+            "wifi password"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Lighter",
+          "match": [
+            "lighter",
+            "matchbox",
+            "matches",
+            "matchstick",
+            "candle",
+            "candles",
+            "torch",
+            "flashlight"
+          ],
+          "category": "Rare",
+          "why": "The torch is findable. In daylight."
+        },
+        {
+          "name": "Earphones",
+          "match": [
+            "earphone",
+            "earphones",
+            "earbuds",
+            "headphones",
+            "airpods",
+            "earpods"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Batteries",
+          "match": [
+            "battery",
+            "batteries",
+            "cells",
+            "cell",
+            "aa batteries"
+          ],
+          "category": "Rare",
+          "why": "So you took them from the clock."
+        },
+        {
+          "name": "Screwdriver",
+          "match": [
+            "screwdriver",
+            "tools",
+            "tool",
+            "hammer",
+            "screws",
+            "screw",
+            "allen key",
+            "measuring tape",
+            "needle",
+            "thread",
+            "sui dhaga",
+            "sui"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Bottle opener",
+          "match": [
+            "opener",
+            "bottle opener",
+            "can opener",
+            "tin opener",
+            "lid",
+            "tupperware lid",
+            "dabba lid",
+            "lids",
+            "bottle cap"
+          ],
+          "category": "Rare",
+          "why": "Nine lids. Nine boxes. No pairs."
+        },
+        {
+          "name": "Plumber",
+          "match": [
+            "plumber",
+            "electrician",
+            "mechanic",
+            "carpenter",
+            "maid",
+            "watchman",
+            "waiter",
+            "waiters",
+            "doctor"
+          ],
+          "category": "Rare",
+          "why": "\"I'm five minutes away.\" Which year?"
+        },
+        {
+          "name": "Motivation",
+          "match": [
+            "motivation",
+            "peace",
+            "time",
+            "love",
+            "happiness",
+            "sleep",
+            "patience",
+            "energy",
+            "luck",
+            "peace of mind"
+          ],
+          "category": "Rare",
+          "why": "Deep. Take a seat."
+        },
+        {
+          "name": "Police",
+          "match": [
+            "police",
+            "cop",
+            "policeman",
+            "ambulance"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Medicine",
+          "match": [
+            "medicine",
+            "medicines",
+            "bandage",
+            "band aid",
+            "bandaid",
+            "tablet",
+            "crocin",
+            "thermometer",
+            "vicks",
+            "balm"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Toilet",
+          "match": [
+            "toilet",
+            "washroom",
+            "bathroom",
+            "public toilet",
+            "toilet paper",
+            "tissue",
+            "tissues"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "The right words",
+          "match": [
+            "words",
+            "right words",
+            "comeback",
+            "answer",
+            "answers",
+            "reply"
+          ],
+          "category": "Rare",
+          "why": "You find them at 2 am."
+        },
+        {
+          "name": "Belt",
+          "match": [
+            "belt",
+            "watch",
+            "slippers",
+            "chappal",
+            "shoes",
+            "shoe",
+            "tie",
+            "handkerchief",
+            "hanky",
+            "rumal"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "Spoon",
+          "match": [
+            "spoon",
+            "spoons",
+            "ladle",
+            "peeler",
+            "clip",
+            "sponge"
+          ],
+          "category": "Rare"
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "clothes",
+            "clothing"
+          ],
+          "hint": "Which one?"
+        },
+        {
+          "match": [
+            "stationery",
+            "stationary"
+          ],
+          "hint": "Which one?"
+        },
+        {
+          "match": [
+            "person",
+            "people"
+          ],
+          "hint": "Who?"
+        }
       ]
     },
     {
@@ -777,98 +2885,21 @@
       "topic": "This day in history",
       "style": "drill",
       "picture": "calendar",
-      "text": "26 January 1950 was a day of firsts. India got several new things at once. Name one.",
-      "freeHint": "We still hold a parade for it.",
-      "hints": [
-        "One is a very long rulebook.",
-        "One is a job with a big house in Delhi. One is a court."
-      ],
+      "text": "Name a first that people never forget.",
+      "hook": {
+        "text": "India became a republic on 26 January 1950. Its Supreme Court opened two days later.",
+        "source": {
+          "title": "Supreme Court of India: history",
+          "url": "https://www.sci.gov.in/history/",
+          "quote": "On 28 January 1950, two days after India became a Sovereign Democratic Republic, the Supreme Court was inaugurated."
+        }
+      },
       "fact": "The Supreme Court was born on 26 January 1950, but it opened two days later.",
       "factSource": {
         "title": "Supreme Court of India: history",
         "url": "https://www.sci.gov.in/history/",
         "quote": "On 28 January 1950, two days after India became a Sovereign Democratic Republic, the Supreme Court was inaugurated."
       },
-      "accepted": [
-        {
-          "name": "The Constitution",
-          "match": [
-            "constitution",
-            "samvidhan",
-            "sanvidhan",
-            "संविधान"
-          ],
-          "why": "The one manual we should all actually read.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "Supreme Court of India: history",
-              "url": "https://www.sci.gov.in/history/",
-              "quote": "The Supreme Court came into existence on 26 January 1950 with the coming into force of the Constitution."
-            }
-          ]
-        },
-        {
-          "name": "Became a republic",
-          "match": [
-            "republic",
-            "gantantra",
-            "ganatantra",
-            "republic day"
-          ],
-          "why": "Hence the parade, and the holiday you check for every year.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "Supreme Court of India: history",
-              "url": "https://www.sci.gov.in/history/",
-              "quote": "two days after India became a Sovereign Democratic Republic"
-            }
-          ]
-        },
-        {
-          "name": "The Supreme Court",
-          "match": [
-            "supreme court",
-            "court"
-          ],
-          "why": "Born on a holiday, opened two days later. Very relatable.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "Supreme Court of India: history",
-              "url": "https://www.sci.gov.in/history/",
-              "quote": "The Supreme Court came into existence on 26 January 1950 with the coming into force of the Constitution."
-            }
-          ]
-        },
-        {
-          "name": "Its first President",
-          "match": [
-            "president",
-            "rashtrapati",
-            "rajendra prasad"
-          ],
-          "why": "The job itself was brand new.",
-          "proof": "Official record",
-          "sources": [
-            {
-              "title": "Letters of 26 January 1950",
-              "url": "https://www.trumanlibrary.gov/library/public-papers/20/exchange-messages-president-prasad-india",
-              "quote": "The inauguration of India's new form of government and of its new Constitution, and the assumption of office by the first President"
-            },
-            {
-              "title": "Letters of 26 January 1950",
-              "url": "https://www.trumanlibrary.gov/library/public-papers/20/exchange-messages-president-prasad-india",
-              "quote": "ON THIS memorable day in India's history, I send my greetings"
-            }
-          ]
-        }
-      ],
-      "wrong": [],
-      "block": [
-        "high court"
-      ],
       "story": [
         {
           "text": "On 26 January 1950 the Constitution came into force, and the Supreme Court came into being with it.",
@@ -893,6 +2924,442 @@
             "url": "https://www.trumanlibrary.gov/library/public-papers/20/exchange-messages-president-prasad-india",
             "quote": "As first President of the Republic of India it shall be my constant endeavor to uphold the traditions of democratic government"
           }
+        }
+      ],
+      "accepted": [
+        {
+          "name": "First love",
+          "match": [
+            "love",
+            "first love",
+            "crush",
+            "first crush",
+            "school crush"
+          ],
+          "category": "Common",
+          "why": "Their name is still your password."
+        },
+        {
+          "name": "First kiss",
+          "match": [
+            "kiss",
+            "first kiss"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "First day of school",
+          "match": [
+            "school",
+            "school day",
+            "day of school",
+            "first day of school",
+            "first school day",
+            "day at school"
+          ],
+          "category": "Common",
+          "why": "One of you cried. Maybe your father."
+        },
+        {
+          "name": "First job",
+          "match": [
+            "job",
+            "first job",
+            "day at work",
+            "first day of work",
+            "office",
+            "first day at work",
+            "internship"
+          ],
+          "category": "Common",
+          "why": "Didn't know where to sit. Sat."
+        },
+        {
+          "name": "First salary",
+          "match": [
+            "salary",
+            "first salary",
+            "pay",
+            "paycheck",
+            "income",
+            "earning",
+            "first earning",
+            "stipend"
+          ],
+          "category": "Common",
+          "why": "Gone by the ninth."
+        },
+        {
+          "name": "First day of college",
+          "match": [
+            "college",
+            "first day of college",
+            "college day",
+            "hostel",
+            "hostel day",
+            "day in hostel"
+          ],
+          "category": "Common"
+        },
+        {
+          "name": "First phone",
+          "match": [
+            "phone",
+            "first phone",
+            "mobile",
+            "smartphone",
+            "mobile phone",
+            "laptop",
+            "computer"
+          ],
+          "category": "Common",
+          "why": "Snake. High score. Legend."
+        },
+        {
+          "name": "First bike",
+          "match": [
+            "bike",
+            "first bike",
+            "cycle",
+            "bicycle",
+            "scooter",
+            "scooty",
+            "cycle ride",
+            "motorcycle",
+            "bike ride"
+          ],
+          "category": "Uncommon",
+          "why": "\"I'm holding it.\" They were not."
+        },
+        {
+          "name": "First car",
+          "match": [
+            "car",
+            "first car",
+            "car drive",
+            "driving",
+            "driving lesson",
+            "time driving"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "First flight",
+          "match": [
+            "flight",
+            "first flight",
+            "plane",
+            "aeroplane",
+            "airplane",
+            "flight journey",
+            "plane ride"
+          ],
+          "category": "Uncommon",
+          "why": "Took a photo of the wing."
+        },
+        {
+          "name": "First child",
+          "match": [
+            "child",
+            "baby",
+            "first child",
+            "first baby",
+            "becoming a parent",
+            "kid",
+            "son",
+            "daughter",
+            "birth of child"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "First heartbreak",
+          "match": [
+            "breakup",
+            "heartbreak",
+            "first breakup",
+            "rejection",
+            "first heartbreak"
+          ],
+          "category": "Uncommon",
+          "why": "And the playlist that came with it."
+        },
+        {
+          "name": "First date",
+          "match": [
+            "date",
+            "first date",
+            "relationship",
+            "girlfriend",
+            "boyfriend",
+            "first relationship"
+          ],
+          "category": "Uncommon",
+          "why": "You ordered noodles. Brave."
+        },
+        {
+          "name": "First trip",
+          "match": [
+            "trip",
+            "solo trip",
+            "first trip",
+            "trip with friends",
+            "vacation",
+            "travel",
+            "goa trip",
+            "foreign trip",
+            "trip abroad"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "First pet",
+          "match": [
+            "pet",
+            "dog",
+            "puppy",
+            "cat",
+            "first pet",
+            "first dog"
+          ],
+          "category": "Uncommon"
+        },
+        {
+          "name": "First fail",
+          "match": [
+            "fail",
+            "failure",
+            "failing",
+            "exam fail",
+            "first failure",
+            "failed exam",
+            "backlog",
+            "first backlog"
+          ],
+          "category": "Uncommon",
+          "why": "You hid the marksheet. Badly."
+        },
+        {
+          "name": "Wedding day",
+          "match": [
+            "wedding",
+            "marriage",
+            "wedding day",
+            "shaadi"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "First friend",
+          "match": [
+            "friend",
+            "best friend",
+            "first friend",
+            "first best friend",
+            "friendship"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "First drink",
+          "match": [
+            "drink",
+            "beer",
+            "alcohol",
+            "first beer",
+            "first drink",
+            "hangover",
+            "cigarette"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "First concert",
+          "match": [
+            "concert",
+            "movie",
+            "first movie",
+            "film",
+            "first concert",
+            "movie in theatre",
+            "first film",
+            "show"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "First house",
+          "match": [
+            "house",
+            "home",
+            "own house",
+            "first house",
+            "own home",
+            "flat"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "First win",
+          "match": [
+            "win",
+            "trophy",
+            "medal",
+            "prize",
+            "first prize",
+            "first win",
+            "first rank",
+            "victory"
+          ],
+          "category": "Rare",
+          "why": "The certificate is still on the wall."
+        },
+        {
+          "name": "First time cooking",
+          "match": [
+            "cooking",
+            "first time cooking",
+            "maggi",
+            "first roti",
+            "roti",
+            "first dish",
+            "cake",
+            "chai"
+          ],
+          "category": "Rare",
+          "why": "Every country's map, in roti form."
+        },
+        {
+          "name": "First scolding",
+          "match": [
+            "scolding",
+            "punishment",
+            "first scolding",
+            "detention"
+          ],
+          "category": "Rare",
+          "why": "You still say it wasn't you."
+        },
+        {
+          "name": "First stage show",
+          "match": [
+            "stage",
+            "performance",
+            "speech",
+            "stage performance",
+            "first performance",
+            "first speech",
+            "dance"
+          ],
+          "category": "Rare",
+          "why": "You were a tree. A great tree."
+        },
+        {
+          "name": "First accident",
+          "match": [
+            "accident",
+            "fall",
+            "injury",
+            "fracture",
+            "first accident",
+            "first injury"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "First snow",
+          "match": [
+            "snow",
+            "snowfall",
+            "sea",
+            "beach",
+            "mountains",
+            "first snow",
+            "first time seeing the sea",
+            "first rain",
+            "seeing snow"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "First exam",
+          "match": [
+            "exam",
+            "board exam",
+            "boards",
+            "first exam",
+            "test",
+            "interview",
+            "first interview",
+            "job interview"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "First tooth",
+          "match": [
+            "tooth",
+            "milk tooth",
+            "step",
+            "steps",
+            "first steps",
+            "first word",
+            "word",
+            "first tooth"
+          ],
+          "category": "Rare",
+          "why": "You forgot. Your mother didn't."
+        },
+        {
+          "name": "First century",
+          "match": [
+            "goal",
+            "century",
+            "wicket",
+            "six",
+            "first goal",
+            "first six",
+            "first wicket",
+            "match"
+          ],
+          "category": "Rare",
+          "why": "The window still remembers."
+        },
+        {
+          "name": "First haircut",
+          "match": [
+            "haircut",
+            "shave",
+            "first shave",
+            "first haircut"
+          ],
+          "category": "Rare"
+        },
+        {
+          "name": "First live match",
+          "match": [
+            "live match",
+            "stadium",
+            "first match"
+          ],
+          "category": "Rare"
+        }
+      ],
+      "wrong": [],
+      "near": [
+        {
+          "match": [
+            "first",
+            "first time"
+          ],
+          "hint": "First what?"
+        },
+        {
+          "match": [
+            "thing",
+            "experience"
+          ],
+          "hint": "Which one?"
         }
       ]
     }

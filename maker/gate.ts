@@ -8,17 +8,21 @@ import { isOfficial, plain } from './page'
 /** How long the story stays good, in days. */
 export const FRESH = { news: 7, price: 7, law: 90, always: Infinity } as const
 export type Draft = Question & { kind: keyof typeof FRESH; /** Other jokes for the line under each answer, for Parth to pick from. */ jokes?: string[]; /** The models that wrote it. Empty when a person or Claude did. */ writers?: string[]
-  /** What the testers typed. Missing when none played. */ testers?: { people: number; said: Record<string, number>; added: string[]; unproved: string[] } }
+  /** What the testers typed. Missing when none played. */ testers?: { people: number; said: Record<string, number>; added: string[]; /** What they typed that isn't on the list. */ missed: string[]; /** The share of all they typed that counts. */ covered: number; /** Other ways to say the answers: how many were tried, and which ones we would have refused before this. */ reworded: { tried: number; added: string[] } } }
 export interface SavedPage { url: string; posted: string | null; text: string }
 export interface PastDay { date: string; urls: string[]; texts: string[] }
 
-/** Every line a player is told as fact, with the quotes meant to prove it. */
+/** The page the question comes from. */
+export const mainUrl = (q: Question): string => (q.hook?.source ?? q.accepted[0].sources?.[0] ?? q.factSource).url
+
+/** Every line a player is told as fact, with the quotes meant to prove it. An everyday answer and its joke claim nothing, so they aren't here. */
 export function claims(q: Question): { where: string; text: string; quotes: string[]; urls: string[] }[] {
   const from = (where: string, text: string, sources: { quote: string; url: string }[]) => ({ where, text, quotes: sources.map((s) => s.quote), urls: sources.map((s) => s.url) })
   return [
+    ...(q.hook ? [from('news', q.hook.text, [q.hook.source])] : []),
     from('fact', q.fact, [q.factSource]),
     ...q.story.map((l, i) => from(`story ${i + 1}`, l.text, [l.source])),
-    ...q.accepted.map((a) => from(`answer "${a.name}"`, a.why, a.sources)),
+    ...q.accepted.flatMap((a) => (a.sources ? [from(`answer "${a.name}"`, a.why ?? '', a.sources)] : [])),
     ...q.wrong.map((w) => from(`known wrong "${w.match[0]}"`, w.why, w.sources)),
   ]
 }
@@ -46,19 +50,19 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
     for (const n of numbers(c.text)) if (!proved.has(n)) out.push(`${c.where}: the number ${n} is not in its quote`)
   }
 
-  const shown = [q.text, ...(q.jokes ?? []), ...claims(q).map((c) => c.text), ...q.accepted.map((a) => a.name),
-    ...[q.factSource, ...q.story.map((l) => l.source), ...[...q.accepted, ...q.wrong].flatMap((a) => a.sources)].map((s) => s.title)]
+  const shown = [q.text, ...(q.jokes ?? []), ...claims(q).map((c) => c.text), ...q.accepted.flatMap((a) => [a.name, a.why ?? '']), ...(q.near ?? []).map((n) => n.hint),
+    ...[q.factSource, ...q.story.map((l) => l.source), ...[...q.accepted, ...q.wrong].flatMap((a) => a.sources ?? [])].map((s) => s.title)]
   for (const line of shown) if (BANNED.test(line)) out.push(`names a political figure or party: "${line}"`)
 
   const limit = FRESH[q.kind]
-  const main = saved.get(q.accepted[0].sources[0].url)
+  const main = saved.get(mainUrl(q))
   if (Number.isFinite(limit) && main) {
     const age = main.posted ? days(main.posted, date) : null
     if (age === null) out.push(`the main page has no date, so "${q.kind}" can't be checked`)
     else if (age > limit) out.push(`the story is ${age} days old, and "${q.kind}" allows ${limit}`)
   }
 
-  const mine = new Set(q.accepted.flatMap((a) => a.sources.map((s) => s.url)))
+  const mine = new Set([mainUrl(q), ...q.accepted.flatMap((a) => (a.sources ?? []).map((s) => s.url))])
   for (const p of past) {
     if (p.texts.some((t) => clean(t) === clean(q.text))) out.push(`the same question was in ${p.date}`)
     const age = days(p.date, date)
@@ -77,6 +81,8 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
   const says = (text: string, phrase: string) => ` ${clean(text)} `.includes(` ${clean(phrase)} `)
   const phrases = q.accepted.flatMap((a) => a.match)
   const choices = q.wrong.some((w) => w.match.some((m) => says(q.text, m)))
+  // Nobody checks the jokes on everyday answers, so they may not hold anything that looks like a fact.
+  if (q.hook && q.writers?.length) for (const a of q.accepted) if (/\d/.test(a.why ?? '')) out.push(`answer "${a.name}": a joke may not hold a number: "${a.why}"`)
   // A headline can hide a sad story, so the finished question is read too. A person decides this alone.
   const sad = q.writers?.length ? shown.map((t) => SAD.exec(t)?.[0]).find(Boolean) : undefined
   if (sad) out.push(`"${sad}" sounds like a sad story, and the game never jokes about those. Use another story`)

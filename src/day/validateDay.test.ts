@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { makeDay } from './fixture'
+import { everyday, makeDay } from './fixture'
 import { CATEGORIES, type Day } from './types'
 import { validateDay } from './validateDay'
 
@@ -28,23 +28,23 @@ test('the fact to remember needs a source', () =>
   expect(problemsAfter((d) => { delete (d.questions[0] as Partial<Day['questions'][0]>).factSource })).toContain('fact: a source'))
 
 test('a source needs the exact supporting line', () =>
-  expect(problemsAfter((d) => { d.questions[0].accepted[0].sources[0].quote = '  ' })).toContain('quote'))
+  expect(problemsAfter((d) => { d.questions[0].accepted[0].sources![0].quote = '  ' })).toContain('quote'))
 
 test.each(['http://site.example', 'javascript:alert(1)', 'not a link'])('rejects the source link %s', (url) =>
-  expect(problemsAfter((d) => { d.questions[0].accepted[0].sources[0].url = url })).toContain('https'))
+  expect(problemsAfter((d) => { d.questions[0].accepted[0].sources![0].url = url })).toContain('https'))
 
 test('"Reported by 2 or more" needs 2 different sites', () =>
   expect(problemsAfter((d) => {
     const a = d.questions[0].accepted[0]
     a.proof = 'Reported by 2 or more'
-    a.sources = [a.sources[0], { ...a.sources[0], url: 'https://www.site1.example/other' }]
+    a.sources = [a.sources![0], { ...a.sources![0], url: 'https://www.site1.example/other' }]
   })).toContain('2 different sites'))
 
 test('"Reported by 2 or more" passes with 2 sites', () =>
   expect(problemsAfter((d) => {
     const a = d.questions[0].accepted[0]
     a.proof = 'Reported by 2 or more'
-    a.sources.push({ ...a.sources[0], url: 'https://other.example' })
+    a.sources!.push({ ...a.sources![0], url: 'https://other.example' })
   })).toBe(''))
 
 test('only known proof labels are allowed', () =>
@@ -56,16 +56,26 @@ test('one phrase cannot be both right and wrong', () =>
 test('a question needs an accepted answer', () =>
   expect(problemsAfter((d) => { d.questions[0].accepted = [] })).toContain('no accepted answer'))
 
-/** A question the way they are made from 28 December: several right answers, each with a category. */
+/** A question with several right answers, each with a category. */
 const open = (n: number) => (q: Day['questions'][0]) => {
   q.accepted = Array.from({ length: n }, (_, i) => ({ ...q.accepted[0], name: `Answer ${i}`, match: [`answer number ${i}`], category: CATEGORIES[i % 3] }))
 }
-test('from 28 December every question needs 4 right answers with categories', () => {
-  const on = (date: string, n: number) => problemsAfter((d) => { d.date = date; d.questions.forEach(open(n)) })
-  expect(on('2026-12-28', 4)).toBe('')
-  expect(on('2026-12-28', 3)).toContain('question 1: needs at least 4 right answers, found 3')
-  expect(on('2026-12-27', 3)).toBe('') // already online
-  expect(problemsAfter((d) => { d.date = '2027-01-01'; d.questions.forEach(open(4)); delete d.questions[2].accepted[1].category })).toContain('question 3, accepted 2: no category')
+describe('from 28 December', () => {
+  const after = (change: (q: Day['questions'][0]) => void, date = '2026-12-28') => problemsAfter((d) => { d.date = date; d.questions = d.questions.map(everyday); change(d.questions[2]) })
+  test('everyday answers need no proof, because they are not facts', () => expect(after(() => {})).toBe(''))
+  test('every question starts with a line of news, and that line needs a source', () => {
+    expect(after((q) => { delete q.hook })).toContain('question 3: no line of news to start it')
+    expect(after((q) => { q.hook!.source.quote = '' })).toContain('question 3, news: a source has no quote')
+    expect(after((q) => { q.hook!.text = ' ' })).toContain('question 3, news: no text')
+  })
+  test('the list is long enough to be fair', () => expect(after((q) => { q.accepted.pop() })).toContain('needs at least 12 right answers, found 11'))
+  test('every answer has a category, and there is something easy and something rare', () => {
+    expect(after((q) => { delete q.accepted[1].category })).toContain('question 3, accepted 2: no category')
+    expect(after((q) => { q.accepted.forEach((x) => { x.category = 'Common' }) })).toContain('question 3: no Rare answer')
+    expect(after((q) => { q.accepted.forEach((x) => { x.category = 'Rare' }) })).toContain('question 3: no Common answer')
+  })
+  test('days already online stay as they are', () => expect(problemsAfter((d) => { d.date = '2026-12-27' })).toBe(''))
+  test('without a line of news, an answer still needs its proof', () => expect(problemsAfter((d) => { delete d.questions[0].accepted[0].sources })).toContain('no source'))
 })
 test('a category has to be one we know, and a question has them on every answer or on none', () => {
   expect(problemsAfter((d) => { open(2)(d.questions[0]); d.questions[0].accepted[1].category = 'Epic' as never })).toContain('unknown category')

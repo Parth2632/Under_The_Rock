@@ -23,13 +23,14 @@ const web: Record<string, string> = {
 const history = JSON.stringify([{ title: 'This Week in NASA History: A Launch &#8211; Dec. 28, 1968', url: 'https://www.nasa.gov/h1' }])
 const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie', 'too far', 'true'][i % 3], line: `Known line ${i}`, quote: `Known quote ${i}`, right: '' }))
 
-let typed: (person: number) => string[]
-let root: string, sent: string[], traps: 'caught' | 'missed', badLine: (line: string) => boolean, answers: (q: string) => string, down: string[], stop: string, fields: (t: Topic, n: number) => Partial<Raw>, wrote: Record<string, number>, models: string[], service: (job: string, model: string, items: { id: string; topic?: string; title?: string }[]) => Response | undefined
+let typed: (person: number, question: string) => string[], ways: { answer: string; said: string[] }[]
+const fuels = ['Petrol', 'Diesel', 'Gas', 'Batteries', 'Coal', 'Steam', 'Sugar', 'Paint', 'Honey', 'Butter', 'Ink', 'Glue']
+let root: string, sent: string[], traps: 'caught' | 'missed', badLine: (line: string) => boolean, down: string[], stop: string, fields: (t: Topic, n: number) => Partial<Raw>, wrote: Record<string, number>, models: string[], service: (job: string, model: string, items: { id: string; topic?: string; title?: string }[]) => Response | undefined
 const raw = (t: Topic, id: string, n: number, more = true): Raw => ({
-  id, text: `What do cars in ${town[t]} drink?`, picture: 'coin',
+  id, hook: `A new plan starts in ${town[t]}.`, hookQuote: `The plan for ${town[t]} starts in the spring for all.`, text: `What do cars in ${town[t]} drink?`, picture: 'coin',
   fact: `It covers 500 towns near ${town[t]}.`, factQuote: `It covers 500 towns near ${town[t]} this year.`,
   story: [{ text: `Cars in ${town[t]} use petrol.`, quote: sentence(t) }, { text: `It starts in spring in ${town[t]}.`, quote: `The plan for ${town[t]} starts in the spring for all.` }],
-  accepted: ['Petrol', 'Diesel', 'Gas', 'Batteries'].map((name) => ({ name, match: [name.toLowerCase()], why: `${name} for ${town[t]}.`, quote: sentence(t), category: 'Rare' as const })), wrong: [], jokes: [], ...(more ? fields(t, n) : {}),
+  accepted: fuels.map((name, n) => ({ name, match: [name.toLowerCase()], why: `${name} for ${town[t]}.`, category: n ? 'Rare' as const : 'Common' as const })), near: [], ...(more ? fields(t, n) : {}),
 })
 const get = (async (url: string, init?: RequestInit) => {
   if (!init?.body) {
@@ -38,7 +39,7 @@ const get = (async (url: string, init?: RequestInit) => {
     return html && !down.includes(url) ? Object.defineProperty(new Response(html), 'url', { value: url }) : new Response('', { status: 404 })
   }
   const { messages, model } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content)
-  const job = ['writer', 'checker', 'player', 'testers', 'finder'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
+  const job = ['writer', 'checker', 'player', 'testers', 'finder', 'rewriter'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
   sent.push(job); models.push(`${job} ${model}`)
   if (stop === job) return new Response('', { status: 400 })
   const forced = service(job, model, items)
@@ -53,10 +54,10 @@ const get = (async (url: string, init?: RequestInit) => {
   const replies = items.map((i: Record<string, string>) => {
     if (job === 'picker') return { id: i.id, best: ['1', '2'] }
     if (job === 'writer') { wrote[i.topic] = (wrote[i.topic] ?? 0) + 1; return raw(i.topic as Topic, i.id, wrote[i.topic]) }
-    if (job === 'testers') return { id: i.id, people: Array.from({ length: 12 }, (_, n) => ({ who: `p${n}`, answers: typed(n) })) }
+    if (job === 'testers') return { id: i.id, people: Array.from({ length: 12 }, (_, n) => ({ who: `p${n}`, answers: typed(n, i.question) })) }
     if (job === 'finder') return { id: i.id, same: [], more: [] }
     if (job === 'checker') return { id: i.id, verdict: verdict(i as unknown as { line: string }), problem: '' }
-    return { id: i.id, answer: answers(i.question), also: [], twoMeanings: null }
+    return { id: i.id, ways }
   })
   return new Response(JSON.stringify({ usage: { total_tokens: 1000 }, choices: [{ message: { content: JSON.stringify({ replies }) } }] }))
 }) as unknown as typeof fetch
@@ -69,10 +70,10 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   root = mkdtempSync(join(tmpdir(), 'rock-'))
   for (const d of ['public/days', 'maker', '.claude/skills/make-tomorrow']) mkdirSync(join(root, d), { recursive: true })
-  for (const f of ['writer', 'checker', 'player', 'testers', 'finder']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
+  for (const f of ['writer', 'checker', 'player', 'testers', 'finder', 'rewriter']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
   writeFileSync(join(root, 'maker/answer-key.json'), JSON.stringify(known))
-  typed = (n) => (n < 8 ? ['diesel'] : ['petrol', 'chai'])
-  sent = []; traps = 'caught'; badLine = () => false; answers = () => 'petrol'; down = []; stop = ''; fields = () => ({}); wrote = {}; models = []; service = () => undefined
+  typed = (n) => (n < 9 ? ['diesel'] : ['petrol', 'chai']); ways = []
+  sent = []; traps = 'caught'; badLine = () => false; down = []; stop = ''; fields = () => ({}); wrote = {}; models = []; service = () => undefined
 })
 afterEach(() => { vi.restoreAllMocks(); process.exitCode = 0; rmSync(root, { recursive: true, force: true }) })
 
@@ -98,11 +99,11 @@ test('make names the empty topics when it can\'t fill all 7, and picks up a topi
   expect(existsSync(file('review.md'))).toBe(true)
 })
 test('running make again continues where it stopped', async () => {
-  stop = 'player'
+  stop = 'rewriter'
   await expect(make()).rejects.toThrow('Nobody could answer')
   stop = ''; sent = []
   await make()
-  expect(new Set(sent)).toEqual(new Set(['player']))
+  for (const job of ['writer', 'picker']) expect(sent).not.toContain(job)
   expect(existsSync(file('review.md'))).toBe(true)
 })
 test('a line the checker rejects goes back to the writer, and the fixed line passes', async () => {
@@ -112,13 +113,17 @@ test('a line the checker rejects goes back to the writer, and the fixed line pas
   expect(wrote.World).toBe(2)
   expect(readFileSync(file('review.md'), 'utf8')).not.toContain('most ever')
 })
-test('a question the blind player gets wrong is replaced by another story, not by adding its answer', async () => {
-  fields = (t, n) => (t === 'India' ? { text: n === 1 ? 'What do people in town b drink?' : 'What do cars in town b drink daily?' } : {})
-  answers = (q) => (q.includes('people') ? 'chai' : 'petrol')
+test('a question whose list misses most of what testers type is replaced by another story', async () => {
+  fields = (t, n) => (t === 'India' && n === 1 ? { text: 'What do people in town b drink?' } : {})
+  typed = (_, q) => (q.includes('people') ? ['chai'] : ['petrol'])
   await make()
-  const drafts = JSON.parse(readFileSync(file('drafts.json'), 'utf8'))
-  expect(drafts.find((d: { topic: string }) => d.topic === 'India').accepted[0].sources[0].url).toContain('PRID=2')
-  expect(JSON.stringify(drafts.map((d: { accepted: unknown }) => d.accepted))).not.toContain('chai')
+  const india = JSON.parse(readFileSync(file('drafts.json'), 'utf8')).find((d: { topic: string }) => d.topic === 'India')
+  expect(india.hook.source.url).toContain('PRID=2')
+  expect(existsSync(file('review.md'))).toBe(true)
+})
+test('an everyday question is never sent to the blind player, because the testers played it', async () => {
+  await make()
+  expect(sent).not.toContain('player')
 })
 test('a checker that fails the test with known answers never checks a day', async () => {
   traps = 'missed'
@@ -174,7 +179,7 @@ test('a rejected line sent back unchanged gives way to the next story', async ()
   fields = (t, n) => (t === 'India' && n < 3 ? { fact: 'It covers 500 towns, the most ever.' } : {})
   badLine = (l) => l.includes('most ever')
   await make()
-  expect(JSON.parse(readFileSync(file('drafts.json'), 'utf8')).find((d: { topic: string }) => d.topic === 'India').accepted[0].sources[0].url).toContain('PRID=2')
+  expect(JSON.parse(readFileSync(file('drafts.json'), 'utf8')).find((d: { topic: string }) => d.topic === 'India').hook.source.url).toContain('PRID=2')
 })
 test('a topic whose stories all failed gets new stories next time', async () => {
   fields = (t) => (t === 'World' ? { factQuote: 'this is nowhere on the page' } : {})
@@ -194,12 +199,10 @@ test('one story the writer cannot answer does not stop the day', async () => {
   await make()
   expect(existsSync(file('review.md'))).toBe(true)
 })
-test('the review shows what nobody checked, who did the work, the proof, the picture and the other answers tried', async () => {
-  fields = (t) => ({ jokes: [`The first car in ${town[t]} had 90 wheels.`] })
-  service = (job, _, items) => (job === 'player' ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i) => ({ id: i.id, answer: 'petrol', also: ['diesel'], twoMeanings: null })) }) } }] })) : undefined)
+test('the review shows what nobody checked, who did the work, the proof, the picture and the answers that do not count', async () => {
   await make()
   const review = readFileSync(file('review.md'), 'utf8')
-  for (const part of ['NOT CHECKED', 'diesel', 'Picture: coin', sentence('Fun'), 'NOAA: Why is the sea salty?', 'Written by qwen', 'gpt-oss-120b']) expect(review).toContain(part)
+  for (const part of ['NOT CHECKED', 'diesel', 'chai', 'Picture: coin', sentence('Fun'), 'NOAA: Why is the sea salty?', 'Written by qwen', 'gpt-oss-120b']) expect(review).toContain(part)
 })
 test('news without a date is never sent to the writer', async () => {
   const url = 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=1', before = web[url]
@@ -229,17 +232,16 @@ test('currents being down never stops a day', async () => {
 test('testers play every question before the review, and their answers set the categories', async () => {
   await make()
   const drafts = JSON.parse(readFileSync(file('drafts.json'), 'utf8')) as { accepted: { name: string; category: string }[] }[]
-  for (const d of drafts) expect(d.accepted.map((a) => `${a.name} ${a.category}`)).toEqual(['Diesel Common', 'Petrol Uncommon', 'Gas Rare', 'Batteries Rare'])
+  for (const d of drafts) expect(d.accepted.map((a) => `${a.name} ${a.category}`)).toEqual(['Diesel Common', 'Petrol Uncommon', ...fuels.slice(2).map((f) => `${f} Rare`)])
   const review = readFileSync(file('review.md'), 'utf8'), day = readFileSync(file('day.json'), 'utf8')
-  for (const part of ['**Diesel** (Common, 8 of 12 testers)', 'Testers also said, with no proof on the page: chai']) expect(review).toContain(part)
+  for (const part of ['**Diesel** (Common, 9 of 12 testers)', "Testers also said, and it doesn't count: chai"]) expect(review).toContain(part)
   expect(day).not.toContain('testers')
 })
-test('one answer the checker rejects is dropped without paying the writer again', async () => {
-  fields = (t) => (t === 'World' ? { accepted: [...raw(t, 'x', 0, false).accepted, { name: 'Coal', match: ['coal'], why: 'The best fuel ever made.', quote: sentence(t), category: 'Rare' }] } : {})
-  badLine = (l) => l.includes('best fuel ever')
+test('other words for an answer are tried before the day opens, and the review names the ones we would have refused', async () => {
+  ways = [{ answer: 'Coal', said: ['kala patthar', 'coal'] }]
   await make()
-  expect(wrote.World).toBe(1)
-  expect(readFileSync(file('review.md'), 'utf8')).not.toContain('Coal')
+  expect(readFileSync(file('day.json'), 'utf8')).toContain('kala patthar')
+  expect(readFileSync(file('review.md'), 'utf8')).toContain('kala patthar (as Coal)')
 })
 test('testers that send nothing usable do not stop the day, and the review says so', async () => {
   service = (job) => (job === 'testers' ? cutOff() : undefined)

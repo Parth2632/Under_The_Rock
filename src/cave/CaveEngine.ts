@@ -14,7 +14,6 @@ import type { SoundName } from '../sound/sound'
 
 export interface Throw {
   word: string
-  kind: 'right' | 'wrong' | 'unlisted'
   /** Which of the 7 cracks to hit, from 0. */
   crack: number
   style: HitStyle
@@ -22,7 +21,7 @@ export interface Throw {
 }
 /** What to paint on the wall for one question, and the colour of its light. */
 export interface Look { picture: PictureName; light: string }
-export type CaveMotion = Pick<CaveEngine, 'onSound' | 'setSolved' | 'setPaintings' | 'lookAt' | 'knock' | 'torch' | 'throwAnswer' | 'swapSign' | 'hideSign' | 'launch' | 'skipLaunch' | 'destroy'>
+export type CaveMotion = Pick<CaveEngine, 'onSound' | 'setSolved' | 'setPaintings' | 'lookAt' | 'knock' | 'torch' | 'tryWord' | 'throwAnswer' | 'swapSign' | 'hideSign' | 'launch' | 'skipLaunch' | 'destroy'>
 
 type Crack = { w: number; p: number[][] }
 type Pose = { x: number; y: number; s?: number; r?: number; o?: number }
@@ -91,8 +90,6 @@ export class CaveEngine {
   private block = newBlock()
   private pop = { t: 9, x: 195, y: 300 }
   private tail = 0
-  private carry: number | undefined
-  private misses = 0
   private endLaunch: (() => void) | null = null
 
   private one: Record<string, Element>
@@ -187,11 +184,27 @@ export class CaveEngine {
   /** The light follows the finger or mouse for a moment, then goes back. */
   torch(x: number, y: number): void { this.hand = { x, y, until: this.clock + 1.6 }; this.wake() }
 
-  /** Throws the typed word at the wall. Ends when the sign starts to come back. */
+  /** A try that doesn't end the question. The wall answers at once, and the player can go on typing. */
+  tryWord({ right, crack, points }: { right: boolean; crack: number; points: number }): void {
+    this.onSound(right ? 'hit' : 'miss')
+    if (right) this.goal[crack] = HIT_DEPTH[0]
+    if (this.still) { this.settle(); return }
+    const pts = CRACKS[crack].p, [x, y] = pts[Math.floor(pts.length * 0.38)]
+    this.shake = right ? 5 : 2
+    this.puff(x, y, right ? 1.4 : 0.8)
+    if (right) {
+      this.flash = 0.1
+      this.showPop(String(points), BIG.x, BIG.y + 20) // the crack may be behind the sign
+      for (let c = 0; c < 6; c++) this.chip(x, y, c * 0.012, 1.2)
+    }
+    this.wake()
+  }
+
+  /** Throws the answer that counts at the wall. Ends when the sign starts to come back. */
   throwAnswer(t: Throw): Promise<void> {
     if (this.still) {
-      if (t.kind === 'right') this.goal[t.crack] = 1
-      this.onSound(t.kind === 'right' ? 'crack' : t.kind === 'wrong' ? 'miss' : 'bats')
+      this.goal[t.crack] = 1
+      this.onSound('crack')
       this.settle()
       return Promise.resolve()
     }
@@ -202,14 +215,13 @@ export class CaveEngine {
     this.liftSign()
     this.move(195, 640, 1.05, 0, FLIGHT, 'out')
 
-    const end = t.kind === 'right' ? this.crackOpen(t, FLIGHT) : this.missWall(t, FLIGHT)
+    const end = this.crackOpen(t, FLIGHT)
     return new Promise((done) => {
       this.after(end, () => {
         this.block.on = false
-        this.carry = undefined
         this.camGoal = { ...HOME }
         done()
-        this.dropSign(this.misses % 2 ? -0.9 : 0.9)
+        this.dropSign(0.9)
       })
     })
   }
@@ -429,41 +441,6 @@ export class CaveEngine {
     return at + AFTER_CRACK
   }
 
-  private missWall(t: Throw, start: number): number {
-    const pts = CRACKS[t.crack].p, [x, y] = pts[Math.floor(pts.length * 0.08)]
-    this.after(start, () => {
-      this.move(inside(x - 74), y + 104, 1.05, -16, 0.16, 'out')
-      this.camGoal = { z: 1.05, x, y: y + 40 }
-    })
-    this.after(start + 0.16, () => this.move(x, y, 0.95, 6, 0.07, 'in'))
-    const at = start + 0.23
-    const way = t.kind === 'unlisted' ? 'bats' : (['bounce', 'slide', 'dust'] as const)[this.misses++ % 3]
-    this.after(at, () => {
-      this.onSound(way === 'bats' ? 'bats' : 'miss')
-      this.shake = way === 'bounce' ? 6 : 3
-      this.puff(x, y, 1)
-      if (way === 'bounce') Object.assign(this.block, { free: true, vx: x > 195 ? -150 : 150, vy: -330, vr: 420, t: 0 })
-      if (way === 'slide') {
-        this.follow(0.6, (u) => ({ x: x + Math.sin(u * 12) * 2, y: y + 330 * u * u * u + 18 * u, s: 0.95, r: 6 + u * 10, o: u > 0.7 ? (1 - u) / 0.3 : 1 }))
-      }
-      if (way === 'dust') {
-        this.block.on = false
-        for (let c = 0; c < 12; c++) this.chip(x + ((c % 7) - 3) * 12, y, c * 0.02, 0.35, '#ffd257')
-        this.puff(x - 24, y, 1.6)
-        this.puff(x + 24, y, 1.6)
-      }
-      if (way === 'bats') {
-        this.carry = 0
-        this.follow(0.65, (u) => {
-          const m = smooth((u - 0.15) / 0.85)
-          this.carry = u
-          return { x: x + (195 - x) * m + Math.sin(u * 16) * 6, y: y + 16 * u - 480 * m * m, s: 0.95, r: Math.sin(u * 13) * 6 }
-        })
-      }
-    })
-    return at + { bats: 0.66, dust: 0.45, bounce: 0.6, slide: 0.6 }[way]
-  }
-
   // ---- Every frame: change the numbers, then draw them ----
 
   private tick = (now: number) => {
@@ -664,13 +641,6 @@ export class CaveEngine {
 
   private paintBats(t: number) {
     this.bats.forEach((b, i) => {
-      if (this.carry !== undefined && this.block.on) {
-        const m = clamp(this.carry * 5), side = i ? 1 : -1
-        set(b.n, 'transform', `translate(${F(b.hx + (this.block.x + side * 46 - b.hx) * m)} ${F(b.hy + (this.block.y - 24 - b.hy) * m)}) rotate(${F(side * 8)})`)
-        set(b.wing, 'transform', `scale(1 ${F(Math.sin(t * 34 + i))})`)
-        b.fly = 0.55
-        return
-      }
       const flying = b.fly < 1, u = b.fly
       const reach = flying ? Math.sin(Math.PI * Math.min(1, u * 1.05)) : 0
       const x = b.hx + b.dir * reach * 250 + (flying ? Math.sin(u * 9) * 24 : 0)

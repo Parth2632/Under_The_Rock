@@ -2,7 +2,7 @@
 
 A daily Indian news game. Seven questions, about five minutes, and **every fact links to its source**.
 
-You get 30 seconds and one answer for each, and the clock starts when you tap the answer box. Your answer gets thrown at a cave wall, and the wall cracks if you're right. Crack all seven and a rocket leaves the cave.
+**You don't need to know the news.** A line of real news starts each question, but anyone can answer it: "Rain slowly eats away at rocks. Name something rain ruins." You get 30 seconds and as many tries as you like. A right answer is kept while you dig for a rarer one, and your best one counts. Then you get the real story. The clock starts when you tap the answer box, and the wall cracks when you're right. Crack all seven and a rocket leaves the cave.
 
 **[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
 
@@ -16,8 +16,8 @@ AI models draft the questions from official news. A made-up fact in a news game 
 
 1. **Code checks the proof.** Each line must carry an exact quote from its source page. Code confirms that the quote is really there and that the line's numbers appear in it.
 2. **A second AI checks the meaning**, and lies are planted in its work. The program changes one thing in a true line and mixes it in. If the checker misses a planted lie, its whole round is thrown away.
-3. **A third pass plays the question from the page,** to find questions that can be read in two ways.
-4. **Twelve made-up players go first.** An AI plays each question as a student, a nurse, an auto driver and nine others, without seeing the page or the answers. What they type shows which answers we forgot, and how many of them think of an answer decides its points. A forgotten answer still needs a quote from the page. They aren't real people, so the game calls these categories estimates.
+3. **Everyday answers need no proof, so they may not claim anything.** The jokes on them can't hold a number, and every line of news still needs its quote.
+4. **Twelve made-up players go first.** An AI plays each question as a student, a nurse, an auto driver and nine others, without seeing the page or the answers. What they type shows which answers we forgot, and how many of them think of an answer decides its points. If less than 60% of what they type counts, the question is thrown away. Another AI then says every answer in other words, and code adds the ones the game would have refused. All of this happens before the day opens, so no AI is asked while people play. They aren't real people, so the game calls these categories estimates.
 5. **Each day is reviewed before it goes in.** I approved the first 14 questions myself. Since then Claude reviews each day and holds back anything doubtful. Nothing is published automatically.
 
 ```mermaid
@@ -68,7 +68,7 @@ Every attack tried, what it found and what is still unchecked is in [`SECURITY-C
 
 ## Other parts worth a look
 
-- **Typed answers, not multiple choice.** Spelling mistakes are matched with a hand-written edit distance ([`editDistance.ts`](src/judge/editDistance.ts)). Everyone gets one answer, so small typos are forgiven and a near miss is asked about first.
+- **Typed answers, not multiple choice.** Spelling mistakes are matched with a hand-written edit distance ([`editDistance.ts`](src/judge/editDistance.ts)). Small typos are forgiven, word order doesn't matter, and a word that is too wide gets a hint ("fruit" is close, which one?).
 - **A room for each kind of news.** One SVG cave is recoloured by code, so seven rooms cost no extra images ([`rooms.ts`](src/cave/rooms.ts)).
 - **Sound with no audio files.** A few short, soft effects, all made in the browser ([`sound.ts`](src/sound/sound.ts)). Each right answer plays a higher wooden note than the last. There's no background music.
 - **Rarer answers earn more.** Common is 40 points, Uncommon 70 and Rare 100. A question has several right answers, so there is something to think about in the 30 seconds ([`game.ts`](src/game/game.ts)). Days before 28 December 2026 have no categories, and any right answer there is 100.

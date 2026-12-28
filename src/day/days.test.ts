@@ -50,17 +50,17 @@ test.each(files)('%s: a dropped letter never turns a right answer into a wrong o
 // Things a player might really type, and how they must be read.
 const real = (id: string, kind: string, ...answers: string[]) => answers.map((a) => [id, kind, a] as const)
 test.each([
-  ...real('backup-5', 'right', 'people we voted for', 'the people we elected', 'people who won elections', "people's representatives", 'representatives of the people',
-    'MPs elected by the public', 'mps and mlas elected by the people', 'electoral college', 'M.P.', 'm.l.a', 'legislators', 'elected leaders'),
-  ...real('backup-5', 'unlisted', 'mps, not the public', 'janta nahi, MP'),
-  ...real('backup-5', 'wrong', 'the people', 'citizens', 'janta'),
-  ...real('backup-6', 'right', 'neptune', 'I think Neptune'),
-  ...real('backup-6', 'unlisted', 'not neptune'),
-  ...real('backup-6', 'wrong', 'pluto', 'uranus', 'venus'),
-  ...real('backup-3', 'right', '5 lakh', '₹5,00,000', '5 lakhs', 'five lakh rupees', 'only 5 lakh', '5L'),
-  ...real('backup-3', 'unlisted', '5 crore'),
-  ...real('backup-3', 'wrong', 'all of it', '8 lakh', 'nothing', '1 lakh'),
-  ...real('backup-7', 'unlisted', 'not the constitution', 'high court'),
+  ...real('backup-1', 'right', 'my white shoes', 'wet clothes', 'the cricket match', 'hairstyle'),
+  ...real('backup-3', 'right', 'inside the rice dabba', 'under her mattress', 'between the sarees', 'in the pocket of an old coat'),
+  ...real('backup-4', 'close', 'goodbye'),
+  ...real('backup-5', 'right', 'who will pay the bill', 'which movie to watch', 'the restaurant'),
+  ...real('backup-6', 'right', 'my keys', 'the other sock', 'phone chargers', 'the tv remote'),
+  ...real('2026-12-28-1', 'right', 'aloo bhujia', 'lays chips', 'masala peanuts'),
+  ...real('2026-12-28-1', 'unlisted', 'laptop'),
+  ...real('2026-12-28-2', 'right', 'one slipper', 'their phone', 'car keys'),
+  ...real('2026-12-28-5', 'right', 'the ration shop', 'outside a temple', 'atm queue', 'at the railway station'),
+  ...real('2026-12-28-6', 'close', 'animals'),
+  ...real('2026-12-28-7', 'right', 'maths homework', 'exam answers', 'someones hairstyle'),
   ...real('2026-12-26-1', 'unlisted', 't-shirt'),
   ...real('2026-12-26-3', 'right', 'inflation', 'inflation not weak rupee'.replace('not ', 'and '), 'to control inflation', 'to bring inflation down', 'to reduce prices', 'things got costlier', 'vegetables'),
   ...real('2026-12-26-3', 'unlisted', 'inflation is low', 'inflation went down', 'prices are falling', 'prices not rising', 'to increase inflation', 'food is cheaper'),
@@ -83,7 +83,8 @@ test.each(files)('%s names no political figure or party', (file) => {
   const shown = day.questions.flatMap((q) => [
     q.text, q.fact, q.factSource.title,
     ...q.story.flatMap((l) => [l.text, l.source.title]),
-    ...q.accepted.flatMap((a) => [a.name, a.why, ...a.sources.map((s) => s.title)]),
+    ...(q.hook ? [q.hook.text, q.hook.source.title] : []),
+    ...q.accepted.flatMap((a) => [a.name, a.why ?? '', ...(a.sources ?? []).map((s) => s.title)]),
     ...q.wrong.flatMap((w) => [w.why, ...w.sources.map((s) => s.title)]),
   ])
   expect(shown.filter((line) => BANNED.test(line))).toEqual([])

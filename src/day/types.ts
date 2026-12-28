@@ -37,9 +37,11 @@ export interface Accepted {
   match: string[]
   /** Missing on days made before categories. Then every right answer earns the same. */
   category?: Category
-  why: string
-  proof: ProofLabel
-  sources: Source[]
+  /** One funny line. */
+  why?: string
+  /** An everyday answer is not a fact, so it has no proof. An answer that claims something true needs both. */
+  proof?: ProofLabel
+  sources?: Source[]
 }
 
 export interface KnownWrong {
@@ -47,6 +49,8 @@ export interface KnownWrong {
   why: string
   sources: Source[]
 }
+
+export interface Near { match: string[]; hint: string }
 
 export interface StoryLine {
   text: string
@@ -59,6 +63,8 @@ export interface Question {
   style: HitStyle
   picture: PictureName
   text: string
+  /** The news that starts the question. With it, the question is about everyday life, so nobody has to know the news. Every day from 28 December 2026 has one. */
+  hook?: StoryLine
   /** One line worth telling a friend, and where it comes from. */
   fact: string
   factSource: Source
@@ -66,6 +72,8 @@ export interface Question {
   story: StoryLine[]
   accepted: Accepted[]
   wrong: KnownWrong[]
+  /** Words that are nearly an answer, and what to say then. They never score, and the hint never names the answer. */
+  near?: Near[]
   /** Phrases that hold a right word but mean something else, like "vice president". They never score. */
   block?: string[]
 }

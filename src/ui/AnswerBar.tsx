@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Game } from '../game/game'
 import { Timer } from './Timer'
-import type { Ask } from './useRound'
+import { Proof } from './Proof'
+import type { Ask, Said } from './useRound'
 
 interface AnswerBarProps {
   game: Game
   ask: Ask | null
+  /** About the last try, while the question is still open. */
+  said: Said | null
   busy: boolean
   /** The day hasn't begun: the rules are on the sign. */
   waiting: boolean
@@ -18,13 +21,13 @@ interface AnswerBarProps {
   onNext: () => void
 }
 
-export function AnswerBar({ game, ask, busy, waiting, allSolved, onBegin, onStart, onSubmit, onSkip, onNext }: AnswerBarProps) {
+export function AnswerBar({ game, ask, said, busy, waiting, allSolved, onBegin, onStart, onSubmit, onSkip, onNext }: AnswerBarProps) {
   const [text, setText] = useState('')
   const box = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
   const told = game.phase === 'told'
 
-  useEffect(() => setText(''), [game.index, game.phase])
+  useEffect(() => setText(''), [game.index, game.phase, said]) // every try starts with an empty box
   // Keep the keyboard user's place. Phones don't get focus, because it would open the keyboard.
   useEffect(() => {
     if (busy) return
@@ -44,9 +47,8 @@ export function AnswerBar({ game, ask, busy, waiting, allSolved, onBegin, onStar
   }
 
   const send = () => {
-    if (!text.trim()) { box.current?.focus(); return }
-    box.current?.blur() // closes the phone keyboard, so the wall is in view
-    onSubmit(text)
+    if (text.trim()) onSubmit(text)
+    box.current?.focus() // the keyboard stays open for the next try
   }
   return (
     <form className="bar" onSubmit={(e) => { e.preventDefault(); send() }}>
@@ -66,17 +68,24 @@ export function AnswerBar({ game, ask, busy, waiting, allSolved, onBegin, onStar
           <button type="button" onClick={() => onSubmit(ask.typed, true)}>No</button>
         </div>
       )}
+      {said && !ask && (
+        <div key={said.id} className={`said ${said.right ? 'kept' : ''}`} role="status">
+          <p><b>{said.head}</b> {said.text}</p>
+          {said.sources && <Proof sources={said.sources} />}
+        </div>
+      )}
       <div className="row small">
         <Timer ends={game.ends} stopped={busy} />
-        <button type="button" className="quiet" disabled={busy} onClick={onSkip}>Skip</button>
+        <button type="button" className={game.best ? 'take' : 'quiet'} disabled={busy} onClick={onSkip}>{game.best ? `Take ${game.best.points}` : 'Skip'}</button>
       </div>
       <div className="row">
         <input
           id="answer" ref={box} value={text} onPointerDown={onStart} onChange={(e) => { onStart(); setText(e.target.value) }} readOnly={busy}
-          placeholder="Type one answer" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+          placeholder={game.best ? 'Dig for a rarer one' : 'Type anything that fits'} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
           maxLength={60} enterKeyHint="go"
         />
-        <button type="submit" className="main" disabled={busy}>Crack it</button>
+        {/* A tap must not take the focus, or the phone keyboard closes between tries. */}
+        <button type="submit" className="main" disabled={busy} onMouseDown={(e) => e.preventDefault()}>Crack it</button>
       </div>
     </form>
   )

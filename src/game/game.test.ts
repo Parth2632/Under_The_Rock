@@ -6,6 +6,7 @@ import { categories, newGame, play, score, SECONDS, secondsLeft, type Action } f
 const q = makeDay().questions[0]
 const NOW = 1_800_000_000_000
 const right = (category?: Category): Action => ({ type: 'answer', judged: { kind: 'right', answer: { ...q.accepted[0], category } } })
+const named = (name: string, category: Category): Action => ({ type: 'answer', judged: { kind: 'right', answer: { ...q.accepted[0], name, category } } })
 const wrong: Action = { type: 'answer', judged: { kind: 'wrong', answer: q.wrong[0] } }
 const unlisted: Action = { type: 'answer', judged: { kind: 'unlisted', text: 'a' } }
 const start: Action = { type: 'start', now: NOW }
@@ -15,13 +16,35 @@ const late: Action = { type: 'timeout', now: NOW + SECONDS * 1000 }
 const run = (...actions: Action[]) => actions.reduce(play, newGame())
 
 test('a rarer answer earns more, and one without a category earns 100', () => {
-  expect((['Common', 'Uncommon', 'Rare', undefined] as const).map((c) => score(run(right(c))))).toEqual([40, 70, 100, 100])
+  expect((['Common', 'Uncommon', 'Rare', undefined] as const).map((c) => score(run(right(c), skip)))).toEqual([40, 70, 100, 100])
 })
 test('a right answer is remembered by name and category', () =>
-  expect(run(right('Rare')).results).toEqual([{ points: 100, solved: true, answer: 'Petrol', category: 'Rare' }]))
-test.each([['wrong', wrong], ['not listed', unlisted]])('one answer ends the question: %s', (_, answer) =>
-  expect(run(start, answer)).toMatchObject({ phase: 'told', results: [{ points: 0, solved: false }] }))
-test('a second answer is ignored', () => expect(run(wrong, right()).results).toEqual([{ points: 0, solved: false }]))
+  expect(run(right('Rare')).results).toEqual([{ points: 100, solved: true, answer: 'Petrol', category: 'Rare', found: ['Petrol'] }]))
+test.each([['wrong', wrong], ['not listed', unlisted]])('a miss costs nothing: %s', (_, answer) => {
+  const g = run(start)
+  expect(play(g, answer)).toBe(g)
+  expect(run(start, answer, answer, right('Rare')).results).toEqual([{ points: 100, solved: true, answer: 'Petrol', category: 'Rare', found: ['Petrol'] }])
+})
+test('a right answer that is not rare is kept, and the player can go on digging', () => {
+  const g = run(start, named('Chai', 'Common'))
+  expect(g).toMatchObject({ phase: 'asking', best: { points: 40, answer: 'Chai' }, found: ['Chai'], results: [] })
+  expect(score(g)).toBe(0) // counted when the question ends
+  expect(run(start, named('Chai', 'Common'), named('Kanji', 'Rare'))).toMatchObject({ phase: 'told', results: [{ points: 100, answer: 'Kanji', found: ['Chai', 'Kanji'] }] })
+})
+test('the best answer counts, whatever came after it', () => {
+  const g = run(start, named('Juice', 'Uncommon'), named('Chai', 'Common'), late)
+  expect(g.results).toEqual([{ points: 70, solved: true, answer: 'Juice', category: 'Uncommon', found: ['Juice', 'Chai'] }])
+})
+test.each([['time runs out', late], ['the player takes it', skip]])('a kept answer is never lost when %s', (_, end) => {
+  const g = run(start, named('Chai', 'Common'), wrong, end)
+  expect(g).toMatchObject({ phase: 'told', results: [{ points: 40, solved: true, answer: 'Chai' }] })
+  expect(g.best).toBeUndefined(); expect(g.found).toBeUndefined()
+  expect(play(g, next).best).toBeUndefined()
+})
+test('the same answer twice changes nothing', () => {
+  const g = run(start, named('Chai', 'Common'))
+  expect(play(g, named('Chai', 'Common'))).toBe(g)
+})
 test('skip gives 0', () => expect(run(skip).results).toEqual([{ points: 0, solved: false, skipped: true }]))
 test('"did you mean" and an empty box change nothing', () => {
   const g = run(start)
@@ -56,7 +79,7 @@ test('next after question 7 ends the day', () => {
   expect(score(day)).toBe(700)
 })
 test('categories are counted, rarest first', () => {
-  const g = run(right('Common'), next, right('Rare'), next, right('Common'), next, skip)
+  const g = run(right('Common'), skip, next, right('Rare'), next, right('Common'), skip, next, skip)
   expect(categories(g)).toEqual([['Rare', 1], ['Common', 2]])
   expect(categories(run(right()))).toEqual([])
 })

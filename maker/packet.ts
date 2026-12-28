@@ -48,8 +48,8 @@ export function buildPackets(questions: Question[], pages: SavedPage[], seed: nu
   const rows = questions.flatMap((q) => {
     const lines = claims(q)
       .map((c) => ({ question: q.id, where: c.where, line: c.text, quote: c.quotes.join(' … '), trap: '' as Trap }))
-    // The answers are claims too. The question itself states facts, so it gets all of the question's proof.
-    const answers = q.accepted.map((a) => ({ question: q.id, where: `answer "${a.name}"`, line: `Question: ${q.text} One right answer: ${a.name}`, quote: [...new Set([...a.sources, q.factSource, ...q.story.map((l) => l.source)].map((s) => s.quote))].join(' … '), trap: '' as Trap }))
+    // Answers to a question about facts are claims too. An everyday answer is not. The question itself states facts, so it gets all of the question's proof.
+    const answers = q.accepted.filter((a) => a.sources).map((a) => ({ question: q.id, where: `answer "${a.name}"`, line: `Question: ${q.text} One right answer: ${a.name}`, quote: [...new Set([...a.sources!, q.factSource, ...q.story.map((l) => l.source)].map((s) => s.quote))].join(' … '), trap: '' as Trap }))
     const lies = shuffle(lines.filter((l) => l.where === 'fact' || l.where.startsWith('story')), next).flatMap((l) => {
       const lie = plantLie(l.line, Math.floor(next() * 1000))
       return lie ? [{ ...l, line: lie.text, trap: 'lie' as Trap }] : []
@@ -75,8 +75,9 @@ export function buildPackets(questions: Question[], pages: SavedPage[], seed: nu
     const page = text.get(url) ?? '', at = Math.max(0, page.indexOf(plain(quote)))
     return page.slice(Math.max(0, at - PAGE_PART / 2), at + PAGE_PART / 2)
   }
-  const solve = questions.map((q) => {
-    const sources = new Map(q.accepted.flatMap((a) => a.sources).reverse().map((s) => [s.url, s.quote]))
+  // The testers have played the everyday questions already.
+  const solve = questions.filter((q) => !q.hook).map((q) => {
+    const sources = new Map(q.accepted.flatMap((a) => a.sources ?? []).reverse().map((s) => [s.url, s.quote]))
     return { id: q.id, question: q.text, pages: [...sources].map(([url, quote]) => around(url, quote)) }
   })
   return { support, solve, key }
@@ -104,7 +105,7 @@ export function scoreSupport(key: Key, replies: Verdict[]) {
 
 /** The blind player must reach a listed answer. Its other answers show what our list may be missing. */
 export function scoreSolve(questions: Question[], replies: Solved[]): { id: string; ok: boolean; problem: string; unlisted: string[] }[] {
-  return questions.map((q) => {
+  return questions.filter((q) => !q.hook).map((q) => {
     const r = replies.find((x) => x.id === q.id)
     if (!r) return { id: q.id, ok: false, problem: 'no reply', unlisted: [] }
     const unlisted = (r.also ?? []).filter((a) => judge(a, q).kind !== 'right')

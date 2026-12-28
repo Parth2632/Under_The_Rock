@@ -7,6 +7,8 @@ export type Judged =
   | { kind: 'right'; answer: Accepted; readAs?: string }
   | { kind: 'wrong'; answer: KnownWrong; readAs?: string }
   | { kind: 'ask'; suggestions: string[] }
+  /** Nearly an answer. It costs nothing, and the hint never names the answer. */
+  | { kind: 'close'; text: string; hint: string }
   | { kind: 'unlisted'; text: string }
 
 const realWords = new Set<string>(realWordList)
@@ -26,12 +28,14 @@ function phrases(match: string[]): string[] {
   return list
 }
 
-const singleWords = new WeakMap<Question, string[]>()
-function listedWords(q: Question): string[] {
+/** Every listed word by its first letter, because a typo keeps the first letter. */
+const singleWords = new WeakMap<Question, Map<string, string[]>>()
+function listedWords(q: Question): Map<string, string[]> {
   let list = singleWords.get(q)
   if (!list) {
     const all = [...q.accepted, ...q.wrong].flatMap((a) => phrases(a.match)).flatMap((p) => p.split(' '))
-    singleWords.set(q, (list = [...new Set(all)]))
+    singleWords.set(q, (list = new Map()))
+    for (const w of new Set(all)) list.set(w[0], [...(list.get(w[0]) ?? []), w])
   }
   return list
 }
@@ -40,6 +44,7 @@ const isPluralOf = (word: string, single: string) => word === `${single}s` || wo
 
 /** Is the phrase in the text as whole words? The last word may be plural. */
 function contains(text: string, phrase: string): boolean {
+  if (!text.includes(phrase)) return false // most phrases stop here
   const words = text.split(' ')
   const wanted = phrase.split(' ')
   return words.some((_, start) =>
@@ -48,6 +53,32 @@ function contains(text: string, phrase: string): boolean {
       return word === w || (i === wanted.length - 1 && word !== undefined && isPluralOf(word, w))
     }),
   )
+}
+
+/** The word without its ending, so "climbing" and "climbed" meet at "climb". Short words stay whole: "king" is not "k". */
+function stem(word: string): string {
+  const cut = word.length < 5 || !/^[a-z]+$/.test(word) ? word : word.replace(/ies$/, 'y').replace(/(?:ing|ed|(?<!s)s)$/, '')
+  return cut.length < 3 ? word : cut.replace(/([^aeiouls])\1$/, '$1').replace(/e$/, '')
+}
+const meaning = (text: string) => text.split(' ').filter((w) => !FILLER.has(w)).map(stem)
+/** Listed phrases never change, so each is worked out once. */
+const meanings = new Map<string, string[]>()
+function meant(phrase: string): string[] {
+  let list = meanings.get(phrase)
+  if (!list) meanings.set(phrase, (list = meaning(phrase)))
+  return list
+}
+/** Every main word of every answer. */
+const allMeanings = new WeakMap<Question, Set<string>>()
+function mainWords(q: Question): Set<string> {
+  let set = allMeanings.get(q)
+  if (!set) allMeanings.set(q, (set = new Set(q.accepted.flatMap((a) => phrases(a.match).flatMap(meant)))))
+  return set
+}
+/** The phrase said another way: all its main words are there, in any order and form. */
+function saysTheSame(text: string): (_: string, phrase: string) => boolean {
+  const said = new Set(meaning(text))
+  return (_, phrase) => { const wanted = meant(phrase); return wanted.length > 0 && wanted.every((w) => said.has(w)) }
 }
 
 const DOUBT = ['not', 'no', 'never', 'without', 'except', 'but', 'isnt', 'wasnt', 'arent', 'dont', 'doesnt', 'didnt', 'nahi', 'nahin', 'nai', 'nhi', 'mat', 'siway', 'siwa', 'नहीं']
@@ -65,11 +96,11 @@ function without(text: string, phrase: string): string {
 
 type Listed = { kind: 'right'; answer: Accepted } | { kind: 'wrong'; answer: KnownWrong } | { kind: 'doubt' }
 
-function longest<T extends { match: string[] }>(text: string, answers: T[]) {
+function longest<T extends { match: string[] }>(text: string, answers: T[], says = contains) {
   let best: { answer: T; phrase: string } | null = null
   for (const answer of answers) {
     for (const phrase of phrases(answer.match)) {
-      if (phrase.length > (best?.phrase.length ?? 0) && contains(text, phrase)) best = { answer, phrase }
+      if (phrase.length > (best?.phrase.length ?? 0) && says(text, phrase)) best = { answer, phrase }
     }
   }
   return best
@@ -81,6 +112,14 @@ function longest<T extends { match: string[] }>(text: string, answers: T[]) {
  * so a true sentence that happens to use the word is never punished. Anything in between is a doubt, which is free.
  */
 function findListed(text: string, q: Question): Listed | null {
+  // An everyday answer is not a fact, so "no water" is as good as "water": nobody gains by reversing it.
+  if (q.hook) {
+    const listed = listedWords(q)
+    // Most words are in no phrase at all, and then there is nothing to search for.
+    const known = text.split(' ').some((w) => listed.get(w[0])?.some((x) => w === x || isPluralOf(w, x)))
+    const best = (known ? longest(text, q.accepted) : null) ?? (meaning(text).some((w) => mainWords(q).has(w)) ? longest(text, q.accepted, saysTheSame(text)) : null)
+    return best && { kind: 'right', answer: best.answer }
+  }
   const wrong = longest(text, q.wrong)
   let right = longest(text, q.accepted)
   // "vice president" is not "president".
@@ -95,14 +134,24 @@ function findListed(text: string, q: Question): Listed | null {
 }
 const NONE: string[] = []
 
+/** Everyday questions only: a hint for a word that is nearly there. */
+function closeTo(text: string, q: Question): Judged {
+  if (!q.hook) return { kind: 'unlisted', text }
+  const near = longest(text, q.near ?? [], saysTheSame(text))
+  if (near) return { kind: 'close', text, hint: near.answer.hint }
+  const said = meaning(text).filter((w) => w.length >= 4)
+  return said.some((w) => mainWords(q).has(w)) ? { kind: 'close', text, hint: 'Say a bit more.' } : { kind: 'unlisted', text }
+}
+
 /** How many letters may be off. Longer words get more room. */
 const typos = (listed: string) => (listed.length >= 8 ? 2 : 1)
 
 /** Listed words this one could be a typo of, closest first. Empty if it isn't a likely typo. */
-function closeWords(word: string, listed: string[]): string[] {
-  if (word.length < 4 || listed.includes(word)) return []
+function closeWords(word: string, all: Map<string, string[]>): string[] {
+  const listed = all.get(word[0])
+  if (!listed || word.length < 4 || listed.includes(word)) return []
   const near = listed
-    .filter((w) => w.length >= 4 && w[0] === word[0] && Math.abs(w.length - word.length) <= typos(w))
+    .filter((w) => w.length >= 4 && Math.abs(w.length - word.length) <= typos(w))
     .map((w) => ({ w, n: editDistance(word, w) }))
     .filter(({ w, n }) => n <= typos(w))
   const least = Math.min(...near.map(({ n }) => n))
@@ -115,7 +164,7 @@ export function judge(raw: string, q: Question, opts: { asTyped?: boolean } = {}
 
   const exact = findListed(text, q)
   if (exact) return exact.kind === 'doubt' ? { kind: 'unlisted', text } : exact
-  if (opts.asTyped) return { kind: 'unlisted', text }
+  if (opts.asTyped) return closeTo(text, q)
 
   const listed = listedWords(q)
   const words = text.split(' ')
@@ -123,7 +172,7 @@ export function judge(raw: string, q: Question, opts: { asTyped?: boolean } = {}
 
   // Sure of it: one closest word, and what they typed isn't a word of its own.
   const readAs = words.map((w, i) => (close[i].length === 1 && !realWords.has(w) ? close[i][0] : w)).join(' ')
-  const fixed = findListed(readAs, q)
+  const fixed = readAs === text ? null : findListed(readAs, q)
   if (fixed) return fixed.kind === 'doubt' ? { kind: 'unlisted', text } : { ...fixed, readAs }
 
   // Not sure: ask, never guess.
@@ -131,5 +180,5 @@ export function judge(raw: string, q: Question, opts: { asTyped?: boolean } = {}
     .filter((s) => ['right', 'wrong'].includes(findListed(s, q)?.kind ?? ''))
   if (suggestions.length > 0) return { kind: 'ask', suggestions: [...new Set(suggestions)] }
 
-  return { kind: 'unlisted', text }
+  return closeTo(text, q)
 }

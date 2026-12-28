@@ -10,6 +10,8 @@
 
 **Ship date:** none. Parth sets the pace
 
+**Question style since 28 December 2026:** the news starts it, everyday life answers it, the real story comes after. Many tries in 30 seconds, the best answer counts, rarer earns more. Why: the first outside player found news questions boring, because the game expected them to know already.
+
 **Main mechanic:** the proof gate. Each question is built backwards from sourced facts, and is published only if it passes the checks.
 
 **Tech stack**
