@@ -14,10 +14,12 @@ Players are Gen Alpha, Gen Z and some millennials, and most have no clue about t
 - **It must be clear on its own.** Name the thing or the place in the question. Never use "it", "there", "then", "they" or "them". Test: cover the news and read only the question. If a player could ask "what do you mean?", it is wrong.
 - **It must carry the news.** Put the special thing or situation from the news into it, so it could not be asked on any other day.
   - After "Astronauts celebrate birthdays in space too". Unclear: "Name something that would float away from it." Too general: "Name something you need at a birthday party." Good: "Name something that would float away at a birthday party in space."
-- It starts with "Name something", "Name a place", "Name a" or "Name a way to", and has at most 12 words.
+- It starts with "Name something", "Name a place" or "Name a", and has at most 12 words.
 - **It must not need knowledge.** Bad: "Name something the treaty covers". The news gives the place or the problem, and everyday life gives the answer.
-- It must have at least 30 fair answers, serious and silly, and people must want to argue about them.
-- It must be clear what kind of thing counts.
+- **It must have an end.** Ask for things in one place, one moment or one kind, so a careful person could write nearly all the answers down: 20 to 60 of them. Players hate it when a right answer is refused, and no list can hold a question that fits anything.
+  - No end: "Name something you wish scientists could copy like DNA" (anything in the world), "Name something you'd do after paying the wrong account" (any action, in any words). Good: "Name something shops will run out of in a super hot 2027."
+  - Never ask what players wish, want, would do, feel or say. Ask for a thing they could point at.
+- It must be clear what kind of thing counts, so two friends would agree about almost every answer.
 - No sad, scary, rude or body-shaming questions.
 
 ## The words
@@ -30,6 +32,7 @@ Players are Gen Alpha, Gen Z and some millennials, and most have no clue about t
 - `hook`, `hookQuote`; `scene`; `fact`, `factQuote`: one line worth telling a friend; `story`: 2 to 4 plain lines that tell the full news, no jokes.
 - Every quote is copied from the page letter by letter, at least 4 words, one unbroken piece. It must cover all of its line: every number, date, "only", "first" and "every". One claim per line. Never add facts you remember.
 - `accepted`: 18 to 24 answers, the most obvious first. For each:
+  - It must truly answer the question, so that a friend nods at once. No folk tales, no riddles, nothing you have to explain. After a Moon drone's camera: "craters" and "flag" are good. "Old lady on the Moon", "silence" and "lost balloon" make players say "what?".
   - `name`: 1 to 3 words.
   - `match`: 3 to 8 ways a player may type it, in small letters: short forms, plurals, brand names, and the Hindi word in English letters. No phrase may be in two answers. Never a word so wide that it fits many answers.
   - `why`: one short funny line about the situation. No numbers, no facts, never about a kind of person. Use "" when you have no good joke. Half of them may be empty.

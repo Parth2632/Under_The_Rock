@@ -58,12 +58,16 @@ class FakeGoogle:
 class World:
     """One test's own server, empty database and clock."""
 
-    def __init__(self, **changes):
+    def __init__(self, groq=None, **changes):
+        self.groq = groq
         self.now = datetime(2026, 12, 28, 10, 0, tzinfo=INDIA)
         self.google = FakeGoogle()
         self.store = Store(project=f"test-{uuid.uuid4().hex[:12]}")
         self.settings = Settings(**{"origin": ORIGIN, "google_client_id": CLIENT_ID, "player_key": "k" * 32, **changes})
-        self.app = create_app(self.settings, self.store, clock=lambda: self.now, google=self.google)
+        self.restart()
+
+    def restart(self):
+        self.app = create_app(self.settings, self.store, clock=lambda: self.now, google=self.google, groq=self.groq)
 
     def visitor(self, ip="10.0.0.1", origin=ORIGIN):
         headers = {"x-real-ip": ip, **({"origin": origin} if origin else {})}

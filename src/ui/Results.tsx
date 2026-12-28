@@ -6,6 +6,7 @@ import { dareLink, dareResult } from '../game/dare'
 import { scoreByTopic, soClose, type History } from '../game/history'
 import type { Account } from '../game/account'
 import type { Crowd } from '../game/crowdLink'
+import { asAnswers, shownTo } from '../judge/judge'
 import { AnswerName } from './AnswerName'
 import { Board } from './Board'
 import { CrowdCurve } from './CrowdCurve'
@@ -81,7 +82,7 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
             {day.questions.map((q, i) => (
               <section key={q.id} className="answers">
                 <h3>{q.text}</h3>
-                {q.hook ? <Board accepted={q.accepted} found={game.results[i]?.found} whole /> : q.accepted.map((a) => (
+                {q.hook ? <Board accepted={shownTo(q, game.results[i]?.found, asAnswers(game.results[i]?.extra))} found={game.results[i]?.found} whole /> : q.accepted.map((a) => (
                   <div key={a.name}><AnswerName name={a.name} category={a.category} /><Proof label={a.proof} sources={a.sources ?? []} /></div>
                 ))}
               </section>

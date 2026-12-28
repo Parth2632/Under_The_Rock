@@ -122,3 +122,10 @@ test('the full story needs at least 2 lines', () =>
 
 test('a picture has to be one we can draw', () =>
   expect(problemsAfter((d) => { d.questions[0].picture = 'dog' as never })).toContain('unknown picture'))
+
+test('extra answers must be lists of words on an everyday question', () => {
+  const after = (also: unknown) => problemsAfter((d) => { d.questions[0] = { ...everyday(d.questions[0]), also: also as never } })
+  expect(after({ Uncommon: ['wind'], Rare: [] })).toBe('')
+  for (const bad of [{ Common: ['x'] }, { Rare: 'x' }, { Rare: [''] }, { Rare: [5] }]) expect(after(bad)).toContain('extra answers')
+  expect(problemsAfter((d) => { d.questions[0].also = { Rare: ['x'] } })).toContain('extra answers')
+})

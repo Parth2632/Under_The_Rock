@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties } from 'react'
 import type { Question } from '../day/types'
 import type { Game } from '../game/game'
 import { QUESTIONS, SECONDS } from '../game/game'
+import { asAnswers, shownTo } from '../judge/judge'
 import { AnswerName } from './AnswerName'
 import { Dare } from './Dare'
 import { Board } from './Board'
@@ -47,7 +48,7 @@ export function Sign({ question, game, message, repeat, waiting, dare = null }: 
 }
 
 function Told({ question, game, message }: Pick<SignProps, 'question' | 'game' | 'message'>) {
-  const result = game.results[game.index], { accepted } = question
+  const result = game.results[game.index], accepted = shownTo(question, result.found, asAnswers(result.extra))
   // After a miss, the easiest one comes first: it's the one they would have known.
   const answer = accepted.find((a) => a.name === result.answer) ?? accepted.find((a) => a.category === 'Common') ?? accepted[0]
   const others = accepted.filter((a) => a !== answer)

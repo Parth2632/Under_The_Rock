@@ -30,14 +30,14 @@ SAYS = {
 
 
 class Limits:
-    """Counts calls in the current minute. It lives in memory, so addresses are never saved."""
+    """Counts calls in the current minute, or another stretch of time. It lives in memory, so addresses are never saved."""
 
-    def __init__(self, clock):
-        self._clock, self._lock = clock, threading.Lock()
+    def __init__(self, clock, seconds=60):
+        self._clock, self._seconds, self._lock = clock, seconds, threading.Lock()
         self._minute, self._counts = None, {}
 
     def allow(self, who: str, most: int) -> bool:
-        minute = int(self._clock().timestamp() // 60)
+        minute = int(self._clock().timestamp() // self._seconds)
         with self._lock:
             if minute != self._minute:
                 self._minute, self._counts = minute, {}

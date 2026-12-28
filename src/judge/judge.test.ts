@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { everyday, makeDay } from '../day/fixture'
 import type { Question } from '../day/types'
-import { judge } from './judge'
+import { judge, shownTo } from './judge'
 
 function question(right: string[], wrong: string[]): Question {
   const q = makeDay().questions[0]
@@ -68,4 +68,10 @@ describe('everyday questions: the same answer in other words', () => {
   test('too wide a word gets its own nudge', () => expect(judge('some animals', q)).toEqual({ kind: 'close', text: 'some animals', hint: 'Which one?' }))
   test.each(['pizza', 'new', 'light', 'stare'])('something else is still refused: %s', (text) => expect(['unlisted', 'close', 'ask']).toContain(got(text)))
   test('a question about facts stays strict', () => expect(judge('address is wrong', { ...q, hook: undefined }).kind).toBe('unlisted'))
+})
+test('answers that count but are not shown get their own category, and the shown ones come first', () => {
+  const q: Question = { ...everyday(makeDay().questions[0]), also: { Uncommon: ['ask for the money'], Rare: ['go to court'] } }
+  expect(judge('ask for money', q)).toMatchObject({ kind: 'right', answer: { name: 'Ask for the money', category: 'Uncommon' } })
+  expect(judge('go to the court', q)).toMatchObject({ kind: 'right', answer: { category: 'Rare' } })
+  expect(shownTo(q, ['Go to court']).map((a) => a.name)).toEqual([...q.accepted.map((a) => a.name), 'Go to court'])
 })

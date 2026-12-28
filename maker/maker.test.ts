@@ -371,7 +371,7 @@ describe('the whole run, with every step broken in turn', () => {
       await step('packets'); await ask()
       await run(['usage'], root)
       expect(printed()).toContain(`groq: ${(160_000 - sent.length * 1000).toLocaleString('en-IN')} tokens and ${80 - sent.length} requests left`)
-      expect(printed()).toMatch(/gemini: 1,60,000 tokens and 80 requests left/)
+      expect(printed()).toMatch(/gemini: 1,60,000 tokens and 20 requests left/)
     })
     test('only "last" may use the part that is kept', async () => {
       mkdirSync(join(root, 'work'), { recursive: true })

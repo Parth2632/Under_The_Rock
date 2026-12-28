@@ -168,6 +168,14 @@ class Store:
                     raise
                 _wait(turn)
 
+    # Answers that weren't on the list. The id is a fingerprint, so the words themselves are never here.
+
+    def verdict(self, id: str) -> dict | None:
+        return self.db.collection("verdicts").document(id).get(timeout=WAIT).to_dict()
+
+    def save_verdict(self, id: str, verdict: dict) -> None:
+        self.db.collection("verdicts").document(id).set(verdict, timeout=WAIT)
+
     def delete_player(self, player: str) -> None:
         batch = self.db.batch()
         batch.delete(self.db.collection("players").document(player))

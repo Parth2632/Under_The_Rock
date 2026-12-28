@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CaveMotion } from '../cave/CaveEngine'
-import type { Day, Source } from '../day/types'
+import type { Accepted, Day, Source } from '../day/types'
 import type { Account } from '../game/account'
 import type { Crowd } from '../game/crowdLink'
+import { MOST_WAIT, type Checker, type Verdict } from '../game/checker'
 import { newGame, play, POINTS, pointsOf, QUESTIONS, SECONDS, secondsLeft, type Game } from '../game/game'
 import { scoreByTopic } from '../game/history'
 import type { Store } from '../game/storage'
 import type { Sound } from '../sound/sound'
 import { TOPIC_LOOKS } from './topics'
-import { judge, type Judged } from '../judge/judge'
+import { clean, judge, SAY_MORE, type Judged } from '../judge/judge'
 
 /** What the player hears about their last try, just above the answer box. */
 export interface Said { id: number; right: boolean; head: string; text: string; sources?: Source[] }
@@ -21,18 +22,22 @@ const progress = (g: Game) => (g.phase === 'out' ? QUESTIONS * 2 : g.index * 2 +
 const readAs = (judged: Judged) => ('readAs' in judged && judged.readAs ? `We read that as “${judged.readAs}”.` : '')
 
 /** One short line, because the clock is running. */
-function say(raw: string, judged: Judged, before: Game, after: Game): Omit<Said, 'id'> {
+function say(raw: string, judged: Judged, before: Game, after: Game, ours = true): Omit<Said, 'id'> {
   if (judged.kind === 'wrong') return { right: false, head: 'Not that one.', text: [readAs(judged), judged.answer.why].filter(Boolean).join(' '), sources: judged.answer.sources }
   if (judged.kind === 'close') return { right: false, head: `“${raw.trim()}” is close!`, text: judged.hint }
   if (judged.kind !== 'right') return { right: false, head: `“${raw.trim()}”`, text: "isn't on our list. Try another!" }
   const { name, why = '' } = judged.answer
   if (after === before) return { right: false, head: name, text: 'is already yours. Try another!' }
   if (after.best?.answer !== name) return { right: true, head: name, text: `counts too, but ${after.best?.answer} is still your best.` }
-  return { right: true, head: `${name}: ${after.best.points} points kept.`, text: why || 'Dig for a rarer one?' }
+  return { right: true, head: `${name}: ${after.best.points} points kept.`, text: ours ? why || 'Dig for a rarer one?' : MISSED }
 }
 
+const MISSED = 'We missed that one. Good find!'
+/** A new right answer, in the player's own words. */
+const newAnswer = (raw: string, { category }: Verdict): Accepted => { const said = raw.trim().replace(/\s+/g, ' '); return { name: said[0].toUpperCase() + said.slice(1), match: [said], category } }
+
 /** Plays one day: connects the rules, the cave and saved progress. */
-export function useRound(day: Day, today: string, store: Store, sound: Sound, crowd: Crowd | null, account: Account | null, onOut: () => void) {
+export function useRound(day: Day, today: string, store: Store, sound: Sound, crowd: Crowd | null, account: Account | null, onOut: () => void, checker: Checker | null = null, dayName = day.date) {
   // The day file's own date is part of the key, so backup progress never lands on real questions.
   const key = `${today}|${day.date}`
   const record = (g: Game) => store.record(day.date, scoreByTopic(day.questions.map((q) => q.topic), g))
@@ -47,6 +52,8 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
   const [ask, setAsk] = useState<Ask | null>(null)
   const [busy, setBusy] = useState(false)
   const [launching, setLaunching] = useState(false)
+  /** The words being looked up. The clock stands still meanwhile. */
+  const [looking, setLooking] = useState('')
   const tries = useRef(0)
   const lock = useRef(false) // state updates too late to stop a double tap
   const engine = useRef<CaveMotion | null>(null)
@@ -134,7 +141,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     // Never longer than one turn, even if the device's clock was moved.
     const timer = setTimeout(expire, Math.min(game.ends - Date.now(), SECONDS * 1000))
     return () => clearTimeout(timer)
-  }, [game, busy]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [game, busy, looking]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = (raw: string, asTyped = false) => {
     if (lock.current || game.phase !== 'asking' || isBehind()) return
@@ -145,10 +152,34 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     if (judged.kind === 'ask') { setAsk({ typed: raw, suggestions: judged.suggestions }); return }
     setAsk(null)
 
-    const from = latest(), next = play(from, { type: 'answer', judged })
-    if (next.phase === 'told') { end(next, readAs(judged)); return }
-    if (next !== from) { save(next); setGame(next) }
-    const line = say(raw, judged, from, next)
+    const known = latest().extra?.find((x) => clean(x.name) === clean(raw))
+    if (known) { settle(raw, { kind: 'right', answer: { ...known, match: [] } }, latest()); return }
+    // Only the last step before a no, and only when the word isn't simply too wide.
+    if (checker && question.hook && (judged.kind === 'unlisted' || (judged.kind === 'close' && judged.hint === SAY_MORE))) { void lookUp(checker, raw, judged); return }
+    settle(raw, judged, latest())
+  }
+
+  /** Asks the server about an answer we don't have. Its time is given back, so a slow reply costs the player nothing. */
+  const lookUp = async (from: Checker, raw: string, judged: Judged) => {
+    lock.current = true
+    setLooking(raw.trim())
+    setSaid(null)
+    const began = Date.now(), question = day.questions[game.index]
+    let verdict: Verdict | null = null
+    try { verdict = await from.check(dayName, game.index, raw.trim()) } finally { lock.current = false; setLooking('') }
+    if (isBehind()) return
+    const waited = play(latest(), { type: 'wait', ms: Math.min(Date.now() - began, MOST_WAIT) })
+    if (!verdict?.counts) { settle(raw, judged, waited); return }
+    const same = question.accepted.find((a) => a.name === verdict.same)
+    settle(raw, { kind: 'right', answer: same ?? newAnswer(raw, verdict) }, waited, !same)
+  }
+
+  /** What an answer does to the game, once we know what it is. */
+  const settle = (raw: string, judged: Judged, from: Game, extra = false) => {
+    const next = play(from, { type: 'answer', judged, ...(extra && { extra }) })
+    if (next.phase === 'told') { end(next, extra ? MISSED : readAs(judged)); return }
+    if (next !== game) { save(next); setGame(next) }
+    const line = say(raw, judged, from, next, !extra)
     if (line.right && judged.kind === 'right') sound.progress(solvedList(next).filter(Boolean).length, { category: judged.answer.category ?? 'Common', nth: next.found?.length ?? 1 })
     engine.current?.tryWord({ right: line.right, crack: game.index, points: line.right && judged.kind === 'right' ? POINTS[judged.answer.category ?? 'Common'] : 0 })
     setSaid({ ...line, id: tries.current++ })
@@ -185,5 +216,5 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     })
   }
 
-  return { game, message, said, ask, busy, launching, waiting, onReady, begin, startClock, submit, skip, next, skipLaunch: () => engine.current?.skipLaunch(), solved: solvedList(game) }
+  return { game, message, said, ask, busy, looking, launching, waiting, onReady, begin, startClock, submit, skip, next, skipLaunch: () => engine.current?.skipLaunch(), solved: solvedList(game) }
 }

@@ -632,3 +632,66 @@ test('after each answer, the next room is named, and the last one names none', a
   await type('petrol'); await screen.findByRole('button', { name: 'Bring it down' })
   expect(screen.queryByText(/Next room/)).toBeNull()
 })
+
+describe('answers that are not on the card', () => {
+  const fun = () => { const d = makeDay(); d.questions = d.questions.map(everyday); d.questions[0].also = { Rare: ['coconut shake'] }; return d }
+  const YES = { counts: true, same: '', category: 'Rare' as const }
+  const judgeSays = (verdict: unknown) => ({ check: vi.fn(async () => verdict as typeof YES | null) })
+  const start = (checker: AppProps['checker'], repeat = false) => open({ load: async () => ({ day: fun(), repeat }), checker })
+  const line = () => document.querySelector('.said')?.textContent
+  const saved = () => Object.values(JSON.parse(localStorage.getItem('utr:v1')!).games)[0] as { found?: string[]; extra?: unknown[]; best?: { points: number }; ends?: number; results: { answer?: string; extra?: unknown[] }[] }
+
+  test('one from the long list counts at once, and the AI is not asked', async () => {
+    const checker = judgeSays(YES)
+    await start(checker); await type('coconut shakes')
+    expect(checker.check).not.toHaveBeenCalled()
+    expect(await screen.findByText('Coconut shake', { selector: 'li' })).toHaveClass('mine')
+  })
+  test('an answer we missed is judged, counts in the player\'s own words, and says so', async () => {
+    const checker = judgeSays({ ...YES, category: 'Uncommon' })
+    await start(checker); await type('sattu  mix')
+    expect(checker.check).toHaveBeenCalledWith(makeDay().date, 0, 'sattu  mix')
+    await waitFor(() => expect(line()).toContain('We missed that one. Good find!'))
+    expect(saved()).toMatchObject({ found: ['Sattu mix'], extra: [{ name: 'Sattu mix', category: 'Uncommon' }] })
+    await type('Sattu mix')
+    expect(line()).toContain('is already yours')
+    expect(checker.check).toHaveBeenCalledTimes(1)
+    await press(/^Take/)
+    expect((await screen.findByText(/Sattu mix/, { selector: 'li' }))).toHaveClass('mine')
+    expect(saved().results[0]).toMatchObject({ answer: 'Sattu mix', extra: [{ name: 'Sattu mix', category: 'Uncommon' }] })
+  })
+  test('one that means a listed answer is that answer', async () => {
+    const d = fun().questions[0].accepted[0].name
+    await start(judgeSays({ ...YES, same: d })); await type('garam cheez')
+    await waitFor(() => expect(saved().found).toEqual([d]))
+    expect(saved().extra).toBeUndefined()
+  })
+  test.each([['a no', { ...YES, counts: false }], ['no reply', null]])('%s is refused as before', async (_, verdict) => {
+    await start(judgeSays(verdict)); await type('wooden stool')
+    await waitFor(() => expect(line()).toContain("isn't on our list"))
+    expect(saved().found).toBeUndefined()
+  })
+  test('the backup day is asked about by its own name', async () => {
+    const checker = judgeSays(null)
+    await start(checker, true); await type('wooden stool')
+    expect(checker.check).toHaveBeenCalledWith('backup', 0, 'wooden stool')
+  })
+  test('the clock waits while we look, but never for long, and nothing else can be sent', async () => {
+    let answer = (_: null) => {}
+    const checker = { check: vi.fn(() => new Promise<null>((done) => { answer = done })) }
+    await start(checker); await type('wooden stool')
+    const ends = saved().ends!
+    expect(await screen.findByText(/The clock is waiting/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Crack it' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeDisabled()
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 20_000)
+    await act(async () => { answer(null) })
+    now.mockRestore()
+    expect(saved().ends! - ends).toBe(4500)
+  })
+  test('a question about facts never asks the AI', async () => {
+    const checker = judgeSays(YES)
+    await open({ checker }); await type('wooden stool')
+    expect(checker.check).not.toHaveBeenCalled()
+  })
+})

@@ -425,7 +425,49 @@
           ],
           "hint": "Be brave. Pick one."
         }
-      ]
+      ],
+      "also": {
+        "Uncommon": [
+          "earphones",
+          "camera",
+          "smartwatch",
+          "silk saree",
+          "denim jeans",
+          "handbag",
+          "diary",
+          "cushions",
+          "swing",
+          "doormat",
+          "bread",
+          "badminton racket",
+          "football",
+          "yoga mat",
+          "perfume",
+          "face cream",
+          "gaming controller",
+          "hoodie",
+          "gaming headset",
+          "canvas",
+          "suede boots",
+          "cricket bat",
+          "jersey"
+        ],
+        "Rare": [
+          "dslr",
+          "bluetooth speaker",
+          "velvet dress",
+          "woolen scarf",
+          "certificates",
+          "hammock",
+          "patio rug",
+          "helmet",
+          "dry fruits",
+          "flour",
+          "board games",
+          "playing cards",
+          "contact lenses"
+        ]
+      }
     },
     {
       "id": "backup-2",
@@ -887,7 +929,55 @@
           ],
           "hint": "Which one?"
         }
-      ]
+      ],
+      "also": {
+        "Uncommon": [
+          "auto rickshaw",
+          "jeep",
+          "dining table",
+          "iron rods",
+          "sand pile",
+          "generator",
+          "air conditioner",
+          "tree trunk",
+          "oil drum",
+          "anchor",
+          "anvil",
+          "safe",
+          "iron gate",
+          "guitar",
+          "art supplies",
+          "bench",
+          "laptop",
+          "printer",
+          "office chair",
+          "helmet",
+          "heavy parcel",
+          "server rack",
+          "desk",
+          "stroller",
+          "gaming pc",
+          "grand piano",
+          "concrete block"
+        ],
+        "Rare": [
+          "crane",
+          "safe locker",
+          "iron chest",
+          "office desk",
+          "bookshelf",
+          "marble slab",
+          "granite block",
+          "steel beam",
+          "microwave oven",
+          "inverter battery",
+          "camel",
+          "giant log",
+          "spice sack",
+          "giant vessel",
+          "cooking pot"
+        ]
+      }
     },
     {
       "id": "backup-3",
@@ -1384,7 +1474,38 @@
           ],
           "hint": "Which one?"
         }
-      ]
+      ],
+      "also": {
+        "Uncommon": [
+          "behind door",
+          "window sill",
+          "dustbin",
+          "inside umbrella",
+          "file cabinet",
+          "inside game box",
+          "pencil case",
+          "bike box",
+          "behind a poster",
+          "helmet",
+          "kitchen jar"
+        ],
+        "Rare": [
+          "empty oil can",
+          "spice rack",
+          "inside belt",
+          "school uniform",
+          "spectacle case",
+          "passport cover",
+          "file folder",
+          "behind switchboard",
+          "ventilation duct",
+          "headboard gap",
+          "bedside lamp",
+          "under cot",
+          "inside guitar case",
+          "pen stand"
+        ]
+      }
     },
     {
       "id": "backup-4",
@@ -2292,7 +2413,59 @@
           ],
           "hint": "A plan for what?"
         }
-      ]
+      ],
+      "also": {
+        "Uncommon": [
+          "dessert flavor",
+          "cold drink brand",
+          "street food stall",
+          "activity order",
+          "console choice",
+          "character selection",
+          "group leader",
+          "secret keeper",
+          "party host",
+          "car pooler",
+          "youtube video",
+          "channel choice",
+          "who is funniest",
+          "who is loudest",
+          "who is late",
+          "who is lazy",
+          "project topic",
+          "study break",
+          "lunch break",
+          "which map to pick",
+          "who is imposter",
+          "where to drop",
+          "where to hang out",
+          "kya khana hai",
+          "route choice",
+          "park visit",
+          "who is noob",
+          "which reel to post",
+          "who is sus",
+          "bunking class"
+        ],
+        "Rare": [
+          "snack sharing",
+          "ordering extra",
+          "group activity",
+          "meeting spot",
+          "server region",
+          "event organizer",
+          "task division",
+          "stopover point",
+          "fuel split",
+          "volume level",
+          "streaming app",
+          "dare winner",
+          "truth teller",
+          "presentation order",
+          "assignment partner",
+          "meeting agenda"
+        ]
+      }
     },
     {
       "id": "backup-6",
@@ -2768,7 +2941,47 @@
           ],
           "hint": "Who?"
         }
-      ]
+      ],
+      "also": {
+        "Uncommon": [
+          "sim ejector",
+          "button",
+          "teaspoon",
+          "receipt",
+          "courier slip",
+          "cufflink",
+          "shoelace",
+          "pendrive",
+          "memory card",
+          "nail",
+          "focus",
+          "memory",
+          "lost controller",
+          "wifi password",
+          "chill",
+          "admit card",
+          "peace",
+          "clean laundry",
+          "toy car",
+          "my sanity",
+          "my motivation",
+          "my patience",
+          "my helmet"
+        ],
+        "Rare": [
+          "micro sd card",
+          "earring back",
+          "spice jar",
+          "measuring cup",
+          "old letter",
+          "brooch",
+          "sim card",
+          "stylus",
+          "contact lens case",
+          "fuse",
+          "lost time"
+        ]
+      }
     },
     {
       "id": "backup-7",

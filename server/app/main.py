@@ -13,6 +13,7 @@ from google.api_core.exceptions import GoogleAPICallError, RetryError
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as AnyHTTPException
 
+from .checker import LONGEST_ANSWER, Checker, tidy
 from .guard import SAYS, Guard, Limits
 from .login import GoogleLogin, KeysUnavailable, looks_real, new_token, play_key, player_key, player_tag
 from .pages import Pages
@@ -57,6 +58,12 @@ class Days(Strict):
     scores: Annotated[dict[str, dict[Topic, Points]], Field(max_length=MOST_DAYS)]
 
 
+class Answer(Strict):
+    day: Annotated[str, Field(max_length=10)]
+    question: Annotated[int, Field(strict=True, ge=0, lt=QUESTIONS)]
+    said: Annotated[str, Field(min_length=1, max_length=LONGEST_ANSWER)]
+
+
 def _is_date(text: str) -> bool:
     try:
         return Date.fromisoformat(text).isoformat() == text
@@ -64,10 +71,12 @@ def _is_date(text: str) -> bool:
         return False
 
 
-def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDIA), google=None) -> FastAPI:
+def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDIA), google=None, groq=None) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     limits = Limits(clock)
     google_login = GoogleLogin(settings.google_client_id, clock, google)
+    app.state.checker = checker = Checker(settings.groq_key, settings.pages, store, lambda: clock().astimezone(INDIA), groq)
+    checks = Limits(clock, 86400)
     lock, plays_today, counted = threading.Lock(), {}, set()
 
     def open_day(date: str) -> str:
@@ -118,6 +127,21 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
         with lock:
             counted.add(key)
         return counts
+
+    # An answer that isn't on the list. The words go to Groq without who typed them.
+    @app.post("/api/v1/check")
+    def check(sent: Answer, session: Annotated[Session, Depends(logged_in)]):
+        question = checker.question(sent.day if sent.day == "backup" else open_day(sent.day), sent.question)
+        if not question:
+            raise HTTPException(404)
+        if not tidy(sent.said):
+            raise HTTPException(422)
+        if not checks.allow(session.player, settings.checks_a_day):
+            raise HTTPException(429)
+        verdict = checker.check(question, sent.said)
+        if not verdict:
+            raise HTTPException(503)
+        return verdict
 
     def signed_in(request: Request, session: Annotated[Session, Depends(logged_in)]) -> Session:
         # An old tab can still belong to the last person on this device, while the browser sends the new one's cookie.

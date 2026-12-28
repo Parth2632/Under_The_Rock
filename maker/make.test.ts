@@ -1,3 +1,4 @@
+import { PROVIDERS } from './ask'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -40,7 +41,7 @@ const get = (async (url: string, init?: RequestInit) => {
   }
   const { messages, model } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content)
   if (messages[0].content.startsWith('Each item is one game question')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i: { id: string }) => ({ id: i.id, verdict: 'good' })) }) } }] }))
-  const job = ['kind', 'writer', 'checker', 'player', 'testers', 'finder', 'rewriter'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
+  const job = ['kind', 'writer', 'checker', 'player', 'testers', 'finder', 'rewriter', 'spread', 'fits'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
   sent.push(job); models.push(`${job} ${model}`)
   if (stop === job) return new Response('', { status: 400 })
   const forced = service(job, model, items)
@@ -58,6 +59,8 @@ const get = (async (url: string, init?: RequestInit) => {
     if (job === 'testers') return { id: i.id, people: Array.from({ length: 12 }, (_, n) => ({ who: `p${n}`, answers: typed(n, i.question) })) }
     if (job === 'kind') return { id: i.id, problem: '', verdict: unkind(i.line) ? 'not fine' : 'fine' }
     if (job === 'finder') return { id: i.id, same: [], more: [] }
+    if (job === 'spread') return { id: i.id, kinds: [] }
+    if (job === 'fits') return { id: i.id, out: (i.answers as unknown as string[]).filter((a) => !fuels.some((f) => a.endsWith(` ${f}`)) && !a.endsWith(' chai')).map((a) => a.split('.')[0]) }
     if (job === 'checker') return { id: i.id, verdict: verdict(i as unknown as { line: string }), problem: '' }
     return { id: i.id, ways }
   })
@@ -72,9 +75,9 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   root = mkdtempSync(join(tmpdir(), 'rock-'))
   for (const d of ['public/days', 'maker', '.claude/skills/make-tomorrow']) mkdirSync(join(root, d), { recursive: true })
-  for (const f of ['kind', 'writer', 'checker', 'player', 'testers', 'finder', 'rewriter']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
+  for (const f of ['kind', 'writer', 'checker', 'player', 'testers', 'finder', 'rewriter', 'spread', 'fits']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
   writeFileSync(join(root, 'maker/answer-key.json'), JSON.stringify(known))
-  typed = (n) => (n < 9 ? ['diesel'] : ['petrol', 'chai']); ways = []
+  typed = (n) => (n < 11 ? ['diesel'] : ['petrol', 'chai']); ways = []
   sent = []; traps = 'caught'; badLine = () => false; down = []; stop = ''; fields = () => ({}); wrote = {}; models = []; service = () => undefined
 })
 afterEach(() => { vi.restoreAllMocks(); process.exitCode = 0; rmSync(root, { recursive: true, force: true }) })
@@ -226,7 +229,9 @@ test('a yes from a checker that failed the test never counts in make', async () 
   expect(existsSync(file('review.md'))).toBe(false)
 })
 test('the model that wrote a question never checks it', async () => {
-  await expect(withKeys({ GEMINI_API_KEY: 'm' })).rejects.toThrow('also wrote')
+  const [, gemini] = PROVIDERS, real = gemini.dayRequests
+  gemini.dayRequests = 200 // its real 20 would stop this day first, which is not what is tested here
+  try { await expect(withKeys({ GEMINI_API_KEY: 'm' })).rejects.toThrow('also wrote') } finally { gemini.dayRequests = real }
   expect(existsSync(file('settled.json'))).toBe(false)
 })
 test('falling for a trap twice does not block the date for good', async () => {
@@ -296,7 +301,7 @@ test('testers play every question before the review, and their answers set the c
   const drafts = JSON.parse(readFileSync(file('drafts.json'), 'utf8')) as { accepted: { name: string; category: string }[] }[]
   for (const d of drafts) expect(d.accepted.map((a) => `${a.name} ${a.category}`)).toEqual(['Diesel Common', 'Petrol Common', ...fuels.slice(2).map((f) => `${f} Rare`)])
   const review = readFileSync(file('review.md'), 'utf8'), day = readFileSync(file('day.json'), 'utf8')
-  for (const part of ['**Diesel** (Common, 9 of 12 testers)', "Testers also said, and it doesn't count: chai"]) expect(review).toContain(part)
+  for (const part of ['**Diesel** (Common, 11 of 12 testers)', 'Counts too, but not shown, NOT CHECKED by a person: chai']) expect(review).toContain(part)
   expect(day).not.toContain('testers')
 })
 test('other words for an answer are tried before the day opens, and the review names the ones we would have refused', async () => {

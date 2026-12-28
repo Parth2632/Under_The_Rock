@@ -61,3 +61,9 @@ test('the played dates can be read back for the streak', () => {
   s.finish('2026-12-26'); s.finish('2026-12-27')
   expect(makeStore(localStorage).days()).toEqual(['2026-12-26', '2026-12-27'])
 })
+test('answers judged while playing come back too, and damaged ones are ignored', () => {
+  const game = { ...g, found: ['Lassi'], extra: [{ name: 'Lassi', category: 'Rare' }] }
+  const put = (extra: unknown) => boxWith(JSON.stringify({ games: { 'a|b': { ...game, extra } }, days: [], scores: {} }))
+  expect(makeStore(put(game.extra)).load('a|b')).toMatchObject({ extra: game.extra })
+  expect(makeStore(put([{ name: 5 }])).load('a|b')).toBeNull()
+})

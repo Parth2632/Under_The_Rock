@@ -11,7 +11,7 @@ const common = new Set([10, 20, 35, 40].flatMap((n) => all[`english/${n}`] ?? []
 const listed = new Set()
 for (const file of readdirSync('public/days')) {
   for (const q of JSON.parse(readFileSync(`public/days/${file}`, 'utf8')).questions) {
-    for (const phrase of [...q.accepted, ...q.wrong].flatMap((a) => a.match)) {
+    for (const phrase of [...[...q.accepted, ...q.wrong].flatMap((a) => a.match), ...Object.values(q.also ?? {}).flat()]) {
       for (const w of phrase.toLowerCase().split(/[^a-z]+/)) if (w.length >= 4) listed.add(w)
     }
   }

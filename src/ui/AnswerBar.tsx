@@ -14,6 +14,8 @@ interface AnswerBarProps {
   /** About the last try, while the question is still open. */
   said: Said | null
   busy: boolean
+  /** The words being looked up, or empty. */
+  looking: string
   /** The day hasn't begun: the rules are on the sign. */
   waiting: boolean
   allSolved: boolean
@@ -27,7 +29,7 @@ interface AnswerBarProps {
   onNext: () => void
 }
 
-export function AnswerBar({ game, accepted, ask, said, busy, waiting, allSolved, nextRoom, onBegin, onStart, onSubmit, onSkip, onNext }: AnswerBarProps) {
+export function AnswerBar({ game, accepted, ask, said, busy, looking, waiting, allSolved, nextRoom, onBegin, onStart, onSubmit, onSkip, onNext }: AnswerBarProps) {
   const [text, setText] = useState('')
   const box = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
@@ -54,7 +56,7 @@ export function AnswerBar({ game, accepted, ask, said, busy, waiting, allSolved,
   }
 
   const send = () => {
-    if (text.trim()) onSubmit(text)
+    if (text.trim() && !looking) onSubmit(text)
     box.current?.focus() // the keyboard stays open for the next try
   }
   return (
@@ -76,24 +78,25 @@ export function AnswerBar({ game, accepted, ask, said, busy, waiting, allSolved,
           <button type="button" onClick={() => onSubmit(ask.typed, true)}>No</button>
         </div>
       )}
-      {said && !ask && (
+      {looking && <div className="said" role="status"><p><b>“{looking}”</b> Hmm, let me check. The clock is waiting.</p></div>}
+      {said && !ask && !looking && (
         <div key={said.id} className={`said ${said.right ? 'kept' : ''}`} role="status">
           <p><b>{said.head}</b> {said.text}</p>
           {said.sources && <Proof sources={said.sources} />}
         </div>
       )}
       <div className="row small">
-        <Timer ends={game.ends} stopped={busy} />
-        <button type="button" className={game.best ? 'take' : 'quiet'} disabled={busy} onClick={onSkip}>{game.best ? `Take ${game.best.points}` : 'Skip'}</button>
+        <Timer ends={game.ends} stopped={busy || looking !== ''} />
+        <button type="button" className={game.best ? 'take' : 'quiet'} disabled={busy || looking !== ''} onClick={onSkip}>{game.best ? `Take ${game.best.points}` : 'Skip'}</button>
       </div>
       <div className="row">
         <input
-          id="answer" ref={box} value={text} onPointerDown={onStart} onChange={(e) => { onStart(); setText(e.target.value) }} readOnly={busy}
+          id="answer" ref={box} value={text} onPointerDown={onStart} onChange={(e) => { if (looking) return; onStart(); setText(e.target.value) }} readOnly={busy}
           placeholder={game.best ? 'Dig for a rarer one' : game.ends === undefined ? 'Type to start the clock' : 'Type anything that fits'} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
           maxLength={60} enterKeyHint="go"
         />
         {/* A tap must not take the focus, or the phone keyboard closes between tries. */}
-        <button type="submit" className="main" disabled={busy} onMouseDown={(e) => e.preventDefault()}>Crack it</button>
+        <button type="submit" className="main" disabled={busy || looking !== ''} onMouseDown={(e) => e.preventDefault()}>Crack it</button>
       </div>
     </form>
   )

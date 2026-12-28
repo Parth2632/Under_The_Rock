@@ -15,12 +15,13 @@ import { older, remember, shelve, type Kept } from './shelf'
 import { sameSubject } from './subject'
 import { cutDoubts, readKind } from './kind'
 import { isOfficial, isRealPage, plain, postedOn } from './page'
-import { ENOUGH, widen } from './testers'
+import { ENOUGH, sharing, widen } from './testers'
+import { together } from './together'
 
 const CHECKER = '.claude/skills/make-tomorrow/checker.md'
 const PLAYER = '.claude/skills/make-tomorrow/player.md'
 const WRITER = '.claude/skills/make-tomorrow/writer.md'
-const TESTERS = '.claude/skills/make-tomorrow/testers.md', FINDER = '.claude/skills/make-tomorrow/finder.md', REWRITER = '.claude/skills/make-tomorrow/rewriter.md'
+const TESTERS = '.claude/skills/make-tomorrow/testers.md', FINDER = '.claude/skills/make-tomorrow/finder.md', REWRITER = '.claude/skills/make-tomorrow/rewriter.md', SPREAD = '.claude/skills/make-tomorrow/spread.md', FITS = '.claude/skills/make-tomorrow/fits.md'
 const WAIT_MS = 25_000, MAX_PAGE = 5_000_000, MAX_PAGES = 40, MAX_DRAFTS = 30, TRIES = 3, ROUNDS = 3
 const read = <T>(file: string, fallback?: T): T => {
   if (!existsSync(file)) { if (fallback !== undefined) return fallback; throw new Error(`${file} is missing. Do the step that makes it first.`) }
@@ -163,9 +164,8 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   const codeCheck = (q: Draft) => checkDraft(q, { pages: pages(), past: past(date, root), date })
   /** The testers play a question once. */
   const test = async (qs: Draft[], t: Tools): Promise<Draft[]> => {
-    const how = { testers: readFileSync(`${root}/${TESTERS}`, 'utf8'), finder: readFileSync(`${root}/${FINDER}`, 'utf8'), rewriter: readFileSync(`${root}/${REWRITER}`, 'utf8') }, out: Draft[] = []
-    for (const q of qs) out.push(q.testers ? q : await widen(q, how, codeCheck, t))
-    return out
+    const how = { testers: readFileSync(`${root}/${TESTERS}`, 'utf8'), finder: readFileSync(`${root}/${FINDER}`, 'utf8'), rewriter: readFileSync(`${root}/${REWRITER}`, 'utf8'), spread: readFileSync(`${root}/${SPREAD}`, 'utf8'), fits: readFileSync(`${root}/${FITS}`, 'utf8') }
+    return together(qs.map((q) => async (ask) => (q.testers ? q : widen(q, how, codeCheck, t, ask))), sharing(how))
   }
   /** Drafts written by a person or by Claude are never overwritten. */
   const byHand = () => existsSync(at('drafts')) && !read<string[]>(at('written'), []).includes(print(read(at('drafts'))))
@@ -442,6 +442,8 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       if (!q.testers) lines.push('NO TESTERS PLAYED THIS, so its categories are the writer\'s guess.\n')
       if (q.testers?.added.length) lines.push(`Added by the testers, NOT CHECKED by a person: ${q.testers.added.join(', ')}\n`)
       if (q.testers) lines.push(`${Math.round(q.testers.covered * 100)}% of what testers typed counts. Other words tried: ${q.testers.reworded.tried}, refused before and now added, NOT CHECKED: ${q.testers.reworded.added.join(', ') || 'none'}\n`)
+      if (q.also) lines.push(`Counts too, but not shown, NOT CHECKED by a person: ${Object.values(q.also).flat().join(', ')}\n`)
+      if (q.testers?.dropped?.length) lines.push(`Thrown out because they don't fit: ${q.testers.dropped.join(', ')}\n`)
       if (q.testers?.missed.length) lines.push(`Testers also said, and it doesn't count: ${q.testers.missed.join(', ')}\n`)
       if (q.jokes?.length) lines.push(`Other jokes, NOT CHECKED: ${q.jokes.join(' / ')}\n`)
       for (const c of claims(q).filter((x) => !x.where.startsWith('answer'))) lines.push(`- ${c.text}\n  - “${c.quotes.join('” “')}” [page](${c.urls[0]})`)

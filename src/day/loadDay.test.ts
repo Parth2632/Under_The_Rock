@@ -48,3 +48,7 @@ test('a weak connection does not swap a started day for the backup', async () =>
 })
 test('a started day whose file is gone still uses the backup', async () =>
   expect((await loadDay(now, host({ 'backup.json': good }), true)).repeat).toBe(true))
+test('a rupee sign stays with its number, so the line never breaks between them', async () => {
+  const d = makeDay(); d.questions[0].story[0].text = 'It moves ₹ 2,00,000 or more.'
+  expect((await loadDay(now, host({ '2026-12-26.json': JSON.stringify(d) }))).day.questions[0].story[0].text).toBe('It moves ₹\u00a02,00,000 or more.')
+})

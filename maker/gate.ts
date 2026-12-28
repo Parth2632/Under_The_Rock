@@ -8,7 +8,7 @@ import { isOfficial, plain } from './page'
 /** How long the story stays good, in days. */
 export const FRESH = { news: 7, price: 7, law: 90, big: 365, always: Infinity } as const
 export type Draft = Question & { kind: keyof typeof FRESH; /** Other jokes for the line under each answer, for Parth to pick from. */ jokes?: string[]; /** The models that wrote it. Empty when a person or Claude did. */ writers?: string[]
-  /** What the testers typed. Missing when none played. */ testers?: { people: number; said: Record<string, number>; added: string[]; /** What they typed that isn't on the list. */ missed: string[]; /** The share of all they typed that counts. */ covered: number; /** Other ways to say the answers: how many were tried, and which ones we would have refused before this. */ reworded: { tried: number; added: string[] } } }
+  /** What the testers typed. Missing when none played. */ testers?: { people: number; said: Record<string, number>; added: string[]; /** What they typed that isn't on the list. */ missed: string[]; /** The share of all they typed that counts. */ covered: number; /** Other ways to say the answers: how many were tried, and which ones we would have refused before this. */ reworded: { tried: number; added: string[] }; /** Listed answers the strict judge threw out. */ dropped?: string[] } }
 export interface SavedPage { url: string; posted: string | null; text: string }
 export interface PastDay { date: string; urls: string[]; texts: string[]; /** What each question was about. */ titles?: string[] }
 
@@ -89,6 +89,9 @@ export function checkDraft(q: Draft, { pages, past, date }: { pages: SavedPage[]
   // Players ask "away from what?" when a question points at something it doesn't name.
   const vague = q.hook && /\b(?:it|there|then|they|them)\b/i.exec(q.text)?.[0]
   if (vague) out.push(`text: "${vague}" is not clear. Name the thing instead: "${q.text}"`)
+  // A wish or an action has no end, so no list can be fair to it. Parth lost right answers to both on 28 December 2026.
+  const endless = q.hook && q.writers?.length && /\b(wish|want|would you|you would|you['’]d|feel|say|way to)\b/i.exec(q.text)?.[0]
+  if (endless) out.push(`text: "${endless}" lets anything be an answer. Ask for things in one place or of one kind: "${q.text}"`)
   // Nobody checks the jokes on everyday answers, so they may not hold anything that looks like a fact.
   if (/\d/.test(q.hook?.scene ?? '')) out.push(`the light line may not hold a number: "${q.hook!.scene}"`)
   if (q.hook && q.writers?.length) for (const a of q.accepted) if (/\d/.test(a.why ?? '')) out.push(`answer "${a.name}": a joke may not hold a number: "${a.why}"`)

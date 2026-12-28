@@ -13,7 +13,10 @@ export interface Result {
   late?: true
   /** Every right answer they typed, in order. */
   found?: string[]
+  /** The ones among them that weren't on our list, and were judged while they played. */
+  extra?: Extra[]
 }
+export interface Extra { name: string; category: Category }
 export interface Game {
   phase: 'asking' | 'told' | 'out'
   index: number
@@ -27,8 +30,9 @@ export interface Game {
   best?: Result
   /** The right answers typed so far. */
   found?: string[]
+  extra?: Extra[]
 }
-export type Action = { type: 'start'; now: number } | { type: 'timeout'; now: number } | { type: 'answer'; judged: Judged } | { type: 'skip' } | { type: 'next' }
+export type Action = { type: 'start'; now: number } | { type: 'timeout'; now: number } | { type: 'answer'; judged: Judged; /** It wasn't on our list. */ extra?: true } | { type: 'wait'; ms: number } | { type: 'skip' } | { type: 'next' }
 
 export const QUESTIONS = 7
 /** For each question. */
@@ -38,7 +42,7 @@ const MOST = 100, NO_CATEGORY = MOST
 
 export const newGame = (): Game => ({ phase: 'asking', index: 0, results: [] })
 
-const finish = ({ index, results, found }: Game, result: Result): Game => ({ phase: 'told', index, results: [...results, { ...result, ...(found && { found }) }] })
+const finish = ({ index, results, found, extra }: Game, result: Result): Game => ({ phase: 'told', index, results: [...results, { ...result, ...(found && { found }), ...(extra && { extra }) }] })
 const nothing = { points: 0, solved: false }
 
 /** Never more than a full turn, even if the device's clock was moved. */
@@ -53,13 +57,14 @@ export function play(g: Game, a: Action): Game {
   }
   if (g.phase !== 'asking') return g
   if (a.type === 'start') return g.ends === undefined ? { ...g, ends: a.now + SECONDS * 1000 } : g
+  if (a.type === 'wait') return g.ends === undefined || a.ms <= 0 ? g : { ...g, ends: g.ends + a.ms } // time spent looking an answer up isn't the player's
   if (a.type === 'timeout') return g.ends !== undefined && a.now >= g.ends ? finish(g, g.best ?? { ...nothing, late: true }) : g
   if (a.type === 'skip') return finish(g, g.best ?? { ...nothing, skipped: true })
   const { judged } = a
   if (judged.kind !== 'right' || g.found?.includes(judged.answer.name)) return g
   const { name, category } = judged.answer
   const result: Result = { points: category ? POINTS[category] : NO_CATEGORY, solved: true, answer: name, ...(category && { category }) }
-  const now: Game = { ...g, found: [...(g.found ?? []), name], best: g.best && g.best.points >= result.points ? g.best : result }
+  const now: Game = { ...g, found: [...(g.found ?? []), name], ...(a.extra && { extra: [...(g.extra ?? []), { name, category: category ?? 'Uncommon' }] }), best: g.best && g.best.points >= result.points ? g.best : result }
   return result.points === MOST ? finish(now, result) : now // nothing better to dig for
 }
 

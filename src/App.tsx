@@ -7,8 +7,10 @@ import type { Day } from './day/types'
 import { readDare } from './game/dare'
 import { score } from './game/game'
 import type { Account } from './game/account'
+import type { Checker } from './game/checker'
 import type { Crowd } from './game/crowdLink'
 import { makeStore, type Store } from './game/storage'
+import { asAnswers, shownTo } from './judge/judge'
 import { makeSound, type Sound } from './sound/sound'
 import { AnswerBar } from './ui/AnswerBar'
 import { Gate } from './ui/Gate'
@@ -30,11 +32,13 @@ export interface AppProps {
   crowd?: Crowd | null
   /** With an account, nobody plays before signing in. Left out where there's no server. */
   account?: Account | null
+  /** Judges answers that aren't on the list. Left out where there's no server. */
+  checker?: Checker | null
 }
 const never = () => () => {}, nobody = () => null
 type Loaded = { day: Day; repeat: boolean; today: string }
 
-export default function App({ load = loadDay, store: given, makeEngine = makeCaveEngine, sound: givenSound, crowd = null, account = null }: AppProps) {
+export default function App({ load = loadDay, store: given, makeEngine = makeCaveEngine, sound: givenSound, crowd = null, account = null, checker = null }: AppProps) {
   const store = useMemo(() => given ?? makeStore(), [given])
   const sound = useMemo(() => givenSound ?? makeSound(), [givenSound])
   useEffect(() => sound.attach(), [sound])
@@ -80,11 +84,11 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
   }
   const dare = readDare(location.search, loaded.day.date)
   if (account && person?.status !== 'in' && !finished) return <Gate account={account} dare={dare} />
-  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} dare={dare} store={store} makeEngine={makeEngine} sound={sound} crowd={loaded.repeat ? null : crowd} account={account} onOut={finish} />
+  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} dare={dare} store={store} makeEngine={makeEngine} sound={sound} crowd={loaded.repeat ? null : crowd} account={account} checker={checker} onOut={finish} />
 }
 
-function Round({ dare, day, repeat, today, store, makeEngine, sound, crowd, account, onOut }: Loaded & { dare: number | null; onOut: () => void; store: Store; sound: Sound; crowd: Crowd | null; account: Account | null; makeEngine: (root: HTMLElement) => CaveMotion }) {
-  const round = useRound(day, today, store, sound, crowd, account, onOut)
+function Round({ dare, day, repeat, today, store, makeEngine, sound, crowd, account, checker, onOut }: Loaded & { checker: Checker | null } & { dare: number | null; onOut: () => void; store: Store; sound: Sound; crowd: Crowd | null; account: Account | null; makeEngine: (root: HTMLElement) => CaveMotion }) {
+  const round = useRound(day, today, store, sound, crowd, account, onOut, checker, repeat ? 'backup' : day.date)
   useSyncExternalStore(account?.subscribe ?? never, account?.state ?? nobody) // days can arrive from another phone
   const { game, solved, busy, launching } = round
   const frame = useRef<HTMLDivElement>(null)
@@ -110,7 +114,7 @@ function Round({ dare, day, repeat, today, store, makeEngine, sound, crowd, acco
       {launching && <button type="button" className="skip-launch" onClick={round.skipLaunch}>Skip</button>}
       {!out && !launching && (
         <AnswerBar
-          game={game} accepted={day.questions[game.index].accepted} ask={round.ask} said={round.said} busy={busy} waiting={round.waiting} allSolved={solved.every(Boolean)} nextRoom={day.questions[game.index + 1]?.topic}
+          game={game} accepted={shownTo(day.questions[game.index], game.found, asAnswers(game.extra))} looking={round.looking} ask={round.ask} said={round.said} busy={busy} waiting={round.waiting} allSolved={solved.every(Boolean)} nextRoom={day.questions[game.index + 1]?.topic}
           onBegin={round.begin} onStart={round.startClock} onSubmit={round.submit} onSkip={round.skip} onNext={round.next}
         />
       )}

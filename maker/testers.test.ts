@@ -18,9 +18,10 @@ const draft = (): Draft => ({
   wrong: [], writers: ['w'],
 })
 const check = (q: Draft) => checkDraft(q, { pages: [page], past: [], date })
-interface Say { same?: { said: string; as: string }[]; more?: { name: string; match: string[]; why: string }[]; ways?: { answer: string; said: string[] }[] }
+const planted = ['photosynthesis homework', 'square root of nine', 'last tuesday', 'the letter q', 'tax form 16']
+interface Say { spread?: { uncommon: string[]; rare: string[] }; second?: string[][]; unfit?: string[]; same?: { said: string; as: string }[]; more?: { name: string; match: string[]; why: string }[]; ways?: { answer: string; said: string[] }[] }
 /** Pretend services. `said` is what each of the 12 people types. */
-function setup(said: string[][], { same = [], more = [], ways = [] }: Say = {}, keys: Tools['keys'] = { GROQ_API_KEY: 'g' }) {
+function setup(said: string[][], { same = [], more = [], ways = [], spread = { uncommon: [], rare: [] }, second = said, unfit = planted }: Say = {}, keys: Tools['keys'] = { GROQ_API_KEY: 'g' }) {
   const models: string[] = []
   const asked: { job: string; item: Record<string, unknown> }[] = []
   const tools: Tools = {
@@ -28,13 +29,15 @@ function setup(said: string[][], { same = [], more = [], ways = [] }: Say = {}, 
     budget: { allows: () => true, spend: () => {}, left: () => ({ tokens: 0, requests: 0 }), close: () => {} },
     get: (async (_: string, init: RequestInit) => {
       const { messages, model } = JSON.parse(String(init.body)), [item] = JSON.parse(messages[1].content), job = messages[0].content.split('\n')[0]
+      const played = job === 'testers' && messages[0].content.includes('second group') ? second : said
       asked.push({ job, item })
       models.push(model)
-      const reply = job === 'testers' ? { id: item.id, people: said.map((answers, i) => ({ who: `p${i}`, answers })) } : job === 'finder' ? { id: item.id, same, more } : { id: item.id, ways }
+      const reply = job === 'testers' ? { id: item.id, people: played.map((answers, i) => ({ who: `p${i}`, answers })) } : job === 'finder' ? { id: item.id, same, more } : job === 'spread' ? { id: item.id, kinds: [{ kind: 'any', ...spread }] }
+        : job === 'fits' ? { id: item.id, out: item.answers.filter((a: string) => unfit.includes(a.replace(/^\d+\. /, ''))).map((a: string) => a.split('.')[0]) } : { id: item.id, ways }
       return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: [reply] }) } }] }))
     }) as unknown as typeof fetch,
   }
-  return { asked, models, go: (q = draft()) => widen(q, { testers: 'testers', finder: 'finder', rewriter: 'rewriter' }, check, tools) }
+  return { asked, models, go: (q = draft()) => widen(q, { testers: 'testers', finder: 'finder', rewriter: 'rewriter', spread: 'spread', fits: 'fits' }, check, tools) }
 }
 const times = (n: number, ...answers: string[]) => Array.from({ length: n }, () => answers)
 const byName = (q: Draft) => Object.fromEntries(q.accepted.map((a) => [a.name, a.category]))
@@ -68,7 +71,8 @@ test('a new answer gets in only when a tester typed it, never as the finder\'s o
   const q = await setup(times(12, 'cooking oil', 'magic'), { more }).go()
   expect(byName(q)).toMatchObject({ 'Cooking oil': 'Common' })
   expect(byName(q)).not.toHaveProperty('Sunlight')
-  expect(q.testers).toMatchObject({ people: 12, added: ['Cooking oil'], missed: ['magic'] })
+  expect(q.testers).toMatchObject({ people: 12, added: ['Cooking oil'], missed: [] })
+  expect(q.also?.Uncommon).toEqual(['magic']) // the judge found it fair, so from now on it counts
   expect(q.testers!.covered).toBeCloseTo(1 / 2)
 })
 test('another way to say a listed answer is added to it, but only words a tester really typed', async () => {
@@ -89,7 +93,7 @@ test('a rewording can never take words from another answer', async () => {
 test('with nothing new to look up, the finder is not asked', async () => {
   const { asked, go } = setup(times(12, 'petrol'))
   await go()
-  expect(asked.map((a) => a.job)).toEqual(['testers', 'rewriter'])
+  expect(asked.map((a) => a.job)).toEqual(['testers', 'rewriter', 'spread', 'testers', 'fits'])
 })
 test('too few testers is no test at all: the question stays as it was, and says so', async () => {
   const q = await setup(times(3, 'gas')).go()
@@ -105,9 +109,49 @@ test('twelve people who all give the same list are one person, so nothing they s
   expect(await go()).toEqual(draft())
   expect(asked).toHaveLength(1)
 })
-test('the small backup model never plays or rewords while the better one has a key', async () => {
+test('the small Groq model never plays or rewords while Gemini has a key', async () => {
   const { models, go } = setup(times(12, 'petrol'), {}, { GROQ_API_KEY: 'g', GEMINI_API_KEY: 'm' })
   await go()
+  expect(models).toHaveLength(5)
   expect(models.every((m) => m.includes('gemini'))).toBe(true)
-  expect(models).toHaveLength(2)
+})
+
+describe('the long list that counts but is not shown', () => {
+  const said = [...times(6, 'petrol'), ...times(6, 'diesel')]
+  test('right answers nobody listed count, in the category the lister gave them', async () => {
+    const q = await setup(said, { spread: { uncommon: ['my wind', 'Petrol'], rare: ['solar panel'] } }).go()
+    expect(q.also).toEqual({ Uncommon: ['wind'], Rare: ['solar panel'] })
+    expect(judge('solar panels', q)).toMatchObject({ kind: 'right', answer: { name: 'Solar panel', category: 'Rare' } })
+    expect(check(q)).toEqual([])
+  })
+  test('what the judge throws out is gone, from the shown answers too', async () => { // seen by Parth: "Old lady on the Moon"
+    const q = await setup(said, { spread: { uncommon: ['wind', 'old lady'], rare: [] }, unfit: [...planted, 'old lady', 'Honey'] }).go()
+    expect(byName(q)).toHaveProperty('Wind') // takes Honey's place, because a question needs 12 to show
+    expect(judge('old lady', q).kind).not.toBe('right')
+    expect(byName(q)).not.toHaveProperty('Honey')
+    expect(q.testers!.dropped).toEqual(['Honey'])
+  })
+  test('a judge who lets nonsense through is not believed', async () => {
+    const q = await setup(said, { spread: { uncommon: ['wind'], rare: [] }, unfit: ['Honey'] }).go()
+    expect(q.also).toBeUndefined()
+    expect(byName(q)).toHaveProperty('Honey')
+  })
+  test('fairness is measured on new people, before their own answers are added', async () => {
+    const q = await setup(said, { second: [...times(9, 'petrol'), ...times(2, 'wind'), ...times(1, 'xyz')], unfit: [...planted, 'xyz'] }).go()
+    expect(q.testers!.covered).toBeCloseTo(9 / 11) // xyz isn't a fair answer, so refusing it is right
+    expect(judge('wind', q).kind).toBe('right')
+  })
+  test('a lister who runs out of ideas and repeats a word is cut short', async () => {
+    const same = ['hill', 'path', 'mark', 'hop', 'spin', 'glow', 'dust', 'rise'].map((w) => `lunar ${w}`)
+    const q = await setup(said, { spread: { uncommon: [...same, 'wind'], rare: [] } }).go()
+    expect(q.also?.Uncommon).toEqual([...same.slice(0, 5), 'wind'])
+  })
+  test('sad words, words that are too wide and very long ones never get in', async () => {
+    const q = await setup(said, { spread: { uncommon: ['death', 'fuel', 'nothing lol', 'a'.repeat(41), 'wind'], rare: [] } }).go({ ...draft(), near: [{ match: ['fuel'], hint: 'Which one?' }] })
+    expect(q.also?.Uncommon).toEqual(['wind'])
+  })
+})
+test.each([["Name something you'd do in a power cut.", true], ['Name something you wish a robot could copy.', true], ['Name something you want in a hot car.', true], ['Name something a robot could meet in a mine.', false]])('a question with no end is refused, because no list is fair to it: %s', (text, bad) => {
+  const said = check({ ...draft(), text }).join()
+  if (bad) expect(said).toContain('lets anything be an answer'); else expect(said).toBe('')
 })

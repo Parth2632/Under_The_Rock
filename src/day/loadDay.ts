@@ -19,7 +19,8 @@ async function loadFile(name: string, get: typeof fetch): Promise<Day> {
     const text = await res.text()
     // Some hosts answer a missing file with their home page, so check what came back.
     let day: unknown
-    try { day = JSON.parse(text) } catch { throw new BadFile(`${name}: not a day file`) }
+    try { day = JSON.parse(text.replaceAll('₹ ', '₹\u00a0')) } // so "₹ 2,00,000" never splits over two lines
+    catch { throw new BadFile(`${name}: not a day file`) }
     const problems = validateDay(day)
     if (problems.length > 0) throw new BadFile(`${name}: ${problems.join('; ')}`)
     return day as Day

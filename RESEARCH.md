@@ -326,3 +326,25 @@ Strongest evidence against us: the memory studies are about repeating the same f
 Our own test: none yet.
 
 Could not open or find: the 2006 review by Cepeda (cookie page), and how the New York Times, Slate or BBC pick their quiz stories.
+
+---
+
+# Research: accepting every fair answer with free AI limits
+
+Question, date and size: how do similar games accept open answers, and how do we do it with 20 good requests a day? 28 December 2026, quick.
+
+Answer: prepare a long list before the day, let a second AI judge it, and keep live AI as a small backup.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| List first, AI judge only for the rest, with a reason | C | [Wonderhop's developers on Lemmy](https://lemmy.world/comment/27020562), search summary read | none | The makers' own words. Players still report refused answers | Used, with a cap |
+| One prepared list for everybody, missing answers added later | C | [aiidelist on Krillion](https://aiidelist.com/blog/krillion-creator-kp-ai-technology.md) and [Beebom](https://beebom.com/puzzle/krillion/), search summaries read | none | Not from the maker's own site | Used as the main part |
+| Several questions in one request | B | [Batch routing study](https://arxiv.org/pdf/2605.28268), search summary read | Small batches (under about 8 to 16) lost little. Larger ones dropped sharply | Other tasks and models | Used for 4 at a time, except where our own test said no |
+
+Our own tests, 28 December 2026:
+- Playing as 12 people with Gemini's spare: 39 different answers of 55 for one question alone, 22 to 35 of 48 when four shared a request.
+- Judging 107 answers I labelled myself: Gemini's spare lost 0 of 58 fair ones and kept 2 of 49 bad ones. Groq's big model lost 9, its small one 15, and Qwen kept 11 bad ones. The instructions name a few of these answers, so the real result will be a little worse.
+- Judging a player's answer live, 57 known ones: Qwen was right on 49 of the 50 it answered, Groq's small model on 45 of 51. The rest hit the limit per minute.
+- 75 fair answers to three of that day's questions, written before seeing the lists: 13 refused before, 11 after the long list. Endless questions stay unfair whatever the list, so decision 81 matters more.
+
+Could not find: an official page from either game that says how answers are judged.

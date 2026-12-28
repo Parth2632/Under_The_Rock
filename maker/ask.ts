@@ -9,23 +9,25 @@ import { HELD_BACK, type Budget, type Limit } from './budget'
 export interface Provider extends Limit { url: string; model: string; keyName: string; /** How long it thinks first. */ effort: 'none' | 'low' | 'medium'; /** The longest reply, thinking included. */ answer: number; /** Seconds to wait for a reply. */ patience: number }
 /**
  * The caps are ours, set below the real limits. Groq's page lists 200,000 tokens and 100 requests a day for this model (25 December 2026).
- * Google shows Gemini's limits only inside the account, so its numbers are a guess until Parth reads them there.
+ * Gemini's own refusal on 28 December 2026 named its limit: 20 requests a day for this model. Its day starts at 1:30 pm in India in winter. The tokens are a guess.
  */
 export const PROVIDERS: Provider[] = [
   { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', patience: 60, effort: 'medium', answer: 2800, keyName: 'GROQ_API_KEY', dayTokens: 160_000, dayRequests: 80 },
-  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-4-helium', patience: 180, effort: 'medium', answer: 2800, keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 80 },
+  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-4-helium', patience: 180, effort: 'medium', answer: 2800, keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 20 },
 ]
 /**
  * The big Gemini model was overloaded on 28 December 2026. This lighter one answered in 10 seconds with a clear question and true quotes. That was one try.
  * Google counts each model's free limit by itself. It thinks less, or thinking uses up the room for the answer.
  */
-const SPARE: Provider = { ...PROVIDERS[1], name: 'gemini spare', model: 'gemini-3.1-flash-lite', effort: 'low', answer: 8000, patience: 90 }
+const SPARE: Provider = { ...PROVIDERS[1], dayRequests: 150, name: 'gemini spare', model: 'gemini-3.1-flash-lite', effort: 'low', answer: 8000, patience: 90 }
 /**
  * Gemini writes, because its questions were better in the first real test, and Groq checks. No model checks its own work.
  * The backup is another Groq model, because each model has its own free limit there, so it never eats the checker's tokens.
  * Our account may only get 1,000 tokens a minute out of it, so it writes without thinking first.
  */
 export const WRITERS: Provider[] = [{ ...PROVIDERS[1], answer: 8000 }, SPARE, { ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }]
+/** Long lists are easy work, so the spare goes first and saves the good model's 20 requests. */
+export const LISTERS: Provider[] = [WRITERS[1], WRITERS[0], ...WRITERS.slice(2)]
 type Item = { id: string }
 /** The service answered, but with nothing usable. Another story may still work, so this doesn't stop the day. */
 export class BadReply extends Error {}
@@ -120,6 +122,7 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
         // Never print a key, even if the service repeats it back.
         last = `status ${res.status} ${said.replaceAll(key, '[key]').slice(0, 200)}`
         if (/request too large/i.test(said)) break // it can never fit, however long we wait
+        if (/PerDay/.test(said)) { last = 'the free limit is used up for today'; break } // Gemini names the limit, but not in a header
         if (cutOff) bad++
         if (cutOff ? bad > 1 : res.status !== 429 && res.status < 500) break // asking again won't help
         wait = Math.max(wait, Number(res.headers.get('retry-after')) || 0)

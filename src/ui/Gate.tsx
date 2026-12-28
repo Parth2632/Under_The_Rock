@@ -51,7 +51,7 @@ export function Gate({ account, draw = drawGoogleButton, agent = navigator.userA
         <p role="status">{says}</p>
         {closed && <button type="button" onClick={() => { setClosed(false); setSays(''); setTurn(turn + 1) }}>Try again</button>}
         {inApp && <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy the link'}</button>}
-        <p className="keeps">You stay signed in here until you sign in on another device. We keep the dates you played and your points. We don't keep your name, email or photo. <a href="./privacy.html" target="_blank" rel="noreferrer">Privacy</a></p>
+        <p className="keeps">You stay signed in here until you sign in on another device. We keep the dates you played and your points. We don't keep your name, email or photo. An AI may check answers we don't know. <a href="./privacy.html" target="_blank" rel="noreferrer">Privacy</a></p>
       </section>
       </div>
     </main>

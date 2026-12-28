@@ -1,3 +1,4 @@
+import { CATEGORIES } from '../day/types'
 import type { Game, Result } from './game'
 import { isDayScore, type DayScore, type History } from './history'
 
@@ -24,12 +25,13 @@ interface Saved { games: Record<string, Game>; days: string[]; scores: History }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const isCount = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max
-const isResult = (r: unknown): r is Result => isObject(r) && typeof r.points === 'number' && typeof r.solved === 'boolean'
+const isExtra = (v: unknown) => v === undefined || (Array.isArray(v) && v.every((x) => isObject(x) && typeof x.name === 'string' && CATEGORIES.includes(x.category as never)))
+const isResult = (r: unknown): r is Result => isObject(r) && typeof r.points === 'number' && typeof r.solved === 'boolean' && isExtra(r.extra)
 
 function isGame(g: unknown): g is Game {
   return isObject(g) && ['asking', 'told', 'out'].includes(g.phase as string) &&
     isCount(g.index, 6) && Array.isArray(g.results) && g.results.every(isResult) && (g.ends === undefined || isCount(g.ends, Infinity)) &&
-    (g.best === undefined || isResult(g.best)) && (g.found === undefined || (Array.isArray(g.found) && g.found.every((n) => typeof n === 'string'))) &&
+    isExtra(g.extra) && (g.best === undefined || isResult(g.best)) && (g.found === undefined || (Array.isArray(g.found) && g.found.every((n) => typeof n === 'string'))) &&
     g.results.length === (g.index as number) + (g.phase === 'asking' ? 0 : 1)
 }
 

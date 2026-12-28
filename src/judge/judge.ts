@@ -1,4 +1,4 @@
-import type { Accepted, KnownWrong, Question } from '../day/types'
+import type { Accepted, Category, KnownWrong, Question } from '../day/types'
 import { editDistance } from './editDistance'
 import realWordList from './realWords.json'
 
@@ -28,12 +28,29 @@ function phrases(match: string[]): string[] {
   return list
 }
 
+/** Every right answer: the ones shown on the card, and the many more that only show up when somebody types them. */
+const everyAnswer = new WeakMap<Question, Accepted[]>()
+/** Answers that were judged while playing, in the same shape as the others. */
+export const asAnswers = (extra: { name: string; category: Category }[] = []): Accepted[] => extra.map((x) => ({ ...x, match: [x.name] }))
+/** The answers to show: the card's own, and any other the player found. */
+export const shownTo = (q: Question, found: string[] = [], extra: Accepted[] = []): Accepted[] =>
+  [...q.accepted, ...answersOf(q).slice(q.accepted.length).filter((a) => found.includes(a.name)), ...extra]
+
+export function answersOf(q: Question): Accepted[] {
+  let list = everyAnswer.get(q)
+  if (!list) {
+    const more = (['Uncommon', 'Rare'] as const).flatMap((category) => (q.also?.[category] ?? []).map((said): Accepted => ({ name: said[0].toUpperCase() + said.slice(1), match: [said], category })))
+    everyAnswer.set(q, (list = [...q.accepted, ...more]))
+  }
+  return list
+}
+
 /** Every listed word by its first letter, because a typo keeps the first letter. */
 const singleWords = new WeakMap<Question, Map<string, string[]>>()
 function listedWords(q: Question): Map<string, string[]> {
   let list = singleWords.get(q)
   if (!list) {
-    const all = [...q.accepted, ...q.wrong].flatMap((a) => phrases(a.match)).flatMap((p) => p.split(' '))
+    const all = [...answersOf(q), ...q.wrong].flatMap((a) => phrases(a.match)).flatMap((p) => p.split(' '))
     singleWords.set(q, (list = new Map()))
     for (const w of new Set(all)) list.set(w[0], [...(list.get(w[0]) ?? []), w])
   }
@@ -72,7 +89,7 @@ function meant(phrase: string): string[] {
 const allMeanings = new WeakMap<Question, Set<string>>()
 function mainWords(q: Question): Set<string> {
   let set = allMeanings.get(q)
-  if (!set) allMeanings.set(q, (set = new Set(q.accepted.flatMap((a) => phrases(a.match).flatMap(meant)))))
+  if (!set) allMeanings.set(q, (set = new Set(answersOf(q).flatMap((a) => phrases(a.match).flatMap(meant)))))
   return set
 }
 /** The phrase said another way: all its main words are there, in any order and form. */
@@ -117,7 +134,7 @@ function findListed(text: string, q: Question): Listed | null {
     const listed = listedWords(q)
     // Most words are in no phrase at all, and then there is nothing to search for.
     const known = text.split(' ').some((w) => listed.get(w[0])?.some((x) => w === x || isPluralOf(w, x)))
-    const best = (known ? longest(text, q.accepted) : null) ?? (meaning(text).some((w) => mainWords(q).has(w)) ? longest(text, q.accepted, saysTheSame(text)) : null)
+    const best = (known ? longest(text, answersOf(q)) : null) ?? (meaning(text).some((w) => mainWords(q).has(w)) ? longest(text, answersOf(q), saysTheSame(text)) : null)
     return best && { kind: 'right', answer: best.answer }
   }
   const wrong = longest(text, q.wrong)
@@ -134,13 +151,15 @@ function findListed(text: string, q: Question): Listed | null {
 }
 const NONE: string[] = []
 
+/** They used a word from our list, but we don't know what they mean. */
+export const SAY_MORE = 'Say a bit more.'
 /** Everyday questions only: a hint for a word that is nearly there. */
 function closeTo(text: string, q: Question): Judged {
   if (!q.hook) return { kind: 'unlisted', text }
   const near = longest(text, q.near ?? [], saysTheSame(text))
   if (near) return { kind: 'close', text, hint: near.answer.hint }
   const said = meaning(text).filter((w) => w.length >= 4)
-  return said.some((w) => mainWords(q).has(w)) ? { kind: 'close', text, hint: 'Say a bit more.' } : { kind: 'unlisted', text }
+  return said.some((w) => mainWords(q).has(w)) ? { kind: 'close', text, hint: SAY_MORE } : { kind: 'unlisted', text }
 }
 
 /** How many letters may be off. Longer words get more room. */

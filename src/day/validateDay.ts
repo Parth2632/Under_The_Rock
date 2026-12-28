@@ -96,6 +96,8 @@ export function questionProblems(q: Unknown, where: string, isOpen = false): str
 
   for (const n of asList(q.near).map(asObject)) if (phrases(n).length === 0 || !hasText(n.hint)) problems.push(`${where}: a near answer needs phrases and a hint`)
 
+  if (q.also !== undefined && !(everyday && Object.entries(asObject(q.also)).every(([c, list]) => ['Uncommon', 'Rare'].includes(c) && Array.isArray(list) && list.every(hasText)))) problems.push(`${where}: the extra answers must be lists of words`)
+
   if (q.block !== undefined && (!Array.isArray(q.block) || !q.block.every(hasText))) problems.push(`${where}: block must be a list of phrases`)
 
   const right = new Set<string>()

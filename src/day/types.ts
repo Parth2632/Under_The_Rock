@@ -71,6 +71,8 @@ export interface Question {
   /** The full story, shown after the answer. Plain facts only: every line has its own proof. */
   story: StoryLine[]
   accepted: Accepted[]
+  /** Many more right answers, made before the day opens. They score like the others, but only show up when a player types one. */
+  also?: Partial<Record<'Uncommon' | 'Rare', string[]>>
   wrong: KnownWrong[]
   /** Words that are nearly an answer, and what to say then. They never score, and the hint never names the answer. */
   near?: Near[]
