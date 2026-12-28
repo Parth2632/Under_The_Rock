@@ -13,6 +13,8 @@ interface AnswerBarProps {
   /** The day hasn't begun: the rules are on the sign. */
   waiting: boolean
   allSolved: boolean
+  /** The topic after this one. It gives a reason to look, before the news itself does. */
+  nextRoom?: string
   onBegin: () => void
   /** The player tapped the box or typed. Selecting the box for them doesn't count. */
   onStart: () => void
@@ -21,7 +23,7 @@ interface AnswerBarProps {
   onNext: () => void
 }
 
-export function AnswerBar({ game, ask, said, busy, waiting, allSolved, onBegin, onStart, onSubmit, onSkip, onNext }: AnswerBarProps) {
+export function AnswerBar({ game, ask, said, busy, waiting, allSolved, nextRoom, onBegin, onStart, onSubmit, onSkip, onNext }: AnswerBarProps) {
   const [text, setText] = useState('')
   const box = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
@@ -39,6 +41,7 @@ export function AnswerBar({ game, ask, said, busy, waiting, allSolved, onBegin, 
     const last = game.index === 6
     return (
       <div className="bar">
+        {told && nextRoom && <p className="next-room">Next room: {nextRoom}</p>}
         <button ref={nextButton} type="button" className="main wide" disabled={busy} onClick={waiting ? onBegin : onNext}>
           {waiting ? 'Start' : !last ? 'Next question' : allSolved ? 'Bring it down' : 'See my day'}
         </button>

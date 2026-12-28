@@ -31,6 +31,21 @@ export function topicAverages(history: History): { topic: Topic; average: number
   }).sort((a, b) => b.average - a.average)
 }
 
+const NEAR = 30 // the smallest step between two kinds of answer, so one better answer always covers it
+
+/** How near this day came to the player's best day, or to the next layer. Only when it's true, and nothing otherwise. */
+export function soClose(score: number, history: History, date: string): string | null {
+  const others = Object.entries(history).filter(([d]) => d !== date).map(([, day]) => totalOf(day))
+  if (others.length > 0 && score > 0) {
+    const gap = Math.max(...others) - score
+    if (gap < 0) return `Your best day yet, by ${-gap} points.`
+    if (gap === 0) return 'Level with your best day.'
+    if (gap <= NEAR) return `Only ${gap} points from your best day.`
+  }
+  const next = BANDS[bandOf(score) + 1]
+  return score > 0 && next && bandOf(score + NEAR) > bandOf(score) ? `So close: one better answer and you were on ${next}.` : null
+}
+
 export const isDayScore = (v: unknown): v is DayScore =>
   typeof v === 'object' && v !== null && !Array.isArray(v) &&
   Object.entries(v).every(([topic, points]) => (TOPICS as readonly string[]).includes(topic) && Number.isInteger(points) && points >= 0 && points <= 100)

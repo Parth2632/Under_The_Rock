@@ -45,3 +45,7 @@ test('a device that was signed out says why', async () => {
   await show(make('ended'))
   expect(screen.getByText(/You were signed out on this device/)).toBeVisible()
 })
+test('a challenge is there before signing in', async () => {
+  await act(async () => { render(<Gate account={make()} draw={draw} dare={420} />) })
+  expect(screen.getByText(/A friend got 420 points on these seven/)).toBeVisible()
+})

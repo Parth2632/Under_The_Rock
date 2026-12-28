@@ -121,6 +121,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 - The GitHub Pages copy runs without the server. The full version, with the curve and sign-in, is [on Railway](https://undertherock-production.up.railway.app).
 - It hasn't been tested with a group of real players, and real Google sign-in isn't tested yet.
+- A challenge link carries only a score and a day. Anyone can edit it, so it's a dare between friends, not a record.
 - Answers are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.
 - Making a full day with the free AI limits has not finished in one go yet.
 - Questions aren't made automatically. The next step is a daily run on GitHub Actions.

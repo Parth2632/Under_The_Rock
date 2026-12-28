@@ -5,7 +5,7 @@ export const categoryText = (g: Game): string => categories(g).map(([name, n]) =
 
 const square = (r: Result) => (r.solved ? { Common: '🟨', Uncommon: '🟧', Rare: '🟪' }[r.category ?? 'Common'] : r.skipped ? '⏭️' : r.late ? '⌛' : '⬛')
 
-/** A result to post. It shows no answers. */
-export function shareText(g: Game, daysPlayed: number): string {
-  return ['Under the Rock', g.results.map(square).join(''), `${cracked(g)} of ${QUESTIONS} cracked, ${score(g)} points`, categoryText(g), daysOut(daysPlayed)].filter(Boolean).join('\n')
+/** A result to post. It shows no answers. With a link, it dares a friend to beat it. */
+export function shareText(g: Game, daysPlayed: number, link?: string): string {
+  return ['Under the Rock', g.results.map(square).join(''), `${cracked(g)} of ${QUESTIONS} cracked, ${score(g)} points`, categoryText(g), daysOut(daysPlayed), link && `Can you beat me? ${link}`].filter(Boolean).join('\n')
 }

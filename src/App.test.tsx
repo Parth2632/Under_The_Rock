@@ -162,7 +162,7 @@ test('refreshing keeps the question and the points', async () => {
 test('when sharing is blocked, the text is there to copy by hand', async () => {
   vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('blocked'))
   await open(); for (let i = 0; i < 7; i++) await solve()
-  await press('Share my day')
+  await press('Challenge a friend')
   const box = await screen.findByRole('textbox', { name: 'Your day, to copy' }) as HTMLTextAreaElement
   expect(box.value).toContain('Under the Rock')
   expect(box.selectionEnd).toBe(box.value.length)
@@ -207,7 +207,7 @@ test('a failed load offers Try again, which works', async () => {
 test('share falls back to copying', async () => {
   await open(); for (let i = 0; i < 7; i++) await solve()
   const writeText = vi.spyOn(navigator.clipboard, 'writeText')
-  await press('Share my day')
+  await press('Challenge a friend')
   expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Under the Rock\n🟨'))
   expect(await screen.findByText(/Copied/)).toBeVisible()
 })
@@ -573,4 +573,40 @@ test('the light line sets up the question, but the real story tells only the new
   await user.click(screen.getByRole('button', { name: 'Skip' }))
   expect(await screen.findByText('News line of q1.')).toBeVisible()
   expect(screen.queryByText(/Someone brought snacks/)).toBeNull()
+})
+
+describe('a challenge from a friend', () => {
+  const from = (search: string) => history.replaceState(null, '', `/${search}`)
+  afterEach(() => from(''))
+  const dared = () => from(`?beat=420&day=${day().date}`)
+
+  test('is on the first card, and settled at the end', async () => {
+    dared()
+    render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} />)
+    expect(await screen.findByText(/A friend got 420 points on these seven/)).toBeVisible()
+    await press('Start')
+    for (let i = 0; i < 7; i++) await solve()
+    expect(await screen.findByText('You beat your friend, 700 to 420.')).toBeVisible()
+  })
+  test('a link from another day changes nothing', async () => {
+    from('?beat=420&day=2020-01-01')
+    render(<App load={async () => ({ day: day(), repeat: false })} store={makeStore(localStorage)} makeEngine={() => engine} />)
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeVisible()
+    expect(screen.queryByText(/A friend got/)).toBeNull()
+  })
+  test('sharing sends a link with my own score, not the one I was sent', async () => {
+    dared(); await open(); for (let i = 0; i < 7; i++) await solve()
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText')
+    await press('Challenge a friend')
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining(`Can you beat me? ${location.origin}/?beat=700&day=${day().date}`))
+  })
+})
+test('after each answer, the next room is named, and the last one names none', async () => {
+  await open(); await type('petrol')
+  expect(await screen.findByText(`Next room: ${day().questions[1].topic}`)).toBeVisible()
+  await press('Next question')
+  expect(screen.queryByText(/Next room/)).toBeNull()
+  for (let i = 0; i < 5; i++) await solve()
+  await type('petrol'); await screen.findByRole('button', { name: 'Bring it down' })
+  expect(screen.queryByText(/Next room/)).toBeNull()
 })

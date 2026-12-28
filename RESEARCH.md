@@ -241,4 +241,42 @@
 
 **Strongest evidence against us:** a question that is clear alone can be answered without reading the news line. The news is now in the question itself, so some of it is read anyway, but less than before.
 
-**Our own test:** an AI saw only the question and picked "good", "unclear" or "general". 14 of 14 were good in one run. One was shortened after that. This is one AI, not players. The old test counted a question as good when something was missing from it, so it rewarded exactly the fault Parth found.
+**Our own test:** an AI saw only the question and picked "good", "unclear" or "general". 14 of 14 were good in one run. On a second run one came back "general", so two were reworded, and then all 7 of 28 December were good. This is one AI, not players. The old test counted a question as good when something was missing from it, so it rewarded exactly the fault Parth found.
+
+---
+
+**Question, date and size:** Normal, 28 December 2026. Which pull do games like Wonderhop, Krillion and Wordle use, what has proof, and what does Under the Rock lack?
+
+**Answer:** almost knowing, a friend's score on the same questions, and wanting to see what comes next. We had the first inside a question ("is close!"), but nothing after the day ended, and sharing sent text without a link.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| People are most curious when they almost know | B | [Metcalfe and others, 2023](https://par.nsf.gov/servlets/purl/10486440), search summary only, the page did not open. [Chen and others, 2025](https://doi.org/10.1080/09658211.2025.2471972), opening pages read | Curiosity rose after a wrong guess. In Chen, 60 trivia questions: guessing first made people more curious to see the answer | Trivia in a lab, not coming back tomorrow | Already used: guess first, then the board and story |
+| Almost winning makes people want to go on | C | [Candy Crush study, Larche and others, 2016](https://link.springer.com/article/10.1007/s10899-016-9633-7), search summary only | 60 players: near misses gave the strongest urge to continue, and were the most frustrating | The authors warn it can keep people playing longer than they meant to | Used once a day, only when true |
+| Dare a friend with the same questions | C | [Baldwin on Wordle, 2022](https://news.ufl.edu/2022/01/why-we-wordle/), read in full. [Krillion](https://en.wikipedia.org/wiki/Krillion), read in full | None | Expert opinion and press reports | Used: the link carries a score and a day |
+| Curiosity about what comes next | B | Kao and others, 2024 (see above) | 1,699 players: curiosity was the only predictor of play time | One action game | Used: the next room is named after each answer |
+
+**Strongest evidence against us:** the [University of Alberta](https://www.ualberta.ca/en/science/news/2019/september/gambling-behaviour-near-misses.html) could not repeat the near-miss effect with slot machines (press release read, not the paper). None of these studies shows that people come back to a daily quiz.
+
+**Rejected on purpose:** near misses that aren't real, random prizes, coins, guilt about a lost streak, hurry-up messages, and a public ranking (low ranks can put people off, and scores can be faked here).
+
+**Our own test:** none with people yet. To try: give five friends the link and count how many send it on without being asked.
+
+**Could not open:** the two Metcalfe pages, PubMed, a 2026 review of leaderboards, and a 2019 paper on curiosity.
+
+---
+
+**Question, date and size:** Normal, 28 December 2026. Which visual techniques suit a paper cave and don't lag?
+
+| Technique | Grade | Source | Limits | Status |
+|---|---|---|---|---|
+| Build the look from real paper: soft shadows, cut edges, creases | C | [Tearaway's makers](https://gamesbeat.com/how-the-creators-of-tearaway-tapped-their-creativity-to-make-a-video-game-world-built-from-paper-interview), search summary only | Not a study | For Parth to pick |
+| Tiny stop on a hit, matching sound and camera | B | [Lin and others, 2022](https://arxiv.org/abs/2208.06155), abstract only | From reviews of action games | For Parth to pick |
+| Move paper 12 times a second, like stop motion | C | [Creative Bloq on Spider-Verse](https://creativebloq.com/features/how-into-the-spider-verse-got-its-mind-blowing-look), search summary only | A film, not a game | For Parth to pick |
+| One travelling object between screens | C | [Chrome's guide](https://developer.chrome.com/docs/web-platform/view-transitions/same-document), read in part | The page freezes for a moment, and one at a time | For Parth to pick |
+| Light folds with a small library | C | [normalmap.js](https://github.com/jwagner/normalmap.js), README read, MIT | It calls itself experimental | Not needed: our own test does it without |
+| Live SVG texture filters | Rejected | [GreenSock forum](https://greensock.com/forums/topic/33075-gsap-and-feturbulence-mobile-performance/), search summary only | Reported slow on iPhones | Draw the texture once |
+
+**Our own speed test:** Edge, 390 x 844, processor slowed 4 times, Intel UHD graphics, 2.5 seconds each. All ran at 60 frames a second. Work on the main thread: empty wall 4%, lighting each fold on every frame 21%, the same 12 times a second 6%, a sliding soft light 9%, four paper sheets with shadows 14%, 40 dust specks 6%, a live texture filter 17%. Only the processor was slowed, not the graphics chip, so a cheap phone can still be worse.
+
+**A lag bug found on the way:** after a pinball or meteor throw, the word's tail never ended, so the cave kept drawing with nothing moving. With the processor slowed 4 times, idle work was 81 to 90% in three of seven rooms and is now 1 to 2%. A right answer went from 35 to 56 frames a second, and the walk to the next room from 24 to 54. One run each.

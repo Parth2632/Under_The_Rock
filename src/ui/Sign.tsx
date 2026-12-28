@@ -3,14 +3,15 @@ import type { Question } from '../day/types'
 import type { Game } from '../game/game'
 import { QUESTIONS, SECONDS } from '../game/game'
 import { AnswerName } from './AnswerName'
+import { Dare } from './Dare'
 import { Board } from './Board'
 import { Picture } from './Picture'
 import { Proof } from './Proof'
 import { TOPIC_LOOKS } from './topics'
 
-interface SignProps { question: Question; game: Game; /** How we read a typo. */ message: string; repeat: boolean; /** The day hasn't begun, so the rules come first. */ waiting: boolean }
+interface SignProps { question: Question; game: Game; /** How we read a typo. */ message: string; repeat: boolean; /** The day hasn't begun, so the rules come first. */ waiting: boolean; /** A friend's score to beat. */ dare?: number | null }
 
-export function Sign({ question, game, message, repeat, waiting }: SignProps) {
+export function Sign({ question, game, message, repeat, waiting, dare = null }: SignProps) {
   const told = game.phase !== 'asking'
   const result = game.results[game.index]
   const sign = useRef<HTMLElement>(null)
@@ -23,6 +24,7 @@ export function Sign({ question, game, message, repeat, waiting }: SignProps) {
         <>
           <p className="band"><span className="topic">Today's seven questions</span></p>
           {backup}
+          {dare !== null && <Dare score={dare} />}
           <p className="question">Read the news on the card, then say what comes to mind. Nobody needs to know anything first.</p>
           <p className="message">{SECONDS} seconds a question, and as many tries as you like. A right answer is kept while you dig for a rarer one, and your best one counts. The clock starts when you tap the answer box or type.</p>
         </>

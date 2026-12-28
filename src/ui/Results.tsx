@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import type { Day } from '../day/types'
 import { cracked, pointsOf, QUESTIONS, score, type Game, type Result } from '../game/game'
 import { categoryText, daysOut, shareText } from '../game/share'
-import { scoreByTopic, type History } from '../game/history'
+import { dareLink, dareResult } from '../game/dare'
+import { scoreByTopic, soClose, type History } from '../game/history'
 import type { Account } from '../game/account'
 import type { Crowd } from '../game/crowdLink'
 import { AnswerName } from './AnswerName'
@@ -16,7 +17,7 @@ import { DayRock } from './Rock'
 import { StreakStrip } from './StreakStrip'
 import { TOPIC_LOOKS } from './topics'
 
-interface ResultsProps { day: Day; game: Game; daysPlayed: number; today: string; days: string[]; history: History; repeat: boolean; crowd: Crowd | null; account: Account | null }
+interface ResultsProps { day: Day; game: Game; daysPlayed: number; today: string; days: string[]; history: History; repeat: boolean; crowd: Crowd | null; account: Account | null; /** A friend's score to beat. */ dare?: number | null }
 
 const NONE: Result = { solved: false, points: 0 }
 const longDate = (date: string) => new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
@@ -30,7 +31,7 @@ function headline(n: number, points: number): [string, string] {
     'The rock says it is not worried. A rematch is set for tomorrow.']
 }
 
-export function Results({ day, game, daysPlayed, today, days, history, repeat, crowd, account }: ResultsProps) {
+export function Results({ day, game, daysPlayed, today, days, history, repeat, crowd, account, dare = null }: ResultsProps) {
   const [back, setBack] = useState(false)
   const [shared, setShared] = useState('')
   const [byHand, setByHand] = useState('')
@@ -40,10 +41,11 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
   const keep = account && <KeepStreak account={account} asks={early} />
   const paper = useRef<HTMLDivElement>(null)
   const n = cracked(game), kinds = categoryText(game)
+  const close = soClose(score(game), history, day.date)
   const [head, story] = headline(n, score(game))
 
   const share = async () => {
-    const text = shareText(game, daysPlayed)
+    const text = shareText(game, daysPlayed, dareLink(location.origin + location.pathname, day.date, score(game)))
     try {
       if (navigator.share) { await navigator.share({ text }); return }
       await navigator.clipboard.writeText(text)
@@ -92,6 +94,8 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
               <p>{story}</p>
             </div>
             <p className="result">{n} of {QUESTIONS} cracked, {score(game)} points</p>
+            {dare !== null && <p className="dare">{dareResult(score(game), dare)}</p>}
+            {close && <p className="close">{close}</p>}
             {kinds && <p className="kinds">{kinds}. These are our estimates until enough people have played.</p>}
             <ul className="tiles" aria-label="Your seven topics">
               {day.questions.map((q, i) => {
@@ -132,7 +136,7 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
         )}
       </div>
       {byHand && <textarea className="by-hand" readOnly autoFocus rows={4} aria-label="Your day, to copy" value={byHand} onFocus={(e) => e.target.select()} />}
-      <button type="button" className="main wide" onClick={share}>{shared || 'Share my day'}</button>
+      <button type="button" className="main wide" onClick={share}>{shared || 'Challenge a friend'}</button>
       <button type="button" className="wide" onClick={flip}>{back ? 'Front page' : 'Accepted answers'}</button>
     </main>
   )

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Account } from '../game/account'
 import { caveWall } from '../cave/rockFace'
 import scene from '../cave/scene.svg.txt?raw'
+import { Dare } from './Dare'
 import { drawGoogleButton } from './googleButton'
 import { IN_APP } from './inApp'
 import { DayRock } from './Rock'
@@ -10,10 +11,10 @@ import { TOPIC_LOOKS } from './topics'
 // A rock that is almost open: the game in one picture.
 const PIECES = Object.values(TOPIC_LOOKS).map(({ light }, i) => (i === 1 || i === 4 || i === 5 ? null : light))
 
-interface GateProps { account: Account; draw?: typeof drawGoogleButton; agent?: string }
+interface GateProps { account: Account; draw?: typeof drawGoogleButton; agent?: string; /** A friend's score to beat. */ dare?: number | null }
 
 /** The way in. The game opens by itself when `account` says someone is signed in. */
-export function Gate({ account, draw = drawGoogleButton, agent = navigator.userAgent }: GateProps) {
+export function Gate({ account, draw = drawGoogleButton, agent = navigator.userAgent, dare = null }: GateProps) {
   const inApp = IN_APP.test(agent)
   const [turn, setTurn] = useState(0) // each try draws the button again
   const [closed, setClosed] = useState(false)
@@ -34,7 +35,7 @@ export function Gate({ account, draw = drawGoogleButton, agent = navigator.userA
     return () => { current = false; box.replaceChildren() }
   }, [account, draw, inApp, turn])
 
-  const link = location.origin + location.pathname
+  const link = location.origin + location.pathname + (dare === null ? '' : location.search)
   const copy = () => { navigator.clipboard.writeText(link).then(() => setCopied(true), () => setSays(`Open this in Chrome or Safari: ${link}`)) }
   return (
     <main className="full-page doorway">
@@ -44,6 +45,7 @@ export function Gate({ account, draw = drawGoogleButton, agent = navigator.userA
         <DayRock pieces={PIECES} />
         <h1>Under the Rock</h1>
         <p>Seven questions about India's news. About five minutes a day.</p>
+        {dare !== null && <Dare score={dare} />}
         {account.state().status === 'ended' && <p className="ended">You were signed out on this device. That happens when you sign in on another one. Your progress is still here.</p>}
         {!inApp && <div className="google" ref={google} />}
         <p role="status">{says}</p>

@@ -4,6 +4,7 @@ import type { CaveMotion } from './cave/CaveEngine'
 import { roomLook } from './cave/rooms'
 import { loadDay, todayInIndia } from './day/loadDay'
 import type { Day } from './day/types'
+import { readDare } from './game/dare'
 import { score } from './game/game'
 import type { Account } from './game/account'
 import type { Crowd } from './game/crowdLink'
@@ -77,11 +78,12 @@ export default function App({ load = loadDay, store: given, makeEngine = makeCav
       </main>
     )
   }
-  if (account && person?.status !== 'in' && !finished) return <Gate account={account} />
-  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} store={store} makeEngine={makeEngine} sound={sound} crowd={loaded.repeat ? null : crowd} account={account} onOut={finish} />
+  const dare = readDare(location.search, loaded.day.date)
+  if (account && person?.status !== 'in' && !finished) return <Gate account={account} dare={dare} />
+  return <Round key={`${loaded.today}|${loaded.day.date}`} {...loaded} dare={dare} store={store} makeEngine={makeEngine} sound={sound} crowd={loaded.repeat ? null : crowd} account={account} onOut={finish} />
 }
 
-function Round({ day, repeat, today, store, makeEngine, sound, crowd, account, onOut }: Loaded & { onOut: () => void; store: Store; sound: Sound; crowd: Crowd | null; account: Account | null; makeEngine: (root: HTMLElement) => CaveMotion }) {
+function Round({ dare, day, repeat, today, store, makeEngine, sound, crowd, account, onOut }: Loaded & { dare: number | null; onOut: () => void; store: Store; sound: Sound; crowd: Crowd | null; account: Account | null; makeEngine: (root: HTMLElement) => CaveMotion }) {
   const round = useRound(day, today, store, sound, crowd, account, onOut)
   useSyncExternalStore(account?.subscribe ?? never, account?.state ?? nobody) // days can arrive from another phone
   const { game, solved, busy, launching } = round
@@ -102,17 +104,17 @@ function Round({ day, repeat, today, store, makeEngine, sound, crowd, account, o
   return (
     <div className={`frame ${game.phase} ${launching ? 'launching' : ''}`} ref={frame} data-room={topic ?? ''} style={roomLook(topic) as CSSProperties}>
       <Cave makeEngine={makeEngine} onReady={round.onReady} topic={topic} header={header}>
-        {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} waiting={round.waiting} />}
+        {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} waiting={round.waiting} dare={dare} />}
       </Cave>
       <SoundButton sound={sound} />
       {launching && <button type="button" className="skip-launch" onClick={round.skipLaunch}>Skip</button>}
       {!out && !launching && (
         <AnswerBar
-          game={game} ask={round.ask} said={round.said} busy={busy} waiting={round.waiting} allSolved={solved.every(Boolean)}
+          game={game} ask={round.ask} said={round.said} busy={busy} waiting={round.waiting} allSolved={solved.every(Boolean)} nextRoom={day.questions[game.index + 1]?.topic}
           onBegin={round.begin} onStart={round.startClock} onSubmit={round.submit} onSkip={round.skip} onNext={round.next}
         />
       )}
-      {out && <Results day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} crowd={crowd} account={account} />}
+      {out && <Results dare={dare} day={day} game={game} daysPlayed={store.daysPlayed()} today={today} days={store.days()} history={store.history()} repeat={repeat} crowd={crowd} account={account} />}
     </div>
   )
 }
