@@ -181,7 +181,7 @@ export class CaveEngine {
   lookAt(current: number): void {
     this.current = current
     const light = this.looks[current]?.light
-    if (light) for (const n of [this.one.tint, this.one.wall, ...this.many.near]) css(n, '--light', light)
+    if (light) for (const n of [this.one.tint, this.one.wall]) css(n, '--light', light)
     // The next painting starts in the middle, a little small, and grows into place.
     if (this.art[current]) this.art[current] = { ...BIG, s: BIG.s * 0.85, o: 0 }
     if (this.still) this.settle()
