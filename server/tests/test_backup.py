@@ -11,16 +11,16 @@ DAYS = "/api/v1/me/days"
 TODAY = "2026-12-28"
 
 
-def play(world, scores):
-    assert world.signed_in("c").put(f"/api/v1/days/{TODAY}/plays/{play_id()}", json={"scores": scores}).status_code == 200
+def play(world, sub, scores):
+    assert world.signed_in(sub).put(f"/api/v1/days/{TODAY}/plays/{play_id()}", json={"scores": scores}).status_code == 200
 
 
 def busy_world():
     world = World()
     for sub, days in (("a", ["2026-12-26", "2026-12-27", TODAY]), ("b", [TODAY])):
         assert world.signed_in(sub).put(DAYS, json={"days": days, "scores": {TODAY: {"Fun": 70}}}).status_code == 200
-    play(world, [100, 100, 70, 100, 0, 100, 40])
-    play(world, [0] * 7)
+    play(world, "c", [100, 100, 70, 100, 0, 100, 40])
+    play(world, "b", [0] * 7)
     return world
 
 
@@ -62,7 +62,7 @@ def test_running_a_restore_again_after_it_stopped_halfway_finishes_it(tmp_path):
 def test_a_database_with_newer_data_is_never_overwritten(tmp_path):
     world = busy_world()
     file = backup.save(world.store, tmp_path, world.now)
-    play(world, [100] * 7)
+    play(world, "a", [100] * 7)
     before = everything(world.store, "days", "players")
     with pytest.raises(backup.Refused, match="newer or different"):
         backup.restore(world.store, file)

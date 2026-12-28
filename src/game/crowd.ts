@@ -37,7 +37,7 @@ export function crowdLines({ players, totals, cracked }: Counts, mine: Points): 
   if (others < ENOUGH) return [`${players} people so far today, and you are one of them.`]
 
   const lower = add(Object.entries(totals).map(([total, n]) => (Number(total) < score ? n : 0)))
-  const share = Math.floor((lower / others) * 100)
+  const share = Math.min(100, Math.floor((lower / others) * 100)) // my other device can be one of them
   const same = (totals[score] ?? 1) - 1
   const first = share === 100 ? 'You got out further than everyone else today.'
     : share > 0 ? `You got out further than ${share}% of players today.`

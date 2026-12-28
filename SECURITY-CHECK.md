@@ -55,6 +55,21 @@ These failed, as they should: opening the game without a login, sending a score 
 
 Limits: someone who changes the page's code in their own browser can open the game without signing in, but can't send a score. A stolen cookie would work for longer than before, until its owner signs in again anywhere.
 
+## Fifth look: the seven changes of 28 December
+
+Quick size. The server, packages and build steps did not change. What is new to an attacker is the challenge link and the answer box.
+
+**One weakness proved and fixed.** One signed-in player could add many scores to the same day by making up a new play id each time: 30 a minute. That bent the curve. About 4.5 hours of it would have used up the day's 8,000 plays, so nobody else's score would have counted. No private data was exposed. Now the record of a play is named after a scrambled code of the player and the date (`play_key` in `server/app/login.py`), so the database itself refuses a second one. Repeats no longer use up the day's plays. Six tests failed before the fix and pass now: many ids, the same moment, a restarted server, a new login, and deleting the account and coming back.
+
+Safe, proved on a local copy:
+
+- **Challenge link:** 11 bad links (HTML, scripts, too big, minus, other number styles, a bad date) were ignored, and a normal link worked. The friend's score is not sent to the server.
+- **Answer box:** HTML typed as an answer shows as plain text.
+
+Safe, on the live copies: no keys or source maps in the browser files, `.env`, `.git`, docs and admin pages give 404, and the server refuses a score without a login, a made-up login, a delete without a login and a sign-in from another website.
+
+Tools: npm audit and pip-audit found nothing. An own search of the whole Git history for key shapes found nothing. Gitleaks and Semgrep were not run this time. All 173 server tests pass after the fix.
+
 ## Tools
 
 | Tool | Result |
@@ -67,7 +82,7 @@ Limits: someone who changes the page's code in their own browser can open the ga
 
 ## Known limits
 
-- **A player can send a made-up score.** Answers are checked in the browser, so the curve is for fun and must never decide a prize. Limits slow down mass faking but don't stop it.
+- **A player can send a made-up score.** Answers are checked in the browser, so the curve is for fun and must never decide a prize. Each player counts once a day, so faking many scores takes many Google accounts.
 - **Later:** make `uv` wait 7 days before accepting brand-new package versions.
 
 ## Not checked

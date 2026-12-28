@@ -19,7 +19,6 @@ type Saved = Record<string, Entry>
 
 const KEY = 'utr:crowd:v1'
 
-const add = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0)
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
 const dayBefore = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - 864e5).toISOString().slice(0, 10)
 
@@ -49,12 +48,12 @@ export function makeCrowd(get: typeof fetch = (...a) => fetch(...a), box: Storag
 
   async function send(date: string, entry: Entry): Promise<Counts | null> {
     const { id, scores, counts: before } = entry
-    const mine = String(add(scores))
     for (let turn = 0; ; turn++) {
       try {
         // Already counted, so only read. Otherwise the same id makes a repeat harmless.
         const answer = before ? await ask(get, `/days/${date}`) : await ask(get, `/days/${date}/plays/${id}`, json('PUT', { scores }))
-        if (!isCounts(answer, date) || !answer.totals[mine]) throw new Error('not our counts')
+        // My own total can be missing: only a player's first score of the day counts, and that can come from another device.
+        if (!isCounts(answer, date) || !answer.players) throw new Error('not our counts')
         const counts = before && before.players > answer.players ? before : answer
         write(date, { ...(saved[date] ?? entry), counts })
         return counts

@@ -33,6 +33,7 @@ export function useStage(frame: RefObject<HTMLElement | null>): void {
       const sign = el.querySelector('.sign')
       if (sign && keyboard && el.dataset.typing !== 'true') sign.scrollTop = 0
       el.dataset.typing = String(keyboard)
+      el.dataset.tight = String(keyboard && visible < 400) // no room for more than the question and the box
       const l = layoutFor({ width, full, height, keyboard, big: full >= ROOMY_HEIGHT })
       el.dataset.view = l.view
       el.toggleAttribute('data-roomy', l.view === 'roomy')

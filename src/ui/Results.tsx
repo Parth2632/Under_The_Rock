@@ -61,6 +61,7 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
   const toFact = (id: string) => {
     const page = paper.current, fact = page?.querySelector<HTMLElement>(`[data-fact="${id}"]`)
     if (!page || !fact) return
+    fact.querySelector('details')!.open = true // before measuring, because it grows
     fact.focus({ preventScroll: true })
     // scrollIntoView would scroll the whole game too, and push the header off the screen.
     const at = fact.getBoundingClientRect(), view = page.getBoundingClientRect()
@@ -118,7 +119,12 @@ export function Results({ day, game, daysPlayed, today, days, history, repeat, c
             <h3>What you know now</h3>
             <ul className="facts">
               {day.questions.map((q, i) => (
-                <li key={q.id} data-fact={q.id} tabIndex={-1} className={game.results[i]?.solved ? '' : 'missed'}><b style={{ color: TOPIC_LOOKS[q.topic].band }}><Picture name={q.picture} />{game.results[i]?.points ?? 0}</b><span>{q.fact} <a href={q.factSource.url} target="_blank" rel="noreferrer">{q.factSource.title}</a></span></li>
+                <li key={q.id} data-fact={q.id} tabIndex={-1} className={game.results[i]?.solved ? '' : 'missed'}>
+                  <details>
+                    <summary><b style={{ color: TOPIC_LOOKS[q.topic].band }}><Picture name={q.picture} /></b><span>{q.fact}</span></summary>
+                    <a href={q.factSource.url} target="_blank" rel="noreferrer">{q.factSource.title}</a>
+                  </details>
+                </li>
               ))}
             </ul>
             {day.biasGap && (

@@ -59,6 +59,11 @@ def player_key(secret: str, google_id: str) -> str:
     return hmac.new(secret.encode(), google_id.encode(), hashlib.sha256).hexdigest()
 
 
+def play_key(secret: str, player: str, date: str) -> str:
+    """One name for each player and day, so the database can refuse a second score. Without our secret it says nothing about whose it is."""
+    return hmac.new(secret.encode(), f"play {date} {player}".encode(), hashlib.sha256).hexdigest()
+
+
 def player_tag(secret: str, player: str) -> str:
     """Tells the game whose days it is holding, without saying who. It opens nothing by itself."""
     return hmac.new(secret.encode(), f"tag {player}".encode(), hashlib.sha256).hexdigest()[:32]

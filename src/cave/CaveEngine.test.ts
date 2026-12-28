@@ -250,6 +250,28 @@ test('with reduced motion the folds are lit once, and nothing follows the finger
   e.torch(80, 250)
   expect(folds()).toBe(home); expect(vi.getTimerCount()).toBe(0)
 })
+const glints = () => [...root.querySelectorAll('[data-glint]')].filter((n) => n.getAttribute('display') !== 'none').length
+/** How many frames in a row a bright flash stood still during a throw, and how many crystals shone. */
+async function longestHold(points: number, style = base.style) {
+  const flash = root.querySelector<HTMLElement>('[data-flash]')!, p = e.throwAnswer({ ...base, style, points })
+  let most = 0, same = 0, was = '', shone = 0
+  for (let i = 0; i < 75; i++) {
+    await vi.advanceTimersByTimeAsync(16)
+    const now = flash.style.opacity
+    same = now === was && Number(now) > 0.12 ? same + 1 : 0
+    was = now; most = Math.max(most, same); shone = Math.max(shone, glints())
+  }
+  await finish(p)
+  await vi.advanceTimersByTimeAsync(8000)
+  return { most, shone }
+}
+test.each(HIT_STYLES)('a Rare answer stops the world for a blink and shines, and the others do not (%s)', async (style) => {
+  const common = await longestHold(40, style)
+  expect(common.most).toBeLessThan(2); expect(common.shone).toBe(0)
+  const rare = await longestHold(100, style)
+  expect(rare.most).toBeGreaterThanOrEqual(3); expect(rare.most).toBeLessThan(8)
+  expect(rare.shone).toBeGreaterThan(0); expect(glints()).toBe(0)
+})
 test('waking up starts where the cave stopped, without a jump', async () => {
   e.setPaintings(looks, 0); e.setSolved(none)
   await vi.advanceTimersByTimeAsync(8000)

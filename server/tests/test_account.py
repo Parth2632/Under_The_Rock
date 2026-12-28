@@ -162,6 +162,7 @@ def test_one_login_cannot_flood_the_crowd(world):
     visitor = world.signed_in()
     codes = [send_play(visitor, f"{i:032x}").status_code for i in range(31)]
     assert codes == [200] * 30 + [429]
+    assert world.visitor(ip="9").get("/api/v1/days/2026-12-28").json()["players"] == 1
 
 
 # Keeping days
@@ -282,6 +283,8 @@ def test_scores_in_the_crowd_cannot_be_traced_to_a_player(world):
     [play] = world.store.db.collection("plays").stream()
     # The same seven scores in both places would give the player away, so a play keeps only its date.
     assert play.to_dict() == {"date": "2026-12-28"}
+    [player] = {s.to_dict()["player"] for s in world.store.db.collection("sessions").stream()}
+    assert player not in play.id  # without our secret, the record doesn't say whose it is
     assert visitor.get("/api/v1/days/2026-12-28").json()["totals"] == {"700": 1}
 
 

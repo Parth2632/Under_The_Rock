@@ -4,6 +4,8 @@ from datetime import datetime
 import pytest
 from conftest import INDIA, play_id
 
+from app.main import create_app
+
 TODAY = "/api/v1/days/2026-12-28"
 ALL, MIXED = [100] * 7, [100, 70, 40, 0, 100, 0, 100]
 
@@ -24,9 +26,9 @@ def test_a_day_nobody_played_is_empty(visitor):
     assert reply.json() == {"date": "2026-12-28", "players": 0, "totals": {}, "cracked": [0] * 7}
 
 
-def test_scores_are_counted_by_total_and_by_question(visitor):
-    send(visitor, ALL)
-    send(visitor, ALL)
+def test_scores_are_counted_by_total_and_by_question(world, visitor):
+    send(world.signed_in("x"), ALL)
+    send(world.signed_in("y"), ALL)
     reply = send(visitor, MIXED)
     assert reply.status_code == 200
     assert reply.json() == {"date": "2026-12-28", "players": 3, "totals": {"700": 2, "410": 1}, "cracked": [3, 3, 3, 2, 3, 2, 3]}
@@ -52,10 +54,38 @@ def test_the_same_play_sent_many_times_at_once_counts_once(world, visitor):
     assert visitor.get(TODAY).json()["players"] == 1
 
 
+def test_one_player_counts_once_a_day_whatever_they_send(world, visitor):
+    first = send(visitor, MIXED).json()
+    assert first["players"] == 1
+    phone = world.signed_in(ip="10.0.0.2")  # the same account, signed in again
+    for player in (phone, phone, phone):
+        reply = send(player, ALL)  # a new play id every time
+        assert reply.status_code == 200 and reply.json() == first
+    assert send(world.signed_in("someone-else"), ALL).json()["players"] == 2
+
+
+def test_one_player_sending_at_the_same_moment_counts_once(visitor):
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda _: send(visitor), range(20)))
+    assert visitor.get(TODAY).json()["players"] == 1
+
+
+def test_a_restarted_server_still_counts_a_player_once(world, visitor):
+    send(visitor)
+    world.app = create_app(world.settings, world.store, clock=lambda: world.now, google=world.google)
+    assert send(world.signed_in(ip="10.0.0.2")).json()["players"] == 1
+
+
+def test_a_deleted_and_returning_player_does_not_count_again(world, visitor):
+    send(visitor)
+    assert visitor.delete("/api/v1/me").status_code == 204
+    assert send(world.signed_in(ip="10.0.0.2")).json()["players"] == 1
+
+
 def test_players_at_the_same_moment_are_all_counted(world, visitor):
-    crowd = [world.signed_in(sub, ip=sub) for sub in ("x", "y", "z")]
+    crowd = [world.signed_in(f"player-{i}", ip=f"10.0.0.{i}") for i in range(30)]
     with ThreadPoolExecutor(10) as pool:
-        codes = list(pool.map(lambda i: send(crowd[i % 3]).status_code, range(30)))
+        codes = list(pool.map(lambda i: send(crowd[i]).status_code, range(30)))
     assert codes == [200] * 30
     assert visitor.get(TODAY).json()["players"] == 30
 

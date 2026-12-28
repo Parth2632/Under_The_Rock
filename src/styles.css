@@ -116,6 +116,16 @@ a { color: #5b2f9e; font-weight: 700; }
 .said .proof a { color: inherit; }
 @keyframes nudge { 30% { transform: translateX(-6px); } 65% { transform: translateX(4px); } }
 @keyframes pop-in { from { transform: scale(.95); opacity: 0; } }
+/* Found answers, pinned to the empty wall like paper notes. The newest comes first. */
+.pins { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.pins li { padding: 3px 11px 4px; background: #efe6fb; color: var(--ink); clip-path: polygon(2% 6%, 40% 0, 98% 8%, 100% 90%, 58% 100%, 0 92%); font-size: 16px; font-weight: 700; line-height: 1.25; rotate: -1.5deg; animation: pop-in .2s cubic-bezier(.2, .9, .3, 1.2); }
+.pins li:nth-child(even) { rotate: 1.5deg; }
+.pins .uncommon { background: #ffd9a0; }
+.pins .rare { background: var(--gold); }
+[data-typing='true'] .pins { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+[data-tight='true'] .pins { display: none; }
+/* With the keyboard open there is no free wall, so the message covers the header and never the question. */
+[data-typing='true']:not([data-view='side'], [data-roomy]) .said { position: absolute; right: 50px; bottom: calc(var(--height) - 50px); left: 8px; display: grid; align-content: center; height: 46px; padding: 2px 12px; overflow-y: auto; font-size: 15px; line-height: 1.2; }
 button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 /* The news is half of the question, so it is as easy to see and never hidden. */
 .hook { font-size: 20px; line-height: 1.22; text-wrap: pretty; }
@@ -134,7 +144,7 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 .shelf li { padding: 2px 8px; border-radius: 4px; background: #24164014; animation: turn .2s ease-out backwards; }
 .shelf .mine { background: var(--ink); color: #ffe08a; font-weight: 700; }
 @keyframes turn { from { transform: rotateX(80deg); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .said, .said.kept, .shelf li { animation-name: fade; } }
+@media (prefers-reduced-motion: reduce) { .said, .said.kept, .pins li, .shelf li { animation-name: fade; } }
 .sound { position: absolute; top: 0; right: 4px; z-index: 2; display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; background: none; box-shadow: none; color: #fff; }
 .sound:active:not(:disabled) { transform: scale(.92); box-shadow: none; }
 [data-roomy] .sound { top: 3px; right: 12px; }
@@ -164,6 +174,15 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 .paper li { display: flex; gap: 10px; padding: 3px 0; font-size: 15px; }
 .paper li b { display: grid; flex: none; justify-items: center; align-content: start; width: 34px; font-size: 13px; line-height: 1.1; }
 .paper li[data-fact] { margin: 0 -8px; padding: 5px 8px; border-radius: 6px; transition: background-color .2s ease; }
+/* One line for each fact. A tap opens the rest, with its source. */
+.paper li details { flex: 1; min-width: 0; }
+.paper li summary { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; padding-right: 24px; cursor: pointer; list-style: none; }
+.paper li summary::-webkit-details-marker { display: none; }
+.paper li summary::after { content: ''; position: absolute; top: 14px; right: 6px; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.paper li [open] > summary::after { top: 18px; transform: rotate(225deg); }
+.paper li summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paper li [open] > summary span { white-space: normal; }
+.paper li details > a { display: block; margin-left: 44px; }
 .paper li[data-fact]:focus { outline: none; background: #ffe9ac; }
 .answers div { padding: 3px 0; }
 .answers h3 { font-family: inherit; font-size: 16px; font-weight: 700; }
@@ -288,6 +307,8 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 [data-view='side'] .sound { right: 14px; }
 [data-view='side'] .bar { left: var(--column-x); right: auto; width: var(--column); padding: 0 0 max(12px, env(safe-area-inset-bottom)); }
 [data-view='side'] .question { font-size: 22px; }
+[data-view='side'][data-typing='true'] .pins { display: none; }
+[data-one-row] .pins { grid-column: 1 / -1; }
 [data-view='side'] .next-room { display: none; } /* no room for it: it would cover the answers */
 [data-one-row] .bar { grid-template-columns: minmax(190px, 2fr) 3fr; }
 [data-one-row] .bar .ask, [data-one-row] .bar .said, [data-one-row] .bar > .main { grid-column: 1 / -1; }

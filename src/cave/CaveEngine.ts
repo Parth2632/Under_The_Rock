@@ -41,6 +41,8 @@ const BIG = { ...TORCH_HOME, s: 2.7 }
 const MURAL = [[50, 540], [98, 568], [146, 588], [195, 596], [244, 588], [292, 568], [340, 540]]
 /** Paper things move in 12 pictures a second, like stop motion. The camera, the words and the sign stay smooth. */
 const PICTURES = 12
+/** A Rare answer stops everything this long as it lands. Only then, so it stays special. */
+const RARE_HOLD = 0.08, RARE = 100
 const OPEN = 99 // `fall` once the wall is gone and the launch is over
 const SHAPES = {
   coin: 'M-6 0 A6 6 0 1 1 6 0 A6 6 0 1 1 -6 0 Z',
@@ -92,6 +94,8 @@ export class CaveEngine {
   private sign = { y: -330, v: 0, goal: 0, a: 0.05, av: 0 }
   private block = newBlock()
   private pop = { t: 9, x: 195, y: 300 }
+  private hold = 0 // seconds left of the world standing still
+  private shine = { t: 9, x: 195, y: 300 }
   private tail = 0
   private endLaunch: (() => void) | null = null
 
@@ -117,7 +121,7 @@ export class CaveEngine {
       return el
     }
     this.one = Object.fromEntries(['cam', 'rays', 'wall', 'cracks', 'dark', 'tint', 'marks', 'behind', 'flash', 'slab', 'block', 'batbox', 'base'].map((k) => [k, first(k)]))
-    this.many = Object.fromEntries(['near', 'wave', 'glow', 'crack', 'beam', 'sprout', 'poptext', 'head', 'painting'].map((k) => [k, all(k)]))
+    this.many = Object.fromEntries(['near', 'wave', 'glow', 'crack', 'beam', 'sprout', 'poptext', 'head', 'painting', 'glint'].map((k) => [k, all(k)]))
     this.launchParts = findLaunchParts(first, all)
 
     this.shards = all('shard').map((n) => {
@@ -379,7 +383,10 @@ export class CaveEngine {
     this.goal[t.crack] = HIT_DEPTH[k]
     this.puff(x, y, 1 + k * 0.6)
     this.startle()
-    if (k === HITS - 1) this.showPop(String(t.points), x, y - 26)
+    if (k === HITS - 1) {
+      this.showPop(String(t.points), x, y - 26)
+      if (t.points === RARE) { this.hold = RARE_HOLD; this.shine = { t: 0.3, x, y } } // the crystals are already bright while the world stands still
+    }
     for (let c = 0; c < 5; c++) this.chip(x, y, c * 0.012, 1 + k * 0.3)
   }
 
@@ -467,7 +474,7 @@ export class CaveEngine {
       this.puff(b.x, b.y, 2.4)
       this.goal[t.crack] = 1
     })
-    return at + AFTER_CRACK
+    return at + AFTER_CRACK - (t.points === RARE ? RARE_HOLD : 0) // the pause doesn't make the wait longer
   }
 
   // ---- Every frame: change the numbers, then draw them ----
@@ -491,7 +498,7 @@ export class CaveEngine {
       && near(this.cam.z, this.camGoal.z, 0.0006) && near(this.lamp.x, BIG.x, 0.5) && near(this.lamp.y, BIG.y, 0.5)
       && this.open.every((v, i) => v === this.goal[i]) && near(this.light, this.lit(), 0.004)
       && this.grow.every((g, i) => near(g.s, this.goal[i] >= 1 ? 1 : 0, 0.01) && near(g.v, 0, 0.05))
-      && this.bats.every((b) => b.fly >= 1) && this.pop.t > 1
+      && this.bats.every((b) => b.fly >= 1) && this.pop.t > 1 && this.shine.t > 1
       && this.chips.every((c) => !c.on) && this.puffs.every((q) => q.t === 9) && this.trails.every((q) => q.t === 9)
       && this.art.every((a, i) => { const to = this.artGoal(i); return near(a.s, to.s, 0.004) && near(a.x, to.x, 0.3) && near(a.y, to.y, 0.3) && near(a.o, to.o, 0.01) })
   }
@@ -500,6 +507,7 @@ export class CaveEngine {
   private lit() { return this.fall >= 0 ? 1 : this.goal.reduce((a, b) => a + b, 0) / CRACKS.length }
 
   private step(dt: number) {
+    if (this.hold > 0) { this.hold -= dt; return }
     const ease = (rate: number) => Math.min(1, dt * rate)
     this.clock += dt
 
@@ -533,6 +541,7 @@ export class CaveEngine {
     s.av += -s.a * 38 * dt - s.av * 4.5 * dt
     s.a += s.av * dt * 0.35
     this.pop.t += dt * 1.15
+    this.shine.t += dt * 2
     this.bats.forEach((b, i) => { b.fly += dt / (2.4 + i * 0.5) })
     this.stepBlock(dt)
     this.stepBits(dt)
@@ -733,6 +742,12 @@ export class CaveEngine {
 
   /** The word's tail and the number that pops up. They follow the word, so they are smooth. */
   private paintSparks() {
+    const { t: age, x: gx, y: gy } = this.shine
+    this.many.glint.forEach((n, i) => {
+      const size = age < 1 ? Math.sin(Math.PI * age) * [1, 0.55, 0.7][i] : 0
+      fade(n, size > 0.02 ? 1 : 0)
+      if (size) set(n, 'transform', `translate(${F(gx + [0, 58, -46][i])} ${F(gy + [0, -40, 52][i])}) rotate(${F(age * 40)}) scale(${F(size)})`)
+    })
     for (const q of this.trails) {
       fade(q.n, q.t < 1 ? 0.6 * (1 - q.t) : 0)
       if (q.t >= 1) continue

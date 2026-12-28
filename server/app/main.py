@@ -14,7 +14,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as AnyHTTPException
 
 from .guard import SAYS, Guard, Limits
-from .login import GoogleLogin, KeysUnavailable, looks_real, new_token, player_key, player_tag
+from .login import GoogleLogin, KeysUnavailable, looks_real, new_token, play_key, player_key, player_tag
 from .pages import Pages
 from .settings import Settings, from_environment
 from .store import LONGEST, QUESTIONS, Session, Store, key_from
@@ -68,7 +68,7 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     limits = Limits(clock)
     google_login = GoogleLogin(settings.google_client_id, clock, google)
-    lock, plays_today = threading.Lock(), {}
+    lock, plays_today, counted = threading.Lock(), {}, set()
 
     def open_day(date: str) -> str:
         """Only today and yesterday, in India, can be read or played."""
@@ -80,8 +80,10 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
     def room_for_a_play() -> bool:
         today = clock().astimezone(INDIA).date()
         with lock:
+            if today not in plays_today:
+                plays_today.clear()
+                counted.clear()
             count = plays_today.get(today, 0) + 1
-            plays_today.clear()
             plays_today[today] = count
             return count <= settings.plays_a_day
 
@@ -100,13 +102,22 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
     def read_day(date: str):
         return store.counts(open_day(date))
 
-    # Only a signed-in player can add a score, but whose score it was is never saved.
-    @app.put("/api/v1/days/{date}/plays/{id}", dependencies=[Depends(logged_in)])
-    def save_play(date: str, id: PlayId, play: Play):
+    # Only a signed-in player can add a score, once a day. The score itself is never saved next to who sent it.
+    # The game's own play id is still checked, but it no longer decides anything: a player could make up a new one each time.
+    @app.put("/api/v1/days/{date}/plays/{id}")
+    def save_play(date: str, id: PlayId, play: Play, session: Annotated[Session, Depends(logged_in)]):
         open_day(date)
+        key = play_key(settings.player_key, session.player, date)
+        with lock:
+            again = key in counted
+        if again:  # repeats must not use up the room that other players need
+            return store.counts(date)
         if not room_for_a_play():
             raise HTTPException(503)
-        return store.add_play(date, id, play.scores)
+        counts = store.add_play(date, key, play.scores)
+        with lock:
+            counted.add(key)
+        return counts
 
     def signed_in(request: Request, session: Annotated[Session, Depends(logged_in)]) -> Session:
         # An old tab can still belong to the last person on this device, while the browser sends the new one's cookie.

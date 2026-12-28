@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import type { Accepted } from '../day/types'
 import type { Game } from '../game/game'
 import { Timer } from './Timer'
+import { Pins } from './Pins'
 import { Proof } from './Proof'
 import type { Ask, Said } from './useRound'
 
 interface AnswerBarProps {
   game: Game
+  /** The answers to this question, to colour the ones already found. */
+  accepted: Accepted[]
   ask: Ask | null
   /** About the last try, while the question is still open. */
   said: Said | null
@@ -23,7 +27,7 @@ interface AnswerBarProps {
   onNext: () => void
 }
 
-export function AnswerBar({ game, ask, said, busy, waiting, allSolved, nextRoom, onBegin, onStart, onSubmit, onSkip, onNext }: AnswerBarProps) {
+export function AnswerBar({ game, accepted, ask, said, busy, waiting, allSolved, nextRoom, onBegin, onStart, onSubmit, onSkip, onNext }: AnswerBarProps) {
   const [text, setText] = useState('')
   const box = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
@@ -55,6 +59,7 @@ export function AnswerBar({ game, ask, said, busy, waiting, allSolved, nextRoom,
   }
   return (
     <form className="bar" onSubmit={(e) => { e.preventDefault(); send() }}>
+      {!busy && <Pins accepted={accepted} found={game.found ?? []} />}
       {ask && (
         <div className="ask" role="alert">
           {ask.suggestions.length === 1 ? (
@@ -84,7 +89,7 @@ export function AnswerBar({ game, ask, said, busy, waiting, allSolved, nextRoom,
       <div className="row">
         <input
           id="answer" ref={box} value={text} onPointerDown={onStart} onChange={(e) => { onStart(); setText(e.target.value) }} readOnly={busy}
-          placeholder={game.best ? 'Dig for a rarer one' : 'Type anything that fits'} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+          placeholder={game.best ? 'Dig for a rarer one' : game.ends === undefined ? 'Type to start the clock' : 'Type anything that fits'} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
           maxLength={60} enterKeyHint="go"
         />
         {/* A tap must not take the focus, or the phone keyboard closes between tries. */}

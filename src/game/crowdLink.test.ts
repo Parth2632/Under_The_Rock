@@ -49,7 +49,7 @@ test('a second look only reads, and keeps the bigger count', async () => {
   expect(await makeCrowd(async () => { throw new Error('offline') }, localStorage).finish(DATE, SCORES)).toEqual(answer(5))
 })
 test('a broken or lying answer is not shown', async () => {
-  for (const bad of [{ hello: 1 }, { ...answer(), players: 99 }, { ...answer(), totals: { 700: 1 } }]) {
+  for (const bad of [{ hello: 1 }, { ...answer(), players: 99 }, { ...answer(0), totals: {} }]) {
     localStorage.clear()
     const done = makeCrowd(async () => reply(bad), localStorage).finish(DATE, SCORES)
     await vi.advanceTimersByTimeAsync(30000)
@@ -85,4 +85,10 @@ test('blocked or damaged storage never breaks the end page', async () => {
     expect(await makeCrowd(get, localStorage).finish(DATE, SCORES)).toEqual(answer())
     expect(calls(get)[0].url).toMatch(/plays\/[0-9a-f]{32}$/)
   }
+})
+test('a second device still gets the graph, though only the first score of the day was counted', async () => {
+  const other = { ...answer(), totals: { 700: 1 } }
+  const get = vi.fn(async () => new Response(JSON.stringify(other), { status: 200 }))
+  expect(await makeCrowd(get as unknown as typeof fetch, undefined).finish(DATE, [100, 70, 40, 0, 0, 0, 0])).toEqual(other)
+  expect(get).toHaveBeenCalledTimes(1)
 })

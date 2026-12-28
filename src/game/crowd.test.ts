@@ -69,3 +69,7 @@ test.each([
   ['nothing', null], ['text', 'hello'], ['a list', []],
 ])('refuses %s from the server', (_, answer) => expect(isCounts(answer, DATE)).toBe(false))
 test('accepts a normal answer', () => expect(isCounts(counts({ 0: 1, 240: 3 }, [3, 0, 0, 0, 0, 0, 0]), DATE)).toBe(true))
+test('nobody gets further than more than everyone, even when their other device was the one counted', () => {
+  const mine = Array.from({ length: 7 }, () => ({ topic: 'Fun' as const, points: 100 }))
+  expect(crowdLines(counts({ 0: 30 }), mine)[0]).toBe('You got out further than everyone else today.')
+})

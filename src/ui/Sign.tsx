@@ -25,8 +25,8 @@ export function Sign({ question, game, message, repeat, waiting, dare = null }: 
           <p className="band"><span className="topic">Today's seven questions</span></p>
           {backup}
           {dare !== null && <Dare score={dare} />}
-          <p className="question">Read the news on the card, then say what comes to mind. Nobody needs to know anything first.</p>
-          <p className="message">{SECONDS} seconds a question, and as many tries as you like. A right answer is kept while you dig for a rarer one, and your best one counts. The clock starts when you tap the answer box or type.</p>
+          <p className="question">Read the news, then type anything that fits.</p>
+          <p className="message">{SECONDS} seconds each. Try as often as you like: rarer answers score more.</p>
         </>
       ) : (
         <>

@@ -114,6 +114,7 @@ test('a right answer is kept while the player digs for a rarer one', async () =>
   expect(screen.getByText('0 points')).toBeVisible()
   await type('chai'); expect(await screen.findByText(/already yours/)).toBeVisible()
   await type('juice'); expect(await screen.findByText('Juice: 70 points kept.')).toBeVisible()
+  expect(within(screen.getByRole('list', { name: 'Your answers so far' })).getAllByRole('listitem').map((n) => n.textContent)).toEqual(['Juice', 'Chai'])
   await type('milk'); expect(await screen.findByText(/Juice is still your best/)).toBeVisible()
   await press('Take 70')
   expect(await screen.findByText('+70')).toBeVisible()
@@ -356,8 +357,18 @@ test('the end page shows all seven topics at once, and each one leads to its fac
   expect(tiles[1]).toHaveAccessibleName(`${day().questions[1].topic}: 100 points. Read the fact`)
   await user.click(tiles[6])
   expect(document.activeElement).toHaveAttribute('data-fact', day().questions[6].id)
+  expect(within(document.activeElement as HTMLElement).getByRole('link', { name: day().questions[6].factSource.title })).toBeVisible()
   expect(jump.mock.contexts.at(-1)).toHaveAccessibleName('Your day')
   expect(wide).not.toHaveBeenCalled() // it would scroll the whole game too, and push the header off the screen
+})
+test('the end page keeps each source folded away until its fact is opened', async () => {
+  await open()
+  for (let i = 0; i < 7; i++) await solve()
+  const q = day().questions[2], fact = await screen.findByText(q.fact), source = () => within(fact.closest('li')!).getByText(q.factSource.title)
+  expect(source()).not.toBeVisible()
+  await user.click(fact)
+  expect(source()).toBeVisible()
+  expect(source()).toHaveAttribute('href', q.factSource.url)
 })
 test('one button turns the sound off and on', async () => {
   const set = vi.fn()

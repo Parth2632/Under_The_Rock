@@ -105,9 +105,16 @@ def test_everyone_together_has_a_limit_too():
 
 def test_scores_stop_being_saved_before_the_free_limit_is_passed():
     world = World(plays_a_day=2)
-    player = world.signed_in()
-    codes = [player.put(url(), json=BODY).status_code for _ in range(3)]
+    codes = [world.signed_in(sub).put(url(), json=BODY).status_code for sub in "abc"]
     assert codes == [200, 200, 503]
+    assert world.visitor().get(TODAY).json()["players"] == 2
+
+
+def test_one_player_cannot_use_up_the_days_scores_for_everyone():
+    world = World(plays_a_day=2)
+    greedy = world.signed_in("a")
+    assert [greedy.put(url(), json=BODY).status_code for _ in range(10)] == [200] * 10
+    assert world.signed_in("b").put(url(), json=BODY).status_code == 200
     assert world.visitor().get(TODAY).json()["players"] == 2
 
 
