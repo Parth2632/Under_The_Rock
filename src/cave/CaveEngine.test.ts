@@ -202,6 +202,54 @@ test.each(HIT_STYLES)('the cave rests again after a %s throw', async (style) => 
   await vi.advanceTimersByTimeAsync(8000)
   expect(vi.getTimerCount()).toBe(0)
 })
+/** How many different pictures a part showed in a second of moving. */
+async function pictures(find: () => Element, name: string) {
+  const seen = new Set<string>()
+  for (let i = 0; i < 60; i++) { await vi.advanceTimersByTimeAsync(16); seen.add(name === 'style' ? find().getAttribute('style')! : find().getAttribute(name)!) }
+  return seen.size
+}
+const folds = () => [...root.querySelectorAll('[data-fold]')].map((n) => `${n.getAttribute('class')} ${n.getAttribute('opacity')}`).join()
+
+test('the torch changes which folds are lit, and the light comes back home', async () => {
+  e.setPaintings(looks, 0); e.setSolved(none); await vi.advanceTimersByTimeAsync(8000)
+  const home = folds()
+  expect(home).toMatch(/lit 0\.[1-9]/); expect(home).toMatch(/shade 0\.[1-9]/)
+  e.torch(80, 250); await vi.advanceTimersByTimeAsync(1000)
+  expect(folds()).not.toBe(home)
+  await vi.advanceTimersByTimeAsync(8000)
+  expect(folds()).toBe(home)
+})
+test('the torch follows a flying answer', async () => {
+  e.setPaintings(looks, 0); e.setSolved(none); await vi.advanceTimersByTimeAsync(8000)
+  const home = folds(), p = e.throwAnswer(base)
+  await vi.advanceTimersByTimeAsync(400)
+  expect(folds()).not.toBe(home)
+  await finish(p)
+})
+test('paper moves in 12 pictures a second, while the camera stays smooth', async () => {
+  e.setPaintings(looks, 0); e.setSolved(none); await vi.advanceTimersByTimeAsync(8000)
+  e.lookAt(1); void e.throwAnswer({ ...base, crack: 1 })
+  const [paper, camera] = await Promise.all([pictures(() => paintings()[1], 'transform'), (async () => {
+    const seen = new Set<string>(), cam = root.querySelector('[data-cam]')!
+    for (let i = 0; i < 60; i++) { seen.add(cam.getAttribute('style')!); await Promise.resolve(); await new Promise<void>((r) => requestAnimationFrame(() => r())) }
+    return seen.size
+  })()])
+  expect(paper).toBeGreaterThan(3); expect(paper).toBeLessThan(15)
+  expect(camera).toBeGreaterThan(30)
+})
+test('no scrap of paper is left hanging when the cave rests', async () => {
+  for (const style of HIT_STYLES) {
+    await finish(e.throwAnswer({ ...base, style })); await vi.advanceTimersByTimeAsync(8000)
+    for (const name of ['chip', 'puff', 'trail']) expect([...root.querySelectorAll(`[data-${name}]`)].every((n) => n.getAttribute('display') === 'none'), `${style} ${name}`).toBe(true)
+  }
+})
+test('with reduced motion the folds are lit once, and nothing follows the finger', () => {
+  e.destroy(); e = build(true); e.setPaintings(looks, 0)
+  const home = folds()
+  expect(home).toMatch(/lit 0\.[1-9]/)
+  e.torch(80, 250)
+  expect(folds()).toBe(home); expect(vi.getTimerCount()).toBe(0)
+})
 test('waking up starts where the cave stopped, without a jump', async () => {
   e.setPaintings(looks, 0); e.setSolved(none)
   await vi.advanceTimersByTimeAsync(8000)

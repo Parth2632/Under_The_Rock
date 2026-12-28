@@ -64,6 +64,7 @@ export function Cave({ makeEngine, onReady, topic, header, children }: CaveProps
       <Scene />
       <Room topic={topic} />
       <div className="slab" data-slab="1">
+        <i className="cast" data-cast="1" />
         <i className="rope rope-left" /><i className="rope rope-right" />
         {children}
       </div>

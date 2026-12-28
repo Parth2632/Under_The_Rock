@@ -1,6 +1,7 @@
 import type { HitStyle, PictureName } from '../day/types'
 import cracksData from './cracks.json'
 import { drawLaunch, findLaunchParts, LAUNCH_SECONDS, type LaunchParts } from './launch'
+import { foldLight, readFold, slide, TORCH_HOME } from './light'
 import { clamp, css, F, fade, set, smooth } from './math'
 import { PICTURE_ART } from './pictures'
 import type { SoundName } from '../sound/sound'
@@ -36,8 +37,10 @@ const SIGN_UP = -420
 const HOME = { z: 1, x: 195, y: 460 }
 const CHALK = '#e4d8fa'
 /** The current question's painting, and where each one goes once it's done. */
-const BIG = { x: 195, y: 420, s: 2.7 }
+const BIG = { ...TORCH_HOME, s: 2.7 }
 const MURAL = [[50, 540], [98, 568], [146, 588], [195, 596], [244, 588], [292, 568], [340, 540]]
+/** Paper things move in 12 pictures a second, like stop motion. The camera, the words and the sign stay smooth. */
+const PICTURES = 12
 const OPEN = 99 // `fall` once the wall is gone and the launch is over
 const SHAPES = {
   coin: 'M-6 0 A6 6 0 1 1 6 0 A6 6 0 1 1 -6 0 Z',
@@ -95,7 +98,10 @@ export class CaveEngine {
   private one: Record<string, Element>
   private many: Record<string, Element[]>
   private launchParts: LaunchParts
+  private cut = -1 // the last stop-motion picture
   private shards
+  private folds
+  private casts
   private chips
   private puffs
   private motes
@@ -118,6 +124,14 @@ export class CaveEngine {
       const [x, y] = n.getAttribute('data-shard')!.split(',').map(Number)
       return { n, x, y, delay: Math.hypot(x - 195, y - 460) / 560, vx: (x - 195) * 0.4, spin: ((x * 7 + y * 13) % 180) - 90 }
     })
+    // Each fold gets a clear sheet on top of it: warm when it faces the torch, dark when it turns away.
+    this.folds = this.shards.flatMap(({ n, x, y }) => [...n.querySelectorAll('path')].map((path) => {
+      const d = path.getAttribute('d')!, sheet = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      set(sheet, 'd', d); set(sheet, 'data-fold', 1)
+      n.append(sheet)
+      return { ...readFold(d, x, y), n: sheet }
+    }))
+    this.casts = all('cast')
     this.chips = all('chip').map((n) => ({
       n, shape: n.getAttribute('d')!, fill: n.getAttribute('fill')!,
       on: false, wait: 0, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, hits: 0, rest: 0, floor: 700,
@@ -134,7 +148,7 @@ export class CaveEngine {
 
     if (this.still) this.settle()
     else {
-      this.paint(0)
+      this.paint()
       this.wake()
     }
   }
@@ -155,7 +169,7 @@ export class CaveEngine {
     this.many.painting.forEach((n, i) => { n.innerHTML = looks[i] ? PICTURE_ART[looks[i].picture] : '' })
     this.lookAt(current)
     this.art = this.art.map((_, i) => this.artGoal(i))
-    this.paint(0)
+    this.paint()
     this.wake()
   }
 
@@ -163,7 +177,7 @@ export class CaveEngine {
   lookAt(current: number): void {
     this.current = current
     const light = this.looks[current]?.light
-    if (light) css(this.one.tint, '--light', light)
+    if (light) for (const n of [this.one.tint, this.one.wall]) css(n, '--light', light)
     // The next painting starts in the middle, a little small, and grows into place.
     if (this.art[current]) this.art[current] = { ...BIG, s: BIG.s * 0.85, o: 0 }
     if (this.still) this.settle()
@@ -320,7 +334,7 @@ export class CaveEngine {
     this.cam = { ...HOME }
     this.sign = { ...this.sign, y: this.sign.goal, v: 0, a: 0, av: 0 }
     this.block.on = false
-    this.paint(0)
+    this.paint()
   }
 
   private artGoal(i: number) {
@@ -350,6 +364,7 @@ export class CaveEngine {
   private puff(x: number, y: number, size: number) {
     const q = this.puffs.find((k) => k.t > 1)
     if (q) Object.assign(q, { t: 0, x, y, size })
+    this.cut = -1 // a tap or a hit shows at once, not at the next picture
   }
   private startle() { for (const b of this.bats) if (b.fly > 1) b.fly = 0 }
   private showPop(label: string, x: number, y: number) {
@@ -463,7 +478,7 @@ export class CaveEngine {
     const steps = Math.max(1, Math.ceil(passed / 0.034))
     this.last = now
     for (let i = 0; i < steps; i++) this.step(passed / steps)
-    this.paint(passed)
+    this.paint()
     this.raf = this.quiet() ? 0 : requestAnimationFrame(this.tick)
   }
 
@@ -499,8 +514,10 @@ export class CaveEngine {
       for (const k of ['x', 'y', 's', 'o'] as const) a[k] += (to[k] - a[k]) * ease(5)
     })
     const led = this.clock < this.hand.until
-    this.lamp.x += ((led ? this.hand.x : BIG.x) - this.lamp.x) * ease(led ? 9 : 3)
-    this.lamp.y += ((led ? this.hand.y : BIG.y) - this.lamp.y) * ease(led ? 9 : 3)
+    // A flying answer carries the light. Otherwise the player's finger does.
+    const to = this.block.on ? this.block : led ? this.hand : BIG, rate = ease(to === BIG ? 3 : 9)
+    this.lamp.x += (to.x - this.lamp.x) * rate
+    this.lamp.y += (to.y - this.lamp.y) * rate
     this.shake *= Math.exp(-dt * 6.5)
     this.flash *= Math.exp(-dt * 4)
     this.cam.z += (this.camGoal.z - this.cam.z) * ease(6)
@@ -518,6 +535,7 @@ export class CaveEngine {
     this.pop.t += dt * 1.15
     this.bats.forEach((b, i) => { b.fly += dt / (2.4 + i * 0.5) })
     this.stepBlock(dt)
+    this.stepBits(dt)
 
     if (this.fall >= 0 && this.fall < OPEN) {
       const was = this.fall
@@ -574,7 +592,13 @@ export class CaveEngine {
     return `M${[...left, ...right].join('L')}Z`
   }
 
-  private paint(dt: number) {
+  private paint() {
+    const picture = Math.floor(this.clock * PICTURES)
+    const rest = this.quiet()
+    if (rest) this.lamp = { ...TORCH_HOME }
+    const cut = picture !== this.cut || rest // the last picture before a rest shows where everything ended
+    this.cut = picture
+    if (cut) this.paintPaper()
     const t = this.clock, k = this.shake < 0.05 ? 0 : this.shake, { cam, one, many } = this
     const fallen = Math.max(0, this.fall)
     const gone = this.fall < 0 ? 0 : Math.min(1, this.fall / 0.3)
@@ -609,12 +633,6 @@ export class CaveEngine {
     const lamp = `translate(${F(this.lamp.x - BIG.x)}px,${F(this.lamp.y - BIG.y)}px)`
     css(one.tint, 'transform', lamp)
     css(one.dark, 'transform', `${lamp} scale(4)`)
-    many.painting.forEach((n, i) => {
-      const a = this.art[i], lit = this.goal[i] >= 1
-      set(n, 'color', lit ? this.looks[i]?.light ?? CHALK : CHALK)
-      fade(n, a.o)
-      set(n, 'transform', `translate(${F(a.x)} ${F(a.y)}) rotate(${F(lit && !this.still ? Math.sin(t * 1.2 + i) * 3 : -3)}) scale(${F(a.s * (1 + 0.25 * (lit ? this.grow[i].s - 1 : 0)))})`)
-    })
     css(one.flash, 'opacity', F(this.flash))
     const jolt = `translate(${F(Math.sin(t * 83) * k * 0.7)}px,${F(Math.cos(t * 67) * k * 0.4)}px)`
     css(one.wall, 'transform', jolt)
@@ -633,16 +651,7 @@ export class CaveEngine {
       set(one.rays, 'transform', `rotate(${F(t * 5)} 300 230)`)
       many.wave.forEach((n, i) => set(n, 'transform', `translate(${F(Math.sin(t * 0.9 + i * 2) * 12)} ${F(Math.sin(t * 1.3 + i) * 2)})`))
     }
-    many.sprout.forEach((n, i) => set(n, 'transform', `rotate(${F(Math.sin(t * 1.4 + i) * 4)}) scale(${F(Math.max(0, this.grow[i].s))})`))
-
-    this.paintBats(t)
-    this.paintBits(dt)
-    for (const m of this.motes) {
-      const h = (t * m.v + m.s * 90) % 460
-      fade(m.n, this.light * 0.85 * Math.sin((Math.PI * h) / 460))
-      set(m.n, 'cx', F(m.x + Math.sin(t * 0.6 + m.s) * 12))
-      set(m.n, 'cy', F(700 - h))
-    }
+    this.paintSparks()
 
     const slab = one.slab as HTMLElement, block = one.block as HTMLElement, b = this.block
     css(slab, 'transform', `translateY(${F(this.sign.y)}px) rotate(${this.sign.a.toFixed(4)}rad)`)
@@ -650,6 +659,40 @@ export class CaveEngine {
     if (b.on) {
       block.style.opacity = String(b.o)
       block.style.transform = `translate(${F(b.x)}px,${F(b.y)}px) translate(-50%,-50%) rotate(${F(b.r)}deg) scale(${F(b.s)})`
+    }
+  }
+
+  /** Everything made of loose paper, and the light on it. Runs 12 times a second. */
+  private paintPaper() {
+    const t = this.clock, { many } = this
+    for (const f of this.folds) {
+      const v = Math.round(foldLight(f, this.lamp) * 25) / 25 // steps too small to see, so most folds stay as they are
+      set(f.n, 'class', v < 0 ? 'shade' : 'lit')
+      fade(f.n, Math.abs(v))
+    }
+    const { x, y } = slide(this.lamp)
+    for (const n of this.casts) css(n, 'translate', `${F(x)}px ${F(y)}px`)
+    many.painting.forEach((n, i) => {
+      const a = this.art[i], lit = this.goal[i] >= 1
+      set(n, 'color', lit ? this.looks[i]?.light ?? CHALK : CHALK)
+      fade(n, a.o)
+      set(n, 'transform', `translate(${F(a.x)} ${F(a.y)}) rotate(${F(lit && !this.still ? Math.sin(t * 1.2 + i) * 3 : -3)}) scale(${F(a.s * (1 + 0.25 * (lit ? this.grow[i].s - 1 : 0)))})`)
+    })
+    many.sprout.forEach((n, i) => set(n, 'transform', `rotate(${F(Math.sin(t * 1.4 + i) * 4)}) scale(${F(Math.max(0, this.grow[i].s))})`))
+    this.paintBats(t)
+    for (const c of this.chips) {
+      fade(c.n, c.on && c.wait <= 0 ? Math.max(0, 1 - c.rest * 1.5) : 0)
+      if (c.on) set(c.n, 'transform', `translate(${F(c.x)} ${F(c.y)}) rotate(${F(c.r)})`)
+    }
+    for (const q of this.puffs) {
+      fade(q.n, q.t === 9 ? 0 : 0.45 * Math.max(0, 1 - q.t))
+      if (q.t !== 9) set(q.n, 'transform', `translate(${F(q.x)} ${F(q.y - q.t * 14)}) scale(${F(q.size * (0.4 + q.t * 1.8))})`)
+    }
+    for (const m of this.motes) {
+      const h = (t * m.v + m.s * 90) % 460
+      fade(m.n, this.light * 0.85 * Math.sin((Math.PI * h) / 460))
+      set(m.n, 'cx', F(m.x + Math.sin(t * 0.6 + m.s) * 12))
+      set(m.n, 'cy', F(700 - h))
     }
   }
 
@@ -664,8 +707,8 @@ export class CaveEngine {
     })
   }
 
-  /** Flying chips, dust, the word's tail and the number that pops up. */
-  private paintBits(dt: number) {
+  /** Moves the chips, the dust and the word's tail. */
+  private stepBits(dt: number) {
     for (const c of this.chips) {
       if (!c.on) continue
       if (c.wait > 0) { c.wait -= dt; continue }
@@ -682,22 +725,17 @@ export class CaveEngine {
         c.vr *= 0.4
       }
       if (c.hits > 3) { c.vx = c.vy = c.vr = 0; c.rest += dt }
-      fade(c.n, Math.max(0, 1 - c.rest * 1.5))
-      set(c.n, 'transform', `translate(${F(c.x)} ${F(c.y)}) rotate(${F(c.r)})`)
-      if (c.rest > 0.7) { c.on = false; fade(c.n, 0) }
+      if (c.rest > 0.7) c.on = false
     }
-    for (const q of this.puffs) {
-      if (q.t === 9) continue
-      if (q.t > 1) { q.t = 9; fade(q.n, 0); continue }
-      q.t += dt * 1.6
-      fade(q.n, 0.45 * Math.max(0, 1 - q.t))
-      set(q.n, 'transform', `translate(${F(q.x)} ${F(q.y - q.t * 14)}) scale(${F(q.size * (0.4 + q.t * 1.8))})`)
-    }
+    for (const q of this.puffs) if (q.t !== 9) q.t = q.t > 1 ? 9 : q.t + dt * 1.6
+    for (const q of this.trails) if (q.t !== 9) q.t = q.t > 1 ? 9 : q.t + dt * 2.6
+  }
+
+  /** The word's tail and the number that pops up. They follow the word, so they are smooth. */
+  private paintSparks() {
     for (const q of this.trails) {
-      if (q.t === 9) continue
       fade(q.n, q.t < 1 ? 0.6 * (1 - q.t) : 0)
-      if (q.t >= 1) { q.t = 9; continue }
-      q.t += dt * 2.6
+      if (q.t >= 1) continue
       set(q.n, 'cx', F(q.x))
       set(q.n, 'cy', F(q.y))
       set(q.n, 'r', F(Math.max(0, 15 * (1 - q.t * 0.7))))

@@ -30,11 +30,18 @@ a { color: #5b2f9e; font-weight: 700; }
 .dusk { position: absolute; inset: 0; background: var(--deep, #1a0f30); opacity: 0; pointer-events: none; animation: torch .7s ease-out; }
 @keyframes torch { from { opacity: .92; } }
 .prop.outer { display: none; }
+/* The torch on the paper: warm on folds that face it, dark on the others. */
+[data-fold] { stroke: none; }
+[data-fold].lit { fill: var(--light, #ffc861); }
+[data-fold].shade { fill: var(--low, #120828); }
+/* The shadow of the cave's mouth and its rocks. It slides away from the torch. */
+.layer.cast { will-change: translate; fill: var(--low, #120828); opacity: .55; }
 .flash { position: absolute; inset: 0; background: #ffc860; opacity: 0; will-change: opacity; pointer-events: none; }
 
 .head { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; height: 52px; padding: 0 54px 4px 14px; background: var(--deep, #1a0f30); clip-path: polygon(0 0, 100% 0, 100% 84%, 88% 100%, 74% 86%, 61% 98%, 47% 85%, 33% 100%, 19% 87%, 8% 99%, 0 88%); font-size: 17px; font-weight: 700; }
+.head { white-space: nowrap; }
 .head h1 { font-size: 16px; font-weight: 800; }
-.stones { display: flex; align-items: center; gap: 2px; }
+.stones { display: flex; align-items: center; gap: 1px; }
 .stone-svg { display: block; overflow: visible; }
 .stone-svg .body { fill: var(--stone); }
 .stone-svg .shine { fill: #fff; opacity: .42; } .stone-svg .shine.soft { opacity: .16; }
@@ -48,11 +55,11 @@ a { color: #5b2f9e; font-weight: 700; }
 .stones .lost :not(.body) { display: none; }
 .stones .done[data-category='Common'] { --stone: #b9a5dc !important; }
 .stones .done[data-category='Uncommon'] { --stone: #ff9d4d !important; }
-.stones .done[data-category='Rare'] { --stone: #ffd257 !important; width: 18px; height: 18px; }
+.stones .done[data-category='Rare'] { --stone: #ffd257 !important; width: 16px; height: 16px; }
 .stones .done { animation: hop .45s ease-out; }
 @keyframes hop { 40% { transform: translateY(-5px) scale(1.35); } }
 
-.slab::before { content: ''; position: absolute; inset: 7px -3px -9px 5px; z-index: -1; background: #0d061f8c; clip-path: polygon(2% 7px, 24% 0, 52% 4px, 80% 0, 98% 8px, 100% 48%, 97% calc(100% - 8px), 74% 100%, 45% calc(100% - 4px), 18% 100%, 1% calc(100% - 9px), 0 44%); }
+.slab .cast { position: absolute; will-change: translate; inset: 7px -3px -9px 5px; z-index: -1; background: var(--low, #120828); opacity: .6; clip-path: polygon(2% 7px, 24% 0, 52% 4px, 80% 0, 98% 8px, 100% 48%, 97% calc(100% - 8px), 74% 100%, 45% calc(100% - 4px), 18% 100%, 1% calc(100% - 9px), 0 44%); }
 .slab { position: absolute; left: 32px; top: var(--slab-top, 68px); width: 326px; transform: translateY(-420px); transform-origin: 50% -90px; }
 .rope { position: absolute; top: -300px; width: 5px; height: 312px; background: var(--low, #120828); }
 .rope-left { left: 52px; }

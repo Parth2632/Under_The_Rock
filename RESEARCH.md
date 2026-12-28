@@ -280,3 +280,5 @@
 **Our own speed test:** Edge, 390 x 844, processor slowed 4 times, Intel UHD graphics, 2.5 seconds each. All ran at 60 frames a second. Work on the main thread: empty wall 4%, lighting each fold on every frame 21%, the same 12 times a second 6%, a sliding soft light 9%, four paper sheets with shadows 14%, 40 dust specks 6%, a live texture filter 17%. Only the processor was slowed, not the graphics chip, so a cheap phone can still be worse.
 
 **A lag bug found on the way:** after a pinball or meteor throw, the word's tail never ended, so the cave kept drawing with nothing moving. With the processor slowed 4 times, idle work was 81 to 90% in three of seven rooms and is now 1 to 2%. A right answer went from 35 to 56 frames a second, and the walk to the next room from 24 to 54. One run each.
+
+**After building light, shadows and stop motion:** same slowed computer, phone size, one run each. Right answer 56 to 57 frames a second, next room 54 to 58, waiting unchanged at 60. Work during the throw went from 68% to 81% of the time, and during the walk from 96% to 111%. Laptop size: 55 and 60 frames a second. Not tested on a real phone.
