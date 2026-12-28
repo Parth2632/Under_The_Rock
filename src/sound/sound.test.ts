@@ -1,4 +1,4 @@
-import { NOTES, makeSound, SOUND_NAMES } from './sound'
+import { KEEPS, NOTES, makeSound, SOUND_NAMES } from './sound'
 
 /** A pretend browser sound engine that writes down what it was asked to do. */
 class Param { value = 1; set = (v: number) => { this.value = v; return this }
@@ -8,10 +8,12 @@ const started: { at: number; end?: number; node: { to: unknown[] } }[] = []
 const node = () => {
   const to: unknown[] = []
   const own = { at: NaN, end: undefined as number | undefined, node: { to } }
-  return { to, connect: (n: unknown) => { to.push(n); return n }, disconnect() {}, gain: new Param(), frequency: new Param(), Q: new Param(), detune: new Param(), delayTime: new Param(), playbackRate: new Param(),
+  const made = { to, stopped: false, onended: null, connect: (n: unknown) => { to.push(n); return n }, disconnect() {}, gain: new Param(), frequency: new Param(), Q: new Param(), detune: new Param(), delayTime: new Param(), playbackRate: new Param(),
     threshold: new Param(), knee: new Param(), ratio: new Param(), attack: new Param(), release: new Param(), type: '', buffer: null, loop: false,
-    start(at = 0) { own.at = at; started.push(own) }, stop(end = 0) { own.end = end } }
+    start(at = 0) { own.at = at; started.push(own); live.push(made) }, stop(end = 0) { own.end = end; made.stopped = true } }
+  return made
 }
+const live: { buffer: unknown; stopped: boolean }[] = []
 let contexts: FakeContext[] = []
 class FakeContext {
   state = 'suspended'; currentTime = 0; sampleRate = 8000; destination = node()
@@ -26,7 +28,7 @@ const make = (box: Storage = localStorage) => makeSound({ Context: FakeContext a
 const tap = () => document.dispatchEvent(new Event('pointerup'))
 let off = () => {}
 
-beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); contexts = []; started.length = 0 })
+beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); contexts = []; started.length = 0; live.length = 0 })
 afterEach(() => { off(); off = () => {}; vi.useRealTimers() })
 
 test('makes no sound before the first tap', () => {
@@ -49,10 +51,56 @@ test('each right answer rings a higher note than the one before', () => {
   expect(NOTES).toHaveLength(7)
   for (let i = 1; i < 7; i++) expect(NOTES[i]).toBeGreaterThan(NOTES[i - 1])
 })
-test('there is no music: nothing plays unless something happened', () => {
-  const s = make(); off = s.attach(); tap(); s.progress(5)
-  for (let t = 1; t < 120; t++) { contexts[0].currentTime = t; vi.advanceTimersByTime(1000) }
-  expect(started).toHaveLength(0)
+/** Stands in for the browser drawing a part of the music ahead of time. */
+class FakeOffline extends FakeContext {
+  startRendering = async () => ({ music: true })
+}
+const withMusic = (box: Storage = localStorage) => makeSound({ Context: FakeContext as unknown as typeof AudioContext, Offline: FakeOffline as unknown as typeof OfflineAudioContext, box })
+const playing = () => live.filter((n) => (n.buffer as { music?: boolean } | null)?.music && !n.stopped)
+const settle = () => vi.advanceTimersByTimeAsync(50)
+
+test('music starts with the first tap, not before, and keeps going', async () => {
+  const s = withMusic(); off = s.attach(); await settle()
+  expect(playing()).toHaveLength(0)
+  tap(); await settle()
+  expect(playing()).toHaveLength(1)
+  for (let t = 1; t <= 60; t++) { contexts[0].currentTime = t; await vi.advanceTimersByTimeAsync(1000) }
+  expect(playing().length).toBeGreaterThanOrEqual(3)
+})
+test('the music button stops only the music, and the choice is remembered', async () => {
+  const s = withMusic(); off = s.attach(); tap(); await settle()
+  s.setMusic(false)
+  expect(playing()).toHaveLength(0)
+  started.length = 0; s.play('hit'); expect(started.length).toBeGreaterThan(0)
+  for (let t = 1; t <= 60; t++) { contexts[0].currentTime = t; await vi.advanceTimersByTimeAsync(1000) }
+  expect(playing()).toHaveLength(0)
+  expect(withMusic().music()).toBe(false)
+  s.setMusic(true); await settle()
+  expect(playing()).toHaveLength(1)
+})
+test('mute stops music and effects, and no music comes back by itself', async () => {
+  const s = withMusic(); off = s.attach(); tap(); await settle()
+  s.setMode('off')
+  for (let t = 1; t <= 60; t++) { contexts[0].currentTime = t; await vi.advanceTimersByTimeAsync(1000) }
+  expect(playing()).toHaveLength(0)
+  tap(); await settle()
+  expect(playing()).toHaveLength(0)
+  s.setMode('on'); await settle()
+  expect(playing()).toHaveLength(1)
+})
+test('a phone that never wakes its sound gets a fresh one on the next tap', async () => {
+  const s = withMusic(); off = s.attach()
+  tap(); await settle()
+  contexts[0].state = 'interrupted'; contexts[0].resume = vi.fn(() => new Promise<undefined>(() => {})) as never
+  tap(); await vi.advanceTimersByTimeAsync(2000); tap(); await settle()
+  expect(contexts.filter((c) => !(c instanceof FakeOffline))).toHaveLength(2)
+  expect(contexts[0].close).toHaveBeenCalled()
+  expect(playing().length).toBeGreaterThan(0)
+})
+test('without music support the effects still work', () => {
+  const s = make(); off = s.attach(); tap()
+  expect(() => s.setMusic(true)).not.toThrow()
+  started.length = 0; s.play('hit'); expect(started.length).toBeGreaterThan(0)
 })
 test('only the main buttons tap: not Skip or Crack it, which have their own sound, nor links and small buttons', () => {
   document.body.innerHTML = '<button class="main" id="a"><i id="in"></i></button><button class="main" type="submit" id="crack"></button><button class="quiet" id="skip"></button><button id="small"></button><a id="link"></a><button class="main" id="off" disabled></button>'
@@ -95,4 +143,25 @@ test('the everyday ending plays even with nothing solved, and is shorter than th
   const lasts = (name: 'home' | 'liftoff', n: number) => { s.progress(n); started.length = 0; s.play(name); return Math.max(...started.map((x) => x.end!)) }
   expect(lasts('home', 0)).toBeGreaterThan(0)
   expect(lasts('home', 6)).toBeLessThan(lasts('liftoff', 7))
+})
+
+test('a rarer answer sounds bigger, both when it is kept and when the wall cracks', () => {
+  const s = make(); off = s.attach(); tap()
+  for (const name of ['keep', 'crack'] as const) {
+    const notes = (['Common', 'Uncommon', 'Rare'] as const).map((category) => { s.progress(1, { category, nth: 1 }); started.length = 0; s.play(name); return started.length })
+    expect(notes[1], name).toBeGreaterThan(notes[0]); expect(notes[2], name).toBeGreaterThan(notes[1])
+  }
+})
+test('each extra answer in one question climbs a note, in the same key as the music', () => {
+  for (let i = 1; i < KEEPS.length; i++) expect(KEEPS[i]).toBeGreaterThan(KEEPS[i - 1])
+  for (const n of [...KEEPS, ...NOTES]) expect([0, 2, 4, 7, 9]).toContain(n % 12) // C D E G A
+  const s = make(); off = s.attach(); tap()
+  s.progress(1, { category: 'Rare', nth: 99 }); expect(() => s.play('keep')).not.toThrow()
+})
+test('the reward you hear most stays short', () => {
+  const s = make(); off = s.attach(); tap()
+  for (const [category, limit] of [['Common', 0.45], ['Uncommon', 0.6], ['Rare', 0.85]] as const) {
+    s.progress(1, { category, nth: 1 }); started.length = 0; s.play('keep')
+    expect(Math.max(...started.map((n) => n.end!)), category).toBeLessThanOrEqual(limit)
+  }
 })

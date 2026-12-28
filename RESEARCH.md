@@ -282,3 +282,27 @@
 **A lag bug found on the way:** after a pinball or meteor throw, the word's tail never ended, so the cave kept drawing with nothing moving. With the processor slowed 4 times, idle work was 81 to 90% in three of seven rooms and is now 1 to 2%. A right answer went from 35 to 56 frames a second, and the walk to the next room from 24 to 54. One run each.
 
 **After building light, shadows and stop motion:** same slowed computer, phone size, one run each. Right answer 56 to 57 frames a second, next room 54 to 58, waiting unchanged at 60. Work during the throw went from 68% to 81% of the time, and during the walk from 96% to 111%. Laptop size: 55 and 60 frames a second. Not tested on a real phone.
+
+---
+
+**Question, date and size:** Normal, 28 December 2026. Which background music suits this game, and how do hit mobile games do sound effects?
+
+**Answer:** calm music that players can turn off. For effects: a different sound for each result, bigger for better results, in the music's key, with the main reward sound always the same.
+
+| Technique | Grade | Source | Main number | Limits | Status |
+|---|---|---|---|---|---|
+| Calm music, not fast | B | [Rogers and others, 2019](https://doi.org/10.1145/3311350.3347158), results read | 60 players. 80 beats a minute gave more immersion than 120; calm music gave better scores than exciting music | A running game, not a word game | Used: 88 beats a minute |
+| Let players turn music off | B | [Schubhan and others, 2024](https://doi.org/10.1145/3677086), results read | 31 players of Tetris. Liked music raised enjoyment, disliked music lowered immersion, scores did not change | Players chose the songs | Used: a music button |
+| Avoid harsh, very low, dense and unexpected sounds | C | [Scientific American, 2025](https://www.scientificamerican.com/article/how-composers-make-horror-movie-music-sound-terrifying/), summary read | none given | About horror films | Used, as a list of things to leave out |
+| A different sound for each result, and a triumphant one for special results | C | [King's Candy Crush patent](https://patents.google.com/patent/US9592441B2/en), summary read | none | A description, not a test. We use the general idea only | Used, with our own sounds |
+| Effects in the same key as the music | C | [A Sound Effect, 2018](https://asoundeffect.com/game-audio-immersion/), summary read | 19 players; the 10 with out-of-tune sounds stopped a minute or two earlier | The author calls it informal | Used |
+| Keep the sound players should recognise the same | C | Same article | none | Opinion | Used for a kept answer |
+| Notes that climb with each find | C | Peggle Blast, above | none | We found no proof that Candy Crush or Subway Surfers do this | Used |
+
+**Strongest evidence against us:** the 2011 study above found that sound made no clear difference to how long people played. Azur Games reports 3 to 15% more income after new sound, but gives no sample sizes and sells games.
+
+**Why music may not start:** browsers wait for a tap, and iPhones on silent mute web music ([WebKit bug 237322](https://bugs.webkit.org/show_bug.cgi?id=237322), summary read). We respect the silent switch.
+
+**Our own test:** in a real browser the sound level was 0 before the first tap, above 0 after Start, and 0 with music off. Each part of the tune is drawn in under 0.3 seconds. **Not tested:** iPhones, and whether anyone likes it.
+
+**Could not open or find:** any maker's account of Subway Surfers' coin sound, or how King tests effects for tiredness.

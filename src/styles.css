@@ -1,4 +1,4 @@
-:root { --ink: #241640; --gold: #ffd257; --paper: #f4f1fb; --violet: #54358a; color-scheme: light; --ease: cubic-bezier(.23, 1, .32, 1); }
+:root { --ink: #241640; --gold: #ffd257; --paper: #f4f1fb; --violet: #54358a; color-scheme: light; --ease: cubic-bezier(.23, 1, .32, 1); --pop: cubic-bezier(.2, .9, .3, 1.2); }
 * { box-sizing: border-box; }
 ::selection { background: var(--gold); color: var(--ink); }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1a0f30; }
@@ -86,7 +86,7 @@ a { color: #5b2f9e; font-weight: 700; }
 .message { margin-top: 8px; font-size: 16px; }
 .points { font-size: 17px; font-weight: 700; }
 .points strong { font-size: 38px; font-weight: 800; line-height: 1; }
-.won .points strong { color: #ffe08a; animation: stamp .38s .12s cubic-bezier(.2, .9, .3, 1.3) backwards; }
+.won .points strong { color: #ffe08a; animation: stamp .38s .12s var(--pop) backwards; }
 @keyframes stamp { from { transform: scale(1.9) rotate(-14deg); } }
 .why { margin-top: 6px; font-size: 18px; }
 .note { margin-top: 6px; color: #4a2c74; font-size: 15px; }
@@ -120,13 +120,13 @@ a { color: #5b2f9e; font-weight: 700; }
 .ask span { flex: 1; }
 /* The answer to each try, close to the eyes and the thumb. A miss nods sideways, a kept answer pops. */
 .said { padding: 8px 12px; border-radius: 6px; background: #2f1a55; color: #fff; font-size: 17px; line-height: 1.25; animation: nudge .22s ease-out; }
-.said.kept { background: #ffe08a; color: var(--ink); animation: pop-in .2s cubic-bezier(.2, .9, .3, 1.2); }
+.said.kept { background: #ffe08a; color: var(--ink); animation: pop-in .2s var(--pop); }
 .said .proof a { color: inherit; }
 @keyframes nudge { 30% { transform: translateX(-6px); } 65% { transform: translateX(4px); } }
 @keyframes pop-in { from { transform: scale(.95); opacity: 0; } }
 /* Found answers, pinned to the empty wall like paper notes. The newest comes first. */
 .pins { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.pins li { padding: 3px 11px 4px; background: #efe6fb; color: var(--ink); clip-path: polygon(2% 6%, 40% 0, 98% 8%, 100% 90%, 58% 100%, 0 92%); font-size: 16px; font-weight: 700; line-height: 1.25; rotate: -1.5deg; animation: pop-in .2s cubic-bezier(.2, .9, .3, 1.2); }
+.pins li { padding: 3px 11px 4px; background: #efe6fb; color: var(--ink); clip-path: polygon(2% 6%, 40% 0, 98% 8%, 100% 90%, 58% 100%, 0 92%); font-size: 16px; font-weight: 700; line-height: 1.25; rotate: -1.5deg; animation: pop-in .2s var(--pop); }
 .pins li:nth-child(even) { rotate: 1.5deg; }
 .pins .uncommon { background: #ffd9a0; }
 .pins .rare { background: var(--gold); }
@@ -137,7 +137,7 @@ a { color: #5b2f9e; font-weight: 700; }
 button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 /* The news is half of the question, so it is as easy to see and never hidden. */
 .hook { font-size: 20px; line-height: 1.22; text-wrap: pretty; }
-.hook + .question { margin-top: 8px; font-size: 25px; font-weight: 800; line-height: 1.12; animation: land-question .26s .5s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+.hook + .question { margin-top: 8px; font-size: 25px; font-weight: 800; line-height: 1.12; animation: land-question .26s .5s var(--pop) backwards; }
 @keyframes land-question { from { transform: translateY(10px) scale(.96); opacity: 0; } }
 [data-typing='true'] .hook { font-size: 16px; }
 [data-typing='true'] .hook + .question { margin-top: 3px; font-size: 20px; }
@@ -153,9 +153,12 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 .shelf .mine { background: var(--ink); color: #ffe08a; font-weight: 700; }
 @keyframes turn { from { transform: rotateX(80deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .said, .said.kept, .pins li, .shelf li { animation-name: fade; } }
-.sound { position: absolute; top: calc(24px * var(--scale, 1) - 22px); right: 4px; z-index: 2; display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; background: none; box-shadow: none; color: #fff; }
-.sound:active:not(:disabled) { transform: scale(.92); box-shadow: none; }
-[data-roomy] .sound { right: 12px; }
+.sounds { position: absolute; top: calc(24px * var(--scale, 1) - 22px); right: 4px; z-index: 2; display: flex; }
+.sound { display: grid; place-items: center; width: 40px; min-height: 44px; padding: 0; background: none; box-shadow: none; color: #fff; }
+.sound.off { color: #ffffffa8; }
+@media (max-width: 359px) { .sound { width: 36px; } [data-view='phone'] .head { padding-right: calc(80px / var(--scale)); } }
+.sound:active:not(:disabled) { transform: scale(.95); box-shadow: none; }
+[data-roomy] .sounds { right: 12px; }
 [data-roomy] .sound svg { scale: var(--bar-size); }
 .skip-launch { position: absolute; right: 16px; bottom: 16px; background: var(--ink); }
 
@@ -173,7 +176,7 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 .day-rock { display: block; overflow: visible; }
 .day-rock .inside { fill: var(--gold); }
 /* Each solved piece breaks off once, after the paper has landed. */
-.day-rock .broken { animation: break-off .38s cubic-bezier(.34, 1.4, .64, 1) backwards; }
+.day-rock .broken { animation: break-off .38s var(--pop) backwards; }
 @keyframes break-off { from { transform: none; } }
 .ground-shadow { fill: #1c1233; opacity: .16; }
 .result { margin-top: 10px; font-size: 18px; font-weight: 800; line-height: 1.2; }
@@ -278,14 +281,18 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 [data-view='phone'] .stage { left: var(--stage-x); overflow: visible; }
 [data-view='phone'] .flash, [data-view='phone'] .dusk { inset: 0 -260px; }
 /* The sound button keeps its size when the cave shrinks, so the points leave room for it in real pixels. */
-[data-view='phone'] .head { left: var(--head-x); right: auto; width: var(--head); padding-right: max(54px, calc(52px / var(--scale))); }
+[data-view='phone'] .head { left: var(--head-x); right: auto; width: var(--head); padding-right: calc(88px / var(--scale)); }
 [data-view='phone'] .slab { left: var(--slab-x); width: var(--slab); }
 [data-roomy] .stage { left: var(--stage-x); overflow: visible; }
 [data-roomy] .flash, [data-roomy] .dusk { inset: 0 -1100px; }
 [data-roomy] .prop.outer { display: inline; }
 [data-roomy] .prop.inner { display: none; }
+/* A phone has no room for the name next to seven stones, the points and two buttons. Screen readers still get it. */
+[data-view='phone'] .head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-view='phone'] .stones { gap: 3px; }
+[data-view='phone'] .stones svg { width: 19px; height: 19px; }
 [data-roomy] .head { left: var(--head-x); right: auto; width: var(--head); padding: 0 28px 4px; display: grid; grid-template-columns: 1fr auto 1fr; }
-[data-roomy] .head > :last-child { padding-right: max(36px, calc(62px / var(--scale) - 28px)); text-align: right; }
+[data-roomy] .head > :last-child { padding-right: calc(100px / var(--scale) - 28px); text-align: right; }
 [data-roomy] .said { font-size: 18px; }
 [data-roomy] .slab { left: var(--slab-x); width: var(--slab); }
 [data-roomy] .sign { zoom: var(--text); }
@@ -316,11 +323,11 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 [data-view='side'] .scene { position: absolute; inset: 0; overflow: hidden; }
 [data-view='side'] .stage > .layer { overflow: hidden; }
 [data-view='side'] .flash, [data-view='side'] .dusk { inset: 0 -1600px; }
-[data-view='side'] .head { left: calc(var(--head-x) / var(--text)); right: auto; width: calc(var(--head) / var(--text)); padding: 0 66px 4px; zoom: var(--text); }
+[data-view='side'] .head { left: calc(var(--head-x) / var(--text)); right: auto; width: calc(var(--head) / var(--text)); padding: 0 128px 4px 66px; zoom: var(--text); }
 [data-view='side'] .slab { left: var(--slab-x); width: var(--slab); }
 [data-view='side'] .sign { zoom: var(--text); min-height: 0; max-height: var(--sign-max); }
 [data-view='side'].told .sign { max-height: var(--told-max); }
-[data-view='side'] .sound { top: -3px; right: 14px; }
+[data-view='side'] .sounds { top: -3px; right: 14px; }
 [data-view='side'] .bar { left: var(--column-x); right: auto; width: var(--column); padding: 0 0 max(12px, env(safe-area-inset-bottom)); }
 [data-view='side'] .question { font-size: 22px; }
 [data-view='side'][data-typing='true'] .pins { display: none; }

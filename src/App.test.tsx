@@ -45,7 +45,7 @@ afterEach(cleanup)
 
 test('plays a whole day to the results', async () => {
   const play = vi.fn()
-  await open({ sound: { mode: () => 'on', setMode: vi.fn(), play, progress: vi.fn(), attach: () => () => {} } as unknown as Sound })
+  await open({ sound: { mode: () => 'on', setMode: vi.fn(), music: () => true, setMusic: vi.fn(), play, progress: vi.fn(), attach: () => () => {} } as unknown as Sound })
   for (let i = 0; i < 7; i++) await solve()
   expect(await screen.findByText(/7 of 7 cracked, 700 points/)).toBeVisible()
   expect(screen.getAllByRole('link', { name: 'Test source 3' })).toHaveLength(7)
@@ -55,7 +55,7 @@ test('plays a whole day to the results', async () => {
 })
 test('one missed question skips the launch, and still gets its own ending', async () => {
   const play = vi.fn()
-  await open({ sound: { mode: () => 'on', setMode: vi.fn(), play, progress: vi.fn(), attach: () => () => {} } as unknown as Sound })
+  await open({ sound: { mode: () => 'on', setMode: vi.fn(), music: () => true, setMusic: vi.fn(), play, progress: vi.fn(), attach: () => () => {} } as unknown as Sound })
   await press(/^Skip/); await press('Next question')
   for (let i = 0; i < 6; i++) await solve()
   expect(await screen.findByText(/6 of 7 cracked, 600 points/)).toBeVisible()
@@ -373,17 +373,17 @@ test('the end page keeps each source folded away until its fact is opened', asyn
 test('one button turns the sound off and on', async () => {
   const set = vi.fn()
   let mode = 'on'
-  const sound = { mode: () => mode, setMode: (m: string) => { mode = m; set(m) }, play: vi.fn(), progress: vi.fn(), attach: () => () => {} } as unknown as Sound
+  const sound = { mode: () => mode, setMode: (m: string) => { mode = m; set(m) }, music: () => true, setMusic: vi.fn(), play: vi.fn(), progress: vi.fn(), attach: () => () => {} } as unknown as Sound
   await open({ sound })
   await press('Sound: on'); await press('Sound: off')
   expect(set.mock.calls.flat()).toEqual(['off', 'on'])
 })
 test('the sound follows how many are solved', async () => {
   const progress = vi.fn()
-  const sound = { mode: () => 'on', setMode: vi.fn(), play: vi.fn(), progress, attach: () => () => {} } as unknown as Sound
+  const sound = { mode: () => 'on', setMode: vi.fn(), music: () => true, setMusic: vi.fn(), play: vi.fn(), progress, attach: () => () => {} } as unknown as Sound
   await open({ sound })
   await solve(); await press(/^Skip/)
-  expect(progress).toHaveBeenLastCalledWith(1)
+  expect(progress).toHaveBeenLastCalledWith(1, { category: expect.stringMatching(/^(Common|Uncommon|Rare)$/), nth: 1 })
 })
 
 test('the crowd gets the score before the end page, and a backup day is never sent', async () => {

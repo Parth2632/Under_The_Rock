@@ -113,7 +113,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     setAsk(null)
     const { solved, points, answer = '' } = next.results[game.index]
     if (solved) {
-      sound.progress(solvedList(next).filter(Boolean).length) // before the crack, whose coin rings higher each time
+      sound.progress(solvedList(next).filter(Boolean).length, { category: next.results[game.index].category ?? 'Common', nth: 1 }) // before the crack, whose coin rings higher each time
       void during(async () => {
         await engine.current?.throwAnswer({ word: answer, crack: game.index, style: day.questions[game.index].style, points })
         setGame(next); setSaid(null); setMessage(note)
@@ -149,6 +149,7 @@ export function useRound(day: Day, today: string, store: Store, sound: Sound, cr
     if (next.phase === 'told') { end(next, readAs(judged)); return }
     if (next !== from) { save(next); setGame(next) }
     const line = say(raw, judged, from, next)
+    if (line.right && judged.kind === 'right') sound.progress(solvedList(next).filter(Boolean).length, { category: judged.answer.category ?? 'Common', nth: next.found?.length ?? 1 })
     engine.current?.tryWord({ right: line.right, crack: game.index, points: line.right && judged.kind === 'right' ? POINTS[judged.answer.category ?? 'Common'] : 0 })
     setSaid({ ...line, id: tries.current++ })
   }

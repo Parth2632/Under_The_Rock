@@ -292,7 +292,7 @@ test('a kept answer sounds different from a miss', () => {
   const heard: string[] = []
   e.onSound = (n) => heard.push(n)
   e.tryWord({ right: true, crack: 0, points: 40 }); e.tryWord({ right: false, crack: 0, points: 0 })
-  expect(heard).toEqual(['hit', 'miss'])
+  expect(heard).toEqual(['keep', 'miss'])
 })
 test('with reduced motion there is still one sound for the result', async () => {
   e.destroy(); e = build(true)

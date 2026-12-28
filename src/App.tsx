@@ -12,7 +12,7 @@ import { makeStore, type Store } from './game/storage'
 import { makeSound, type Sound } from './sound/sound'
 import { AnswerBar } from './ui/AnswerBar'
 import { Gate } from './ui/Gate'
-import { SoundButton } from './ui/SoundButton'
+import { SoundButtons } from './ui/SoundButton'
 import { Results } from './ui/Results'
 import { Stone } from './ui/Rock'
 import { Sign } from './ui/Sign'
@@ -106,7 +106,7 @@ function Round({ dare, day, repeat, today, store, makeEngine, sound, crowd, acco
       <Cave today={today} makeEngine={makeEngine} onReady={round.onReady} topic={topic} header={header}>
         {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} waiting={round.waiting} dare={dare} />}
       </Cave>
-      <SoundButton sound={sound} />
+      <SoundButtons sound={sound} />
       {launching && <button type="button" className="skip-launch" onClick={round.skipLaunch}>Skip</button>}
       {!out && !launching && (
         <AnswerBar

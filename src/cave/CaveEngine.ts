@@ -204,7 +204,7 @@ export class CaveEngine {
 
   /** A try that doesn't end the question. The wall answers at once, and the player can go on typing. */
   tryWord({ right, crack, points }: { right: boolean; crack: number; points: number }): void {
-    this.onSound(right ? 'hit' : 'miss')
+    this.onSound(right ? 'keep' : 'miss')
     if (right) this.goal[crack] = HIT_DEPTH[0]
     if (this.still) { this.settle(); return }
     const pts = CRACKS[crack].p, [x, y] = pts[Math.floor(pts.length * 0.38)]
