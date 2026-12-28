@@ -41,7 +41,7 @@ test('one topic is one request, and code fills in the link, so the AI cannot inv
   expect([q.hook!.source.url, q.factSource.url]).toEqual([url, url])
   expect(q).toMatchObject({ topic: 'World', kind: 'news' })
   expect(check()(q)).toEqual([])
-  expect(models).toEqual([WRITERS[1].model])
+  expect(models).toEqual([WRITERS.at(-1)!.model])
 })
 test('the writer has its own model, so it never marks its own work or uses the checker\'s tokens', async () => {
   const { PROVIDERS } = await import('./ask')

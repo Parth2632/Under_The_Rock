@@ -1,6 +1,6 @@
 # Makes the next day's 7 questions with Groq and Gemini, checks them, and publishes them if every check passes.
 # If one doesn't, nothing is published and the game plays its backup day.
-# Needs the environment "maker" with GROQ_API_KEY, GEMINI_API_KEY and CURRENTS_API_KEY.
+# Needs three repository secrets: GROQ_API_KEY, GEMINI_API_KEY and CURRENTS_API_KEY.
 # To stop publishing: set the repository variable DAILY_PUBLISH to off.
 # This repo is public, so the questions on the run's page can be read by anyone.
 name: daily questions
@@ -19,7 +19,6 @@ jobs:
     concurrency:
       group: daily-make
       cancel-in-progress: false
-    environment: maker
     outputs:
       date: ${{ steps.date.outputs.date }}
       ready: ${{ steps.offer.outputs.ready }}

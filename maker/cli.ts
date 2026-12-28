@@ -42,13 +42,13 @@ export async function open(url: string, get: typeof fetch = fetch): Promise<{ ht
 }
 
 /** What a run needs from outside. Tests bring their own. */
-type Outside = Pick<Tools, 'get' | 'sleep' | 'keys'> & { /** Only services that passed the test with known answers. */ checkers?: Provider[] }
+type Outside = Pick<Tools, 'get' | 'sleep' | 'keys' | 'resting'> & { /** Only services that passed the test with known answers. */ checkers?: Provider[] }
 /** What a round of checks found. */
 interface Outcome { failed: { id: string; lines: string[]; player: string }[] }
 /** Keys live only in .env.local, which git ignores. */
 function real(root: string): Outside {
   if (existsSync(`${root}/.env.local`)) process.loadEnvFile(`${root}/.env.local`)
-  return { get: fetch, sleep: (ms) => new Promise((go) => setTimeout(go, ms)), keys: process.env }
+  return { get: fetch, sleep: (ms) => new Promise((go) => setTimeout(go, ms)), keys: process.env, resting: new Set() }
 }
 
 const usageFile = (root: string) => `${root}/work/usage.jsonl`
@@ -97,7 +97,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   if (command === 'usage') { // npm run day usage
     const uses = readUses(usageFile(root))
     const n = (v: number) => v.toLocaleString('en-IN')
-    for (const p of [PROVIDERS[0], PROVIDERS[1], WRITERS[1]]) {
+    for (const p of [PROVIDERS[0], ...WRITERS]) {
       const left = leftOf(uses, p, Date.now())
       console.log(`${p.name}: ${n(left.tokens)} tokens and ${n(left.requests)} requests left in this 24 hours. The last ${n(p.dayTokens * HELD_BACK)} tokens are kept for the last check.`)
     }

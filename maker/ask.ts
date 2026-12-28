@@ -16,11 +16,16 @@ export const PROVIDERS: Provider[] = [
   { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-4-helium', patience: 180, effort: 'medium', answer: 2800, keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 80 },
 ]
 /**
+ * The big Gemini model was overloaded on 28 December 2026. This lighter one answered in 10 seconds with a clear question and true quotes. That was one try.
+ * Google counts each model's free limit by itself. It thinks less, or thinking uses up the room for the answer.
+ */
+const SPARE: Provider = { ...PROVIDERS[1], name: 'gemini spare', model: 'gemini-3.1-flash-lite', effort: 'low', answer: 8000, patience: 90 }
+/**
  * Gemini writes, because its questions were better in the first real test, and Groq checks. No model checks its own work.
  * The backup is another Groq model, because each model has its own free limit there, so it never eats the checker's tokens.
  * Our account may only get 1,000 tokens a minute out of it, so it writes without thinking first.
  */
-export const WRITERS: Provider[] = [{ ...PROVIDERS[1], answer: 8000 }, { ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }]
+export const WRITERS: Provider[] = [{ ...PROVIDERS[1], answer: 8000 }, SPARE, { ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }]
 type Item = { id: string }
 /** The service answered, but with nothing usable. Another story may still work, so this doesn't stop the day. */
 export class BadReply extends Error {}
@@ -31,11 +36,13 @@ export interface Tools { get: typeof fetch; sleep: (ms: number) => Promise<void>
   saved: { get(print: string): Item[] | undefined; set(print: string, replies: Item[]): unknown }
   /** The last check of a day may use the tokens held back. */
   last: boolean
+  /** Services that failed in this run. They are asked last, so each question doesn't wait for them again. */
+  resting?: Set<string>
 }
 
 // Letters per request. Groq's free plan allows 8,000 tokens a minute, answer included. More thinking leaves less room to answer.
 const PIECE = 5000, PIECE_WHEN_THINKING = 2500
-const TRIES = 6
+const TRIES = 6, SLOW_TRIES = 2
 /** A longer wait means the day's free limit is used up, not the minute's. */
 const LONGEST_WAIT = 90
 /** The request never left this computer, so it can't have cost anything. */
@@ -93,7 +100,7 @@ function prepare(p: Provider, instructions: string, schema: Schema, items: Item[
 
 async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get, sleep, keys, budget, last: finishing }: Tools): Promise<Item[]> {
   const key = keys[p.keyName]!
-  let last = '', bad = 0
+  let last = '', bad = 0, slow = 0
   for (let attempt = 1; attempt <= TRIES; attempt++) {
     if (!budget.allows(p, guess, finishing)) throw new Error(FULL)
     let wait = 2 ** attempt, cost: number | null = guess // a lost reply may still have been counted
@@ -125,6 +132,7 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
         cost = null
         if (attempt === OFFLINE_TRIES) break
       }
+      if ((e as Error).name === 'TimeoutError' && ++slow === SLOW_TRIES) break
     } finally { if (cost !== null) budget.spend(p, cost) }
     if (attempt < TRIES) await sleep(wait * 1000)
   }
@@ -141,7 +149,7 @@ export async function askAll(instructions: string, schema: Schema, items: Item[]
     const done = packetFor(p).map((piece) => tools.saved.get(piece.print))
     if (done.every((d) => d !== undefined)) return { by: `${p.name} ${p.model}`, model: p.model, replies: done.flat() as Item[] }
   }
-  for (const p of providers) {
+  for (const p of [...providers].sort((a, b) => Number(!!tools.resting?.has(a.name)) - Number(!!tools.resting?.has(b.name)))) {
     if (!tools.keys[p.keyName]) { problems.push(`${p.name}: no ${p.keyName} in .env.local`); continue } // says nothing about the reply itself
     try {
       const all = packetFor(p)
@@ -159,7 +167,7 @@ export async function askAll(instructions: string, schema: Schema, items: Item[]
         replies.push(...answer)
       }
       return { by: `${p.name} ${p.model}`, model: p.model, replies }
-    } catch (e) { problems.push(`${p.name}: ${(e as Error).message}`); onlyBad &&= e instanceof BadReply }
+    } catch (e) { problems.push(`${p.name}: ${(e as Error).message}`); onlyBad &&= e instanceof BadReply; if (!(e instanceof BadReply)) tools.resting?.add(p.name) }
   }
   const why = `Nobody could answer.\n${problems.join('\n')}`
   throw onlyBad ? new BadReply(why) : new Error(why)

@@ -49,6 +49,20 @@ test('a reply that leaves an item out is not accepted', async () => {
   expect((await ask(tools)).replies).toHaveLength(4)
   expect(sent[1].ids).toEqual(sent[0].ids)
 })
+test('a service that keeps timing out is left after two tries, and goes last for the rest of the run', async () => {
+  const { sent, tools } = setup((s) => { if (s.url === 'groq') throw new DOMException('too slow', 'TimeoutError'); return 'ok' })
+  tools.resting = new Set()
+  expect((await askAll('Check.', VERDICTS, items.slice(0, 1), tools)).by).toMatch(/^gemini/)
+  expect(sent.map((s) => s.url)).toEqual(['groq', 'groq', 'gemini'])
+  sent.length = 0
+  expect((await askAll('Check.', VERDICTS, items.slice(1, 2), tools)).by).toMatch(/^gemini/)
+  expect(sent.map((s) => s.url)).toEqual(['gemini'])
+})
+test('there is a second Gemini writer with its own free limit, for when the first is overloaded', () => {
+  expect(new Set(WRITERS.map((w) => w.model)).size).toBe(3)
+  expect(new Set(WRITERS.map((w) => w.name)).size).toBe(3)
+  expect(WRITERS[1].keyName).toBe('GEMINI_API_KEY')
+})
 test('a missing key moves on, and a refused key is never printed', async () => {
   const { sent, tools } = setup(() => new Response('bad key secret-m', { status: 401 }))
   tools.keys.GROQ_API_KEY = undefined
@@ -156,7 +170,7 @@ test('the writer never asks for more than its minute allows, and a request that 
   const { sent, tools } = setup(() => new Response(JSON.stringify({ error: { message: 'Request too large for model on output tokens per minute (OTPM): Limit 1000, Requested 1400' } }), { status: 429, headers: { 'retry-after': '5' } }))
   const get = tools.get
   tools.get = ((u: string, init: RequestInit) => { bodies.push(JSON.parse(String(init.body))); return get(u, init) }) as typeof fetch
-  await expect(askAll('Write.', VERDICTS, items.slice(0, 1), tools, [WRITERS[1]])).rejects.toThrow('too large')
+  await expect(askAll('Write.', VERDICTS, items.slice(0, 1), tools, [WRITERS.at(-1)!])).rejects.toThrow('too large')
   expect(sent).toHaveLength(1)
   expect(bodies[0].max_completion_tokens).toBeLessThanOrEqual(1000)
   expect(bodies[0].reasoning_effort).toBe('none')
