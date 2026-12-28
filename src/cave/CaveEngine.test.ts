@@ -197,6 +197,11 @@ test('the cave stops drawing when nothing moves, and wakes for everything the ap
     await still()
   }
 })
+test.each(HIT_STYLES)('the cave rests again after a %s throw', async (style) => {
+  await finish(e.throwAnswer({ ...base, style }))
+  await vi.advanceTimersByTimeAsync(8000)
+  expect(vi.getTimerCount()).toBe(0)
+})
 test('waking up starts where the cave stopped, without a jump', async () => {
   e.setPaintings(looks, 0); e.setSolved(none)
   await vi.advanceTimersByTimeAsync(8000)

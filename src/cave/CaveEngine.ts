@@ -532,7 +532,7 @@ export class CaveEngine {
 
   private stepBlock(dt: number) {
     const b = this.block
-    if (!b.on) return
+    if (!b.on) { this.tail = 0; return } // no word, no tail. Otherwise the cave would never rest
     if (b.free) {
       b.t += dt
       b.o = clamp((0.6 - b.t) / 0.2) // gone before the sign comes back
