@@ -3,7 +3,7 @@ import { CATEGORIES, type Accepted } from '../day/types'
 
 const RAREST_FIRST = [...CATEGORIES].reverse()
 /** How many a shelf shows at first, so the real story isn't pushed off the screen. */
-const PEEK = 5
+const PEEK = 3
 
 /** Every answer to an everyday question, rarest first. The ones the player typed are marked and always shown. */
 export function Board({ accepted, found = [], whole = false }: { accepted: Accepted[]; found?: string[]; whole?: boolean }) {
@@ -30,7 +30,7 @@ export function Board({ accepted, found = [], whole = false }: { accepted: Accep
       ))}
       <p className="small">
         {shelves.some(({ c, list }) => list.length < accepted.filter((a) => a.category === c).length) && <button type="button" className="more" onClick={() => setOpen(true)}>Show all {accepted.length}</button>}
-        How rare each one is, is our estimate.
+        Rarity is our estimate.
       </p>
     </div>
   )
