@@ -156,6 +156,7 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 .sound { position: absolute; top: calc(24px * var(--scale, 1) - 22px); right: 4px; z-index: 2; display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; background: none; box-shadow: none; color: #fff; }
 .sound:active:not(:disabled) { transform: scale(.92); box-shadow: none; }
 [data-roomy] .sound { right: 12px; }
+[data-roomy] .sound svg { scale: var(--bar-size); }
 .skip-launch { position: absolute; right: 16px; bottom: 16px; background: var(--ink); }
 
 .results { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0 16px max(14px, env(safe-area-inset-bottom)); }
@@ -289,7 +290,7 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 [data-roomy] .slab { left: var(--slab-x); width: var(--slab); }
 [data-roomy] .sign { zoom: var(--text); }
 [data-roomy].told .sign { max-height: max(150px, var(--told-max)); }
-[data-roomy] .bar { left: var(--column-x); right: auto; bottom: var(--bar-bottom); width: var(--column); padding: 0 0 12px; }
+[data-roomy] .bar { left: calc(var(--column-x) / var(--bar-size)); right: auto; bottom: calc(var(--bar-bottom) / var(--bar-size)); width: calc(var(--column) / var(--bar-size)); padding: 0 0 12px; zoom: var(--bar-size); }
 [data-roomy].told .bar { bottom: 12px; }
 [data-roomy] .row input { height: 58px; padding: 0 20px; font-size: 21px; }
 [data-roomy] .row .main { padding: 0 26px; }

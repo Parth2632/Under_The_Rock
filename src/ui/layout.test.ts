@@ -31,6 +31,15 @@ test.each([[844, 390], [932, 430], [740, 360], [640, 360], [568, 320]])('a %i x 
   expect(l.signMax * l.scale * l.text).toBeGreaterThanOrEqual(120)
   expect(22 * l.scale * l.text).toBeCloseTo(18, 5)
 })
+test('on a big screen the answer box grows with the question, and still fits', () => {
+  expect(at(1366, 650).barSize).toBe(1)
+  expect(at(1920, 950).barSize).toBeGreaterThan(1.25)
+  expect(at(390, 844, false).barSize).toBe(1)
+  for (const [w, h] of [[1366, 650], [1440, 900], [1920, 950], [2560, 1300], [1024, 1366]]) {
+    const l = at(w, h)
+    expect(l.barTop + 128 * l.barSize).toBeLessThanOrEqual(h)
+  }
+})
 test('with the keyboard up on its side, some of the question still shows', () => {
   const l = at(844, 390, false, 170)
   expect(l.view).toBe('side')

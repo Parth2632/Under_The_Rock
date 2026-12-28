@@ -49,7 +49,8 @@ export function useStage(frame: RefObject<HTMLElement | null>): void {
       px('--stage-x', l.stageX)
       px('--column-x', l.columnX)
       px('--column', l.columnWidth)
-      px('--bar-bottom', height - l.barTop - 128)
+      px('--bar-bottom', height - l.barTop - 128 * l.barSize)
+      el.style.setProperty('--bar-size', l.barSize.toFixed(4))
       // The header and the sign are part of the drawing, so they need its units.
       px('--head-x', Math.floor(-l.stageX / l.scale)) // rounded outwards, so no gap shows at the edges
       px('--head', Math.ceil(l.width / l.scale) + 2)

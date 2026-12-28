@@ -36,6 +36,8 @@ export interface Layout {
   text: number
   /** Top of the sign, in the drawing's units. */
   signTop: number
+  /** How much bigger the answer box and its buttons are on a big screen. */
+  barSize: number
   /** The answer box and all its buttons fit on one line. */
   oneRow: boolean
 }
@@ -51,21 +53,22 @@ export function layoutFor({ width, full, height, keyboard, big }: Room): Layout 
     const text = SIDE_LETTERS / (QUESTION_SIZE * scale), top = keyboard ? 6 : 48
     const oneRow = keyboard || columnWidth >= 480
     const room = (bar: number) => Math.round((height - bar - top - 10) / (scale * text))
-    return { view: 'side', scale, width, stageX: edge, columnX, columnWidth, barTop: height - (oneRow ? ONE_ROW : BAR), signMax: room(oneRow ? ONE_ROW : BAR), toldMax: room(ONE_ROW), text, signTop: top / scale, oneRow }
+    return { view: 'side', scale, width, stageX: edge, columnX, columnWidth, barTop: height - (oneRow ? ONE_ROW : BAR), signMax: room(oneRow ? ONE_ROW : BAR), toldMax: room(ONE_ROW), text, signTop: top / scale, oneRow, barSize: 1 }
   }
   if (!big || width < 560) {
     const signMax = Math.round((height - BAR) / scale - HEADER - 12)
     // On a short phone the cave is narrower than the screen, so rock fills both sides and the sign is wider.
-    return { view: 'phone', scale, width, stageX: (width - cave) / 2, columnX: (width * 32) / STAGE_WIDTH, columnWidth: (width * 326) / STAGE_WIDTH, barTop: height - BAR, signMax, toldMax: signMax, text: 1, signTop: SIGN_TOP, oneRow: false }
+    return { view: 'phone', scale, width, stageX: (width - cave) / 2, columnX: (width * 32) / STAGE_WIDTH, columnWidth: (width * 326) / STAGE_WIDTH, barTop: height - BAR, signMax, toldMax: signMax, text: 1, signTop: SIGN_TOP, oneRow: false, barSize: 1 }
   }
 
   const letters = between(20, 23 * scale, 28)
   const text = letters / (QUESTION_SIZE * scale)
   const columnWidth = Math.round(Math.min(letters * 28, width - 48))
-  const barTop = Math.round(height - BAR - (keyboard ? 4 : 16))
+  const barSize = between(1, letters / 21, 1.35)
+  const barTop = Math.round(height - BAR * barSize - (keyboard ? 4 : 16))
   const room = (bottom: number) => Math.round((bottom - SIGN_TOP * scale - 20) / (scale * text))
   return {
     view: 'roomy', scale, width, stageX: (width - cave) / 2, columnX: (width - columnWidth) / 2, columnWidth,
-    barTop, signMax: room(barTop), toldMax: room(height - 84), text, signTop: SIGN_TOP, oneRow: false,
+    barTop, signMax: room(barTop), toldMax: room(height - 84 * barSize), text, signTop: SIGN_TOP, oneRow: false, barSize,
   }
 }

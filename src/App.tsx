@@ -103,7 +103,7 @@ function Round({ dare, day, repeat, today, store, makeEngine, sound, crowd, acco
   )
   return (
     <div className={`frame ${game.phase} ${launching ? 'launching' : ''}`} ref={frame} data-room={topic ?? ''} style={roomLook(topic) as CSSProperties}>
-      <Cave makeEngine={makeEngine} onReady={round.onReady} topic={topic} header={header}>
+      <Cave today={today} makeEngine={makeEngine} onReady={round.onReady} topic={topic} header={header}>
         {!out && <Sign question={day.questions[game.index]} game={game} message={round.message} repeat={repeat} waiting={round.waiting} dare={dare} />}
       </Cave>
       <SoundButton sound={sound} />

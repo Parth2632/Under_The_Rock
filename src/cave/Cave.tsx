@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import type { Topic } from '../day/types'
 import { CaveEngine, type CaveMotion } from './CaveEngine'
+import { dayWall } from './dayWall'
 import { NEAR, widen } from './rockFace'
 import { propsFor, roomCss } from './rooms'
 import scene from './scene.svg.txt?raw'
@@ -8,8 +9,8 @@ import scene from './scene.svg.txt?raw'
 // Our own fixed drawing, never user text, so it is safe to insert as HTML.
 // Memoised so React never redraws over what the engine has moved.
 // Every screen gets rock and sky past the cave's edges. Phones get only a little, so they stay quick.
-const Scene = memo(() => {
-  const [html] = useState(() => (Math.max(Math.min(window.screen.width, window.screen.height), Math.min(window.innerWidth, window.innerHeight)) >= 560 ? widen(scene) : widen(scene, NEAR)))
+const Scene = memo(({ today }: { today: string }) => {
+  const [html] = useState(() => (Math.max(Math.min(window.screen.width, window.screen.height), Math.min(window.innerWidth, window.innerHeight)) >= 560 ? widen(dayWall(scene, today)) : widen(dayWall(scene, today), NEAR)))
   return <div className="scene" dangerouslySetInnerHTML={{ __html: html }} />
 })
 
@@ -28,6 +29,8 @@ export const makeCaveEngine = (root: HTMLElement): CaveMotion =>
 interface CaveProps {
   makeEngine: (root: HTMLElement) => CaveMotion
   onReady: (engine: CaveMotion) => void
+  /** The player's date. Each day has its own wall. */
+  today: string
   /** The kind of news on the sign, or null at the end of the day. */
   topic: Topic | null
   header: ReactNode
@@ -35,7 +38,7 @@ interface CaveProps {
   children: ReactNode
 }
 
-export function Cave({ makeEngine, onReady, topic, header, children }: CaveProps) {
+export function Cave({ today, makeEngine, onReady, topic, header, children }: CaveProps) {
   const root = useRef<HTMLDivElement>(null)
   const ready = useRef(onReady)
   ready.current = onReady
@@ -61,7 +64,7 @@ export function Cave({ makeEngine, onReady, topic, header, children }: CaveProps
       onPointerDown={(e) => { const at = spot(e); if (at) motion.current?.knock(...at) }}
       onPointerMove={(e) => { const at = spot(e); if (at) motion.current?.torch(...at) }}
     >
-      <Scene />
+      <Scene today={today} />
       <Room topic={topic} />
       <div className="slab" data-slab="1">
         <i className="cast" data-cast="1" />
