@@ -14,20 +14,21 @@ const size = (width: number, height: number) => act(() => {
 const touch = (yes: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: yes }))
 let view: ReturnType<typeof render>
 const width = () => view.getByTestId('frame').style.getPropertyValue('--width')
+const scale = () => view.getByTestId('frame').style.getPropertyValue('--scale')
 
 beforeEach(() => { window.scrollTo = () => {}; Object.assign(window, { innerWidth: 360, innerHeight: 640 }) })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 test('on a phone, the cave keeps its size while the keyboard is up, even if the box lost focus', () => {
   touch(true); view = render(<Frame />)
-  expect(width()).toBe('312px')
+  expect(scale()).toBe('0.8000')
   size(360, 340)
-  expect(width()).toBe('312px')
+  expect(scale()).toBe('0.8000')
 })
 test('on a computer, a shorter window makes the cave smaller', () => {
   touch(false); view = render(<Frame />)
   size(360, 340)
-  expect(width()).toBe('166px')
+  expect(scale()).toBe('0.4250')
 })
 test('turning the phone fits the new shape', () => {
   touch(true); view = render(<Frame />)

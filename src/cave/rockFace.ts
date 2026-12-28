@@ -1,9 +1,11 @@
 /**
- * Scenery for tablets and computers: rock on both sides of the cave, and more sky and land for the launch.
- * Phones never load it into the page, so they have no extra shapes to draw.
+ * Scenery past the cave's edges: rock on both sides, and more sky and land for the launch.
+ * Phones load only a little of it, so they have few extra shapes to draw.
  */
 
-const LEFT = -1100, RIGHT = 1490 // how far the scenery reaches, in the drawing's own units
+/** How far the scenery reaches past each edge of the cave, in the drawing's own units. */
+const FAR = 1100
+export const NEAR = 260
 const TOP = -60, BOTTOM = 900
 const CELL = 62
 const COLOURS = ['#271842', '#2b1b48', '#301e4e', '#342153', '#382459', '#3d2860', '#422c66', '#48306c', '#4d3473']
@@ -46,10 +48,10 @@ function slabOfRock(from: number, to: number, shapes: Map<string, string>): void
 }
 
 /** One shape per colour, which is far quicker to draw than one per fold. */
-export function rockFace(): string {
+export function rockFace(reach = FAR): string {
   const shapes = new Map<string, string>()
-  slabOfRock(LEFT, 14, shapes)
-  slabOfRock(376, RIGHT, shapes)
+  slabOfRock(-reach, 14, shapes)
+  slabOfRock(376, 390 + reach, shapes)
   return [...shapes].map(([colour, d]) => `<path d="${d}" fill="${colour}" stroke="${colour}"></path>`).join('')
 }
 
@@ -93,7 +95,8 @@ function repeat(id: string, left: number, right: number, times: number): string 
 const boulder = (id: string, x: number, y = 0): string => `<use href="#${id}" transform="translate(${x} ${y})"></use>`
 
 /** The scene with its scenery carried on past both edges. Every moving part stays the same. */
-export function widen(scene: string): string {
+export function widen(scene: string, reach = FAR): string {
+  const far = reach > NEAR
   const page = new DOMParser().parseFromString(`<body>${scene}</body>`, 'text/html')
   const find = (selector: string): Element => {
     const el = page.querySelector(selector)
@@ -101,18 +104,18 @@ export function widen(scene: string): string {
     return el
   }
   const sky = find('[data-sky]')
-  sky.setAttribute('x', String(LEFT))
-  sky.setAttribute('width', String(RIGHT - LEFT))
-  for (const id of ['stars', 'clouds', 'far-land', 'near-land']) find(`#${id}`).insertAdjacentHTML('afterend', repeat(id, -60, 450, 2))
+  sky.setAttribute('x', String(-reach))
+  sky.setAttribute('width', String(390 + 2 * reach))
+  for (const id of ['stars', 'clouds', 'far-land', 'near-land']) find(`#${id}`).insertAdjacentHTML('afterend', repeat(id, -60, 450, far ? 2 : 1))
   // A thin outline in the same colour closes the hairline gap between copies.
   find('#floor').setAttribute('stroke', '#241640')
-  find('#floor').insertAdjacentHTML('afterend', repeat('floor', -5, 395, 3))
+  find('#floor').insertAdjacentHTML('afterend', repeat('floor', -5, 395, far ? 3 : 1))
 
   const rocks = find('svg[data-near] > g')
-  find('#boulder-a').insertAdjacentHTML('beforebegin', rockFace())
-  rocks.insertAdjacentHTML('beforeend', [
+  find('#boulder-a').insertAdjacentHTML('beforebegin', rockFace(reach))
+  rocks.insertAdjacentHTML('beforeend', (far ? [
     boulder('boulder-b', -470), boulder('boulder-a', -330, 12), boulder('boulder-c', -610, 6), boulder('boulder-a', -760, 4),
     boulder('boulder-a', 480, 6), boulder('boulder-c', 420, 10), boulder('boulder-b', 540), boulder('boulder-a', 930, 8), boulder('boulder-c', 860, 4),
-  ].join(''))
+  ] : [boulder('boulder-b', -470), boulder('boulder-a', 480, 6)]).join(''))
   return page.body.innerHTML
 }

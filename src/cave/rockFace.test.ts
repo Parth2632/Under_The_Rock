@@ -16,4 +16,10 @@ test('the wide scene copies only parts that exist, and the engine can run it', (
   for (const id of new Set(copies)) expect(root.querySelectorAll(id)).toHaveLength(1)
   new CaveEngine(root, { reducedMotion: true }).destroy()
 })
-test('a phone gets the plain scene', () => expect(scene).not.toContain('<use'))
+test('the drawing itself has no copies, so they are added only once', () => expect(scene).not.toContain('<use'))
+test('a phone gets rock just past its edges, and far less of it than a big screen', () => {
+  const xs = [...rockFace(260).matchAll(/[ML ](-?\d+(?:\.\d+)?) -?\d/g)].map((m) => Number(m[1]))
+  expect(Math.min(...xs)).toBeLessThan(-200)
+  expect(Math.max(...xs)).toBeGreaterThan(590)
+  expect(widen(scene, 260).length).toBeLessThan(scene.length + 25_000)
+})

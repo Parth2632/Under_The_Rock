@@ -14,10 +14,12 @@ test.each([[1440, 900], [1920, 1080], [1366, 768], [1366, 650], [1280, 720], [10
   expect(22 * l.scale * l.text).toBeGreaterThanOrEqual(19) // the question stays readable
   expect(22 * l.scale * l.text).toBeLessThanOrEqual(30)
 })
-test.each([[390, 844], [360, 640]])('a %i x %i phone keeps its own layout', (w, h) => {
+test.each([[390, 844], [360, 640], [412, 774], [320, 568], [430, 740], [540, 700]])('a %i x %i phone is filled to both edges, with the cave in the middle', (w, h) => {
   const l = at(w, h, false)
-  expect(l).toMatchObject({ view: 'phone', stageX: 0, text: 1 })
-  expect(l.width).toBe(Math.round(390 * Math.min(w / 390, h / 800)))
+  expect(l).toMatchObject({ view: 'phone', text: 1, width: w })
+  expect(l.stageX + (390 * l.scale) / 2).toBeCloseTo(w / 2, 5)
+  expect(l.columnX + l.columnWidth / 2).toBeCloseTo(w / 2, 5)
+  expect(l.stageX / l.scale).toBeLessThan(260) // the drawing has rock this far past its edges
 })
 test.each([[844, 390], [932, 430], [740, 360], [640, 360], [568, 320]])('a %i x %i phone on its side puts the question beside the cave', (w, h) => {
   const l = at(w, h, false)

@@ -55,7 +55,8 @@ export function layoutFor({ width, full, height, keyboard, big }: Room): Layout 
   }
   if (!big || width < 560) {
     const signMax = Math.round((height - BAR) / scale - HEADER - 12)
-    return { view: 'phone', scale, width: Math.round(cave), stageX: 0, columnX: 0, columnWidth: Math.round(cave), barTop: height - BAR, signMax, toldMax: signMax, text: 1, signTop: SIGN_TOP, oneRow: false }
+    // On a short phone the cave is narrower than the screen, so rock fills both sides and the sign is wider.
+    return { view: 'phone', scale, width, stageX: (width - cave) / 2, columnX: (width * 32) / STAGE_WIDTH, columnWidth: (width * 326) / STAGE_WIDTH, barTop: height - BAR, signMax, toldMax: signMax, text: 1, signTop: SIGN_TOP, oneRow: false }
   }
 
   const letters = between(20, 23 * scale, 28)

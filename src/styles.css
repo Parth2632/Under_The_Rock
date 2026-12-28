@@ -274,12 +274,18 @@ button.take { background: #ffe08a; color: var(--ink); font-weight: 800; }
 @keyframes land { from { transform: translateY(60px) rotate(-2deg); opacity: 0; } }
 
 /* Tablets and computers. useStage adds data-roomy, and works out the column and the cave's place. */
+[data-view='phone'] .stage { left: var(--stage-x); overflow: visible; }
+[data-view='phone'] .flash, [data-view='phone'] .dusk { inset: 0 -260px; }
+/* The sound button keeps its size when the cave shrinks, so the points leave room for it in real pixels. */
+[data-view='phone'] .head { left: var(--head-x); right: auto; width: var(--head); padding-right: max(54px, calc(52px / var(--scale))); }
+[data-view='phone'] .slab { left: var(--slab-x); width: var(--slab); }
 [data-roomy] .stage { left: var(--stage-x); overflow: visible; }
 [data-roomy] .flash, [data-roomy] .dusk { inset: 0 -1100px; }
 [data-roomy] .prop.outer { display: inline; }
 [data-roomy] .prop.inner { display: none; }
 [data-roomy] .head { left: var(--head-x); right: auto; width: var(--head); padding: 0 28px 4px; display: grid; grid-template-columns: 1fr auto 1fr; }
-[data-roomy] .head > :last-child { padding-right: 36px; text-align: right; }
+[data-roomy] .head > :last-child { padding-right: max(36px, calc(62px / var(--scale) - 28px)); text-align: right; }
+[data-roomy] .said { font-size: 18px; }
 [data-roomy] .slab { left: var(--slab-x); width: var(--slab); }
 [data-roomy] .sign { zoom: var(--text); }
 [data-roomy].told .sign { max-height: max(150px, var(--told-max)); }

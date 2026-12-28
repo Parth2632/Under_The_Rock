@@ -1,15 +1,15 @@
 import { memo, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import type { Topic } from '../day/types'
 import { CaveEngine, type CaveMotion } from './CaveEngine'
-import { widen } from './rockFace'
+import { NEAR, widen } from './rockFace'
 import { propsFor, roomCss } from './rooms'
 import scene from './scene.svg.txt?raw'
 
 // Our own fixed drawing, never user text, so it is safe to insert as HTML.
 // Memoised so React never redraws over what the engine has moved.
-// Phones get the plain scene. Bigger screens also get rock and sky past its edges, even if the window starts small.
+// Every screen gets rock and sky past the cave's edges. Phones get only a little, so they stay quick.
 const Scene = memo(() => {
-  const [html] = useState(() => (Math.max(Math.min(window.screen.width, window.screen.height), Math.min(window.innerWidth, window.innerHeight)) >= 560 ? widen(scene) : scene))
+  const [html] = useState(() => (Math.max(Math.min(window.screen.width, window.screen.height), Math.min(window.innerWidth, window.innerHeight)) >= 560 ? widen(scene) : widen(scene, NEAR)))
   return <div className="scene" dangerouslySetInnerHTML={{ __html: html }} />
 })
 
