@@ -23,9 +23,10 @@ a { color: #5b2f9e; font-weight: 700; }
 
 /* The cave's sheets. will-change lets the phone keep each one ready and only slide it. */
 .layer { position: absolute; top: 0; left: 0; width: 390px; height: 844px; overflow: visible; transform-origin: 0 0; will-change: transform; }
-.lamp { position: absolute; left: -75px; top: 150px; width: 540px; height: 540px; background: radial-gradient(closest-side, var(--light, #ffc861), transparent); will-change: transform, opacity; }
+/* Wide and soft, so the whole wall is lit and the torch is still easy to follow. */
+.lamp { position: absolute; left: -355px; top: -130px; width: 1100px; height: 1100px; background: radial-gradient(closest-side, color-mix(in srgb, var(--light, #ffc861) 72%, transparent), color-mix(in srgb, var(--light, #ffc861) 56%, transparent) 45%, transparent); will-change: transform, opacity; }
 /* Drawn at a quarter of its size and scaled up: it is one soft shadow, so nobody can tell. */
-.gloom { position: absolute; left: 95px; top: 220px; width: 200px; height: 400px; background: radial-gradient(circle 107.5px at 50% 50%, transparent 15%, color-mix(in srgb, var(--deep, #140a2b) 85%, transparent)); will-change: transform, opacity; }
+.gloom { position: absolute; left: 95px; top: 220px; width: 200px; height: 400px; background: radial-gradient(circle 107.5px at 50% 50%, transparent 15%, color-mix(in srgb, var(--deep, #140a2b) 34%, transparent)); will-change: transform, opacity; }
 /* The next room is dark until the torch comes in. */
 .dusk { position: absolute; inset: 0; background: var(--deep, #1a0f30); opacity: 0; pointer-events: none; animation: torch .7s ease-out; }
 @keyframes torch { from { opacity: .92; } }
@@ -35,6 +36,8 @@ a { color: #5b2f9e; font-weight: 700; }
 [data-fold].lit { fill: var(--light, #ffc861); }
 [data-fold].shade { fill: var(--low, #120828); }
 /* The shadow of the cave's mouth and its rocks. It slides away from the torch. */
+/* The same light on the rocks around the wall, all the way to the edges of a big screen. It leaves out the wall, so cracks and drawings stay clear. */
+.spill { fill: var(--light, #ffc861); fill-opacity: .29; }
 .layer.cast { will-change: translate; fill: var(--low, #120828); opacity: .55; }
 .flash { position: absolute; inset: 0; background: #ffc860; opacity: 0; will-change: opacity; pointer-events: none; }
 

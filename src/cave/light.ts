@@ -6,7 +6,7 @@ export interface Spot { x: number; y: number }
 /** One paper fold: its middle, and which way it slopes. */
 export interface Fold extends Spot { nx: number; ny: number }
 
-const REACH = 330, STRENGTH = 0.42
+const REACH = 460, STRENGTH = 0.24 // gentle, so no fold looks like a hole or a lamp
 
 /** The middle of each shard is its highest point, so every fold slopes away from it. */
 export function readFold(d: string, shardX: number, shardY: number): Fold {
