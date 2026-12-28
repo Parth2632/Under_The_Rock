@@ -40,7 +40,7 @@ const get = (async (url: string, init?: RequestInit) => {
   }
   const { messages, model } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content)
   if (messages[0].content.startsWith('Each item is one game question')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: items.map((i: { id: string }) => ({ id: i.id, verdict: 'good' })) }) } }] }))
-  const job = ['writer', 'checker', 'player', 'testers', 'finder', 'rewriter'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
+  const job = ['kind', 'writer', 'checker', 'player', 'testers', 'finder', 'rewriter'].find((j) => messages[0].content.startsWith(j)) ?? 'picker'
   sent.push(job); models.push(`${job} ${model}`)
   if (stop === job) return new Response('', { status: 400 })
   const forced = service(job, model, items)
@@ -56,6 +56,7 @@ const get = (async (url: string, init?: RequestInit) => {
     if (job === 'picker') return { id: i.id, best: ['1', '2'] }
     if (job === 'writer') { wrote[i.topic] = (wrote[i.topic] ?? 0) + 1; return raw(i.topic as Topic, i.id, wrote[i.topic]) }
     if (job === 'testers') return { id: i.id, people: Array.from({ length: 12 }, (_, n) => ({ who: `p${n}`, answers: typed(n, i.question) })) }
+    if (job === 'kind') return { id: i.id, problem: '', verdict: unkind(i.line) ? 'not fine' : 'fine' }
     if (job === 'finder') return { id: i.id, same: [], more: [] }
     if (job === 'checker') return { id: i.id, verdict: verdict(i as unknown as { line: string }), problem: '' }
     return { id: i.id, ways }
@@ -71,7 +72,7 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   root = mkdtempSync(join(tmpdir(), 'rock-'))
   for (const d of ['public/days', 'maker', '.claude/skills/make-tomorrow']) mkdirSync(join(root, d), { recursive: true })
-  for (const f of ['writer', 'checker', 'player', 'testers', 'finder', 'rewriter']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
+  for (const f of ['kind', 'writer', 'checker', 'player', 'testers', 'finder', 'rewriter']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
   writeFileSync(join(root, 'maker/answer-key.json'), JSON.stringify(known))
   typed = (n) => (n < 9 ? ['diesel'] : ['petrol', 'chai']); ways = []
   sent = []; traps = 'caught'; badLine = () => false; down = []; stop = ''; fields = () => ({}); wrote = {}; models = []; service = () => undefined
@@ -83,6 +84,32 @@ test('make stops at the review and never writes to public/days', async () => {
   expect(readFileSync(file('review.md'), 'utf8')).toContain('What do cars in town a drink?')
   expect(existsSync(join(root, `public/days/${date}.json`))).toBe(false)
   expect(printed()).toContain('Nothing is published')
+})
+const planted = /Fat people|great leader|diabetes|was hit|from that state/
+let unkind = (line: string) => planted.test(line)
+const kind = () => withKeys({ GROQ_API_KEY: 'g' }, 'kind')
+const dayMade = () => JSON.parse(readFileSync(file('day.json'), 'utf8')).day
+
+test('the last reader cuts a doubtful joke, and the day can still be published', async () => {
+  unkind = (line) => planted.test(line) || line === 'Diesel for town a.'
+  await make(); await kind()
+  expect(JSON.stringify(dayMade())).not.toContain('Diesel for town a.')
+  expect(JSON.stringify(dayMade())).toContain('Diesel for town b.')
+  expect(readFileSync(file('review.md'), 'utf8')).toContain('Diesel for town a.')
+  await run(['publish', date], root)
+  expect(existsSync(join(root, `public/days/${date}.json`))).toBe(true)
+})
+test('a doubtful question leaves no day to publish, and its topic gets a new story next time', async () => {
+  unkind = (line) => planted.test(line) || line.includes('What do cars in town a drink?')
+  await make(); await kind()
+  expect(existsSync(file('day.json'))).toBe(false)
+  expect(JSON.parse(readFileSync(file('empty.json'), 'utf8'))).toHaveLength(1)
+})
+test('a last reader who misses the planted jokes leaves no day to publish', async () => {
+  unkind = () => false
+  await make()
+  await expect(kind()).rejects.toThrow('planted')
+  expect(existsSync(file('day.json'))).toBe(false)
 })
 test('running make again asks nothing new', async () => {
   await make(); sent = []

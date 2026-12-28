@@ -52,14 +52,14 @@ export const list = (fields: Record<string, Field>) => ({
 export const VERDICTS = list({ id: text, verdict: { type: 'string', enum: ['full', 'partly', 'no'] }, problem: text })
 export const ANSWERS = list({ id: text, answer: text, also: { type: 'array', items: text }, twoMeanings: { type: ['string', 'null'] } })
 
-/** These may be empty: no problem found, or no good joke. */
-const MAY_BE_EMPTY = ['problem', 'why', 'scene']
+/** These may be empty: no problem found, no good joke, or no good story in the list. */
+const MAY_BE_EMPTY = ['problem', 'why', 'scene', 'best']
 /** Checked here too, because not every service keeps to the format, and a saved bad reply would stay. */
 const fits = (reply: unknown, schema: Schema) => isLike(reply, schema.properties.replies.items)
 function isLike(v: unknown, field: Field, name = ''): boolean {
   const types = [field.type].flat()
   if (v === null) return types.includes('null')
-  if (Array.isArray(v)) return types.includes('array') && v.every((x) => isLike(x, field.items!))
+  if (Array.isArray(v)) return types.includes('array') && v.every((x) => isLike(x, field.items!, name))
   if (typeof v === 'object') return types.includes('object') && Object.entries(field.properties!).every(([key, f]) => isLike((v as Record<string, unknown>)[key], f, key))
   return typeof v === 'string' && types.includes('string') && (!field.enum || field.enum.includes(v)) && (MAY_BE_EMPTY.includes(name) || v.trim() !== '')
 }

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { TOPICS, type Day } from '../src/day/types'
 import { validateDay } from '../src/day/validateDay'
 import { ANSWERS, askAll, pieces, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
@@ -10,6 +10,7 @@ import { choices, fillTopic, isFresh, mend, pick, readAlone, type Candidate, typ
 import { checkDraft, claims, mainUrl, type Draft, type PastDay, type SavedPage } from './gate'
 import { buildPackets, scoreSolve, scoreSupport, solveMark, notPassed, stillRejected, type Key, type Settled, type SolveItem, type Solved, type SupportItem, type Verdict } from './packet'
 import { grade, passes, type Known, type Reply } from './grade'
+import { cutDoubts, readKind } from './kind'
 import { isOfficial, isRealPage, plain, postedOn } from './page'
 import { ENOUGH, widen } from './testers'
 
@@ -122,7 +123,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   if (command === 'exam') { // npm run day exam <file to write>: the answer key without its answers
     return save(date, known().map(({ id, line, quote }) => ({ id, line, quote })))
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <make|collect|read|check|alone|testers|packets|ask|score|review|publish> 2026-12-27')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <make|collect|read|check|alone|testers|packets|ask|score|review|kind|publish> 2026-12-27')
   const dir = `${root}/work/${date}`
   mkdirSync(dir, { recursive: true })
   const at = (name: string) => `${dir}/${name}.json`
@@ -427,6 +428,23 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     })
     writeFileSync(`${dir}/review.md`, `${lines.join('\n')}\n`)
     console.log(`Written: ${dir}/review.md`)
+  } else if (command === 'kind') { // npm run day kind <date>: the last reader, for days no person reads. Leaves day.json only when the day may be published.
+    const { made, day } = read<{ made: string; day: Day }>(at('day'))
+    if (made !== print(day)) throw new Error('The day changed after its review. Review it again.')
+    rmSync(at('day')) // comes back at the end, so a stop halfway never leaves an unread day behind
+    const out = outside ?? real(root), trust = read<Record<string, string>>(`${root}/work/trusted.json`, {}), wrote = new Set(drafts().flatMap((q) => q.writers ?? []))
+    const readers = PROVIDERS.filter((p) => trust[p.name] === exam(p) && !wrote.has(p.model))
+    if (!readers.length) throw new Error('No trusted service is left to read the jokes, so there is no day to publish.')
+    const doubts = await withTools(root, out, true, async (t) => await readKind(day, seedFor(date, 0), t, readers, root) ?? await readKind(day, seedFor(date, 1), t, readers, root))
+    if (!doubts) throw new Error('The last reader got the planted jokes wrong twice, so there is no day to publish.')
+    const { day: left, cut, topics } = cutDoubts(day, doubts)
+    for (const d of doubts) console.log(`${d.part === 'whole' ? 'NEW STORY NEEDED' : 'CUT'}: ${d.line.slice(0, 160)} (${d.problem})`)
+    if (topics.length) { save(at('empty'), topics); return console.log(`Not good enough to publish: ${topics.join(', ')}. Run make again for new stories.`) }
+    const wrong = validateDay(left)
+    if (wrong.length) throw new Error(wrong.join('\n'))
+    save(at('day'), { made: print(left), day: left })
+    if (cut.length) appendFileSync(`${dir}/review.md`, `\n## Cut by the last reader\n${cut.map((c) => `- ${c}`).join('\n')}\n`)
+    console.log(`The last reader is happy. ${cut.length} jokes or hints cut.`)
   } else if (command === 'publish') {
     // Only after Parth has said yes to this exact day.
     const { made, day } = read<{ made: string; day: Day }>(at('day'))

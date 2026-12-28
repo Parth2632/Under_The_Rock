@@ -1,0 +1,145 @@
+# Makes the next day's 7 questions with Groq and Gemini, checks them, and publishes them if every check passes.
+# If one doesn't, nothing is published and the game plays its backup day.
+# Needs the environment "maker" with GROQ_API_KEY, GEMINI_API_KEY and CURRENTS_API_KEY.
+# To stop publishing: set the repository variable DAILY_PUBLISH to off.
+# This repo is public, so the questions on the run's page can be read by anyone.
+name: daily questions
+on:
+  schedule:
+    - cron: '17 8 * * *'  # 1:47 pm in India
+    - cron: '47 12 * * *' # 6:17 pm in India: goes on from saved work, and may use the tokens held back
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  make:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: daily-make
+      cancel-in-progress: false
+    environment: maker
+    outputs:
+      date: ${{ steps.date.outputs.date }}
+      ready: ${{ steps.offer.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Bring back saved work
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: work
+          key: work-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: work-
+      - name: Which day
+        id: date
+        run: |
+          date=$(node scripts/daily.mjs date)
+          echo "date=$date" >> "$GITHUB_OUTPUT"
+          if [ "$date" = "$(TZ=Asia/Kolkata date -d tomorrow +%F)" ]; then echo "tomorrow=true" >> "$GITHUB_OUTPUT"; fi
+          echo "::notice title=Day::${date:-the next two days are ready, nothing to do}"
+      - name: Make the day
+        id: make
+        if: steps.date.outputs.date != ''
+        env:
+          DATE: ${{ steps.date.outputs.date }}
+          LAST: ${{ github.event.schedule == '47 12 * * *' && 'last' || '' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CURRENTS_API_KEY: ${{ secrets.CURRENTS_API_KEY }}
+        run: |
+          mkdir -p work
+          rm -f "work/$DATE/day.json"
+          code=0
+          npm run --silent day make "$DATE" $LAST > work/make.log 2>&1 || code=$?
+          # The last reader for jokes and sensitive lines. Without its yes there is no day.json, so nothing to publish.
+          if [ $code = 0 ] && [ -f "work/$DATE/day.json" ]; then npm run --silent day kind "$DATE" >> work/make.log 2>&1 || code=$?; fi
+          # Saved work can be read by anyone, so it must never hold a key.
+          for key in "$GROQ_API_KEY" "$GEMINI_API_KEY" "$CURRENTS_API_KEY"; do
+            if [ -n "$key" ] && grep -rqF -- "$key" work; then rm -rf work; echo "::error::A key was found in the saved work, so all of it was deleted."; exit 1; fi
+          done
+          tail -n 6 work/make.log
+          npm run --silent day usage
+          exit $code
+      - name: Check the day like a published one
+        id: offer
+        if: steps.date.outputs.date != ''
+        env:
+          DATE: ${{ steps.date.outputs.date }}
+        run: |
+          if [ ! -f "work/$DATE/day.json" ]; then
+            echo "::warning title=Not ready::$DATE doesn't have 7 good questions yet. The next run goes on from here."
+            exit 0
+          fi
+          npm run --silent day publish "$DATE"
+          npm run --silent real-words
+          npm run --silent check-quotes "$DATE"
+          npm test
+          cat "work/$DATE/review.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Save the work, also after a stop
+        if: ${{ always() && steps.date.outputs.date != '' && hashFiles('work/**') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: work
+          key: work-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.offer.outputs.ready == 'true'
+        with:
+          name: day
+          path: work/${{ steps.date.outputs.date }}/day.json
+          if-no-files-found: error
+      # A red run sends the owner an email.
+      - name: Say so when the evening try didn't finish either
+        if: github.event.schedule == '47 12 * * *' && steps.date.outputs.tomorrow == 'true' && steps.offer.outputs.ready != 'true'
+        run: exit 1
+
+  publish:
+    needs: make
+    if: needs.make.outputs.ready == 'true' && vars.DAILY_PUBLISH != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # saves the day
+      actions: write # starts the website build
+    env:
+      DATE: ${{ needs.make.outputs.date }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: day
+          path: work/${{ needs.make.outputs.date }}
+      - name: Make sure the day hasn't begun
+        run: node scripts/daily.mjs may-publish "$DATE"
+      - run: npm run --silent day publish "$DATE"
+      - run: npm run --silent real-words
+      - run: npm test
+      - name: Save it to main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "public/days/$DATE.json" src/judge/realWords.json
+          git diff --cached --quiet || git commit -m "questions for $DATE"
+          for try in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
+      # A push made here doesn't start other workflows, so the website build is started by hand.
+      - run: gh workflow run publish.yml --ref main

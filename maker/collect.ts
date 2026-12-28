@@ -52,7 +52,7 @@ const links = (html: string, wanted: RegExp): Headline[] => [...html.matchAll(/<
   .map(([, url, title]) => ({ title: plain(title), url, posted: null })).filter((h) => h.title && wanted.test(h.url))
 
 /** Handled with care, so left to a person. */
-const CARE = /\b(caste|castes|tribes?|tribal|religio\w*|minorit\w*|untouchab\w*|emergency|anglo-indian)\b/i
+export const CARE = /\b(caste|castes|tribes?|tribal|religio\w*|minorit\w*|untouchab\w*|emergency|anglo-indian)\b/i
 
 /** Official pages for the topics that have no news feed. */
 export const LISTS: { name: string; topic: Topic; urls: (month: number, day: number) => string[]; read: (page: string, month: number, day: number) => Headline[] }[] = [
