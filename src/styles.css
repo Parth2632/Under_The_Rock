@@ -865,9 +865,6 @@ a {
 .days button:active {
   transform: translateY(3px);
 }
-.days button > span:first-child {
-  grid-column: 1 / -1;
-}
 .days small {
   font-size: 19px;
   color: #e7c899;
@@ -976,7 +973,7 @@ a {
 }
 .crowd.rising .plot > i {
   animation: hill 0.45s steps(6) backwards;
-  animation-delay: calc(var(--i) * 18ms);
+  animation-delay: calc(var(--i) * 12ms);
 }
 @keyframes hill {
   from {
@@ -1572,10 +1569,8 @@ a {
     gap: 5px;
   }
   .day .days button {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-  }
-  .day .days button > span:first-child {
-    grid-column: auto;
+    padding: 4px 14px 7px;
+    line-height: 1.1;
   }
   .day .keep {
     font-size: 14.5px;
@@ -1709,10 +1704,8 @@ a {
     gap: 22px;
   }
   .day .days button {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-  }
-  .day .days button > span:first-child {
-    grid-column: auto;
+    padding: 4px 14px 7px;
+    line-height: 1.1;
   }
   .day .plot {
     height: 96px;
@@ -1744,5 +1737,43 @@ a {
   .day .finds img {
     width: 28px;
     height: 25px;
+  }
+}
+/* Five stories: slim rows, and a little less air where the screen is short or narrow. */
+.days button {
+  line-height: 1.05;
+}
+@media (min-width: 760px) and (max-height: 720px) {
+  .day .days {
+    gap: 4px;
+  }
+  .day .days button {
+    padding: 3px 14px 6px;
+  }
+}
+@media (max-width: 759px) and (max-height: 720px) {
+  .day .days button {
+    padding: 6px 12px 8px;
+    font-size: 19px;
+  }
+  .day .days + .small-print {
+    line-height: 1.2;
+  }
+  .day .keep p + p {
+    margin-top: 4px;
+  }
+}
+@media (min-width: 760px) and (min-height: 721px) and (max-aspect-ratio: 6 / 5) {
+  .layers {
+    gap: 6px;
+  }
+  .layers .ev {
+    gap: 5px 12px;
+    padding-bottom: 8px;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  .layers .full h3 {
+    font-size: 26px;
   }
 }

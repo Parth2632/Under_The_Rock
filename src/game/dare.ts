@@ -1,6 +1,6 @@
 import { MOST } from './rules'
 
-/** A link that opens the same three stories with a depth to beat. It holds the score and the day, never who sent it. */
+/** A link that opens the same stories with a depth to beat. It holds the score and the day, never who sent it. */
 export const dareLink = (page: string, day: string, score: number): string => `${page}?beat=${score}&day=${day}`
 
 /** The score in a friend's link. Anyone can edit a link, so it's only a friendly number: it never goes to the server or the crowd curve. */

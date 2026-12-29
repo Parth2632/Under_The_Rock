@@ -14,10 +14,14 @@ const STEP = { type: 'object', additionalProperties: false, required: ['card', '
 export const WRITTEN = list({ id: text, usable: { type: 'string', enum: ['yes', 'no'] }, age: text, question: text, about: text, steps: { type: 'array', items: STEP } })
 export type Written = { usable: string; age: string; question: string; about: string; steps: Omit<Step, 'from'>[] }
 
+const SUBJECT = {
+  light: `A good one is about ONE episode where one thing led to the next, with a surprise in it: a strange theft, a prank, a match that turned, a record, an animal that became famous, a launch that went wrong, a viral moment.
+Leave out: politics, crime with a victim, death, illness, war, religion, caste, private lives and love lives, biographies of a whole life, films that only have a plot, lists, places and general subjects.`,
+  big: `These are about laws, courts and public rules. A good one changed something that many ordinary people in India feel: money, food, phones, roads, exams, work, voting, privacy. It has a real back and forth: a plan, a setback, a new plan, a decision. The newest come first when two are equally good.
+Leave out: anything about religion, caste, a community, gender identity, a border, a protest, crime, death or illness, anything about one politician, party or accused person, and anything that can't be told fairly to people who disagree about it.`,
+}
 const PICK = `You choose true stories for a light daily game in India. A player gets six events of one story, shuffled, and puts them in order.
-The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.
-A good one is about ONE episode where one thing led to the next, with a surprise in it: a strange theft, a prank, a match that turned, a record, an animal that became famous, a launch that went wrong, a viral moment.
-Leave out: politics, crime with a victim, death, illness, war, religion, caste, private lives and love lives, biographies of a whole life, films that only have a plot, lists, places and general subjects.`
+The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.`
 /** Letters of an article a writer gets. The rest is rarely about the episode itself. */
 const MOST_TEXT = 12_000
 const NUMBER = /\d[\d,.]*\d|\d/g
@@ -25,10 +29,10 @@ const digits = (s: string) => (s.match(NUMBER) ?? []).map((n) => n.replace(/[,.]
 
 /** Titles worth reading, best first. */
 export async function choose(ideas: Idea[], used: string[], tools: Tools): Promise<Idea[]> {
-  const groups = (['news', 'fun'] as const).map((kind) => ({ id: kind, articles: ideas.filter((i) => i.kind === kind).map((i) => (i.about ? `${i.title} (${i.about})` : i.title)), used })).filter((g) => g.articles.length)
+  const groups = (['news', 'big', 'fun'] as const).map((kind) => ({ id: kind, articles: ideas.filter((i) => i.kind === kind).map((i) => (i.about ? `${i.title} (${i.about})` : i.title)), used })).filter((g) => g.articles.length)
   const out: Idea[] = []
   for (const group of groups) {
-    const { replies } = await askAll(PICK, PICKED, [group as { id: string }], tools, LISTERS)
+    const { replies } = await askAll(`${PICK}\n${SUBJECT[group.id === 'big' ? 'big' : 'light']}`, PICKED, [group as { id: string }], tools, LISTERS)
     const best = (replies[0] as unknown as { best: string[] }).best
     // Only titles we really offered, however the reply writes them.
     out.push(...best.flatMap((said) => ideas.filter((i) => i.kind === group.id && (said === i.title || said.startsWith(`${i.title} (`)))).filter((x, i, all) => all.indexOf(x) === i))
@@ -51,8 +55,8 @@ export function checkStory(s: Story, { text }: Article): string[] {
     const loose = digits(`${step.card} ${step.when} ${step.note}`).filter((d) => !have.has(d) && d.length > 1)
     if (loose.length) found.push(`${n}: the number ${loose.join(', ')} is not in its quote. Leave the number out of the card, when and note, or copy the sentence that has it`)
   })
-  const word = [s.question, s.about, ...s.steps.flatMap((x) => [x.card, x.note, x.when])].map(touchy).find(Boolean)
-  if (word) found.push(`the word "${word}" doesn't belong in a light game`)
+  const big = (s as Draft).kind === 'big', word = [s.question, s.about, ...s.steps.flatMap((x) => [x.card, x.note, x.when])].map((line) => touchy(line, big)).find(Boolean)
+  if (word) found.push(`the word "${word}" doesn't belong in ${big ? 'a story that must be fair to everyone' : 'a light game'}`)
   return found
 }
 

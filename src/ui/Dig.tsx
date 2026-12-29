@@ -12,7 +12,7 @@ import { Dare } from './Dare'
 import { End, Told } from './Sheets'
 import { SoundButtons } from './SoundButton'
 
-export type WorldMaker = (back: HTMLCanvasElement, front: HTMLCanvasElement, hooks: Hooks) => World
+export type WorldMaker = (back: HTMLCanvasElement, front: HTMLCanvasElement, hooks: Hooks, stories: number) => World
 
 /** The cards and the result. The round draws inside these parts, so React must never draw them again. */
 const Board = memo(function Board() {
@@ -68,7 +68,7 @@ export function Dig({ day, today, repeat, dare, store, sound, crowd, account, ga
     const key = `${today}|${day.date}`
     const mine = makeRound(root.current!, {
       day, play: sound.play, buzz: () => { if (sound.mode() !== 'off') navigator.vibrate?.(45) },
-      makeWorld: (hooks) => makeWorld(back.current!, front.current!, hooks),
+      makeWorld: (hooks) => makeWorld(back.current!, front.current!, hooks, day.stories.length),
       load: () => store.load(key),
       save: (g) => store.save(key, g),
       show: (v) => { setGame(mine.game()); setView(v) },

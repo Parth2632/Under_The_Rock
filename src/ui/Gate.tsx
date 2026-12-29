@@ -32,7 +32,7 @@ export function Gate({ account, draw = drawGoogleButton, agent = navigator.userA
   return (
     <main className="home gate" aria-label="Sign in to play">
       <h1>Under the Rock</h1>
-      <p>Three true news stories a day, each broken into 6 pieces. Put them in order and dig.</p>
+      <p>New true stories every day, each broken into 6 pieces. Put them in order and dig.</p>
       {dare !== null && <Dare depth={dare} />}
       {account.state().status === 'ended' && <p className="aside">You were signed out on this device. That happens when you sign in on another one. Your progress is still here.</p>}
       <div className="door">

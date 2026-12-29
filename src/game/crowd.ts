@@ -1,5 +1,5 @@
-import { PIECES, STORIES } from '../day/types'
-import { MOST } from './rules'
+import { FEWEST, PIECES, STORIES } from '../day/types'
+import { MOST, mostFor } from './rules'
 
 /** One day's finished counts from the server. No player is named, or can be. */
 export interface Counts {
@@ -28,7 +28,7 @@ export function isCounts(v: unknown, date: string): v is Counts {
   if (of !== date || !isCount(players) || typeof totals !== 'object' || totals === null) return false
   const each = Object.values(totals)
   return Object.keys(totals).every(isDepth) && each.every((n) => isCount(n)) && add(each) === players &&
-    Array.isArray(perfect) && perfect.length === STORIES && perfect.every((n) => isCount(n, players))
+    Array.isArray(perfect) && perfect.length >= FEWEST && perfect.length <= STORIES && perfect.every((n) => isCount(n, players))
 }
 
 /** How deep I got next to everyone today, and the story to be proud of. Every line is true of real players. */
@@ -45,7 +45,7 @@ export function crowdLines({ players, totals, perfect }: Counts, mine: Mine): st
     : same > 0 ? `${same} other ${same === 1 ? 'player' : 'players'} stopped exactly where you did.`
     : 'The rock won today.'
 
-  const hardestFirst = mine.map((m, i) => ({ ...m, share: perfect[i] / players })).sort((a, b) => a.share - b.share)
+  const hardestFirst = mine.map((m, i) => ({ ...m, share: (perfect[i] ?? 0) / players })).sort((a, b) => a.share - b.share)
   const percent = (part: number) => Math.round(part * 100)
   const rare = hardestFirst.find((s) => s.perfect && s.share <= .5)
   if (rare) return [first, `Only ${percent(rare.share) ? `${percent(rare.share)}%` : 'a few in a thousand'} got all ${PIECES} in “${rare.about}”. You did.`]
@@ -55,16 +55,17 @@ export function crowdLines({ players, totals, perfect }: Counts, mine: Mine): st
 }
 
 /**
- * The shape of everyone's depths, from 0 to 300 m in steps of 10, where 1 is the highest point.
+ * The shape of everyone's depths, from 0 to the bottom of the day in steps of 10, where 1 is the highest point.
  * Each player is a small bell and the curve is their sum (a kernel density estimate). It is never bent into a neat bell.
  */
-export function curveOf({ players, totals }: Counts): number[] | null {
+export function curveOf({ players, totals }: Counts, stories: number): number[] | null {
   if (players - 1 < ENOUGH) return null
+  const most = mostFor(stories), stops = Object.entries(totals).map(([total, n]) => [Math.min(most, +total), n]) // anyone can send a number, so none may leave the picture
   const bell = (gap: number) => Math.exp(-((gap / SMOOTH) ** 2) / 2)
-  const heights = Array.from({ length: MOST / POINT + 1 }, (_, i) => {
+  const heights = Array.from({ length: most / POINT + 1 }, (_, i) => {
     const x = i * POINT
     // The part of a bell that would pass either end is folded back, or the ends would look emptier than they are.
-    return add(Object.entries(totals).map(([total, n]) => n * (bell(x - +total) + bell(x + +total) + bell(2 * MOST - x - +total))))
+    return add(stops.map(([total, n]) => n * (bell(x - total) + bell(x + total) + bell(2 * most - x - total))))
   })
   const top = Math.max(...heights)
   return heights.map((h) => h / top)

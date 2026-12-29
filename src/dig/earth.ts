@@ -1,18 +1,21 @@
-import { FINDS, PIC } from './finds'
+import { findsOf, PIC } from './finds'
+import { mostFor } from '../game/rules'
 import { box, canvas, hash, hex, map, noise, type Ctx, type Rgb } from './pixels'
 
-/** Rows of soil for one metre, and how deep a perfect day goes. */
-export const PM = 3, MAX = 300
+/** Rows of soil for one metre. */
+export const PM = 3
 
-/** The soil gets older and darker on the way down: [first row, dark, soil, light, lightest]. */
-export const LAYERS = ([
+/** The soil gets older and darker on the way down: [first metre in a day of 3 stories, dark, soil, light, lightest]. */
+const SOILS = ([
 
   [0, '#4a2718', '#74422a', '#8d5634', '#a96f43'],
   [62, '#5a2219', '#93402a', '#ae5533', '#cf7a45'],
   [138, '#1f3a3b', '#33595a', '#437070', '#649691'],
   [218, '#152a2d', '#22403f', '#2f5552', '#4c7c6d'],
   [282, '#250f0c', '#43201a', '#5a2c20', '#8a3f24'],
-] as [number, string, string, string, string][]).map(([m, ...tones]) => [m * PM, ...tones.map(hex)] as [number, Rgb, Rgb, Rgb, Rgb])
+] as [number, string, string, string, string][]).map(([m, ...tones]) => [m, ...tones.map(hex)] as [number, Rgb, Rgb, Rgb, Rgb])
+/** The same layers for a day of any length, by their first row. */
+export const layersOf = (stories: number) => SOILS.map(([m, ...tones]) => [Math.round((m * stories) / 3) * PM, ...tones] as [number, Rgb, Rgb, Rgb, Rgb])
 const ART = {
   bone: ['.ww.......ww.', 'wwwwwwwwwwwww', 'wwwwwwwwwwwww', '.ss.......ss.'],
   pot: ['..rrrrr..', '...ddd...', '..rrrrr..', '.rrlrrrr.', '.wwwwwww.', '.rrlrrrd.', '.rrrrrrd.', '..rrrrd..', '...ddd...'],
@@ -91,13 +94,13 @@ function bury({ D, T, W }: Soil, src: Picture, cx: number, cy: number, turn: num
 }
 
 /** The whole ground, once, for this screen size. */
-export function drawEarth(W: number, H: number): { earth: HTMLCanvasElement; glow: Glint[] } {
+export function drawEarth(W: number, H: number, stories: number): { earth: HTMLCanvasElement; glow: Glint[] } {
   const mid = Math.round(W / 2)
-  const T = MAX * PM + H
+  const T = mostFor(stories) * PM + H, LAYERS = layersOf(stories)
   const [earth, g] = canvas(W, T)
   const im = g.createImageData(W, T),
     D = im.data,
-    finds = FINDS.map(([m], i) => [Math.round(spot(i, W)), m * PM]),
+    finds = findsOf(stories).map(([m], i) => [Math.round(spot(i, W)), m * PM]),
     open = (x: number, y: number) =>
       y > 16 &&
       noise(x / 26 + 9, y / 17) + noise(x / 9, y / 8) * 0.28 > 0.9 &&
@@ -143,7 +146,7 @@ export function drawEarth(W: number, H: number): { earth: HTMLCanvasElement; glo
     const left = i % 2 === 1,
       r = W / 2 - 33,
       x = (left ? 9 : mid + 33) + Math.floor(hash(i, 8) * (r - 12)),
-      m = y / PM,
+      m = (y / PM) * (3 / stories),
       a: keyof typeof ART = m < 62 ? 'bone' : m < 138 ? (hash(i, 2) > 0.35 ? 'pot' : 'bone') : m < 218 ? (hash(i, 2) > 0.5 ? 'shell' : 'gem') : hash(i, 2) > 0.45 ? 'cog' : 'gem',
       gem = a === 'gem'
     if (

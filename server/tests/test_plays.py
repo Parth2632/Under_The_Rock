@@ -109,7 +109,7 @@ def test_a_date_that_is_not_real_is_refused(visitor, day):
 
 
 @pytest.mark.parametrize("scores", [
-    [100] * 2, [100] * 4, [100] * 7, [], [101] * 3, [-40] * 3, [50] * 3, [60] * 3, [70] * 3, ["100"] * 3, [100.0] * 3, [True] * 3, [None] * 3,
+    [100] * 2, [100] * 6, [100] * 7, [], [101] * 3, [-40] * 3, [50] * 3, [60] * 3, [70] * 3, ["100"] * 3, [100.0] * 3, [True] * 3, [None] * 3,
     "100", None, {"0": 100}, [[100]] * 3, [10**400] * 3,
 ])
 def test_bad_scores_are_refused_and_not_counted(visitor, scores):
@@ -130,3 +130,9 @@ def test_a_player_with_no_perfect_story_does_not_wipe_the_counts(world):
     world.store.add_play("2026-12-28", "a" * 32, [100, 0, 40])
     counts = world.store.add_play("2026-12-28", "b" * 32, [0] * 3)
     assert counts["players"] == 2 and counts["perfect"] == [1, 0, 0]
+
+
+def test_a_day_of_five_stories_counts_all_five_and_a_day_of_three_stays_at_three(world):
+    five = world.store.add_play("2026-12-30", "a" * 32, [100, 100, 100, 0, 100])
+    assert five["totals"] == {"400": 1} and five["perfect"] == [1, 1, 1, 0, 1]
+    assert world.store.add_play("2026-12-29", "b" * 32, [100] * 3)["perfect"] == [1, 1, 1]

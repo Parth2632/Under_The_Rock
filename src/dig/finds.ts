@@ -1,7 +1,8 @@
 import { box, canvas, hash } from './pixels'
 
-/** What lies in the rock: how news reached people, older and older the deeper you dig. [metres, name, name in a sentence] */
-export const FINDS: [depth: number, name: string, phrase: string][] = [
+type Find = [depth: number, name: string, phrase: string]
+/** What lies in the rock: how news reached people, older and older the deeper you dig. [metres in a day of 3 stories, name, name in a sentence] */
+const FINDS: Find[] = [
   [14, 'Phone', 'a phone'],
   [38, 'TV', 'a TV'],
   [64, 'Radio', 'a radio'],
@@ -13,6 +14,9 @@ export const FINDS: [depth: number, name: string, phrase: string][] = [
   [264, 'Stone tablet', 'a stone tablet'],
   [292, 'Cave art', 'a cave painting'],
 ]
+
+/** A longer day goes deeper, and the same ten finds lie further apart, so the last one is always near the bottom. */
+export const findsOf = (stories: number): Find[] => FINDS.map(([at, ...names]) => [Math.round((at * stories) / 3), ...names])
 
 type Brush = (col: string, x: number, y: number, w: number, h: number) => void
 export const PIC: ((b: Brush) => void)[] = [

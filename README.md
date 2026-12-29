@@ -1,8 +1,8 @@
 # Under the Rock
 
-A daily Indian news game. Three true stories, each broken into six events. Put them in order, then dig. About five minutes, and **every story links to its source**.
+A daily Indian news game. Five true stories, each broken into six events. Put them in order, then dig. About eight minutes, and **every story links to its source**.
 
-One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 90 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news with odd ones from any year.
+One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 90 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news, important issues such as new laws and court rulings, and odd stories from any year. Important issues are told plainly: no party or leader is named, no side is taken, and there are no jokes about them.
 
 **[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
 
@@ -12,14 +12,15 @@ One round is one real story, such as "How did thieves steal a 60-foot iron bridg
 
 ## The hard part: AI that isn't allowed to make things up
 
-Every day needs three new stories, and nobody has time to write them. AI models draft them from Wikipedia articles about real events. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
+Every day needs five new stories, and nobody has time to write them. AI models draft them from Wikipedia articles about real events. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
 
 1. **Code checks the proof.** Each event carries an exact quote. Code confirms that the quote is really in the article, that numbers match, that every card is clear when read alone, and that the story has a real turn.
 2. **Four blind players go first.** An AI plays the shuffled cards as four people who don't know the story, such as a 15-year-old who never reads news. If two of them ask "who?" or "which one?" about a card, it goes back to the writer. If all four get everything right, the story is too obvious.
 3. **One reader plays with the article open.** If it can't find our order, the article doesn't settle the order, and the story is dropped.
 4. **A second AI checks the meaning**, and lies are planted in its work, together with real mistakes from our past. If it misses one, its whole round is thrown away.
 5. **A last reader** looks for unkind jokes and sensitive subjects. It gets planted bad jokes too.
-6. **If three good stories aren't ready, nothing is published.** Spare stories wait on a shelf, and a labelled backup day plays when a day is missing.
+6. **An important issue gets one more reader**, who looks for a line that takes a side or could hurt a group. One-sided lines are planted in its work, and any doubt sends the story back.
+7. **A day needs five good stories.** On the last run before midnight three or four will do, and with fewer nothing is published. Spare stories wait on a shelf, and a labelled backup day plays when a day is missing.
 
 ```mermaid
 flowchart LR

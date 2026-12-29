@@ -60,6 +60,64 @@
       ]
     },
     {
+      "id": "food-warning-labels",
+      "age": "Last few months",
+      "question": "How did India’s plan to put stars on food packets change?",
+      "about": "Labels for sugar, salt and fat",
+      "sources": [
+        {
+          "title": "Corpus Juris India",
+          "url": "https://corpusjurisindia.com/front-of-pack-labelling-supreme-court/"
+        },
+        {
+          "title": "Blacklisted",
+          "url": "https://blacklisted.co.in/food/notices/supreme-court-front-of-pack-warning-labels-2025"
+        },
+        {
+          "title": "The Shillong Times",
+          "url": "https://theshillongtimes.com/2026/12/26/ians-year-ender-supreme-courts-significant-judgments-and-interventions-in-2026/"
+        }
+      ],
+      "steps": [
+        {
+          "card": "India’s food regulator suggests stars on food packets, five for the best",
+          "link": "",
+          "when": "September 2022",
+          "note": "The plan was called the Indian Nutrition Rating. Over 14,000 comments came in."
+        },
+        {
+          "card": "A health group tells the Supreme Court that food stars could confuse shoppers",
+          "link": "but",
+          "when": "Before April 2025",
+          "note": "The group is 3S and Our Health Society. It wanted a clear warning on the front."
+        },
+        {
+          "card": "The Supreme Court asks for a final plan for food labels within three months",
+          "link": "so",
+          "when": "April 2025",
+          "note": "The job went to the food regulator’s own expert committee."
+        },
+        {
+          "card": "The food regulator suggests printing daily limits in grams, not stars",
+          "link": "but",
+          "when": "August 2026",
+          "note": "25 g of sugar, 5 g of salt and 10 g of saturated fat for one day."
+        },
+        {
+          "card": "The Supreme Court says shoppers need a quick sign, not sums in grams",
+          "link": "but",
+          "when": "Same month",
+          "note": "The judges were thinking of shoppers who can’t read well."
+        },
+        {
+          "card": "The Supreme Court orders red signs for food high in sugar, salt or fat",
+          "link": "so",
+          "when": "26 November 2026",
+          "note": "The red shape was the regulator’s idea. Rules come first, then companies get 365 days."
+        }
+      ]
+    },
+    {
       "id": "fattest-dog",
       "age": "Last few months",
       "question": "How did Delhi pick its fattest dog?",
@@ -110,6 +168,64 @@
           "link": "but",
           "when": "By 39,904 votes",
           "note": "People still voted for Gola, from SDA Market in Hauz Khas."
+        }
+      ]
+    },
+    {
+      "id": "indigo-pilot-rest",
+      "age": "Last year",
+      "question": "How did longer rest for pilots end in 4,500 cancelled flights?",
+      "about": "IndiGo’s cancelled flights",
+      "sources": [
+        {
+          "title": "Wikipedia: 2025 IndiGo scheduling crisis",
+          "url": "https://en.wikipedia.org/wiki/2025_IndiGo_scheduling_crisis"
+        },
+        {
+          "title": "The Statesman",
+          "url": "https://www.thestatesman.com/india/dgca-imposes-rs-22-2-crore-fine-on-indigo-for-massive-disruptions-in-flight-services-last-month-1503542416.html"
+        },
+        {
+          "title": "Business Today",
+          "url": "https://www.businesstoday.in/latest/corporate/story/indigo-flight-disruptions-dgca-slaps-rs2220-cr-penalty-orders-sweeping-reforms-after-december-chaos-511349-2026-01-17"
+        }
+      ],
+      "steps": [
+        {
+          "card": "India’s flight regulator announces longer rest for pilots",
+          "link": "",
+          "when": "June 2024",
+          "note": "The new rules also cut night work."
+        },
+        {
+          "card": "IndiGo and other airlines push back, and the pilot rest rules are delayed",
+          "link": "but",
+          "when": "Until 2025",
+          "note": "The first part of the rules began in July 2025."
+        },
+        {
+          "card": "IndiGo gets permission to fly more flights in the winter",
+          "link": "then",
+          "when": "Before November 2025",
+          "note": "15,014 flights a week, 6% more than in the summer."
+        },
+        {
+          "card": "A limit of two night landings a week begins for pilots",
+          "link": "but",
+          "when": "1 November 2025",
+          "note": "Until then the limit was six."
+        },
+        {
+          "card": "IndiGo can’t fill its crew lists, and about 4,500 flights are cancelled",
+          "link": "so",
+          "when": "From 2 December 2025",
+          "note": "Over 10 lakh passengers were affected. IndiGo also named weather, software and busy airports."
+        },
+        {
+          "card": "The flight regulator fines IndiGo ₹22.2 crore",
+          "link": "so",
+          "when": "17 January 2026",
+          "note": "The regulator had also given IndiGo until 10 February to follow the night rules."
         }
       ]
     },

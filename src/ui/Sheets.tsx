@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { STORIES, type Day } from '../day/types'
-import { FINDS, relic } from '../dig/finds'
+import type { Day } from '../day/types'
+import { findsOf, relic } from '../dig/finds'
 import { dayJoke } from '../dig/jokes'
 import { nextFind, nth } from '../dig/round'
 import type { Account } from '../game/account'
@@ -39,7 +39,7 @@ const useRoomy = () => useSyncExternalStore(
 /** What really happened, on one screen. A big screen shows all six events in full. A phone shows six layers of ground, and a tap opens one. */
 export function Told({ day, game, story, onNext }: { day: Day; game: Game; story: number; onNext: () => void }) {
   const { question, steps, sources } = day.stories[story], result = game.results[story]
-  const over = game.phase === 'out', roomy = useRoomy()
+  const over = game.phase === 'out', more = !over && story < day.stories.length - 1, roomy = useRoomy()
   const [open, setOpen] = useState(0)
   return (
     <Sheet label="What really happened" kind="told"
@@ -47,8 +47,8 @@ export function Told({ day, game, story, onNext }: { day: Day; game: Game; story
       aside={<p className="src">From: {sources.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a>)}</p>}
       button={
         <button type="button" className="btn" onClick={onNext}>
-          {over ? 'Back to your day' : story < STORIES - 1 ? 'Dig deeper' : 'See your day'}
-          {!over && story < STORIES - 1 && <small>Next: {day.stories[story + 1].about}</small>}
+          {over ? 'Back to your day' : more ? 'Dig deeper' : 'See your day'}
+          {more && <small>Next: {day.stories[story + 1].about}</small>}
         </button>
       }
     >
@@ -78,8 +78,8 @@ export function End({ day, game, today, repeat, dare, days, history, crowd, acco
   // Chosen once, so it doesn't jump to another place while someone signs in.
   const [early] = useState(() => account !== null && (account.state().status === 'ended' || (days.length >= 3 && account.state().status === 'out')))
   const keep = account && <KeepStreak account={account} asks={early} />
-  const depth = score(game), found = FINDS.map(([at, name], i) => ({ at, name, i })).filter((f) => f.at <= depth)
-  const close = nearBest(depth, history, day.date)
+  const count = day.stories.length, depth = score(game), found = findsOf(count).map(([at, name], i) => ({ at, name, i })).filter((f) => f.at <= depth)
+  const close = nearBest(depth, history, day.date, count)
   const share = async () => {
     const text = shareText(game, days.length, dareLink(location.origin + location.pathname, day.date, depth))
     try {
@@ -96,7 +96,7 @@ export function End({ day, game, today, repeat, dare, days, history, crowd, acco
   }
   const roomy = useRoomy(), tabs = ['Your dig', ...(crowd ? ['Everyone'] : []), 'Stories']
   // Housekeeping sits beside the button when there's room, and under the stories on a phone.
-  const last = <><p className="small-print">{daysOut(days.length)}. Three new stories come at midnight.</p>{!early && keep}</>
+  const last = <><p className="small-print">{daysOut(days.length)}. New stories come at midnight.</p>{!early && keep}</>
   const pane = (name: string) => ({ className: 'pane', hidden: !roomy && tabs[Math.min(tab, tabs.length - 1)] !== name })
   return (
     <Sheet label="Your day" kind="day"
@@ -108,9 +108,9 @@ export function End({ day, game, today, repeat, dare, days, history, crowd, acco
       button={<button type="button" className="btn" onClick={share}>{shared || 'Challenge a friend'}</button>}
     >
       <section {...pane('Your dig')}>
-        <p className="joke">{dayJoke(depth)}</p>
+        <p className="joke">{dayJoke(depth, count)}</p>
         {found.length > 0 && <ul className="finds" aria-label="What you dug up">{found.map(({ name, i }) => <li key={name}><img src={relic(i)} alt={name} /></li>)}</ul>}
-        <p className="below">{nextFind(depth, 'only ') ?? 'That is the very bottom. There is no more rock.'}</p>
+        <p className="below">{nextFind(depth, count, 'only ') ?? 'That is the very bottom. There is no more rock.'}</p>
         {repeat && <p className="below">These were backup stories. New ones come every day.</p>}
         {dare !== null && <p className="below">{dareResult(depth, dare)}</p>}
         {close && <p className="below">{close}</p>}
@@ -123,7 +123,7 @@ export function End({ day, game, today, repeat, dare, days, history, crowd, acco
         <h3 className="again">Read the stories again</h3>
         <div className="days">
           {day.stories.map((s, i) => (
-            <button type="button" key={s.id} onClick={() => onRead(i)}><span>{s.about}</span><Marks result={game.results[i]} /><small>{rightIn(game.results[i].order)} of 6</small></button>
+            <button type="button" key={s.id} onClick={() => onRead(i)}><span>{s.about}</span><small>{rightIn(game.results[i].order)} of 6</small></button>
           ))}
         </div>
         {!roomy && last}

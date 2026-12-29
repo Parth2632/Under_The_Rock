@@ -242,9 +242,10 @@ def test_bad_days_are_refused_and_nothing_is_kept(world, body):
 
 def test_the_stories_match_the_game():
     from app.main import TOPICS
-    from app.store import STORIES
+    from app.store import FEWEST, STORIES
     code = (Path(__file__).parents[2] / "src/day/types.ts").read_text(encoding="utf8")
     assert re.search(r"STORIES = (\d+)", code)[1] == str(STORIES)
+    assert re.search(r"FEWEST = (\d+)", code)[1] == str(FEWEST)
     assert [t for t in TOPICS if t.startswith("Story ")] == [f"Story {i + 1}" for i in range(STORIES)]
 
 
@@ -311,4 +312,4 @@ def test_story_scores_and_old_quiz_scores_are_both_kept(world):
     phone = world.signed_in()
     scores = {"2026-12-27": {"Fun": 70}, "2026-12-28": {"Story 1": 100, "Story 2": 20, "Story 3": 80}}
     assert phone.put("/api/v1/me/days", json={"days": list(scores), "scores": scores}).json()["scores"] == scores
-    assert phone.put("/api/v1/me/days", json={"days": [], "scores": {"2026-12-28": {"Story 4": 100}}}).status_code == 422
+    assert phone.put("/api/v1/me/days", json={"days": [], "scores": {"2026-12-28": {"Story 6": 100}}}).status_code == 422

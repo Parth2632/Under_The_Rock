@@ -56,6 +56,64 @@
       ]
     },
     {
+      "id": "one-price-internet",
+      "age": "2014 to 2016",
+      "question": "How did India decide that all websites must cost the same data?",
+      "about": "Net neutrality: the same price for all data",
+      "sources": [
+        {
+          "title": "Wikipedia: Net neutrality in India",
+          "url": "https://en.wikipedia.org/wiki/Net_neutrality_in_India"
+        },
+        {
+          "title": "Inc42",
+          "url": "https://inc42.com/buzz/breaking-airtel-drops-plan-levy-charges-internet-calls"
+        },
+        {
+          "title": "DeshGujarat",
+          "url": "https://deshgujarat.com/2016/02/08/net-neutrality-trai-says-no-to-differential-pricing/"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Airtel announces an extra charge for calls made over the internet",
+          "link": "",
+          "when": "December 2014",
+          "note": "Calls on apps like Skype would no longer be part of the normal data pack."
+        },
+        {
+          "card": "Airtel drops the extra charge for internet calls",
+          "link": "but",
+          "when": "29 December 2014",
+          "note": "Many users had complained online. Airtel pointed to a coming paper from the telecom regulator."
+        },
+        {
+          "card": "The telecom regulator asks the public for its views on internet apps",
+          "link": "then",
+          "when": "March 2015",
+          "note": "The question was whether apps and websites may be treated differently."
+        },
+        {
+          "card": "A comedy channel’s video asks viewers to email the telecom regulator",
+          "link": "so",
+          "when": "April 2015",
+          "note": "Over a million emails came in. That is one very full inbox."
+        },
+        {
+          "card": "The telecom regulator puts the names and emails of a million people online",
+          "link": "but",
+          "when": "27 April 2015",
+          "note": "Then its own website went down. Officials said it was probably too many visitors."
+        },
+        {
+          "card": "The telecom regulator bans different data prices for different websites",
+          "link": "then",
+          "when": "8 February 2016",
+          "note": "So a phone company can’t make one website cheaper to open than another."
+        }
+      ]
+    },
+    {
       "id": "banana-on-wall",
       "age": "Last 10 years",
       "question": "How did a banana on a wall become worth $6.2 million?",
@@ -102,6 +160,60 @@
           "link": "years later,",
           "when": "November 2024",
           "note": "Sun was not even the first person to eat it. See above."
+        }
+      ]
+    },
+    {
+      "id": "boaty-mcboatface",
+      "age": "2016",
+      "question": "How did a serious polar ship nearly become Boaty McBoatface?",
+      "about": "A public vote to name a British ship",
+      "sources": [
+        {
+          "title": "Royal Museums Greenwich",
+          "url": "https://www.rmg.co.uk/stories/ocean/whats-name-boaty-mcboatface-rrs-sir-david-attenborough"
+        },
+        {
+          "title": "Wikipedia: Boaty McBoatface",
+          "url": "https://en.wikipedia.org/wiki/Boaty_McBoatface"
+        }
+      ],
+      "steps": [
+        {
+          "card": "A British research council asks the public to name a new polar ship",
+          "link": "",
+          "when": "March 2016",
+          "note": "The ship cost £200 million. The suggestion box was free."
+        },
+        {
+          "card": "Former radio presenter James Hand suggests Boaty McBoatface as a joke",
+          "link": "but",
+          "when": "Same month",
+          "note": "He voted for a different name himself. Too late, James."
+        },
+        {
+          "card": "The rush for Boaty McBoatface crashes the voting website",
+          "link": "so",
+          "when": "Same month",
+          "note": "The ship wasn’t even in the water, and something had already gone down."
+        },
+        {
+          "card": "Boaty McBoatface wins the public vote with 124,109 votes",
+          "link": "so",
+          "when": "April 2016",
+          "note": "One person in three chose it. Democracy had a sense of humour."
+        },
+        {
+          "card": "The polar ship is named after the TV naturalist David Attenborough",
+          "link": "but",
+          "when": "May 2016",
+          "note": "The vote was only a suggestion. Children who have asked for a dog know this feeling."
+        },
+        {
+          "card": "A small robot submarine named Boaty McBoatface sets off for Antarctic waters",
+          "link": "but",
+          "when": "2017",
+          "note": "So the joke did end up deep under the sea, and this time that was the plan."
         }
       ]
     },

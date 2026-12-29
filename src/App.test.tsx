@@ -54,6 +54,17 @@ test('plays a whole day to the bottom, with the true story and its source after 
   await press('Stories') // a phone shows one part of the end page at a time
   expect(screen.getByText(/1 day out of the rock/)).toBeVisible()
 })
+test('a day of five stories goes to 500 m', async () => {
+  await open({ load: async () => ({ day: makeDay(today(), 5), repeat: false }) })
+  await press('Start digging')
+  for (let i = 0; i < 5; i++) {
+    expect(document.querySelector('[data-part="count"]')).toHaveTextContent(`${i + 1} of 5`)
+    await dig(); await press(i < 4 ? /^Dig deeper/ : 'See your day')
+  }
+  expect(screen.getByText('500 m', { selector: '.big' })).toBeVisible()
+  cleanup(); await open({ load: async () => ({ day: makeDay(today()), repeat: false }) }) // a saved day that doesn't fit starts again
+  expect(screen.getByRole('button', { name: 'Start digging' })).toBeVisible()
+})
 test('points come from right places, and wrong ones say where I put them', async () => {
   await open()
   await press('Start digging')

@@ -54,21 +54,21 @@ test('digging gives one result, whatever is pressed after it', () => {
 test('time running out counts the cards as they lie', () => {
   expect(dig(playing([0, 2, 1, 3, 5, 4]), true).results[0]).toEqual({ order: [0, 2, 1, 3, 5, 4], points: 20, late: true })
 })
-test('three stories make a day, and then it is over', () => {
+test.each([3, 5])('a day is over after its last story, with %i of them', (stories) => {
   let g = newGame()
-  for (let i = 0; i < 3; i++) { g = next(dig({ ...begin(g, NOW), order: RIGHT })) }
-  expect(g.phase).toBe('out'); expect(score(g)).toBe(300); expect(g.results).toHaveLength(3)
-  expect(begin(g, NOW)).toBe(g); expect(next(g)).toBe(g)
+  for (let i = 0; i < stories; i++) { expect(g.phase).toBe('ready'); g = next(dig({ ...begin(g, NOW), order: RIGHT }), stories) }
+  expect(g.phase).toBe('out'); expect(score(g)).toBe(stories * 100); expect(g.results).toHaveLength(stories); expect(isGame(g)).toBe(true)
+  expect(begin(g, NOW)).toBe(g); expect(next(g, stories)).toBe(g)
 })
 test('the next story only opens after this one is dug', () => {
   const g = begin(newGame(), NOW)
-  expect(next(g)).toBe(g)
-  const on = next(dig(g))
+  expect(next(g, 5)).toBe(g)
+  const on = next(dig(g), 5)
   expect(on).toMatchObject({ phase: 'ready', index: 1, solid: [], knocked: false, helped: false }); expect(on.ends).toBeUndefined()
 })
 test('a saved game is checked before it is used', () => {
   const g = dig(begin(newGame(), NOW))
-  for (const good of [newGame(), begin(newGame(), NOW), g, next(g)]) expect(isGame(JSON.parse(JSON.stringify(good)))).toBe(true)
-  for (const bad of [null, [], {}, { ...g, results: [] }, { ...g, index: 3 }, { ...g, phase: 'asking' }, { ...g, results: [{ order: RIGHT, points: 1000 }] }, { ...begin(newGame(), NOW), order: [0, 0, 1, 2, 3, 4] }, { ...begin(newGame(), NOW), ends: 'soon' }, { ...begin(newGame(), NOW), ends: undefined }]) expect(isGame(bad)).toBe(false)
+  for (const good of [newGame(), begin(newGame(), NOW), g, next(g, 5)]) expect(isGame(JSON.parse(JSON.stringify(good)))).toBe(true)
+  for (const bad of [null, [], {}, { ...g, results: [] }, { ...g, index: 5 }, { ...g, phase: 'asking' }, { ...g, results: [{ order: RIGHT, points: 1000 }] }, { ...begin(newGame(), NOW), order: [0, 0, 1, 2, 3, 4] }, { ...begin(newGame(), NOW), ends: 'soon' }, { ...begin(newGame(), NOW), ends: undefined }]) expect(isGame(bad)).toBe(false)
   expect(isGame({ ...g, results: [{ order: [1, 0, 2, 3, 4, 5], points: 100 }] })).toBe(false) // points that don't fit the cards
 })

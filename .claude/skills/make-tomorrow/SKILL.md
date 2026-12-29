@@ -5,11 +5,11 @@ description: Use when Parth asks to make tomorrow, make the next day, or draft s
 
 # Make tomorrow
 
-GitHub makes each day by itself (`.github/workflows/daily.yml`), so this is only for making or fixing a day by hand. A day is three true stories with six events each, in the shape of `src/day/types.ts`.
+GitHub makes each day by itself (`.github/workflows/daily.yml`), so this is only for making or fixing a day by hand. A day is five true stories with six events each (one news, two important, two fun; three or four on a short day), in the shape of `src/day/types.ts`.
 
 **With Groq and Gemini:** `npm run day make <date>`. It finds articles, writes, lets AI players test, checks every line and stops with `work/<date>/review.md`. Run it again if it stops: finished work is saved. Add `last` to use the tokens kept back. `npm run day usage` shows what is left. Then `npm run day publish <date>` saves it, and `npm run check-quotes <date>` opens every source again.
 
-**By hand:** follow `writer.md` in this folder, put the file in `public/days`, then run `npm test` and `npm run check-quotes <date>`. Never change a day that is already published. Show Parth the stories first, and push only after a yes.
+**By hand:** follow `writer.md` in this folder (and `important.md` with `fair.md` for an important issue), put the file in `public/days`, then run `npm test` and `npm run check-quotes <date>`. Never change a day that is already published. Show Parth the stories first, and push only after a yes.
 
 - Never repeat a story: a test compares ids and sources across all days.
 - Each day mixes fresh news with something odd. The newest comes first.

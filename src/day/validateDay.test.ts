@@ -9,9 +9,10 @@ test('a good day has no problems', () => expect(validateDay(makeDay())).toEqual(
 test.each([null, 5, 'day', [], {}, { date: '2026-12-29' }, { date: '2026-12-29', stories: 'x' }, { questions: [] }])('refuses something that is not a day: %j', (v) => {
   expect(validateDay(v).length).toBeGreaterThan(0)
 })
-test('needs a real date, three stories and six steps', () => {
+test('needs a real date, three to five stories and six steps', () => {
   expect(broken((d) => { d.date = '2026-13-01' })[0]).toMatch(/date/)
-  expect(broken((d) => { d.stories.pop() })[0]).toMatch(/3 stories/)
+  expect(broken((d) => { d.stories.pop() })[0]).toMatch(/3 to 5 stories/)
+  expect(validateDay(makeDay('2026-12-29', 5))).toEqual([]); expect(validateDay(makeDay('2026-12-29', 6))[0]).toMatch(/3 to 5 stories/)
   expect(broken((d) => { d.stories[0].steps.pop() })[0]).toMatch(/6 steps/)
 })
 test('a card must fit on a phone', () => expect(step({ card: 'a'.repeat(82) })[0]).toMatch(/letters/))

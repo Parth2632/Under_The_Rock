@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import type { Day } from '../src/day/types'
+import { FEWEST, STORIES, type Day } from '../src/day/types'
 import { validateDay } from '../src/day/validateDay'
 import { askTwice, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
@@ -8,14 +8,14 @@ import { grade, passes, type Known, type Reply } from './grade'
 import { cutDoubts, readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
 import { plain } from './page'
-import { choose3, fresh, type Kept } from './shelf'
+import { chooseDay, fresh, type Kept } from './shelf'
 import { choose, linksOf, plainStory, write, type Draft } from './story'
 import { playStory } from './testers'
-import { article, inTheNews, isArticle, linkTo, polite, reopen, unusual, type Article, type Idea } from './wiki'
+import { article, important, inTheNews, isArticle, linkTo, polite, reopen, unusual, type Article, type Idea } from './wiki'
 
 const RULES = '.claude/skills/make-tomorrow'
 /** Stories to have ready of each kind, and how many articles one run may try. Our guesses, to stay inside the free limits. */
-const WANTED = { news: 2, fun: 2 } as const, MOST_TRIED = 9
+const WANTED = { news: 1, big: 2, fun: 2 } as const, MOST_TRIED = 13
 /** Funny articles are picked from a new part of the long list each day. */
 const FUN_A_DAY = 160
 const read = <T>(file: string, fallback?: T): T => {
@@ -118,19 +118,20 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
 
     const work = withTools(root, o, last, async (t) => {
       if (!existsSync(at('picks'))) {
-        const [news, all] = await Promise.all([inTheNews(o.now ?? new Date(), web), unusual(seed, web)])
+        const now = o.now ?? new Date(), [news, big, all] = await Promise.all([inTheNews(now, web), important(now, web), unusual(seed, web)])
         const start = (seed * 37) % Math.max(1, all.length), fun = [...all.slice(start), ...all.slice(0, start)].slice(0, FUN_A_DAY)
-        const ideas = [...news.slice(0, 220), ...fun].filter((i) => !used.has(linkTo(i.title)))
-        console.log(`${news.length} fresh articles, ${all.length} unusual ones`)
+        const ideas = [...news.slice(0, 220), ...big.slice(0, 120), ...fun].filter((i) => !used.has(linkTo(i.title)))
+        console.log(`${news.length} fresh articles, ${big.length} about laws and courts, ${all.length} unusual ones`)
         save(at('picks'), await choose(ideas, days(root).flatMap((d) => d.stories.map((s) => s.about)), t))
       }
       const queue = read<Idea[]>(at('picks')).filter((i) => !passed.includes(i.title))
       const have = (kind: Idea['kind']) => shelf().filter((k) => k.story.kind === kind).length
       while (queue.length && passed.length < MOST_TRIED) {
-        // The kind we are shortest of goes first. When one kind runs out, the other fills the day.
-        const short = (['news', 'fun'] as const).filter((k) => (have(k) < WANTED[k] || have('news') + have('fun') < 3) && queue.some((i) => i.kind === k)).sort((a, b) => have(a) - have(b))[0]
+        // The kind we are shortest of goes first. When one kind runs out, the others fill the day.
+        const short = (['news', 'big', 'fun'] as const).filter((k) => (have(k) < WANTED[k] || shelf().length < STORIES) && queue.some((i) => i.kind === k)).sort((a, b) => have(a) - have(b))[0]
         if (!short) break
         const [idea] = queue.splice(queue.findIndex((i) => i.kind === short), 1)
+        if (passed.includes(idea.title)) continue // the same article can be on two lists
         const from = await article(idea.title, web)
         const story = from && !used.has(from.url) ? await makeStory(from, idea.kind, t) : null
         if (story) save(shelfFile, [...read<Kept[]>(shelfFile, []), { story, since: date }])
@@ -140,9 +141,10 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     })
     /** Write, play, check every line, then the last reader. Each step may send it back once. */
     async function makeStory(from: Article, kind: Idea['kind'], t: Tools): Promise<Draft | null> {
-      let s = await write(from, kind, date, rule('writer'), t)
+      const big = kind === 'big', rules = big ? `${rule('writer')}${rule('important')}` : rule('writer')
+      let s = await write(from, kind, date, rules, t)
       for (let round = 0; s && round < 3; round++) {
-        const again = async (why: string[]) => { console.log(`  back to the writer: ${why.join('; ').slice(0, 220)}`); return round < 2 ? write(from, kind, date, rule('writer'), t, why, s!) : null }
+        const again = async (why: string[]) => { console.log(`  back to the writer: ${why.join('; ').slice(0, 220)}`); return round < 2 ? write(from, kind, date, rules, t, why, s!) : null }
         const played = await playStory(s, from, seed + round, t)
         if (!played) return null
         if (!played.ok) { s = await again([played.why, ...played.unclear]); continue }
@@ -151,7 +153,13 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
         if (wrong.length) { s = await again(wrong); continue }
         const readers = checkers.filter((p) => p.model !== s!.writer)
         if (!readers.length) return null
+        if (big) { // Important news has a reader of its own, who looks only for a side taken. Any doubt sends it back.
+          const sided = await readKind([s], seed + round, rule('fair'), t, readers, true) ?? await readKind([s], seed + round + 50, rule('fair'), t, readers, true)
+          if (!sided) return null
+          if (sided.length) { s = await again(sided.map((d) => `${d.step < 0 ? 'the story' : `the note of step ${d.step + 1}`} is not fair to everyone: ${d.problem}`)); continue }
+        }
         const doubts = await readKind([s], seed + round, rule('kind'), t, readers) ?? await readKind([s], seed + round + 50, rule('kind'), t, readers)
+        if (big && doubts?.length) return null
         const [left] = doubts ? cutDoubts([s], doubts) : []
         return left ? { ...left, easy: played.easy, tell: played.tell } : null
       }
@@ -178,13 +186,15 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     // A used-up limit stops the work, but not the stories that are ready.
     let stopped: Error | null = null
     try { await work } catch (e) { stopped = e as Error; console.log(`Stopped: ${stopped.message}`) }
-    const three = choose3(shelf(), date)
-    if (!three) { console.log(`Only ${shelf().length} stories are ready, and a day needs 3. Run it again later. Nothing is published.`); if (stopped) throw stopped; return }
-    const day: Day = { date, stories: three.map(plainStory) }, wrong = validateDay(day)
+    // A short day is better than the backup, but only on the last try before the day begins. Until then the next run may still fill it.
+    const soon = last && Date.parse(`${date}T00:00:00+05:30`) - (o.now ?? new Date()).getTime() < 86_400_000, needs = soon ? FEWEST : STORIES
+    const chosen = chooseDay(shelf(), date, needs)
+    if (!chosen) { console.log(`Only ${shelf().length} stories are ready, and this run needs ${needs}. Run it again later. Nothing is published.`); if (stopped) throw stopped; return }
+    const day: Day = { date, stories: chosen.map(plainStory) }, wrong = validateDay(day)
     if (wrong.length) throw new Error(wrong.join('\n'))
     save(at('day'), { made: print(day), day })
-    writeFileSync(`${dir}/review.md`, `# ${date}\n${three.map((s) => `\n## ${s.question}\n${s.about}. ${s.age}. Written by ${s.writer}. Blind testers put ${s.easy} of 24 cards right, and ${s.tell} of 4 would tell a friend.\n\n${s.steps.map((x, i) => `${i + 1}. ${x.link ? `*${x.link}* ` : ''}**${x.card}** (${x.when}) ${x.note}\n   - “${x.quote}”`).join('\n')}\n\n[${s.sources[0].title}](${s.sources[0].url})\n`).join('')}`)
-    console.log(`${date} is ready: ${three.map((s) => s.about).join(' | ')}. ${shelf().length - 3} more on the shelf.`)
+    writeFileSync(`${dir}/review.md`, `# ${date}\n${chosen.map((s) => `\n## ${s.question}\n${s.about}. ${s.age}. Written by ${s.writer}. Blind testers put ${s.easy} of 24 cards right, and ${s.tell} of 4 would tell a friend.\n\n${s.steps.map((x, i) => `${i + 1}. ${x.link ? `*${x.link}* ` : ''}**${x.card}** (${x.when}) ${x.note}\n   - “${x.quote}”`).join('\n')}\n\n[${s.sources[0].title}](${s.sources[0].url})\n`).join('')}`)
+    console.log(`${date} is ready: ${chosen.map((s) => s.about).join(' | ')}. ${shelf().length - chosen.length} more on the shelf.`)
   } else if (command === 'publish') {
     const { made, day } = read<{ made: string; day: Day }>(at('day'))
     if (made !== print(day) || validateDay(day).length) throw new Error('The day changed after its checks. Make it again.')

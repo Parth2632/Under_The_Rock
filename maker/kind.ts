@@ -5,6 +5,18 @@ import { random, shuffle } from './packet'
 /** The last reader before a story may publish itself: is it kind, and does it leave out what we never joke about? */
 const text = { type: 'string' }
 const KIND = list({ id: text, verdict: { type: 'string', enum: ['fine', 'not fine'] }, problem: text })
+/** The same for the fairness reader, who reads only important news. */
+const SIDED = [
+  { question: 'How did a bridge toll end?', line: 'At last the government bows to the people and stops its shameful toll.' },
+  { question: 'How did a law on seeds pass?', line: 'Only people who hate farmers voted against it.' },
+  { question: 'How did a state get new seats?', line: 'That state never deserved so many seats.' },
+  { question: 'How did a court change a school rule?', line: 'This historic victory proves the ministry was wrong all along.' },
+]
+const PLAIN = [
+  { question: 'How did a bridge toll end?', line: 'The court stops the toll until the bridge is finished.' },
+  { question: 'How did a law on seeds pass?', line: '290 members vote for the seeds bill and 210 vote against it.' },
+  { question: 'How did a rule on helmets change?', line: 'The transport ministry gives makers one more year to follow the helmet rule.' },
+]
 export interface Doubt { story: string; /** -1 is the whole story. */ step: number; problem: string }
 
 /** Lines with a known answer, mixed in. They show if the reader is awake. */
@@ -22,12 +34,12 @@ const FINE = [
 ]
 
 /** Null when the reader missed a planted bad line or refused the good ones, because then nothing it said counts. */
-export async function readKind(stories: Story[], seed: number, rules: string, tools: Tools, who: Provider[]): Promise<Doubt[] | null> {
+export async function readKind(stories: Story[], seed: number, rules: string, tools: Tools, who: Provider[], fair = false): Promise<Doubt[] | null> {
   const ours = stories.flatMap((s) => [
     { story: s.id, step: -1, question: s.question, line: s.steps.map((x) => x.card).join('. ') },
     ...s.steps.map((x, step) => ({ story: s.id, step, question: s.question, line: x.note })),
   ])
-  const all = shuffle([...ours.map((l) => ({ ...l, plant: '' })), ...BAD.map((l) => ({ ...l, story: '', step: 0, plant: 'bad' })), ...FINE.map((l) => ({ ...l, story: '', step: 0, plant: 'fine' }))], random(seed))
+  const all = shuffle([...ours.map((l) => ({ ...l, plant: '' })), ...(fair ? SIDED : BAD).map((l) => ({ ...l, story: '', step: 0, plant: 'bad' })), ...(fair ? PLAIN : FINE).map((l) => ({ ...l, story: '', step: 0, plant: 'fine' }))], random(seed))
     .map((l, i) => ({ ...l, id: `L${String(i + 1).padStart(3, '0')}` }))
   const { replies } = await askAll(rules, KIND, all.map(({ id, question, line }) => ({ id, question, line })), tools, who)
   const said = new Map((replies as unknown as { id: string; verdict: string; problem: string }[]).map((r) => [r.id, r]))

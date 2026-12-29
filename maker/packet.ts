@@ -31,12 +31,13 @@ export function shuffle<T>(list: T[], next: () => number): T[] {
   return out
 }
 
-/** Every claim a player must trust: each card, and each "so" that says one thing caused the next. Notes are jokes without facts, and the last reader checks those. */
-export const claims = (s: Story) => s.steps.flatMap((step, i) => {
+/** Every claim a player must trust: each card, and each "so" that says one thing caused the next. Notes are jokes without facts, and the last reader checks those. In important news a note is a fact too. */
+export const claims = (s: Story & { kind?: string }) => s.steps.flatMap((step, i) => {
   const quote = step.quote ?? '', before = s.steps[i - 1]
   return [
     { step: i, line: step.card, quote },
     ...(before && /\b(so|because|this)\b/i.test(step.link) ? [{ step: i, line: `${before.card}, ${step.link.replace(/,$/, '')} ${step.card}`, quote: `${before.quote ?? ''} … ${quote}` }] : []),
+    ...(s.kind === 'big' ? [{ step: i, line: step.note, quote }] : []),
   ]
 })
 

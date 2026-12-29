@@ -3,7 +3,9 @@ import { PIECES, STORIES } from '../day/types'
 export const SECONDS = 90
 /** Metres for one card in its place, for all six, and for all six after a knock that helped. */
 const STEP = 10, PERFECT = 100, HELPED = 80
-export const MOST = STORIES * PERFECT
+/** How deep a perfect day goes. */
+export const mostFor = (stories: number): number => stories * PERFECT
+export const MOST = mostFor(STORIES)
 
 /** One finished story. `order` holds the steps from top to bottom, so step 0 belongs at the top. */
 export interface Result { order: number[]; points: number; helped?: true; late?: true }
@@ -69,8 +71,8 @@ export const dig = (g: Game, late = false): Game => (g.phase !== 'play' ? g : {
   ...g, phase: 'dug',
   results: [...g.results, { order: g.order, points: pointsFor(g.order, g.helped), ...(g.helped ? { helped: true as const } : {}), ...(late ? { late: true as const } : {}) }],
 })
-export const next = (g: Game): Game =>
-  g.phase !== 'dug' ? g : g.index === STORIES - 1 ? { ...g, phase: 'out' } : { ...newGame(), index: g.index + 1, results: g.results }
+export const next = (g: Game, stories: number): Game =>
+  g.phase !== 'dug' ? g : g.index >= stories - 1 ? { ...g, phase: 'out' } : { ...newGame(), index: g.index + 1, results: g.results }
 
 const isResult = (v: unknown): v is Result => {
   const r = v as Partial<Result> | null

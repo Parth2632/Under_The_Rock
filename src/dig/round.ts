@@ -1,8 +1,8 @@
-import { PIECES, SECONDS_LEFT_LOUD, STORIES, type Day } from '../day/types'
+import { PIECES, SECONDS_LEFT_LOUD, type Day } from '../day/types'
 import { begin, dig, hitsOf, knock, move, newGame, next, place, rightIn, score, SECONDS, type Game } from '../game/rules'
 import type { SoundName } from '../sound/sound'
 import { PM } from './earth'
-import { FINDS } from './finds'
+import { findsOf } from './finds'
 import { digJoke } from './jokes'
 import type { Hooks, World } from './world'
 import { fallIn } from './world'
@@ -14,8 +14,8 @@ export const RANKS = ['Solid rock', 'A scratch', 'A small hole', 'Halfway down',
 export const nth = (n: number) => ['1st', '2nd', '3rd', '4th', '5th', '6th'][n]
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 /** The next find under this depth, in a sentence. */
-export const nextFind = (depth: number, word = ''): string | null => {
-  const next = FINDS.find(([at]) => at > depth)
+export const nextFind = (depth: number, stories: number, word = ''): string | null => {
+  const next = findsOf(stories).find(([at]) => at > depth)
   return next ? `${cap(next[2])} is ${word}${next[0] - depth} m below.` : null
 }
 
@@ -39,7 +39,9 @@ interface Parts {
 export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show, onStart, onOut, play, buzz, now = Date.now }: Parts) {
   const $ = (name: string) => root.querySelector<HTMLElement>(`[data-part="${name}"]`)!
   const stack = $('stack'), roll = $('roll'), knockButton = $('knock') as HTMLButtonElement, go = $('go') as HTMLButtonElement
-  let g = load() ?? newGame()
+  const count = day.stories.length, saved = load()
+  // A saved game that doesn't fit this day starts again.
+  let g = saved && saved.index < count && (saved.phase !== 'out' || saved.results.length === count) ? saved : newGame()
   let view: View = { at: 'home' }
   let cards: HTMLElement[] = [] // by step, not by place
   let ready = false // the cards have landed and can be moved
@@ -78,7 +80,7 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
     $('play').hidden = v.at !== 'play'
     $('result').hidden = v.at !== 'result'
     $('hud').hidden = v.at === 'home'
-    $('count').textContent = v.at === 'end' ? 'Your day' : `${(v.at === 'told' ? v.story : g.index) + 1} of ${STORIES}`
+    $('count').textContent = v.at === 'end' ? 'Your day' : `${(v.at === 'told' ? v.story : g.index) + 1} of ${count}`
     root.dataset.view = v.at
     show(v)
   }
@@ -183,7 +185,7 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
     knockButton.disabled = g.knocked
     ready = true
     world.warm()
-    say(`Story ${g.index + 1} of ${STORIES}. ${s.question} Put six events in order, first event on top.`)
+    say(`Story ${g.index + 1} of ${count}. ${s.question} Put six events in order, first event on top.`)
     ticked = Infinity
     tick()
     clearInterval(clock)
@@ -313,7 +315,7 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
     draw()
     const from = score(g)
     keep(dig(g, late)) // counted now, so closing the page during the dig changes nothing
-    if (g.index === STORIES - 1) onOut(g)
+    if (g.index === count - 1) onOut(g)
     const order = g.order, hits = hitsOf(order), sum = rightIn(order), { points, helped } = g.results[g.results.length - 1]
     const p = pitch(), S = world.S, top = stack.getBoundingClientRect().top / S, { hero } = world
     world.digging = true
@@ -418,10 +420,10 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
     world.fast = 1
     hero.mode = sum > 2 ? 'happy' : 'sad'
     showRank(sum)
-    const got = FINDS.filter(([at]) => at > from && at <= depth).map((f) => f[2])
+    const got = findsOf(count).filter(([at]) => at > from && at <= depth).map((f) => f[2])
     const many = got.length > 1 ? `${got.slice(0, -1).join(', ')} and ${got[got.length - 1]}` : got[0]
     $('line').textContent = `${sum} of ${PIECES} right, ${points} m deeper`
-    $('found').textContent = `${many ? `You dug up ${many}. ` : ''}${nextFind(depth) ?? 'There is no more rock.'}`
+    $('found').textContent = `${many ? `You dug up ${many}. ` : ''}${nextFind(depth, count) ?? 'There is no more rock.'}`
     $('joke').textContent = digJoke(sum, g.index)
     open({ at: 'result' })
     if (landing() < world.stand) void travel(world.depth, landing(), 180)
@@ -453,7 +455,7 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
   function goOn() {
     if (view.at !== 'told') return
     if (g.phase === 'out') return end()
-    if (g.phase === 'dug') keep(next(g))
+    if (g.phase === 'dug') keep(next(g, count))
     if ((g as Game).phase === 'out') return end()
     void start()
   }
@@ -478,7 +480,7 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
       world.depth = score(g)
       if (g.phase === 'play') void start()
       else {
-        if (g.results.length === STORIES) onOut(g) // counting twice does no harm, and the page may have closed too early last time
+        if (g.results.length === count) onOut(g) // counting twice does no harm, and the page may have closed too early last time
         if (g.phase === 'out') end()
         else tell()
       }

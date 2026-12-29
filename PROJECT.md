@@ -205,7 +205,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 **85 to 94 were made on 29 December 2026: the ordering game.**
 
 85. **Six events of one true story, in order.** Parth's choice, after a quiz show (Akal Ke Ghode). It replaces typed answers, which could never accept every fair answer. The old game's code is removed.
-86. **3 stories, 90 seconds each, one try.** 10 m for each right place, 100 for all six, 80 after a Knock. The most is 300 m. One Knock per story shows which cards are right and locks them.
+86. **3 stories (5 since decision 99), 90 seconds each, one try.** 10 m for each right place, 100 for all six, 80 after a Knock. The most is 300 m. One Knock per story shows which cards are right and locks them.
 87. **A pixel digging world**, all drawn by code. Parth approved the look, so it gets polish, never a new design.
 88. **The clock's end is saved as a moment**, so a reload gives no extra time.
 89. **Light changes with depth**: evening sun, daylight down the shaft, the digger's lamp, mist, gems and lava that light the soil near them. Kept soft, because an uneven dark cave was disliked before.
@@ -218,6 +218,10 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 96. **Dry jokes on the result screens** (`src/dig/jokes.ts`), about the rock and the finds only, never the news or the player.
 97. **The five tunes are switched off** (replaces the music part of 90). Parth hated them. No music returns until Parth has picked it by ear.
 98. **Laptop and monitor sizes**: the page grows with the window, and short windows get tighter spacing.
+99. **5 stories a day**, Parth's choice on 29 December 2026. The most is 500 m. The game also plays a day of 3 or 4, so a short day beats a backup day. 29 December stays at three, because it was already live.
+100. **Important issues are in**: new laws, court rulings and rules that touch daily life. A full day aims for one news story, two important ones and two fun ones. Parth asked for this, and asked that no group feels attacked or hurt.
+101. **How an important story stays fair**: no leader or party is named, no side is taken, no jokes about the issue, both votes are given when there was a vote, and religion, caste and people's losses are left out. Code drops hot topics, and a reader with planted one-sided lines checks the rest. The rules are in `important.md` and `fair.md`.
+102. **The six squares are gone from the "Read the stories again" list.** "6 of 6" already says it, and five rows have to fit without scrolling.
 
 **Techniques check, 29 December 2026** (Parth asked if any were forgotten)
 - Kept from the old game: planted lies, reading each line twice, AI testers, last reader, shelf, backup day, saved replies and token cap, crowd curve, streak with a free day, challenge link, true near misses, impact pauses, reduced motion.
@@ -241,6 +245,6 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 ## Next action
 
 1. Parth and the brother play the new game and say what feels wrong.
-2. Read the first automatic days: does the maker find three good stories inside the free limits?
+2. Read the first automatic days: does the maker find five good stories inside the free limits? Five need more of them than three did.
 3. Test the nine hand-written stories with the AI players when the free limits allow.
 4. Still open: going back to an older version, a load test, an alert when it is down, a separate test database.

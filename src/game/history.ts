@@ -1,5 +1,5 @@
 import { STORIES } from '../day/types'
-import { MOST, type Game } from './rules'
+import { mostFor, type Game } from './rules'
 
 /** The names a day's points are saved under. The first seven are from the old game, whose days still count for the streak. */
 export const PARTS = Array.from({ length: STORIES }, (_, i) => `Story ${i + 1}`)
@@ -11,18 +11,18 @@ export type DayScore = Record<string, number>
 /** Finished days, by the date inside the day file. */
 export type History = Record<string, DayScore>
 
-export const scoreOf = (g: Game): DayScore => Object.fromEntries(PARTS.map((part, i) => [part, g.results[i]?.points ?? 0]))
-const depthOf = (day: DayScore): number | null => (PARTS[0] in day ? PARTS.reduce((sum, part) => sum + (day[part] ?? 0), 0) : null)
+export const scoreOf = (g: Game): DayScore => Object.fromEntries(g.results.map((r, i) => [PARTS[i], r.points]))
+const storiesOf = (day: DayScore) => PARTS.filter((part) => part in day)
 
 const NEAR = 30 // metres
 
-/** How near this day came to the player's best one. Only when it's true, and only against days of this same game. */
-export function nearBest(depth: number, history: History, date: string): string | null {
-  const others = Object.entries(history).flatMap(([d, day]) => (d === date ? [] : depthOf(day) ?? []))
+/** How near this day came to the player's best one. Only when it's true, and only against days with as many stories. */
+export function nearBest(depth: number, history: History, date: string, stories: number): string | null {
+  const others = Object.entries(history).flatMap(([d, day]) => (d === date || storiesOf(day).length !== stories ? [] : storiesOf(day).reduce((sum, part) => sum + day[part], 0)))
   if (!others.length || !depth) return null
   const gap = Math.max(...others) - depth
   if (gap < 0) return `Your deepest day yet, by ${-gap} m.`
-  if (gap === 0) return depth === MOST ? 'All the way down, again.' : 'Level with your deepest day.'
+  if (gap === 0) return depth === mostFor(stories) ? 'All the way down, again.' : 'Level with your deepest day.'
   return gap <= NEAR ? `Only ${gap} m from your deepest day.` : null
 }
 

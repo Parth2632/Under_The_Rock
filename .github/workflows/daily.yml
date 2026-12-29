@@ -1,5 +1,5 @@
-# Makes the next day's 3 stories with Groq and Gemini, lets AI testers play them, checks every line, and publishes them if every check passes.
-# If one doesn't, nothing is published and the game plays its backup day.
+# Makes the next day's 5 stories with Groq and Gemini, lets AI testers play them, checks every line, and publishes them if every check passes.
+# The evening before, 3 or 4 good ones are enough. With fewer, nothing is published and the game plays its backup day.
 # Needs two repository secrets: GROQ_API_KEY and GEMINI_API_KEY.
 # To stop publishing: set the repository variable DAILY_PUBLISH to off.
 # This repo is public, so the stories on the run's page can be read by anyone.
@@ -71,7 +71,7 @@ jobs:
           DATE: ${{ steps.date.outputs.date }}
         run: |
           if [ ! -f "work/$DATE/day.json" ]; then
-            echo "::warning title=Not ready::$DATE doesn't have 3 good stories yet. The next run goes on from here."
+            echo "::warning title=Not ready::$DATE doesn't have enough good stories yet. The next run goes on from here."
             exit 0
           fi
           npm run --silent day publish "$DATE"

@@ -19,7 +19,7 @@ If the article has no single episode with six events where one led to the next, 
 
 ## The words
 - `question`: at most 85 letters, starts with "How did", names the subject, and does not give the ending or any step away.
-- `about`: at most 55 letters, what the story is about. `age`: how old it is, like "This week", "October 2026" or "2022".
+- `about`: at most 45 letters, what the story is about, in as few words as you can. `age`: how old it is, like "This week", "October 2026" or "2022".
 - `card`: aim for 60 letters, and never more than 80. One event, present tense, simple words, no full stop at the end. **Every card must be clear when read alone**, because the cards are shuffled:
   - Use the real name of the person, animal or thing on every card. Never "he", "she", "they", "them", "it", "this", "the man" or "the company" pointing at another card.
   - Never start with "then", "later", "after that", "so" or "but".

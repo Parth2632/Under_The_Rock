@@ -1,7 +1,8 @@
 /** Pieces in one story. The player puts them in the order they happened. */
 export const PIECES = 6
-/** Stories in one day. */
-export const STORIES = 3
+/** Stories in a normal day, and the fewest a day may have. The game counts the stories in the day file, so a short day still plays. */
+export const STORIES = 5
+export const FEWEST = 3
 /** From here on the clock ticks aloud. */
 export const SECONDS_LEFT_LOUD = 10
 

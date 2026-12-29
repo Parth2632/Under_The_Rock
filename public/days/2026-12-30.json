@@ -5,7 +5,7 @@
       "id": "influencer-awards",
       "age": "This month",
       "question": "How did an awards night for influencers become a disaster?",
-      "about": "The India Influencer Awards, December 2026",
+      "about": "The India Influencer Awards",
       "sources": [
         {
           "title": "Storyboard18",
@@ -56,6 +56,64 @@
           "link": "but",
           "when": "By 4 December 2026",
           "note": "The clue was too many long dashes. Nobody has shown whether it is true."
+        }
+      ]
+    },
+    {
+      "id": "lok-sabha-seats",
+      "age": "This month",
+      "question": "How did India agree to add hundreds of Lok Sabha seats?",
+      "about": "Delimitation: redrawing voting areas",
+      "sources": [
+        {
+          "title": "PRS Legislative Research",
+          "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026"
+        },
+        {
+          "title": "Wikipedia, on the April bill",
+          "url": "https://en.wikipedia.org/wiki/Constitution_(131st_Amendment)_Bill,_2026"
+        },
+        {
+          "title": "Wikipedia, on the new law",
+          "url": "https://en.wikipedia.org/wiki/One_Hundred_and_Seventh_Amendment_of_The_Constitution_of_India"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Parliament freezes how many Lok Sabha seats each state gets",
+          "link": "",
+          "when": "1976",
+          "note": "The share came from the 1971 census. The freeze was meant to encourage states to slow population growth."
+        },
+        {
+          "card": "The 25-year freeze on Lok Sabha seats runs out, and Parliament extends it",
+          "link": "then",
+          "when": "2001",
+          "note": "The new end was the first census after 2026."
+        },
+        {
+          "card": "Parliament promises women one-third of seats once voting areas are redrawn",
+          "link": "then",
+          "when": "2023",
+          "note": "Redrawing the voting areas after a census has a name: delimitation."
+        },
+        {
+          "card": "A bill to redraw voting areas sooner falls short in the Lok Sabha",
+          "link": "but",
+          "when": "April 2026",
+          "note": "298 members voted for it and 230 against. A change to the Constitution needs two-thirds."
+        },
+        {
+          "card": "A new bill gives every state 50% more Lok Sabha seats, and Parliament passes it",
+          "link": "so",
+          "when": "1 to 3 December 2026",
+          "note": "Lok Sabha: 363 for, 166 against. Each state’s share of the seats stays linked to the 1971 census until 2051."
+        },
+        {
+          "card": "More than half of the states approve the extra seats, and the bill becomes law",
+          "link": "then",
+          "when": "12 December 2026",
+          "note": "The Lok Sabha may now have up to 850 members. A commission will redraw the voting areas."
         }
       ]
     },
@@ -114,6 +172,64 @@
           "link": "so",
           "when": "Same night",
           "note": "About six kilometres from home. Thin, a little hurt, but healthy. And very popular."
+        }
+      ]
+    },
+    {
+      "id": "half-built-toll",
+      "age": "This month",
+      "question": "How did the toll on a highway drop to one-fifth?",
+      "about": "A highway toll in Jammu",
+      "sources": [
+        {
+          "title": "Verdictum",
+          "url": "https://www.verdictum.in/supreme-court/national-highways-authority-of-india-v-sugandha-sawhney-toll-on-highway-under-construction-1628079"
+        },
+        {
+          "title": "Pratidin Time",
+          "url": "https://www.pratidintime.com/national/supreme-court-nh44-incomplete-highway-toll-reduction-12927282"
+        },
+        {
+          "title": "AapTaxLaw",
+          "url": "https://www.aaptaxlaw.com/supreme-court-judgments/supreme-court-nhai-toll-only-on-complete-maintained-highway-20-percent-nh-44-lakhanpur-bann-60-km-rule-sugandha-sawhney.html"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Work begins to widen the highway from Pathankot to Udhampur",
+          "link": "",
+          "when": "At the start",
+          "note": "It is part of National Highway 44."
+        },
+        {
+          "card": "Drivers on the half-built highway still have to pay toll",
+          "link": "but",
+          "when": "During the work",
+          "note": "The highway authority said it had already cut the toll by 25% where the road was being widened."
+        },
+        {
+          "card": "Lawyer Sugandha Sawhney goes to the High Court against the highway toll",
+          "link": "so",
+          "when": "Before February 2025",
+          "note": "It was a public interest case: one person asks the court on behalf of everybody."
+        },
+        {
+          "card": "The High Court cuts the toll to 20% until the highway is finished",
+          "link": "so",
+          "when": "February 2025",
+          "note": "The cut was for two toll plazas, Lakhanpur and Bann."
+        },
+        {
+          "card": "The highway authority asks the Supreme Court to cancel the toll cut",
+          "link": "but",
+          "when": "After February 2025",
+          "note": "It said toll pays back the cost of the road, and only 17% of that had come back."
+        },
+        {
+          "card": "The Supreme Court keeps the toll cut, because toll is for a finished road",
+          "link": "but",
+          "when": "18 December 2026",
+          "note": "The 20% rate is only for those two plazas. At other plazas the normal toll still counts."
         }
       ]
     },

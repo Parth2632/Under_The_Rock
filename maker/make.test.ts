@@ -3,13 +3,14 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Day } from '../src/day/types'
+import { touchy } from './care'
 import { run } from './cli'
-import { choose3, type Kept } from './shelf'
+import { chooseDay, type Kept } from './shelf'
 import { checkStory, type Draft } from './story'
 import { isArticle, linkTo, polite, type Article } from './wiki'
 
 const date = '2026-12-31'
-const NEWS = ['Goat race', 'Mango heist', 'Kite match'], FUN = ['Pizza flight', 'Spoon museum', 'Duck mayor']
+const NEWS = ['Goat race', 'Mango heist', 'Kite match', 'Tuba parade', 'Snail derby'], BIG = ['Toll rule', 'Label law', 'Seat bill'], FUN = ['Pizza flight', 'Spoon museum', 'Duck mayor', 'Sofa race', 'Onion crown']
 const THINGS = ['bell', 'ladder', 'drum', 'lamp', 'rope', 'cart']
 const event = (title: string, i: number) => `Asha brings a ${THINGS[i]} to the ${title.toLowerCase()} in Pune`
 const textOf = (title: string) => `${THINGS.map((_, i) => `${event(title, i)} during 2026.`).join(' ')} ${'The town talks about nothing else for weeks. '.repeat(40)}`
@@ -19,8 +20,8 @@ const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie'
 const planted = /Fat people|great leader|diabetes|was hit|from that state/
 
 type Item = Record<string, string> & { cards: string[] }
-let root: string, sent: string[], broken: string[], news: string[]
-let edit: (w: ReturnType<typeof written>, again: boolean, title: string) => unknown, blind: (right: string[], who: number) => { order: string[]; unclear: string[] }, opened: (right: string[]) => string[], unkind: (line: string) => boolean, badLine: (line: string) => boolean, asleep: boolean
+let root: string, sent: string[], broken: string[], news: string[], big: string[]
+let edit: (w: ReturnType<typeof written>, again: boolean, title: string) => unknown, blind: (right: string[], who: number) => { order: string[]; unclear: string[] }, opened: (right: string[]) => string[], unkind: (line: string) => boolean, badLine: (line: string) => boolean, asleep: boolean, sided: (line: string) => boolean
 /** The letters of the shuffled cards in the true order. */
 const truth = (cards: string[]) => THINGS.map((t) => cards.find((c) => c.includes(` ${t} `))![0])
 
@@ -28,6 +29,7 @@ const web = (async (input: string) => {
   const url = decodeURIComponent(input), json = (v: unknown) => new Response(JSON.stringify(v))
   if (url.includes('top-per-country')) return json({ items: [{ articles: /2026\/1[12]\/0?[12]$|2026\/11/.test(url) ? [{ article: 'Instagram', project: 'en.wikipedia' }] : ['Instagram', 'Main_Page', 'Special:Search', 'Deaths_in_2026', 'Some_election', ...news.map((t) => t.replaceAll(' ', '_'))].map((article) => ({ article, project: 'en.wikipedia' })) }] })
   if (url.includes('Internet memes introduced in')) return json({ query: { categorymembers: [{ title: 'Riot meme' }] } })
+  if (/in Indian law|Acts of|case law|Court of India cases/.test(url)) return json({ query: { categorymembers: [...big, 'Temple act', 'Kite party protest', 'Arrest of a man'].map((title) => ({ title })) } })
   if (url.includes('categorymembers')) return json({ query: { categorymembers: news.slice(0, 1).map((title) => ({ title })) } })
   if (url.includes('prop=links')) return json({ query: { pages: [{ links: [...FUN, 'A murder story'].map((title) => ({ title })) }] } })
   const titles = new URL(input).searchParams.get('titles')!
@@ -37,7 +39,7 @@ const web = (async (input: string) => {
 
 const get = (async (_url: string, init: RequestInit) => {
   const { messages } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content) as Item[], rules = messages[0].content as string
-  const job = rules.startsWith('writer') ? 'writer' : rules.startsWith('checker') ? 'checker' : rules.startsWith('kind') ? 'kind' : rules.startsWith('You choose') ? 'picker' : rules.startsWith('You play') ? 'blind' : 'open'
+  const job = rules.startsWith('writer') ? 'writer' : rules.startsWith('checker') ? 'checker' : rules.startsWith('kind') ? 'kind' : rules.startsWith('fair') ? 'fair' : rules.startsWith('You choose') ? 'picker' : rules.startsWith('You play') ? 'blind' : 'open'
   sent.push(job)
   if (broken.includes(job)) return new Response('', { status: 400 })
   const replies = items.map((i, n) => {
@@ -45,6 +47,7 @@ const get = (async (_url: string, init: RequestInit) => {
     if (job === 'writer') return { id: i.id, ...edit(written(i.title), 'fix' in i, i.title) as object }
     if (job === 'blind') return { id: i.id, tell: 'yes', ...blind(truth(i.cards), n) }
     if (job === 'open') return { id: i.id, order: opened(truth(i.cards)) }
+    if (job === 'fair') return { id: i.id, problem: '', verdict: sided(i.line) ? 'not fine' : 'fine' }
     if (job === 'kind') return { id: i.id, problem: '', verdict: unkind(i.line) ? 'not fine' : 'fine' }
     const k = known.find((x) => x.line === i.line)
     const ok = asleep || (k ? k.group === 'true' : i.quote.includes(i.line) || i.line.includes(', ')) && !badLine(i.line)
@@ -63,18 +66,18 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   root = mkdtempSync(join(tmpdir(), 'rock-'))
   for (const d of ['public/days', 'maker', '.claude/skills/make-tomorrow']) mkdirSync(join(root, d), { recursive: true })
-  for (const f of ['kind', 'writer', 'checker']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
+  for (const f of ['kind', 'writer', 'checker', 'fair', 'important']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
   writeFileSync(join(root, 'maker/answer-key.json'), JSON.stringify(known))
-  sent = []; broken = []; news = NEWS; asleep = false
+  sent = []; broken = []; news = NEWS; big = []; asleep = false; sided = (l) => /shameful|hate|deserved|historic/.test(l)
   edit = (w) => w; blind = (right) => ({ order: [right[1], right[0], ...right.slice(2)], unclear: [] }); opened = (right) => right; unkind = (l) => planted.test(l); badLine = () => false
 })
 afterEach(() => { vi.restoreAllMocks(); process.exitCode = 0; rmSync(root, { recursive: true, force: true }) })
 
-test('makes three stories, news and fun, and publishes only when told to', async () => {
+test('makes five stories, news and fun, and publishes only when told to', async () => {
   await make()
   const about = dayMade().stories.map((s) => s.about)
-  expect(about).toHaveLength(3)
-  expect(about.filter((a) => NEWS.some((n) => a.endsWith(n.toLowerCase())))).toHaveLength(2)
+  expect(about).toHaveLength(5)
+  expect(about.filter((a) => NEWS.some((n) => a.endsWith(n.toLowerCase())))).toHaveLength(3)
   expect(existsSync(out())).toBe(false)
   await run(['publish', date], root)
   expect(JSON.parse(readFileSync(out(), 'utf8'))).toEqual(dayMade())
@@ -90,13 +93,42 @@ test('a story left over goes on the shelf, and no story ever comes twice', async
   const next = '2027-01-01'
   await make(next)
   const links = [...dayMade().stories, ...dayMade(next).stories].map((s) => s.sources[0].url)
-  expect(new Set(links).size).toBe(6)
+  expect(new Set(links).size).toBe(10)
 })
-test('a day with no good news still gets three stories', async () => {
+test('a day with no good news still gets five stories', async () => {
   news = []
   await make()
   expect(dayMade().stories.every((s) => FUN.some((f) => s.about.endsWith(f.toLowerCase())))).toBe(true)
 })
+describe('important news', () => {
+  const plain = (w: ReturnType<typeof written>) => ({ ...w, steps: w.steps.map((s) => ({ ...s, note: s.card })) })
+  beforeEach(() => { big = BIG; edit = (w, _again, title) => (BIG.includes(title) ? plain(w) : w) })
+  const abouts = () => dayMade().stories.map((s) => s.about), isBig = (a: string) => BIG.some((b) => a.endsWith(b.toLowerCase()))
+  test('takes two places of five, never one after the other', async () => {
+    await make()
+    expect(abouts().map(isBig)).toEqual([false, true, false, true, false])
+    expect(readFileSync(file('picks.json'), 'utf8')).not.toMatch(/Temple|protest|Arrest/)
+  })
+  test('a story that takes a side goes back, and is dropped when it stays that way', async () => {
+    sided = (l) => /shameful|hate|deserved|historic/.test(l) || l.includes('toll rule')
+    await make()
+    expect(printed()).toContain('not fair to everyone'); expect(JSON.stringify(dayMade())).not.toContain('toll rule'); expect(abouts()).toHaveLength(5)
+  })
+  test('a fairness reader who misses the planted lines lets none of it through, and the light stories still play', async () => {
+    sided = () => false
+    await make()
+    expect(abouts().some(isBig)).toBe(false); expect(abouts()).toHaveLength(5)
+  })
+  test('its notes are facts, so they need proof like a card', async () => {
+    edit = (w) => w // the notes are jokes, which no quote proves
+    await make()
+    expect(abouts().some(isBig)).toBe(false)
+  })
+})
+test.each<[string, boolean, string | null]>([
+  ['Parliament passes the seat bill', true, null], ['Parliament passes the seat bill', false, 'Parliament'], ['The chief minister speaks', true, 'chief minister'],
+  ['A mosque asks the court', true, 'mosque'], ['Police arrest a man', true, 'arrest'], ['Three die at sea', true, 'die'], ['The election is near', true, 'election'],
+])('"%s" (important: %s) is stopped by %s', (text, big, word) => expect(touchy(text, big)).toBe(word))
 test('running again asks nothing new', async () => {
   await make(); sent = []
   await make()
@@ -113,7 +145,7 @@ test('a card two players ask about goes back, and one curious player is ignored'
   blind = (right, who) => ({ order: [...right].reverse(), unclear: (first || who === 0) && who < 2 ? (who === 1 && (first = false), [`${right[2]}: which drum?`]) : [] })
   await make()
   expect(printed()).toContain('Players ask: which drum? / which drum?')
-  expect(dayMade().stories).toHaveLength(3)
+  expect(dayMade().stories).toHaveLength(5)
 })
 test('when the article does not settle the order, the story is dropped', async () => {
   opened = (right) => ['?', ...right.slice(1)]
@@ -129,7 +161,7 @@ test('a line its quote does not prove never gets out', async () => {
 test('a checker that falls for the planted lies approves nothing', async () => {
   await make() // it passed the exam earlier
   rmSync(join(root, 'work/stories.json')); rmSync(join(root, 'work', date), { recursive: true })
-  rmSync(join(root, 'work/replies'), { recursive: true }); asleep = true
+  rmSync(join(root, 'work/replies'), { recursive: true }); rmSync(join(root, 'work/usage.jsonl')); asleep = true
   await make()
   expect(existsSync(file('day.json'))).toBe(false)
   expect(printed()).toContain('fell for a trap')
@@ -154,7 +186,7 @@ test('when a service stops, ready stories stay, and the next run goes on', async
   await expect(make()).rejects.toThrow('Nobody could answer')
   broken = []
   await make()
-  expect(dayMade().stories).toHaveLength(3)
+  expect(dayMade().stories).toHaveLength(5)
 })
 test('a changed day is not published', async () => {
   await make()
@@ -165,7 +197,7 @@ test('a changed day is not published', async () => {
 test('every published quote is looked for again in the article', async () => {
   await make(); await run(['publish', date], root)
   await run(['quotes', date], root, { get, web, sleep: async () => {}, keys: {} })
-  expect(printed()).toContain('18 quotes found, 0 problems')
+  expect(printed()).toContain('30 quotes found, 0 problems')
 })
 
 describe('what code checks in a story', () => {
@@ -187,11 +219,19 @@ describe('what code checks in a story', () => {
   ])('finds %s', (_, change, says) => expect(story(change)).toContain(says))
 })
 
-describe('choosing three', () => {
-  const kept = (id: string, kind: 'news' | 'fun', since: string, tell = 0, easy = 8): Kept => ({ since, story: { id, kind, tell, easy } as Draft })
-  const ids = (list: Kept[]) => choose3(list, '2026-12-31')?.map((s) => s.id)
+test('a short day waits for the next run, and is taken only on the last try before it begins', async () => {
+  badLine = (l) => ['tuba', 'snail', 'sofa', 'onion', 'duck', 'spoon'].some((w) => l.includes(w))
+  const at = (now: string, ...last: string[]) => run(['make', date, ...last], root, { get, web, now: new Date(now), sleep: async () => {}, keys: { GROQ_API_KEY: 'g', GEMINI_API_KEY: 'm' } })
+  await at('2026-12-30T08:00:00Z'); expect(existsSync(file('day.json'))).toBe(false)
+  await at('2026-12-29T13:00:00Z', 'last'); expect(existsSync(file('day.json'))).toBe(false)
+  await at('2026-12-30T13:00:00Z', 'last'); expect(dayMade().stories).toHaveLength(4)
+})
+
+describe('choosing a day', () => {
+  const kept = (id: string, kind: Draft['kind'], since: string, tell = 0, easy = 8): Kept => ({ since, story: { id, kind, tell, easy } as Draft })
+  const ids = (list: Kept[]) => chooseDay(list, '2026-12-31')?.map((s) => s.id)
   test('one funny story is always there, and fresh news comes first', () =>
-    expect(ids([kept('old', 'news', '2026-12-25'), kept('new', 'news', '2026-12-31'), kept('f1', 'fun', '2026-12-31', 1), kept('f2', 'fun', '2026-12-31', 3)])).toEqual(['new', 'f2', 'old']))
+    expect(ids([kept('old', 'news', '2026-12-25'), kept('new', 'news', '2026-12-31'), kept('f1', 'fun', '2026-12-31', 1), kept('f2', 'fun', '2026-12-31', 3)])).toEqual(['new', 'f2', 'old', 'f1']))
   test('not enough stories means no day', () => expect(ids([kept('a', 'news', '2026-12-31'), kept('b', 'fun', '2026-12-31')])).toBeUndefined())
 })
 

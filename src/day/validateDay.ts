@@ -1,5 +1,5 @@
 import { BANNED } from './banned'
-import { PIECES, STORIES } from './types'
+import { FEWEST, PIECES, STORIES } from './types'
 
 /** Three lines on a small phone. */
 export const LONGEST_CARD = 81
@@ -65,7 +65,7 @@ export function validateDay(v: unknown): string[] {
   const stories = Array.isArray(v.stories) ? v.stories : [], found: string[] = []
   if (!isDate(v.date)) found.push('date is not a real date')
   if (extras(v, ['date', 'stories']).length) found.push('unknown field in the day')
-  if (stories.length !== STORIES) found.push(`needs ${STORIES} stories`)
+  if (stories.length < FEWEST || stories.length > STORIES) found.push(`needs ${FEWEST} to ${STORIES} stories`)
   stories.forEach((s, i) => found.push(...validateStory(s, `story ${i + 1}`)))
   if (new Set(stories.map((s) => (isObject(s) ? s.id : s))).size !== stories.length) found.push('two stories have the same id')
   return found

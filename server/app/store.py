@@ -12,7 +12,7 @@ from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 from google.oauth2.service_account import Credentials
 
-STORIES = 3
+STORIES, FEWEST = 5, 3  # in a normal day, and in a short one
 PERFECT = 80  # the fewest points for a story with all six events in order
 WAIT = 3  # seconds, for one database call
 TRIES = 8
@@ -92,7 +92,8 @@ class Store:
             "date": date,
             "players": day.get("players", 0),
             "totals": day.get("totals", {}),
-            "perfect": [perfect.get(str(i), 0) for i in range(STORIES)],
+            # As long as the day needs. A page from before 5 stories expects 3, and the days it plays have 3.
+            "perfect": [perfect.get(str(i), 0) for i in range(max([FEWEST, *(int(i) + 1 for i in perfect)]))],
         }
         with self._lock:
             # Two reads can finish in the wrong order. Counts only grow, so the bigger one is newer.

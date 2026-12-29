@@ -1,4 +1,4 @@
-import { drawEarth, drawLamp, drawSky, LAYERS, PM, type Glint } from './earth'
+import { drawEarth, drawLamp, drawSky, layersOf, PM, type Glint } from './earth'
 import { isPose, sprite } from './golem'
 import { box, canvas, hash, type Ctx } from './pixels'
 
@@ -26,12 +26,12 @@ export interface Hooks {
 }
 
 /** One place, drawn small and shown big: the street, the ground under it, the digger and everything that flies. */
-export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hooks: Hooks) {
+export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hooks: Hooks, stories: number) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const B = back.getContext('2d')!, F = front.getContext('2d')!
   let low: HTMLCanvasElement, L: Ctx, earth: HTMLCanvasElement, sky: HTMLCanvasElement, glow: Glint[] = [], dpr = 1
   let gone = false, moving = 0
-  const lamp = drawLamp()
+  const lamp = drawLamp(), LAYERS = layersOf(stories)
   const world = {
     calm,
     /** Screen px for one drawn pixel, and the size of the drawing. */
@@ -483,9 +483,9 @@ export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hoo
       }
     }
     // Mist drifts through the old, cold layers.
-    if (world.depth > 110)
+    if (world.depth * PM > LAYERS[2][0] - 84)
       for (let i = 0; i < 7; i++) {
-        const wy = 138 * PM + i * 71, y = wy - cam
+        const wy = LAYERS[2][0] + i * 71, y = wy - cam
         if (y < -8 || y > world.H) continue
         const x = ((hash(i, 51) * world.W + (t / (170 + i * 30)) * (i % 2 ? 1 : -1)) % (world.W + 120) + world.W + 120) % (world.W + 120) - 90, w = 50 + hash(i, 52) * 40
         box(L, '#b9e0d61a', x, y, w, 7)
@@ -605,7 +605,7 @@ export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hoo
     world.mid = Math.round(world.W / 2)
     for (const c of [back, front]) { c.width = wide * dpr; c.height = tall * dpr }
     ;[low, L] = canvas(world.W, world.H)
-    ;({ earth, glow } = drawEarth(world.W, world.H))
+    ;({ earth, glow } = drawEarth(world.W, world.H, stories))
     sky = drawSky(world.W, world.H)
     if (drawn) hooks.resized() // not the first time: the page isn't ready for it yet
     drawn = true

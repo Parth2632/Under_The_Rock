@@ -17,7 +17,7 @@ from .guard import SAYS, Guard, Limits
 from .login import GoogleLogin, KeysUnavailable, looks_real, new_token, play_key, player_key, player_tag
 from .pages import Pages
 from .settings import Settings, from_environment
-from .store import LONGEST, STORIES, Session, Store, key_from
+from .store import FEWEST, LONGEST, STORIES, Session, Store, key_from
 
 INDIA = timezone(timedelta(hours=5, minutes=30))
 # One story: 10 for each card in its place, 100 for all six, 80 if a hint helped. 70 is from the older quiz.
@@ -28,7 +28,7 @@ MOST_DAYS = 60  # in one call. More would not fit in the biggest body.
 COOKIE = "__session"
 Topic = Literal[
     "Fun", "India", "Money and you", "World", "Politics and civics", "Science and tech", "This day in history",  # the older quiz. Its days stay in players' accounts.
-    "Story 1", "Story 2", "Story 3",
+    "Story 1", "Story 2", "Story 3", "Story 4", "Story 5",
 ]
 TOPICS = get_args(Topic)
 
@@ -51,7 +51,7 @@ class Strict(BaseModel):
 
 
 class Play(Strict):
-    scores: Annotated[list[Points], Field(min_length=STORIES, max_length=STORIES)]
+    scores: Annotated[list[Points], Field(min_length=FEWEST, max_length=STORIES)]
 
 
 class GoogleCredential(Strict):
