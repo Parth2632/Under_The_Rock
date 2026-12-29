@@ -1,5 +1,6 @@
 import { drawEarth, drawLamp, drawSky, layersOf, PM, type Glint } from './earth'
 import { isPose, sprite } from './golem'
+import { AUTO_W, CITY_H, drawAuto, drawCity, drawSun } from './street'
 import { box, canvas, hash, type Ctx } from './pixels'
 
 type Ease = (p: number) => number
@@ -29,9 +30,9 @@ export interface Hooks {
 export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hooks: Hooks, stories: number) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const B = back.getContext('2d')!, F = front.getContext('2d')!
-  let low: HTMLCanvasElement, L: Ctx, earth: HTMLCanvasElement, sky: HTMLCanvasElement, glow: Glint[] = [], dpr = 1
+  let low: HTMLCanvasElement, L: Ctx, earth: HTMLCanvasElement, sky: HTMLCanvasElement, city: HTMLCanvasElement, glow: Glint[] = [], dpr = 1, roof = 0
   let gone = false, moving = 0
-  const lamp = drawLamp(), LAYERS = layersOf(stories)
+  const lamp = drawLamp(), sun = drawSun(), auto = drawAuto(), LAYERS = layersOf(stories)
   const world = {
     calm,
     /** Screen px for one drawn pixel, and the size of the drawing. */
@@ -41,6 +42,10 @@ export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hoo
     shake: 0, kick: 0, stop: 0, fast: 1,
     digging: false, entering: false,
     hero: { mode: 'home', pose: '', hop: 0, off: 0 },
+    /** The digger's size on the first page. */
+    size: 3,
+    /** Rows between the words of the first page and the grass. The houses stay below that. */
+    room: 84,
     bits: [] as Bit[], rocks: [] as Rock[], pops: [] as { x: number; y: number; s: string; c: string; t: number }[],
     blow: null as Blow | null, goal: null as number | null, wave: null as { y: number; at: number; amp: number } | null, chain: null as Chain | null,
   }
@@ -376,9 +381,7 @@ export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hoo
   function street(t: number, g: number) {
     const y0 = Math.round(g),
       hour = t / 1000
-    box(L, '#ffd27a', world.W * 0.1, y0 - 41, 22, 22)
-    box(L, '#ffd27a', world.W * 0.1 - 3, y0 - 41 + 3, 28, 16)
-    box(L, '#ffd27a', world.W * 0.1 + 3, y0 - 41 - 3, 16, 28)
+    L.drawImage(sun, Math.round(world.W * 0.13) - 30, y0 - 30 - Math.min(48, world.room - 18)) // never behind the words
     for (let i = 0; i < 5; i++) {
       const x = ((i * 71 + hour * (2 + (i % 3))) % (world.W + 60)) - 40,
         y = y0 - world.H * (0.15 + hash(i, 4) * 0.17)
@@ -386,32 +389,11 @@ export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hoo
       box(L, '#d9a067', x + 6, y - 4, 18, 4)
       box(L, '#b3774a', x + 3, y + 5, 27, 2)
     }
-    for (let i = 0, x = -6; x < world.W; i++) {
-      const w = 20 + Math.floor(hash(i, 11) * 16),
-        h = 16 + Math.floor(hash(i, 12) * 30)
-      box(L, i % 2 ? '#8a4a36' : '#77402f', x, y0 - h, w, h)
-      box(L, '#a5583c', x, y0 - h, w, 2)
-      if (i % 3 === 0) {
-        box(L, '#1f2426', x + 4, y0 - h - 7, 8, 6)
-        box(L, '#1f2426', x + 5, y0 - h - 1, 1, 1)
-        box(L, '#1f2426', x + 10, y0 - h - 1, 1, 1)
-      }
-      for (let a = 4; a < w - 5; a += 7) for (let b = 6; b < h - 5; b += 9) box(L, hash(i + a, b) > 0.55 ? '#ffc861' : '#532a20', x + a, y0 - h + b, 3, 4)
-      x += w + (hash(i, 13) > 0.6 ? 7 : 0)
-    }
-    // Evening light in slow beams from the sun, thinner as it goes.
-    const sx = world.W * 0.1 + 11, sy = y0 - 30
-    for (let i = 0; i < 4; i++) {
-      const lean = 0.5 + i * 0.62 + Math.sin(hour / 7 + i * 2) * 0.05
-      L.fillStyle = i % 2 ? '#ffe2a018' : '#ffe2a024'
-      for (let q = 16; q < 92; q += 2) L.fillRect(Math.round(sx + q * Math.cos(lean - 1.35)), Math.round(sy + q * Math.sin(lean - 1.35)), 3 + (q >> 4), 2)
-    }
-    const rx = ((hour * 24) % (world.W + 90)) - 40
-    box(L, '#f4c83a', rx + 3, y0 - 14, 16, 6)
-    box(L, '#2f7a4c', rx, y0 - 8, 23, 6)
-    box(L, '#cfeef0', rx + 14, y0 - 12, 5, 4)
-    box(L, '#2a150c', rx + 2, y0 - 3, 4, 3)
-    box(L, '#2a150c', rx + 17, y0 - 3, 4, 3)
+    if (roof !== world.room) { roof = world.room; city = drawCity(world.W, roof) }
+    L.drawImage(city, 0, y0 - CITY_H)
+    // It comes by now and then, and the wheels find every stone.
+    const way = world.W + AUTO_W + 16, rx = calm ? Math.round(world.W * 0.78) : Math.round((hour * 20) % (way + 260)) - AUTO_W - 16
+    if (rx < world.W) L.drawImage(auto, rx, y0 - 21 - (!calm && hour * 5 % 7 < 1 ? 1 : 0))
   }
   let last = 0,
     skip = false,
@@ -441,7 +423,7 @@ export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hoo
       L.drawImage(sky, 0, 0)
       street(t, g)
       if (world.hero.mode === 'home') {
-        const k = world.W > 220 && world.H > 200 ? 4 : world.H > 128 ? 3 : 2 // a low window gets a smaller digger, so its head stays off the words
+        const k = world.size
         drawHero(L, world.mid - 5 * k, Math.round(g) + 7 * k, k, t)
       }
     }
@@ -599,7 +581,7 @@ export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hoo
     const root = document.documentElement.style
     root.setProperty('--p', `${27 / (devicePixelRatio || 1)}px`)
     root.setProperty('--q', devicePixelRatio > 2.4 ? `${27 / devicePixelRatio}px` : '1px')
-    world.S = wide > 760 ? 4 : 3
+    world.S = wide > 760 && tall > 480 ? 4 : 3
     world.W = Math.ceil(wide / world.S)
     world.H = Math.ceil(tall / world.S)
     world.mid = Math.round(world.W / 2)
@@ -607,6 +589,7 @@ export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hoo
     ;[low, L] = canvas(world.W, world.H)
     ;({ earth, glow } = drawEarth(world.W, world.H, stories))
     sky = drawSky(world.W, world.H)
+    roof = 0 // the street is drawn again
     if (drawn) hooks.resized() // not the first time: the page isn't ready for it yet
     drawn = true
   }

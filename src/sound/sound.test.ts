@@ -66,7 +66,7 @@ class FakeOffline extends FakeContext {
   startRendering = async () => ({ music: true })
 }
 const tunesOn = (box: Storage = localStorage) => makeSound({ Context: FakeContext as unknown as typeof AudioContext, Offline: FakeOffline as unknown as typeof OfflineAudioContext, box, tunes: true })
-const withMusic = (box?: Storage) => { const s = tunesOn(box); s.inGame(true); return s }
+const withMusic = (box?: Storage) => { const s = tunesOn(box); s.musicHere(true); return s }
 const playing = () => live.filter((n) => (n.buffer as { music?: boolean } | null)?.music && !n.stopped)
 const settle = () => vi.advanceTimersByTimeAsync(50)
 
@@ -108,17 +108,17 @@ test('a phone that never wakes its sound gets a fresh one on the next tap', asyn
   expect(contexts[0].close).toHaveBeenCalled()
   expect(playing().length).toBeGreaterThan(0)
 })
-test('music plays only during the stories, not on the first page or the last', async () => {
+test('music plays only where the page allows it', async () => {
   const s = tunesOn(); off = s.attach(); tap(); await settle()
   expect(playing()).toHaveLength(0)
-  s.inGame(true); await settle()
+  s.musicHere(true); await settle()
   expect(playing()).toHaveLength(1)
-  s.inGame(false); tap(); await settle()
+  s.musicHere(false); tap(); await settle()
   expect(playing()).toHaveLength(0)
   started.length = 0; s.play('wrong'); expect(started.length).toBeGreaterThan(0) // the effects stay
 })
-test('the game has no music until new tunes are chosen', async () => {
-  const s = makeSound({ Context: FakeContext as unknown as typeof AudioContext, Offline: FakeOffline as unknown as typeof OfflineAudioContext }); off = s.attach(); tap(); await settle()
+test('music can be left out of the game', async () => {
+  const s = makeSound({ tunes: false, Context: FakeContext as unknown as typeof AudioContext, Offline: FakeOffline as unknown as typeof OfflineAudioContext }); off = s.attach(); tap(); await settle()
   expect(s.hasMusic).toBe(false)
   expect(playing()).toHaveLength(0)
 })

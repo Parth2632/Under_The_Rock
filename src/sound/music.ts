@@ -108,13 +108,16 @@ export function perform(ctx: BaseAudioContext, part: Part): void {
   }
 }
 
+/** The music to play: its parts, what comes next, and how long a part is. */
+export interface Book<P extends string> { next: (heard: readonly P[]) => P; perform: (ctx: BaseAudioContext, part: P) => void; lasts: number }
+
 /** Plays parts one after another until it is stopped. */
-export function makePlayer(ctx: BaseAudioContext, out: AudioNode, Offline: typeof OfflineAudioContext) {
-  const drawn = new Map<Part, Promise<AudioBuffer>>(), sounding = new Set<AudioBufferSourceNode>()
-  const draw = (part: Part) => {
+export function makePlayer<P extends string>(ctx: BaseAudioContext, out: AudioNode, Offline: typeof OfflineAudioContext, book: Book<P>) {
+  const drawn = new Map<P, Promise<AudioBuffer>>(), sounding = new Set<AudioBufferSourceNode>()
+  const draw = (part: P) => {
     if (!drawn.has(part)) {
-      const paper = new Offline(1, Math.ceil((PART_LASTS + TAIL) * RATE), RATE)
-      perform(paper, part)
+      const paper = new Offline(1, Math.ceil((book.lasts + TAIL) * RATE), RATE)
+      book.perform(paper, part)
       drawn.set(part, paper.startRendering())
     }
     return drawn.get(part)!
@@ -122,10 +125,10 @@ export function makePlayer(ctx: BaseAudioContext, out: AudioNode, Offline: typeo
   const level = ctx.createGain()
   level.connect(out)
   let run = 0, timer: ReturnType<typeof setTimeout> | undefined
-  let heard: Part[] = []
+  let heard: P[] = []
 
   const go = async (mine: number, at: number) => {
-    const part = nextPart(heard)
+    const part = book.next(heard)
     let buffer: AudioBuffer
     try { buffer = await draw(part) } catch { return } // too old to draw it: the game goes on without music
     if (mine !== run) return
@@ -135,7 +138,7 @@ export function makePlayer(ctx: BaseAudioContext, out: AudioNode, Offline: typeo
     sounding.add(n); n.onended = () => sounding.delete(n)
     const soon = () => { // the clock stands still while the page is hidden, so look at it instead of trusting a timer
       if (mine !== run) return
-      if (start + PART_LASTS - ctx.currentTime < 3) void go(mine, start + PART_LASTS)
+      if (start + book.lasts - ctx.currentTime < 3) void go(mine, start + book.lasts)
       else timer = setTimeout(soon, 1000)
     }
     timer = setTimeout(soon, 1000)
@@ -153,7 +156,10 @@ export function makePlayer(ctx: BaseAudioContext, out: AudioNode, Offline: typeo
       if (!(run % 2)) return
       run++
       clearTimeout(timer)
-      sounding.forEach((n) => { n.onended = null; n.stop() })
+      const t = ctx.currentTime // it fades out, because a cut sounds like a fault
+      level.gain.cancelScheduledValues(t)
+      level.gain.setTargetAtTime(0.0001, t, 0.12)
+      sounding.forEach((n) => { n.onended = null; n.stop(t + 0.5) })
       sounding.clear()
     },
     /** Steps back for a moment, so the sound that matters is clear. */

@@ -16,6 +16,9 @@ const store = makeStore()
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
 const account = crowd && clientId ? makeAccount(clientId, store) : null
 
+// The cards fit their words to this font, so it is fetched while the first page is up.
+for (const weight of [500, 700]) document.fonts?.load(`${weight} 20px Mukta`).catch(() => {})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App store={store} crowd={crowd} account={account} />

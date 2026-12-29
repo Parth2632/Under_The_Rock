@@ -88,19 +88,30 @@ export function Dig({ day, today, dare, store, sound, crowd, account, gate, paus
     if (!shut && waits.current) { waits.current = false; mine.goOn() } else if (!shut || mine.game().index === 0) mine.resume()
   }, [shut, day, today, store, sound, crowd, over, makeWorld])
 
-  const done = game.phase === 'out'
+  const done = game.phase === 'out', home = view.at === 'home'
+  // The digger stands under the words, so he moves when they grow: other letters, a narrower window, a sign-in button.
+  useEffect(() => {
+    if (!home || typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(() => round.current?.settleHome())
+    root.current!.querySelectorAll('.home > *').forEach((el) => watch.observe(el))
+    return () => watch.disconnect()
+  }, [home, shut, done, dare, day, makeWorld])
+  useEffect(() => {
+    const came = () => round.current?.refit(), { fonts } = document
+    fonts?.addEventListener?.('loadingdone', came)
+    return () => fonts?.removeEventListener?.('loadingdone', came)
+  }, [])
   const next = () => {
     if (shut && game.index === 0 && game.phase === 'dug') { waits.current = true; round.current?.climbOut() } else round.current?.goOn()
   }
 
-  // Music belongs to the stories, from the first cards to the last true story. The first and last pages stay quiet.
-  const inGame = view.at !== 'home' && view.at !== 'end'
-  useEffect(() => { sound.inGame(inGame); return () => sound.inGame(false) }, [sound, inGame])
+  // Music belongs to the first page. The stories and the end page stay quiet, so people can think and read.
+  useEffect(() => { sound.musicHere(home); return () => sound.musicHere(false) }, [sound, home])
   return (
     <div className="dig-page" ref={root} data-view="home">
       <canvas ref={back} aria-hidden="true" />
       <div className="app">
-        <div className="hud">{view.at === 'end' && <button type="button" className="tag small to-home" onClick={() => round.current?.climbOut()}>Home</button>}<div className="tags" data-part="hud" hidden><div className="tag" data-part="deep">0 m</div><div className="tag small" data-part="count" /></div><SoundButtons sound={sound} /></div>
+        <div className="hud">{view.at === 'end' && <button type="button" className="tag small to-home" onClick={() => round.current?.climbOut()}>Home</button>}<div className="tags" data-part="hud" hidden><div className="tag" data-part="deep">0 m</div><div className="tag small" data-part="count" /></div><SoundButtons sound={sound} tunes={home} /></div>
         {view.at === 'home' && (gate !== null && game.results.length > 0 ? gate : (
           <main className="home">
             <h1>Under the Rock</h1>

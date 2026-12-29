@@ -12,7 +12,7 @@ import type { Sound } from './sound/sound'
 vi.mock('./dig/finds', async (real) => ({ ...await real<typeof import('./dig/finds')>(), relic: () => '' }))
 
 const play = vi.fn()
-const sound = { mode: () => 'on', setMode: vi.fn(), hasMusic: true, music: () => true, setMusic: vi.fn(), inGame: vi.fn(), play, attach: () => () => {} } as unknown as Sound
+const sound = { mode: () => 'on', setMode: vi.fn(), hasMusic: true, music: () => true, setMusic: vi.fn(), musicHere: vi.fn(), play, attach: () => () => {} } as unknown as Sound
 const today = () => todayInIndia(new Date())
 let user: ReturnType<typeof userEvent.setup>
 async function open(props: Partial<AppProps> = {}) {
@@ -258,13 +258,14 @@ test('a page finished before the login ended can still be read, but a new visit 
   expect(screen.queryByText('300 m', { selector: '.big' })).toBeNull()
 })
 
-test('music is allowed only while the stories are played', async () => {
-  const inGame = vi.fn(), last = () => inGame.mock.lastCall
-  await open({ sound: { ...sound, inGame } as unknown as Sound })
+test('music plays on the first page and stops for the stories', async () => {
+  const musicHere = vi.fn(), last = () => musicHere.mock.lastCall
+  await open({ sound: { ...sound, musicHere } as unknown as Sound })
+  expect(last()).toEqual([true]); expect(screen.getByRole('button', { name: 'Music: on' })).toBeVisible()
+  await press('Start digging'); expect(last()).toEqual([false]); expect(screen.queryByRole('button', { name: /^Music/ })).toBeNull()
+  for (let i = 0; i < 3; i++) { await dig(); expect(last()).toEqual([false]); await press(i < 2 ? /^Dig deeper/ : 'See your day') }
   expect(last()).toEqual([false])
-  await press('Start digging'); expect(last()).toEqual([true])
-  for (let i = 0; i < 3; i++) { await dig(); expect(last()).toEqual([true]); await press(i < 2 ? /^Dig deeper/ : 'See your day') }
-  expect(last()).toEqual([false])
+  await press('Home'); expect(last()).toEqual([true])
 })
 
 describe('a paused day', () => {

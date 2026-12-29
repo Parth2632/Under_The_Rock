@@ -3,6 +3,7 @@
  * A hammer hit is built in layers: a sharp click, the crunch of what breaks, a low weight, then falling bits. All of them start at the
  * moment of the hit. Every note fits the music, and small sounds stay small, because the player hears them hundreds of times.
  */
+import { EVENING_LASTS, eveningNext, eveningPerform } from './evening'
 import { makePlayer } from './music'
 
 export const SOUND_MODES = ['on', 'off'] as const
@@ -18,8 +19,8 @@ export interface Sound {
   /** Is the music wanted? Mute also silences it, but this choice stays. */
   music(): boolean
   setMusic(on: boolean): void
-  /** Music plays only while this is true: during the stories, not on the first page, the last page or at sign-in. */
-  inGame(on: boolean): void
+  /** Music plays only while this is true: on the first page. The stories stay quiet. */
+  musicHere(on: boolean): void
   /** `run` is how many right cards came just before. Each one in a row rings a higher note. */
   play(name: SoundName, run?: number): void
   /** Starts listening for the first tap and for button presses. Returns a function that stops everything. */
@@ -158,17 +159,17 @@ export function demo(ctx: BaseAudioContext, gap = 1): { name: SoundName; run: nu
   return row.map((one, i) => { const at = 0.1 + i * gap; EFFECTS[one.name](s, at, one.run); return { ...one, at } })
 }
 
-interface Options { Context?: typeof AudioContext; Offline?: typeof OfflineAudioContext; box?: Storage; /** Off since 29 December 2026: Parth disliked the tunes, and picks new ones by ear. */ tunes?: boolean }
+interface Options { Context?: typeof AudioContext; Offline?: typeof OfflineAudioContext; box?: Storage; /** False leaves the music out. */ tunes?: boolean }
 const browserBox = (): Storage | undefined => { try { return window.localStorage } catch { return undefined } }
 
-export function makeSound({ Context = globalThis.AudioContext, Offline = globalThis.OfflineAudioContext, box = browserBox(), tunes = false }: Options = {}): Sound {
+export function makeSound({ Context = globalThis.AudioContext, Offline = globalThis.OfflineAudioContext, box = browserBox(), tunes = true }: Options = {}): Sound {
   let mode: SoundMode = 'on'
   // Older versions also saved "all" and "effects". Both mean on now.
   try { if (box?.getItem(KEY) === 'off') mode = 'off' } catch { /* blocked: keep the usual setting */ }
   let musicOn = true
   try { if (box?.getItem(MUSIC_KEY) === 'off') musicOn = false } catch { /* blocked: keep the usual setting */ }
   let studio: (Studio & { ctx: AudioContext; player: ReturnType<typeof makePlayer> | null }) | null = null
-  let gameOn = false
+  let here = false
   let askedAt = 0 // when a sleeping sound engine was first asked to wake up
 
   const awake = () => studio !== null && mode !== 'off' && document.visibilityState !== 'hidden'
@@ -184,12 +185,12 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
       }
       if (!studio) {
         const ctx = new Context(), made = build(ctx)
-        studio = { ...made, ctx, player: tunes && Offline ? makePlayer(ctx, made.band, Offline) : null }
+        studio = { ...made, ctx, player: tunes && Offline ? makePlayer(ctx, made.band, Offline, { next: eveningNext, perform: eveningPerform, lasts: EVENING_LASTS }) : null }
         askedAt = 0
       }
       if (studio.ctx.state === 'running') askedAt = 0
       else { askedAt ||= Date.now(); studio.ctx.resume().then(() => { askedAt = 0 }, () => {}) }
-      if (musicOn && gameOn) studio.player?.start()
+      if (musicOn && here) studio.player?.start()
     } catch { studio = null }
   }
   const look = () => {
@@ -223,8 +224,8 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
       if (on) wake()
       else studio?.player?.stop()
     },
-    inGame: (on) => {
-      gameOn = on
+    musicHere: (on) => {
+      here = on
       if (!on) studio?.player?.stop()
       else if (studio) wake() // before the first tap there is nothing to wake
     },

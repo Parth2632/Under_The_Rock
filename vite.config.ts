@@ -11,7 +11,11 @@ export default defineConfig({
   // Relative paths, so the site also works from a sub-folder such as GitHub Pages.
   base: './',
   // Older phones too: about iOS 15 and Chrome 87 upwards.
-  build: { target: ['es2020', 'chrome87', 'safari15'] },
+  build: {
+    target: ['es2020', 'chrome87', 'safari15'],
+    // Fonts stay in files of their own: our security rule refuses one written inside the styles.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
+  },
   plugins: [react(), contentPolicy()],
   test: {
     environment: 'jsdom',

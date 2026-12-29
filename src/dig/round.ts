@@ -35,6 +35,9 @@ interface Parts {
   now?: () => number
 }
 
+/** Space between two cards, in px. */
+const GAP = 6
+
 /** Runs the day on a page part that `Dig` drew: cards, clock, knock and the dig itself. The rules and the saved game live in rules.ts. */
 export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show, onStart, onOut, play, buzz, now = Date.now }: Parts) {
   const $ = (name: string) => root.querySelector<HTMLElement>(`[data-part="${name}"]`)!
@@ -61,15 +64,25 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
   })
   const { calm, wait, travel, tween } = world
   /** The top edge of the pages below, as in styles.css. */
-  const ledge = () => (innerWidth >= 760 ? 112 : 76) / world.S
+  const ledge = () => (innerWidth >= 560 && innerHeight <= 480 ? 78 : innerWidth >= 760 ? 112 : 76) / world.S
   /** Where it lands after a dig: never on the result's words, however many lines they take. */
   const landing = () => {
     const row = world.H * (innerWidth >= 760 && innerHeight < 700 ? 0.47 : 0.42), words = $('result').hidden ? 0 : $('result').getBoundingClientRect().top
     return words ? Math.min(row, (words - 12) / world.S) : row
   }
+  /** The digger stands under the words, as big as the room allows. Whatever the window, it never covers a word. */
+  function home() {
+    const parts = [...(root.querySelector('.home')?.children ?? [])].map((el) => ({ way: el.matches('.btn, .door'), r: el.getBoundingClientRect() })).filter(({ r }) => r.height)
+    const words = Math.max(0, ...parts.filter((p) => !p.way).map((p) => p.r.bottom)) / world.S
+    const button = Math.min(world.H, ...parts.filter((p) => p.way).map((p) => p.r.top / world.S))
+    const usual = world.H * 0.62, head = (k: number) => words + 21 * k + 5, lowest = Math.max(usual, button - 9)
+    world.size = [4, 3, 2].find((k) => head(k) <= lowest && 30 * k < world.W) ?? 2
+    world.stand = Math.round(Math.max(usual, head(world.size)))
+    world.room = Math.max(36, Math.min(84, Math.floor(world.stand - words - 3)))
+  }
   /** Where the digger stands on each screen. */
   function settle() {
-    if (view.at === 'home') world.stand = world.H * (innerHeight < 700 ? 0.665 : 0.62)
+    if (view.at === 'home') home()
     else if (view.at === 'play') {
       world.stand = (world.digging ? stack : $('ask')).getBoundingClientRect().top / world.S
       if (!world.digging) { fit(); draw() }
@@ -89,19 +102,22 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
   const pitch = () => stack.clientHeight / PIECES
   /** The biggest letters at which all six cards fit. */
   function fit() {
-    const room = pitch() - 7, dot = 27 / (devicePixelRatio || 1), sizes: number[] = []
-    if (dot < 11.3) for (let f = Math.floor(28 / dot) * dot; f >= 17; f -= dot) sizes.push(f) // whole dots of the pixel letters
-    for (let f = innerWidth >= 1400 || (innerWidth >= 760 && innerHeight >= 900) ? 31 : 25; f >= 16; f--) sizes.push(f)
-    for (const f of sizes) {
+    const room = pitch() - GAP - 11
+    const fits = (f: number) => {
       roll.style.setProperty('--f', `${f}px`)
-      if (cards.every((c) => c.querySelector('span')!.offsetHeight <= room - 14)) return
+      return cards.every((c) => c.querySelector('span')!.offsetHeight <= room)
     }
+    // Clear, bold letters. On a very small screen the narrow pixel letters are easier to read than tiny bold ones.
+    roll.classList.remove('tight')
+    for (let f = innerWidth >= 760 ? 28 : 23; f >= 14.5; f -= 0.5) if (fits(f)) return
+    roll.classList.add('tight')
+    for (let f = 22; f >= 14; f--) if (fits(f)) return
   }
   function draw() {
     const p = pitch()
     g.order.forEach((id, i) => {
       const c = cards[id]
-      c.style.height = `${p - 7}px`
+      c.style.height = `${p - GAP}px`
       if (c !== held?.c) c.style.transform = `translateY(${i * p}px)`
       c.querySelector('b')!.textContent = String(i + 1)
       c.setAttribute('aria-label', `${nth(i)}: ${story().steps[id].card}${g.solid.includes(id) ? '. Right' : ''}`)
@@ -461,14 +477,16 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
   }
 
   /** Climbs back to the street and waits there, with what was dug and the points kept. */
-  function climbOut() {
+  async function climbOut() {
     if (view.at !== 'told' && view.at !== 'end') return
     open({ at: 'home' })
+    await Promise.resolve() // the first page is drawn by now, so there are words to stand under
     settle()
+    const to = world.stand
     world.hero.mode = 'home'
     world.hero.pose = ''
     world.clear() // or the rocks of the last dig land on its face
-    void travel(0, world.stand, 600)
+    void travel(0, to, 600)
   }
 
   const hurry = () => { if (world.digging) world.fast = 3 } // a tap makes the dig faster
@@ -497,6 +515,10 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
         else tell()
       }
     },
+    /** The words on the first page changed, or their letters arrived. */
+    settleHome() { if (!gone && view.at === 'home') settle() },
+    /** The letters came late, on a slow connection: the cards fit their words again. */
+    refit() { if (!gone && view.at === 'play') settle() },
     destroy() {
       gone = true
       clearInterval(clock)
