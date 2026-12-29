@@ -116,14 +116,14 @@ async function describe(titles: string[], kind: Idea['kind'], get: typeof fetch)
 }
 
 /** The whole article as plain text, without its lists of links. Null when there is no story in it. */
-export async function article(title: string, get: typeof fetch, longest = LONGEST, focus = ''): Promise<Article | null> {
+export async function article(title: string, get: typeof fetch, longest = LONGEST, focus = '', shortest = SHORTEST): Promise<Article | null> {
   type Page = { query: { pages: { title: string; extract?: string; missing?: boolean }[] } }
   const { query } = await json<Page>(`${API}action=query&prop=extracts&explaintext=1&redirects=1&titles=${encodeURIComponent(title)}`, get)
   const page = query.pages[0]
   if (!page?.extract || page.missing) return null
   const whole = page.extract.split(/\n== (?:See also|References|Notes|External links|Further reading|Bibliography) ==/)[0]
   const about = new RegExp(focus, 'i'), text = focus ? whole.split('\n').filter((line) => about.test(line)).join('\n') : whole
-  return text.length < (focus ? SHORTEST / 2 : SHORTEST) || text.length > longest ? null : { title: page.title, url: linkTo(page.title), text }
+  return text.length < (focus ? shortest / 2 : shortest) || text.length > longest ? null : { title: page.title, url: linkTo(page.title), text }
 }
-/** The same article again, from its saved link. */
-export const reopen = (url: string, get: typeof fetch) => article(titleIn(url), get, Infinity)
+/** The same article again, from its saved link. A short one counts too: it only has to hold the quote. */
+export const reopen = (url: string, get: typeof fetch) => article(titleIn(url), get, Infinity, '', 1)

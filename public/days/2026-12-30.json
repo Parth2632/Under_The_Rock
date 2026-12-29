@@ -97,25 +97,33 @@
           "card": "Parliament promises women one-third of seats once voting areas are redrawn",
           "link": "then",
           "when": "2023",
-          "note": "Redrawing the voting areas after a census has a name: delimitation."
+          "note": "Redrawing the voting areas after a census has a name: delimitation.",
+          "from": 2,
+          "quote": "provides for the reservation of one-third seats for women in Lok Sabha and state legislative assemblies after the upcoming census in 2027"
         },
         {
           "card": "A bill to redraw voting areas sooner falls short in the Lok Sabha",
           "link": "but",
           "when": "April 2026",
-          "note": "298 members voted for it and 230 against. A change to the Constitution needs two-thirds."
+          "note": "298 members voted for it and 230 against. A change to the Constitution needs two-thirds.",
+          "from": 1,
+          "quote": "The bill failed in the Lok Sabha on 17th April 2026, with 298 votes in favour and 230 votes against the bill."
         },
         {
           "card": "A new bill gives every state 50% more Lok Sabha seats, and Parliament passes it",
           "link": "so",
           "when": "1 to 3 December 2026",
-          "note": "Lok Sabha: 363 for, 166 against. Each state’s share of the seats stays linked to the 1971 census until 2051."
+          "note": "Lok Sabha: 363 for, 166 against. Each state’s share of the seats stays linked to the 1971 census until 2051.",
+          "from": 2,
+          "quote": "passed by the Lok Sabha on 1 December 2026 and the Rajya Sabha on 3 December 2026"
         },
         {
           "card": "More than half of the states approve the extra seats, and the bill becomes law",
           "link": "then",
           "when": "12 December 2026",
-          "note": "The Lok Sabha may now have up to 850 members. A commission will redraw the voting areas."
+          "note": "The Lok Sabha may now have up to 850 members. A commission will redraw the voting areas.",
+          "from": 2,
+          "quote": "subsequently ratified by more than half of India's state legislatures as required under Article 368(2). It received assent from President Droupadi Murmu on 12 December 2026"
         }
       ],
       "premise": "The Lok Sabha is the house of Parliament that voters choose. Every state has a share of its seats.",

@@ -8,7 +8,7 @@ import { run } from './cli'
 import { biasOf } from './kind'
 import { chooseDay, mixed, type Kept } from './shelf'
 import { checkStory, isAfter, isRecent, newestDay, rung, type Draft } from './story'
-import { article, isArticle, linkTo, polite, type Article } from './wiki'
+import { article, isArticle, linkTo, polite, reopen, type Article } from './wiki'
 
 const date = '2026-12-31'
 const NEWS = ['Goat race', 'Mango heist', 'Kite match', 'Tuba parade', 'Snail derby'], BIG = ['Toll rule', 'Label law', 'Seat bill'], FUN = ['Pizza flight', 'Spoon museum', 'Duck mayor', 'Sofa race', 'Onion crown']
@@ -338,6 +338,11 @@ describe('choosing a day', () => {
   test('not enough stories means no day', () => expect(ids([kept('a', 'news', '2026-12-31'), kept('b', 'fun', '2026-12-31')])).toBeUndefined())
 })
 
+test('a short article makes no story, but still proves a quote', async () => {
+  const short = (async () => new Response(JSON.stringify({ query: { pages: [{ title: 'Seat bill', extract: 'The bill failed.' }] } }))) as typeof fetch
+  expect(await article('Seat bill', short)).toBeNull()
+  expect((await reopen(linkTo('Seat bill'), short))?.text).toBe('The bill failed.')
+})
 test('links to articles are safe, and Wikimedia is asked slowly', async () => {
   expect(isArticle(linkTo('Who? "Me" & you'))).toBe(true)
   expect(isArticle('https://en.wikipedia.org.evil.com/wiki/A')).toBe(false)
