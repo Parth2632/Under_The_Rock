@@ -2,64 +2,70 @@
   "date": "2026-12-31",
   "stories": [
     {
-      "id": "rapid-chess",
-      "age": "This week",
-      "question": "How did the 45th seed from India become world rapid chess champion?",
-      "about": "World Rapid Chess Championship, Istanbul",
+      "id": "cjp-protest",
+      "age": "Last 6 months",
+      "question": "How did a cancelled exam lead to seven weeks of protest in Delhi?",
+      "about": "The exam protests at Jantar Mantar",
       "sources": [
         {
-          "title": "The Hindu",
-          "url": "https://www.thehindu.com/sport/world-rapid-chess-championship-pranav-crowned-champion/article71866364.ece"
-        },
-        {
-          "title": "Chess.com",
-          "url": "https://www.chess.com/news/view/pranav-lei-tingjie-win-2026-fide-world-rapid-chess-championships"
-        },
-        {
-          "title": "ChessBase India",
-          "url": "https://chessbase.in/news/fide-world-rapid-championship-2026-day-3-report"
+          "title": "Wikipedia: 2026 Delhi Jantar Mantar protests",
+          "url": "https://en.wikipedia.org/wiki/2026_Delhi_Jantar_Mantar_protests"
         }
       ],
       "steps": [
         {
-          "card": "Pranav Venkatesh, 20, from Chennai, enters the World Rapid as 45th seed",
+          "card": "The Cockroach Janta Party, a youth movement, starts a protest in Delhi",
           "link": "",
-          "when": "26 December 2026",
-          "note": "That means 44 players looked stronger on paper. Paper did not play."
+          "when": "6 June 2026",
+          "note": "It is not a registered party. It uses satire, and it asked the education minister to resign.",
+          "quote": "The CJP held its first street protest at Jantar Mantar, New Delhi on 6 June 2026, to demand the resignation of Dharmendra Pradhan, the union minister of education",
+          "from": 0
         },
         {
-          "card": "Pranav starts the last day half a point behind the six leaders",
-          "link": "then,",
-          "when": "28 December 2026",
-          "note": "One of the six was Magnus Carlsen, the defending champion."
+          "card": "Engineer Sonam Wangchuk begins a fast at the Delhi protest",
+          "link": "then",
+          "when": "28 June 2026",
+          "note": "Six students began fasting with Wangchuk.",
+          "quote": "On 28 June, he began an indefinite hunger strike at Jantar Mantar along with six students from the All India Students Association (AISA)",
+          "from": 0
         },
         {
-          "card": "Pranav beats two players in a row and catches up with Carlsen at the top",
+          "card": "Police take Sonam Wangchuk from the protest to a hospital",
           "link": "but",
-          "when": "Last day, rounds 11 and 12",
-          "note": "One of them, Ponomariov, is a former world champion."
+          "when": "18 July 2026",
+          "note": "Police said it followed medical advice and a court’s directions. The organisers said he was taken by force.",
+          "quote": "On 18 July, Delhi Police removed Wangchuk from the protest site and admitted him to Safdarjung Hospital, attached to Vardhman Mahavir Medical College. Police stated that the action was taken on medical advice and in compliance with the directions of the Delhi High Court. Protest organisers criticised the police action, alleging that Wangchuk had been taken from the site forcibly and without prior notice.",
+          "from": 0
         },
         {
-          "card": "Pranav plays Praggnanandhaa in the last round and wins",
+          "card": "Protesters march to Parliament and ask for Wangchuk’s release",
           "link": "so",
-          "when": "Round 13",
-          "note": "India against India. Hard to know whom to clap for."
+          "when": "20 July 2026",
+          "note": "Police stopped the march. Protesters and police were both hurt.",
+          "quote": "Tens of thousands of protesters gather at Jantar Mantar and attempt to march toward the Parliament House. CJP representatives Ashutosh Ranka and Saurav Das meet Union Health Minister J. P. Nadda to present demands, including the release of Wangchuk, the resignation of Dharmendra Pradhan",
+          "from": 0
         },
         {
-          "card": "Carlsen must win too, but Carlsen’s last game ends in a draw",
+          "card": "The government gives a written promise, and Wangchuk ends the fast",
           "link": "so",
-          "when": "Finished after Pranav’s game",
-          "note": "Carlsen had a winning position. Nodirbek Abdusattorov refused to lose it."
+          "when": "23 July 2026",
+          "note": "It promised no cases against peaceful protesters, and talks on how to stop paper leaks.",
+          "quote": "Sonam Wangchuk broke his fast after 26 days in presence of J.P. Nadda and Jitendra Singh Rana, following written assurances given by the government to take back cases against non-violent protesters, hold discussions on preventing paper leaks",
+          "from": 0
         },
         {
-          "card": "Pranav becomes the second Indian man to win the title, after Viswanathan Anand",
-          "link": "so",
-          "when": "28 December 2026",
-          "note": "Without losing a single game. Pranav called it “very unexpected”."
+          "card": "Education Minister Dharmendra Pradhan resigns, and the protest ends",
+          "link": "then",
+          "when": "25 July 2026",
+          "note": "He took moral responsibility for the exam trouble, and defended how the government had handled it.",
+          "quote": "Dharmendra Pradhan resigned. In a letter addressed to his \"young friends\", Pradhan said that he has sent his resignation to Prime Minister Narendra Modi, considering the situation that has developed at Jantar Mantar and across the country. He further took moral responsibility for the developments surrounding the medical entrance examination while defending the government's handling of the crisis.",
+          "from": 0
         }
       ],
-      "premise": "Rapid chess games are short. A seed is a player’s rank before the event, so number 1 is the favourite.",
-      "domain": "sport"
+      "premise": "In May 2026, NEET, the exam to study medicine, was cancelled after a paper leak. Students wanted answers.",
+      "domain": "people",
+      "careful": true,
+      "important": true
     },
     {
       "id": "food-warning-labels",
@@ -179,65 +185,64 @@
       "domain": "animals"
     },
     {
-      "id": "indigo-pilot-rest",
-      "age": "Last year",
-      "question": "How did longer rest for pilots end in 4,500 cancelled flights?",
-      "about": "IndiGo’s cancelled flights",
+      "id": "rapid-chess",
+      "age": "This week",
+      "question": "How did the 45th seed from India become world rapid chess champion?",
+      "about": "World Rapid Chess Championship, Istanbul",
       "sources": [
         {
-          "title": "Wikipedia: 2025 IndiGo scheduling crisis",
-          "url": "https://en.wikipedia.org/wiki/2025_IndiGo_scheduling_crisis"
+          "title": "The Hindu",
+          "url": "https://www.thehindu.com/sport/world-rapid-chess-championship-pranav-crowned-champion/article71866364.ece"
         },
         {
-          "title": "The Statesman",
-          "url": "https://www.thestatesman.com/india/dgca-imposes-rs-22-2-crore-fine-on-indigo-for-massive-disruptions-in-flight-services-last-month-1503542416.html"
+          "title": "Chess.com",
+          "url": "https://www.chess.com/news/view/pranav-lei-tingjie-win-2026-fide-world-rapid-chess-championships"
         },
         {
-          "title": "Business Today",
-          "url": "https://www.businesstoday.in/latest/corporate/story/indigo-flight-disruptions-dgca-slaps-rs2220-cr-penalty-orders-sweeping-reforms-after-december-chaos-511349-2026-01-17"
+          "title": "ChessBase India",
+          "url": "https://chessbase.in/news/fide-world-rapid-championship-2026-day-3-report"
         }
       ],
       "steps": [
         {
-          "card": "India’s flight regulator announces longer rest for pilots",
+          "card": "Pranav Venkatesh, 20, from Chennai, enters the World Rapid as 45th seed",
           "link": "",
-          "when": "June 2024",
-          "note": "The new rules also cut night work."
+          "when": "26 December 2026",
+          "note": "That means 44 players looked stronger on paper. Paper did not play."
         },
         {
-          "card": "IndiGo and other airlines push back, and the pilot rest rules are delayed",
+          "card": "Pranav starts the last day half a point behind the six leaders",
+          "link": "then,",
+          "when": "28 December 2026",
+          "note": "One of the six was Magnus Carlsen, the defending champion."
+        },
+        {
+          "card": "Pranav beats two players in a row and catches up with Carlsen at the top",
           "link": "but",
-          "when": "Until 2025",
-          "note": "The first part of the rules began in July 2025."
+          "when": "Last day, rounds 11 and 12",
+          "note": "One of them, Ponomariov, is a former world champion."
         },
         {
-          "card": "IndiGo gets permission to fly more flights in the winter",
-          "link": "then",
-          "when": "Before November 2025",
-          "note": "15,014 flights a week, 6% more than in the summer."
-        },
-        {
-          "card": "A limit of two night landings a week begins for pilots",
-          "link": "but",
-          "when": "1 November 2025",
-          "note": "Until then the limit was six."
-        },
-        {
-          "card": "IndiGo can’t fill its crew lists, and about 4,500 flights are cancelled",
+          "card": "Pranav plays Praggnanandhaa in the last round and wins",
           "link": "so",
-          "when": "From 2 December 2025",
-          "note": "Over 10 lakh passengers were affected. IndiGo also named weather, software and busy airports."
+          "when": "Round 13",
+          "note": "India against India. Hard to know whom to clap for."
         },
         {
-          "card": "The flight regulator fines IndiGo ₹22.2 crore",
+          "card": "Carlsen must win too, but Carlsen’s last game ends in a draw",
           "link": "so",
-          "when": "17 January 2026",
-          "note": "The regulator had also given IndiGo until 10 February to follow the night rules."
+          "when": "Finished after Pranav’s game",
+          "note": "Carlsen had a winning position. Nodirbek Abdusattorov refused to lose it."
+        },
+        {
+          "card": "Pranav becomes the second Indian man to win the title, after Viswanathan Anand",
+          "link": "so",
+          "when": "28 December 2026",
+          "note": "Without losing a single game. Pranav called it “very unexpected”."
         }
       ],
-      "premise": "IndiGo is India’s biggest airline. Rules limit how long pilots may work, so tired pilots don’t fly.",
-      "domain": "travel",
-      "important": true
+      "premise": "Rapid chess games are short. A seed is a player’s rank before the event, so number 1 is the favourite.",
+      "domain": "sport"
     },
     {
       "id": "banana-on-wall",
