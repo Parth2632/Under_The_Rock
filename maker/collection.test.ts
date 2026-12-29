@@ -48,3 +48,21 @@ test('a day made only from the real collection passes every check', () => {
   const stories = dayWith([], real, '2027-01-01').map(plainStory)
   expect(validateDay({ date: '2027-01-01', stories })).toEqual([])
 })
+
+const all = readdirSync('public/days').map((f): Day => JSON.parse(readFileSync(`public/days/${f}`, 'utf8')))
+test('no page is used for two different stories, and a story that plays again is unchanged', () => {
+  const first = firstTold(all).flatMap((d) => d.stories), pages = first.filter((s) => !s.chapter).map((s) => s.sources[0].url) // a new chapter may use the same page
+  expect(new Set(pages).size).toBe(pages.length)
+  for (const { age: _, ...s } of all.flatMap((d) => d.stories)) expect(first.find((x) => x.id === s.id)).toMatchObject(s)
+})
+test('no story plays twice within five days', () => {
+  const on = new Map<string, number>()
+  for (const d of all.filter((x) => x.date > '2001').sort((a, b) => a.date.localeCompare(b.date))) for (const s of d.stories) {
+    const now = Date.parse(d.date) / 86_400_000
+    expect(now - (on.get(s.id) ?? 0)).toBeGreaterThanOrEqual(5); on.set(s.id, now)
+  }
+})
+test('the game never needs the maker, because the host that builds it only gets the game', () => {
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f))
+  expect(files.filter((f) => /from '[^']*maker\//.test(readFileSync(`src/${f}`, 'utf8')))).toEqual([])
+})
