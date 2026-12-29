@@ -57,7 +57,8 @@
           "when": "By 4 December 2026",
           "note": "The clue was too many long dashes. Nobody has shown whether it is true."
         }
-      ]
+      ],
+      "premise": "An influencer is someone many people follow online. A council in India gives influencers awards."
     },
     {
       "id": "lok-sabha-seats",
@@ -115,7 +116,8 @@
           "when": "12 December 2026",
           "note": "The Lok Sabha may now have up to 850 members. A commission will redraw the voting areas."
         }
-      ]
+      ],
+      "premise": "The Lok Sabha is the house of Parliament that voters choose. Every state has a share of its seats."
     },
     {
       "id": "gorda-dog",
@@ -173,7 +175,8 @@
           "when": "Same night",
           "note": "About six kilometres from home. Thin, a little hurt, but healthy. And very popular."
         }
-      ]
+      ],
+      "premise": "Gorda is a pet dog in Mexico. In June 2026, Mexico was also playing in the football World Cup."
     },
     {
       "id": "half-built-toll",
@@ -231,7 +234,8 @@
           "when": "18 December 2026",
           "note": "The 20% rate is only for those two plazas. At other plazas the normal toll still counts."
         }
-      ]
+      ],
+      "premise": "Toll is the fee drivers pay to use a highway. This one is National Highway 44 in Jammu."
     },
     {
       "id": "fake-ipl",
@@ -285,7 +289,8 @@
           "when": "July 2022",
           "note": "Four people were arrested. We will never know who won."
         }
-      ]
+      ],
+      "premise": "The IPL is India’s biggest cricket league. In 2022, somebody in Gujarat made a pretend one."
     }
   ]
 }

@@ -32,14 +32,14 @@ export function shuffle<T>(list: T[], next: () => number): T[] {
 }
 
 /** Every claim a player must trust: each card, and each "so" that says one thing caused the next. Notes are jokes without facts, and the last reader checks those. In important news a note is a fact too. */
-export const claims = (s: Story & { kind?: string }) => s.steps.flatMap((step, i) => {
+export const claims = (s: Story & { kind?: string; premiseQuote?: string }) => [...(s.premise ? [{ step: -1, line: s.premise, quote: s.premiseQuote ?? '' }] : []), ...s.steps.flatMap((step, i) => {
   const quote = step.quote ?? '', before = s.steps[i - 1]
   return [
     { step: i, line: step.card, quote },
     ...(before && /\b(so|because|this)\b/i.test(step.link) ? [{ step: i, line: `${before.card}, ${step.link.replace(/,$/, '')} ${step.card}`, quote: `${before.quote ?? ''} … ${quote}` }] : []),
     ...(s.kind === 'big' ? [{ step: i, line: step.note, quote }] : []),
   ]
-})
+})]
 
 const LIES = 2, OLD_MISTAKES = 3, OLD_TRUE = 2
 /** The lines of these stories that nobody judged yet, with traps mixed in. */

@@ -46,3 +46,15 @@ test('unknown fields are refused, so nothing hidden travels in a day file', () =
   expect(step({ extra: 1 } as Partial<Step>)[0]).toMatch(/unknown/)
 })
 test('story ids are different', () => expect(broken((d) => { d.stories[1].id = d.stories[0].id })[0]).toMatch(/id/))
+
+describe('a rumour is never told as a fact', () => {
+  const rumour = (question: string, card: string, unproven = true) => broken((d) => { const s = d.stories[0]; Object.assign(s, { question }, unproven && { unproven: true }); s.steps[1].card = card }).join()
+  test('it says so in the question and on a card', () => expect(rumour('How did people claim that a rock hid aliens?', 'A rumour says aliens sleep under the rock')).toBe(''))
+  test.each([['How did aliens get under a rock?', 'A rumour says aliens sleep under the rock'], ['How did people claim that a rock hid aliens?', 'Aliens sleep under the rock']])('refused: %s / %s', (q, c) => expect(rumour(q, c)).toMatch(/not proved/))
+  test('soft words are not enough', () => expect(rumour('How did people claim that a rock hid aliens?', 'Aliens reportedly claimed the rock in Pune')).toMatch(/soft word/))
+  test('and an unmarked rumour is found', () => expect(rumour('How did a rock hide a drum?', 'A rumour says aliens sleep under the rock', false)).toMatch(/must be marked/))
+})
+test('a premise is short', () => {
+  expect(broken((d) => { d.stories[0].premise = 'A kite is a toy that flies in the wind.' })).toEqual([])
+  expect(broken((d) => { d.stories[0].premise = 'a'.repeat(111) })[0]).toMatch(/premise/)
+})

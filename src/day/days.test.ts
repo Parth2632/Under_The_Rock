@@ -13,6 +13,6 @@ test('there is a backup and at least one real day', () => {
 test.each(files)('%s passes every check the game makes', (f) => expect(validateDay(read(f))).toEqual([]))
 test.each(files.filter((f) => f !== 'backup.json'))('%s is named after its own date', (f) => expect(f).toBe(`${read(f).date}.json`))
 test('no story is ever used twice', () => {
-  const ids = files.flatMap((f) => read(f).stories.map((s) => s.id)), pages = files.flatMap((f) => read(f).stories.map((s) => s.sources[0].url))
+  const ids = files.flatMap((f) => read(f).stories.map((s) => s.id)), pages = files.flatMap((f) => read(f).stories.filter((s) => !s.chapter).map((s) => s.sources[0].url)) // a new chapter may use the same page
   expect(new Set(ids).size).toBe(ids.length); expect(new Set(pages).size).toBe(pages.length)
 })

@@ -90,7 +90,7 @@ export function Dig({ day, today, repeat, dare, store, sound, crowd, account, ga
         {view.at === 'home' && (gate ?? (
           <main className="home">
             <h1>Under the Rock</h1>
-            <p>One true story, broken into 6 pieces. Put them in order, then dig. Stuck? Knock once to see which are right.</p>
+            <p>One true story, broken into 6 pieces. Drag them, or tap two to swap, so the first event is on top. Then dig. Stuck? Knock once to see which are right.</p>
             {repeat && <p className="aside">Today’s new stories aren’t ready, so these are from our backup.</p>}
             {dare !== null && <Dare depth={dare} />}
             <button type="button" className="btn" onClick={() => round.current?.start()}>Start digging</button>

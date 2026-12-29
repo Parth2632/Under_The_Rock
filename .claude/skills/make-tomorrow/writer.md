@@ -10,6 +10,8 @@ If the article has no single episode with six events where one led to the next, 
 - No two events may swap. If two happened at the same time, use only one of them.
 
 ## A story people finish
+- **Worth telling.** People should know it, or it is so much fun that they tell a friend. A dull episode is not a story: set `usable` to "no".
+- Showbiz news only when the people in it confirmed it themselves. Never a rumour about a real person.
 - **"But" and "so", never "and then".** Each step pushes the next one, and at least one step goes against what everybody expected. That step has the link "but". It belongs in the middle, at step 3, 4 or 5.
 - **One main character who wants one thing**: a person, an animal, a team or a town. The first event shows what starts the trouble.
 - **The last event is a real ending**: what the trouble led to. Never stop halfway.
@@ -20,12 +22,19 @@ If the article has no single episode with six events where one led to the next, 
 ## The words
 - `question`: at most 85 letters, starts with "How did", names the subject, and does not give the ending or any step away.
 - `about`: at most 45 letters, what the story is about, in as few words as you can. `age`: how old it is, like "This week", "October 2026" or "2022".
+- `premise`: at most 110 letters (80 for a rumour), one or two short sentences, shown before the cards. It is for a player who never heard of the subject: who or what is it, and why did people care? "Pac-Man is a 1980 arcade game about a yellow circle that eats dots." Explain a hard word here. Never tell or hint at any of the six events, and make no joke. `premiseQuote`: the exact words of the article that prove all of it.
 - `card`: aim for 60 letters, and never more than 80. One event, present tense, simple words, no full stop at the end. **Every card must be clear when read alone**, because the cards are shuffled:
   - Use the real name of the person, animal or thing on every card. Never "he", "she", "they", "them", "it", "this", "the man" or "the company" pointing at another card.
   - Never start with "then", "later", "after that", "so" or "but".
   - No short forms a 12-year-old wouldn't know: write "the football association", not "the MFA".
   - No vague words. "Gorda walks into the stadium in Toluca", not "She enters the place".
   - No dates or numbers that give the order away.
+- `lasting`: "" when something in the story happened in the last 12 months before `today`. For an older story, copy one exact sentence from the article (or its `later` part) that shows people still talk about it or that it changed something afterwards. If there is no such sentence, set `usable` to "no".
+- `unproven`: "yes" only for a fun, harmless rumour or theory that the article itself says is not proved, like aliens in a desert. Otherwise "no", and every card is a proven fact.
+  - The six events are what people really did: who first claimed it, how it spread, who went to look, what they found. The quote proves that the claim was made, not that it is true.
+  - Say "people claim", "a rumour says" or "a theory says", in the question and on every card that holds the claim. Never "reportedly", "allegedly" or "apparently": readers miss those words.
+  - The last note says plainly what is known and what nobody has proved. Never say the claim is true, and never laugh at the people who believe it.
+  - Never about a real person's private life, health, crime, faith, elections, medicine or a tragedy.
 - `link`: how this event follows from the one before: "so", "then", "but", "because of that". Use "" for the first event only. Write "so" only when the article shows that the first event caused this one.
 - `when`: at most 40 letters, from the article: "June 2022", "Same evening", "First". Never guess.
 - `note`: at most 150 letters, shown after the game. One dry, short joke about the situation. The funny word comes last. It adds no new facts, names or numbers, because nobody checks it against the article.
@@ -33,6 +42,6 @@ If the article has no single episode with six events where one led to the next, 
 
 ## Never
 - No politicians, parties, leaders, governments praised or blamed. No jokes about a person's body, gender, age, job, place, language, money, religion or caste.
-- No jokes about death, injury, illness, crime victims, war or disasters. No rumours. No invented scenes.
+- No jokes about death, injury, illness, crime victims, war or disasters. No rumour that could hurt anyone. No invented scenes.
 
 If the item has `fix`, it lists what is wrong with `yours`. Fix exactly that, keep what was good, and send the whole story again.

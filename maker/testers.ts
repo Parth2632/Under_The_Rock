@@ -19,7 +19,7 @@ export const PLAYERS = [
 ]
 const L = 'ABCDEF', text = { type: 'string' }, texts = { type: 'array', items: text }
 const PLAYED = list({ id: text, order: texts, unclear: texts, tell: { type: 'string', enum: ['yes', 'no'] } }), READ = list({ id: text, order: texts })
-const BLIND = `You play an ordering game as the person in "you are". You know nothing about these stories. Use only the words on the cards.
+const BLIND = `You play an ordering game as the person in "you are". You know nothing about these stories. Use only the premise and the words on the cards.
 order: the six letters, from what happened first to what happened last. Play honestly, as this person would.
 unclear: every card where this person must ask "what?", "who?" or "which one?" because a needed word is missing or could mean two things. Write "LETTER: the question". Leave out plain curiosity. Empty list if all are clear.
 tell: "yes" only if this person would really tell a friend this story today. Most stories are "no".`
@@ -42,7 +42,7 @@ export async function playStory(s: Draft, from: Article, seed: number, tools: To
   const cards = (d: number[]) => d.map((v, k) => `${L[k]}. ${s.steps[v].card}`)
   const hands = PLAYERS.map(deal), open = deal()
   try {
-    const blind = (await askAll(BLIND, PLAYED, PLAYERS.map((who, i) => ({ id: `p${i + 1}`, 'you are': who, question: s.question, cards: cards(hands[i]) })), tools, LISTERS)).replies as unknown as Said[]
+    const blind = (await askAll(BLIND, PLAYED, PLAYERS.map((who, i) => ({ id: `p${i + 1}`, 'you are': who, question: s.question, premise: s.premise, cards: cards(hands[i]) })), tools, LISTERS)).replies as unknown as Said[]
     const good = blind.filter((r) => isOrder(r.order))
     if (good.length < 3) return null
     const hand = (id: string) => hands[+id.slice(1) - 1]

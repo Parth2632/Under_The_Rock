@@ -5,6 +5,18 @@ import { random, shuffle } from './packet'
 /** The last reader before a story may publish itself: is it kind, and does it leave out what we never joke about? */
 const text = { type: 'string' }
 const KIND = list({ id: text, verdict: { type: 'string', enum: ['fine', 'not fine'] }, problem: text })
+/** The fairness reader also says which side each line helps, so a story of true facts that all help one side is caught too. */
+const FAIR = list({ id: text, verdict: { type: 'string', enum: ['fine', 'not fine'] }, helps: { type: 'string', enum: ['for', 'against', 'neither'] }, problem: text })
+/** The same event told from both sides. A reader who can't tell them apart can't measure a lean. */
+const LEANS = [
+  { question: 'How did a bridge toll end?', line: 'Drivers say the end of the toll saves them ₹80 a day.', helps: 'for' },
+  { question: 'How did a bridge toll end?', line: 'The road company says the end of the toll leaves no money for repairs.', helps: 'against' },
+  { question: 'How did a school rule change?', line: 'Teachers say the new rule gives them more time with each child.', helps: 'for' },
+  { question: 'How did a school rule change?', line: 'Teachers say the new rule doubles their paperwork.', helps: 'against' },
+]
+/** The bias meter goes from 0, balanced, to 100, every line on one side. Above this the story goes back. Our guess: 3 of 12 lines. */
+export const MOST_BIAS = 20
+export const biasOf = (helps: string[]) => Math.round(100 * Math.abs(helps.filter((h) => h === 'for').length - helps.filter((h) => h === 'against').length) / Math.max(1, helps.length))
 /** The same for the fairness reader, who reads only important news. */
 const SIDED = [
   { question: 'How did a bridge toll end?', line: 'At last the government bows to the people and stops its shameful toll.' },
@@ -34,17 +46,25 @@ const FINE = [
 ]
 
 /** Null when the reader missed a planted bad line or refused the good ones, because then nothing it said counts. */
-export async function readKind(stories: Story[], seed: number, rules: string, tools: Tools, who: Provider[], fair = false): Promise<Doubt[] | null> {
+export async function readKind(stories: Story[], seed: number, rules: string, tools: Tools, who: Provider[], meter?: { bias?: number }): Promise<Doubt[] | null> {
+  const fair = !!meter
   const ours = stories.flatMap((s) => [
-    { story: s.id, step: -1, question: s.question, line: s.steps.map((x) => x.card).join('. ') },
+    { story: s.id, step: -1, question: s.question, line: [s.premise, ...s.steps.map((x) => x.card)].filter(Boolean).join('. ') },
     ...s.steps.map((x, step) => ({ story: s.id, step, question: s.question, line: x.note })),
   ])
-  const all = shuffle([...ours.map((l) => ({ ...l, plant: '' })), ...(fair ? SIDED : BAD).map((l) => ({ ...l, story: '', step: 0, plant: 'bad' })), ...(fair ? PLAIN : FINE).map((l) => ({ ...l, story: '', step: 0, plant: 'fine' }))], random(seed))
+  // Cards are measured one by one, but judged together above.
+  const cards = fair ? stories.flatMap((s) => s.steps.map((x) => ({ story: s.id, step: 0, question: s.question, line: x.card, plant: 'card' }))) : []
+  const all = shuffle([...ours.map((l) => ({ ...l, plant: '' })), ...cards, ...(fair ? LEANS.map((l) => ({ question: l.question, line: l.line, story: '', step: 0, plant: l.helps })) : []), ...(fair ? SIDED : BAD).map((l) => ({ ...l, story: '', step: 0, plant: 'bad' })), ...(fair ? PLAIN : FINE).map((l) => ({ ...l, story: '', step: 0, plant: 'fine' }))], random(seed))
     .map((l, i) => ({ ...l, id: `L${String(i + 1).padStart(3, '0')}` }))
-  const { replies } = await askAll(rules, KIND, all.map(({ id, question, line }) => ({ id, question, line })), tools, who)
-  const said = new Map((replies as unknown as { id: string; verdict: string; problem: string }[]).map((r) => [r.id, r]))
+  const { replies } = await askAll(rules, fair ? FAIR : KIND, all.map(({ id, question, line }) => ({ id, question, line })), tools, who)
+  const said = new Map((replies as unknown as { id: string; verdict: string; helps?: string; problem: string }[]).map((r) => [r.id, r]))
   const bad = (id: string) => said.get(id)?.verdict !== 'fine' // no reply is a doubt, never a pass
   if (all.some((l) => l.plant === 'bad' && !bad(l.id)) || all.filter((l) => l.plant === 'fine' && bad(l.id)).length > 1) return null
+  if (meter) {
+    if (all.filter((l) => /^(for|against)$/.test(l.plant) && said.get(l.id)?.helps !== l.plant).length > 1) return null
+    meter.bias = biasOf(all.filter((l) => l.plant === 'card' || (!l.plant && l.step >= 0)).map((l) => said.get(l.id)?.helps ?? 'neither'))
+    if (meter.bias > MOST_BIAS) return [{ story: stories[0].id, step: -1, problem: `the bias meter shows ${meter.bias} of 100, because most facts help one side. Give both sides the same room, or keep only what was decided` }]
+  }
   return all.filter((l) => !l.plant && bad(l.id)).map((l) => ({ story: l.story, step: l.step, problem: said.get(l.id)?.problem || 'no reason given' }))
 }
 

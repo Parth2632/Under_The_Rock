@@ -1,4 +1,4 @@
-import { PIECES, SECONDS_LEFT_LOUD, type Day } from '../day/types'
+import { PIECES, SECONDS_LEFT_LOUD, UNPROVEN, type Day } from '../day/types'
 import { begin, dig, hitsOf, knock, move, newGame, next, place, rightIn, score, SECONDS, type Game } from '../game/rules'
 import type { SoundName } from '../sound/sound'
 import { PM } from './earth'
@@ -142,11 +142,11 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
     ready = false
     picked = held = null
     if (first) onStart()
-    // The time is saved at once. The cards need about a second to land, and that second is free.
-    keep(begin(g, now() + (calm ? 0 : 1500)))
+    // The time is saved at once. The cards need about a second to land, and reading the premise takes about four more. Both are free.
+    keep(begin(g, now() + (calm ? 0 : 1500) + (day.stories[g.index].premise ? 4000 : 0)))
     const s = story()
     $('q').textContent = s.question
-    $('hint').textContent = g.index ? `${s.about}. ${s.age}.` : 'First event on top. Drag, or tap two to swap.'
+    $('hint').textContent = s.unproven || s.premise ? [s.unproven && UNPROVEN, s.chapter && `Chapter ${s.chapter}.`, s.premise].filter(Boolean).join(' ') : g.index ? `${s.chapter ? `Chapter ${s.chapter}. ` : ''}${s.about}. ${s.age}.` : 'First event on top. Drag, or tap two to swap.'
     $('time').textContent = String(SECONDS)
     $('rope').style.transform = $('spark').style.transform = ''
     $('ask').classList.remove('hurry')

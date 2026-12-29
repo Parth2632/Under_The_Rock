@@ -53,7 +53,8 @@
           "when": "Late May 2023",
           "note": "A bill for about ₹53,000 came too. It was a very expensive selfie, and nobody has seen it."
         }
-      ]
+      ],
+      "premise": "In May 2023, a government food officer went on a trip to a dam in Chhattisgarh."
     },
     {
       "id": "one-price-internet",
@@ -111,7 +112,8 @@
           "when": "8 February 2016",
           "note": "So a phone company can’t make one website cheaper to open than another."
         }
-      ]
+      ],
+      "premise": "Phone companies sell you data. In 2014, India began to ask if some apps may cost more than others."
     },
     {
       "id": "banana-on-wall",
@@ -161,7 +163,8 @@
           "when": "November 2024",
           "note": "Sun was not even the first person to eat it. See above."
         }
-      ]
+      ],
+      "premise": "At an art fair, galleries show and sell new art. One artwork in 2019 was called “Comedian”."
     },
     {
       "id": "boaty-mcboatface",
@@ -215,7 +218,8 @@
           "when": "2017",
           "note": "So the joke did end up deep under the sea, and this time that was the plan."
         }
-      ]
+      ],
+      "premise": "Britain was building a big ship to study the icy seas near the poles. The ship needed a name."
     },
     {
       "id": "pigeon-spy",
@@ -269,7 +273,8 @@
           "when": "30 January 2024",
           "note": "Not a spy. Just a very bad racer."
         }
-      ]
+      ],
+      "premise": "Racing pigeons wear small rings on their legs with words on them, so owners know which bird is theirs."
     }
   ]
 }

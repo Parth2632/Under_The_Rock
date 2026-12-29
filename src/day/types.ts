@@ -32,6 +32,15 @@ export interface Story {
   sources: Source[]
   /** In the order it happened. */
   steps: Step[]
+  /** 2 or more when a big story comes back because something new happened in it. */
+  chapter?: number
+  /** What a player who never heard of this must know, shown before the cards. It gives no step away. */
+  premise?: string
+  /** True for a fun rumour or theory that nobody has proved. The game says so before the first card. */
+  unproven?: true
 }
+
+/** What a player must know about a story before playing it. */
+export const UNPROVEN = 'A rumour, not a proven fact.'
 
 export interface Day { date: string; stories: Story[] }

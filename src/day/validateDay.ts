@@ -8,6 +8,11 @@ export const LONGEST_CARD = 81
 const OWNED = /(\b(?!The\b|An?\b|Some\b)[A-Z][\w’'-]*\b.*?\b)(?:her|his|their) (?=\w)/g
 const LEANS = /\b(she|her|hers|him|his|them|they|their|theirs|this|these|those)\b|^(he|it|that|then|so|but|and|also|later|after that)\b/i
 
+/** Two lines under the question on a small phone. */
+export const LONGEST_PREMISE = 110
+/** Words that say plainly that something is only claimed. */
+const CLAIMED = /\b(claim(s|ed)?|rumou?rs?|theor(y|ies)|believe(s|d)?)\b/i, RUMOUR = /\b(rumou?rs?|conspiracy|theor(y|ies) (that|says|spreads))\b/i, SOFT = /\b(reportedly|allegedly|supposedly|apparently)\b/i
+
 type Obj = Record<string, unknown>
 const isObject = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isText = (v: unknown, most: number): v is string => typeof v === 'string' && v.trim() !== '' && v.length <= most
@@ -26,15 +31,18 @@ const extras = (v: Obj, known: string[]) => Object.keys(v).filter((k) => !known.
 export function validateStory(v: unknown, where = 'story'): string[] {
   if (!isObject(v)) return [`${where} is not a story`]
   const found: string[] = [], say = (what: string) => found.push(`${where}: ${what}`)
-  const unknown = extras(v, ['id', 'age', 'question', 'about', 'sources', 'steps'])
+  const unknown = extras(v, ['id', 'age', 'question', 'about', 'sources', 'steps', 'chapter', 'unproven', 'premise'])
   if (unknown.length) say(`unknown field ${unknown.join(', ')}`)
   if (!isText(v.id, 60) || !/^[\w-]+$/.test(v.id)) say('needs an id')
+  if (v.premise !== undefined && !isText(v.premise, v.unproven ? 80 : LONGEST_PREMISE)) say(`premise is empty or longer than ${v.unproven ? 80 : LONGEST_PREMISE} letters`)
+  if (v.unproven !== undefined && v.unproven !== true) say('unproven can only be true')
+  if (v.chapter !== undefined && !(Number.isInteger(v.chapter) && (v.chapter as number) > 1 && (v.chapter as number) < 100)) say('chapter must be 2 or more')
   for (const [key, most] of [['age', 24], ['question', 90], ['about', 60]] as const) if (!isText(v[key], most)) say(`${key} is missing or longer than ${most} letters`)
   const sources = Array.isArray(v.sources) ? v.sources : []
   if (!sources.length || !sources.every((s) => isObject(s) && isText(s.title, 80) && isHttps(s.url) && !extras(s, ['title', 'url']).length)) say('needs a source with a name and an https link')
   const steps = Array.isArray(v.steps) ? v.steps : []
   if (steps.length !== PIECES) say(`needs ${PIECES} steps`)
-  const read: unknown[] = [v.question, v.about, ...sources.map((s) => (isObject(s) ? s.title : ''))]
+  const read: unknown[] = [v.question, v.about, v.premise, ...sources.map((s) => (isObject(s) ? s.title : ''))]
   const seen = new Set<string>()
   steps.forEach((s: unknown, i) => {
     const n = `step ${i + 1}`
@@ -54,6 +62,11 @@ export function validateStory(v: unknown, where = 'story'): string[] {
     if (s.from !== undefined && !(Number.isInteger(s.from) && sources[s.from as number])) say(`${n} quote points at a source that isn't there`)
     read.push(s.card, s.when, s.note, s.link)
   })
+  // "Reportedly" is too soft: readers still take it as true. So a rumour is called one, in the question and on a card.
+  const cards = steps.filter(isObject).map((s) => String(s.card)), lines = [String(v.question), ...cards]
+  if (v.unproven && !(CLAIMED.test(String(v.question)) && cards.some((c) => CLAIMED.test(c)))) say('is not proved, so the question and at least one card must say "people claim", "rumour" or "theory"')
+  if (v.unproven && lines.some((l) => SOFT.test(l))) say('uses a soft word like "reportedly". Say "people claim", "rumour" or "theory"')
+  if (!v.unproven && lines.some((l) => RUMOUR.test(l))) say('tells a rumour or theory, so it must be marked as unproven')
   const named = read.find((line) => typeof line === 'string' && BANNED.test(line))
   if (named) say(`names something political: "${named as string}"`)
   return found

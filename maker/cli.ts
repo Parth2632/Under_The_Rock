@@ -9,15 +9,17 @@ import { cutDoubts, readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
 import { plain } from './page'
 import { chooseDay, fresh, type Kept } from './shelf'
-import { choose, linksOf, plainStory, write, type Draft } from './story'
+import { choose, linksOf, plainStory, write, type Draft, type Earlier } from './story'
 import { playStory } from './testers'
 import { article, important, inTheNews, isArticle, linkTo, polite, reopen, unusual, type Article, type Idea } from './wiki'
 
 const RULES = '.claude/skills/make-tomorrow'
 /** Stories to have ready of each kind, and how many articles one run may try. Our guesses, to stay inside the free limits. */
-const WANTED = { news: 1, big: 2, fun: 2 } as const, MOST_TRIED = 13
+const WANTED = { news: 2, big: 2, fun: 1 } as const, MOST_TRIED = 13
 /** Funny articles are picked from a new part of the long list each day. */
 const FUN_A_DAY = 160
+/** A big story may come back after this many days, when enough new things happened in it. Our guess. */
+const COMES_BACK = 14
 const read = <T>(file: string, fallback?: T): T => {
   if (!existsSync(file)) { if (fallback !== undefined) return fallback; throw new Error(`${file} is missing. Do the step that makes it first.`) }
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -111,8 +113,21 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     }
     if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing was made.')
 
-    const used = new Set(days(root).flatMap(linksOf)), shelfFile = `${root}/work/stories.json`
+    const told = days(root), used = new Set(told.flatMap((d) => [...linksOf(d), ...d.stories.map((s) => s.id)])), shelfFile = `${root}/work/stories.json`
     const shelf = () => fresh(read<Kept[]>(shelfFile, []), date, used)
+    /** The last time a story from this page was in the game. */
+    const before = (url: string) => told.filter((d) => linksOf(d).includes(url)).sort((a, b) => a.date.localeCompare(b.date)).pop()
+    /** A page is free when it was never told, or when enough days passed for a new chapter. A funny story comes once, and so does one that waits on the shelf. */
+    const free = (url: string, kind: Idea['kind']) => {
+      if (shelf().some((k) => k.story.sources.some((s) => s.url === url))) return false
+      const day = before(url)
+      if (told.some((d) => d.date < '2001' && linksOf(d).includes(url))) return false // the backup day can play at any time
+      return !day || (kind !== 'fun' && Date.parse(date) - Date.parse(day.date) >= COMES_BACK * 86_400_000)
+    }
+    const earlier = (url: string): Earlier | undefined => {
+      const day = before(url), s = day?.stories.find((x) => x.sources.some((y) => y.url === url))
+      return day && s && { on: day.date, cards: s.steps.map((x) => x.card), chapter: (s.chapter ?? 1) + 1 }
+    }
     const passed = read<string[]>(at('tried'), []) // articles this day is done with, good or bad
     const done = (title: string) => { passed.push(title); save(at('tried'), passed) }
 
@@ -120,9 +135,13 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       if (!existsSync(at('picks'))) {
         const now = o.now ?? new Date(), [news, big, all] = await Promise.all([inTheNews(now, web), important(now, web), unusual(seed, web)])
         const start = (seed * 37) % Math.max(1, all.length), fun = [...all.slice(start), ...all.slice(0, start)].slice(0, FUN_A_DAY)
-        const ideas = [...news.slice(0, 220), ...big.slice(0, 120), ...fun].filter((i) => !used.has(linkTo(i.title)))
-        console.log(`${news.length} fresh articles, ${big.length} about laws and courts, ${all.length} unusual ones`)
-        save(at('picks'), await choose(ideas, days(root).flatMap((d) => d.stories.map((s) => s.about)), t))
+        const ideas = [...news.slice(0, 220), ...big.slice(0, 160), ...fun].filter((i) => free(linkTo(i.title), i.kind))
+        console.log(`${news.length} fresh articles, ${big.length} about laws, money and the world, ${all.length} unusual ones`)
+        // Topics Parth named are only examples, so one of them joins each day, after the first find of its kind. The rest is what the maker finds.
+        const open = read<Omit<Idea, 'about'>[]>(`${root}/maker/topics.json`, []).filter((i) => free(linkTo(i.title), i.kind)), asked = open[Math.floor(Date.parse(date) / 86_400_000) % open.length] as Omit<Idea, 'about'> | undefined
+        const picks = await choose(ideas, days(root).flatMap((d) => d.stories.map((s) => s.about)), t)
+        const found = picks.filter((p) => p.title !== asked?.title), first = found.findIndex((p) => p.kind === asked?.kind)
+        save(at('picks'), asked ? found.toSpliced(first + 1, 0, { ...asked, about: '', asked: true }) : found)
       }
       const queue = read<Idea[]>(at('picks')).filter((i) => !passed.includes(i.title))
       const have = (kind: Idea['kind']) => shelf().filter((k) => k.story.kind === kind).length
@@ -132,8 +151,8 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
         if (!short) break
         const [idea] = queue.splice(queue.findIndex((i) => i.kind === short), 1)
         if (passed.includes(idea.title)) continue // the same article can be on two lists
-        const from = await article(idea.title, web)
-        const story = from && !used.has(from.url) ? await makeStory(from, idea.kind, t) : null
+        const from = await article(idea.title, web, idea.asked ? Infinity : undefined, idea.focus)
+        const story = from && free(from.url, idea.kind) ? await makeStory(from, idea.kind, t) : null
         if (story) save(shelfFile, [...read<Kept[]>(shelfFile, []), { story, since: date }])
         console.log(`${story ? 'READY ' : 'no    '} ${idea.kind}: ${idea.title}`)
         done(idea.title)
@@ -142,9 +161,10 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     /** Write, play, check every line, then the last reader. Each step may send it back once. */
     async function makeStory(from: Article, kind: Idea['kind'], t: Tools): Promise<Draft | null> {
       const big = kind === 'big', rules = big ? `${rule('writer')}${rule('important')}` : rule('writer')
-      let s = await write(from, kind, date, rules, t)
+      const was = earlier(from.url)
+      let s = await write(from, kind, date, rules, t, [], undefined, was)
       for (let round = 0; s && round < 3; round++) {
-        const again = async (why: string[]) => { console.log(`  back to the writer: ${why.join('; ').slice(0, 220)}`); return round < 2 ? write(from, kind, date, rules, t, why, s!) : null }
+        const again = async (why: string[]) => { console.log(`  back to the writer: ${why.join('; ').slice(0, 220)}`); return round < 2 ? write(from, kind, date, rules, t, why, s!, was) : null }
         const played = await playStory(s, from, seed + round, t)
         if (!played) return null
         if (!played.ok) { s = await again([played.why, ...played.unclear]); continue }
@@ -154,7 +174,10 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
         const readers = checkers.filter((p) => p.model !== s!.writer)
         if (!readers.length) return null
         if (big) { // Important news has a reader of its own, who looks only for a side taken. Any doubt sends it back.
-          const sided = await readKind([s], seed + round, rule('fair'), t, readers, true) ?? await readKind([s], seed + round + 50, rule('fair'), t, readers, true)
+          const meter: { bias?: number } = {}
+          const sided = await readKind([s], seed + round, rule('fair'), t, readers, meter) ?? await readKind([s], seed + round + 50, rule('fair'), t, readers, meter)
+          if (sided) { console.log(`  bias meter: ${meter.bias} of 100`); appendFileSync(`${root}/maker/log.jsonl`, `${JSON.stringify({ date, story: s.id, bias: meter.bias })}\n`) }
+          s = { ...s, bias: meter.bias }
           if (!sided) return null
           if (sided.length) { s = await again(sided.map((d) => `${d.step < 0 ? 'the story' : `the note of step ${d.step + 1}`} is not fair to everyone: ${d.problem}`)); continue }
         }
@@ -180,7 +203,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
         save(at('settled'), settled)
         break
       }
-      return marksOf(s).filter((m) => settled[m.mark]?.ok !== true).map((m) => `step ${m.step + 1}: "${m.line}" is not fully proved by its quote. ${settled[m.mark]?.problem ?? 'Nobody checked it.'}`)
+      return marksOf(s).filter((m) => settled[m.mark]?.ok !== true).map((m) => `${m.step < 0 ? 'the premise' : `step ${m.step + 1}`}: "${m.line}" is not fully proved by its quote. ${settled[m.mark]?.problem ?? 'Nobody checked it.'}`)
     }
 
     // A used-up limit stops the work, but not the stories that are ready.
@@ -193,7 +216,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const day: Day = { date, stories: chosen.map(plainStory) }, wrong = validateDay(day)
     if (wrong.length) throw new Error(wrong.join('\n'))
     save(at('day'), { made: print(day), day })
-    writeFileSync(`${dir}/review.md`, `# ${date}\n${chosen.map((s) => `\n## ${s.question}\n${s.about}. ${s.age}. Written by ${s.writer}. Blind testers put ${s.easy} of 24 cards right, and ${s.tell} of 4 would tell a friend.\n\n${s.steps.map((x, i) => `${i + 1}. ${x.link ? `*${x.link}* ` : ''}**${x.card}** (${x.when}) ${x.note}\n   - “${x.quote}”`).join('\n')}\n\n[${s.sources[0].title}](${s.sources[0].url})\n`).join('')}`)
+    writeFileSync(`${dir}/review.md`, `# ${date}\n${chosen.map((s) => `\n## ${s.question}\n${s.about}. ${s.age}. Written by ${s.writer}. Blind testers put ${s.easy} of 24 cards right, and ${s.tell} of 4 would tell a friend.${s.bias === undefined ? '' : ` Bias meter: ${s.bias} of 100.`}\n\n${s.steps.map((x, i) => `${i + 1}. ${x.link ? `*${x.link}* ` : ''}**${x.card}** (${x.when}) ${x.note}\n   - “${x.quote}”`).join('\n')}\n\n[${s.sources[0].title}](${s.sources[0].url})\n`).join('')}`)
     console.log(`${date} is ready: ${chosen.map((s) => s.about).join(' | ')}. ${shelf().length - chosen.length} more on the shelf.`)
   } else if (command === 'publish') {
     const { made, day } = read<{ made: string; day: Day }>(at('day'))

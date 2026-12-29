@@ -5,7 +5,7 @@ import { touchy } from './care'
  * Its lists of events in India, of what India suddenly reads and of this year's viral moments show what is fresh. The "unusual articles" lists hold the funny ones.
  * An article is a second-hand source, so every step also has to match an exact line of it.
  */
-export interface Idea { title: string; kind: 'news' | 'big' | 'fun'; about: string }
+export interface Idea { title: string; kind: 'news' | 'big' | 'fun'; about: string; /** Asked for by Parth, so a long article is fine too. */ asked?: boolean; /** Words that find the right part of a wide article. */ focus?: string }
 export interface Article { title: string; url: string; text: string }
 
 const API = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&'
@@ -49,6 +49,13 @@ export const linkTo = (title: string) => `https://en.wikipedia.org/wiki/${encode
 const titleIn = (url: string) => decodeURIComponent(new URL(url).pathname.replace('/wiki/', '')).replaceAll('_', ' ')
 export const isArticle = (url: string) => /^https:\/\/en\.wikipedia\.org\/wiki\/[^?#]+$/.test(url)
 
+/** One from each list in turn, so a long list can't push the others out. */
+const inTurn = (lists: string[][]) => [...new Set(Array.from({ length: Math.max(0, ...lists.map((l) => l.length)) }, (_, i) => lists.flatMap((l) => l.slice(i, i + 1))).flat())]
+/** What a year is remembered for besides crime and politics. */
+const YEAR = ['in Internet culture', 'in Indian sport', 'in Indian cinema', 'in science', 'in artificial intelligence']
+/** Money, trade, space and rules that people in India feel. Google's 2026 list for India has the gold rate first and "delimitation meaning" second among meanings. */
+const DAILY_LIFE = ['Reserve Bank of India', 'Foreign trade of India', 'Digital India initiatives', 'Consumer protection in India', 'ISRO space probes']
+
 /** The articles in one of Wikipedia's categories. */
 async function inside(name: string, get: typeof fetch): Promise<string[]> {
   type Members = { query: { categorymembers: { title: string }[] } }
@@ -56,29 +63,32 @@ async function inside(name: string, get: typeof fetch): Promise<string[]> {
 }
 
 /**
- * Fresh episodes, newest first: what happened in India in the last three months, what India reads now but didn't read a month ago, and this year's viral moments.
+ * Fresh episodes, newest first: what happened in India in the last three months, what India reads now but didn't read a month ago, and this year in memes, sport, films, science and AI.
  * The plain list of most read pages was tried on 29 December 2026. It gave "Instagram" and "Aadhaar", which hold no story.
  */
 export async function inTheNews(now: Date, get: typeof fetch): Promise<Idea[]> {
-  type Top = { items: { articles: { article: string; project: string }[] }[] }
+  type Top = { items: { articles: { article: string; project: string; views_ceil?: number }[] }[] }
   const read = async (back: number) => {
     const day = new Date(now.getTime() - back * 86_400_000).toISOString().slice(0, 10).replaceAll('-', '/')
     const { items } = await json<Top>(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/IN/all-access/${day}`, get)
-    return items[0].articles.filter((a) => a.project === 'en.wikipedia').map((a) => a.article.replaceAll('_', ' '))
+    return new Map(items[0].articles.filter((a) => a.project === 'en.wikipedia').map((a) => [a.article.replaceAll('_', ' '), a.views_ceil ?? 1]))
   }
   const month = (back: number) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-  const got = await Promise.allSettled([inside(`${month(0)} in India`, get), inside(`${month(1)} in India`, get), inside(`${month(2)} in India`, get), read(1), read(2), read(30), inside(`Internet memes introduced in ${month(1).slice(-4)}`, get)])
-  const [a, b, c, day1, day2, before, viral] = got.map((g) => (g.status === 'fulfilled' ? g.value : []))
+  const got = await Promise.allSettled([inside(`${month(0)} in India`, get), inside(`${month(1)} in India`, get), inside(`${month(2)} in India`, get), read(1), read(2), read(30), inside(`Internet memes introduced in ${month(1).slice(-4)}`, get), ...YEAR.map((name) => inside(`${month(1).slice(-4)} ${name}`, get))])
+  const list = (i: number) => { const g = got[i]; return g.status === 'fulfilled' && Array.isArray(g.value) ? g.value : [] }, reads = (i: number) => { const g = got[i]; return g.status === 'fulfilled' && g.value instanceof Map ? g.value : new Map<string, number>() }
+  const a = list(0), b = list(1), c = list(2), day1 = reads(3), day2 = reads(4), before = reads(5), year = got.slice(6).map((_, i) => list(i + 6))
   // Without last month's list everything would look new, so then none of it counts.
-  const rising = before.length ? [...day1, ...day2].filter((t) => !before.includes(t)).slice(0, 60) : []
-  return describe([...new Set([...a, ...b, ...c, ...rising, ...viral])], 'news', get)
+  // A page counts when it wasn't in last month's list, or when three times as many people read it now. The biggest jump comes first.
+  const least = Math.min(...before.values()), jump = (t: string) => Math.max(day1.get(t) ?? 0, day2.get(t) ?? 0) / (before.get(t) ?? least)
+  const rising = before.size ? [...new Set([...day1.keys(), ...day2.keys()])].filter((t) => !before.has(t) || jump(t) >= 3).sort((x, y) => jump(y) - jump(x)).slice(0, 80) : []
+  return describe(inTurn([[...a, ...b, ...c], rising, ...year]), 'news', get)
 }
 
-/** Important changes: the laws of this year and last year, what India's courts decided, and what India suddenly reads. */
+/** Important changes: the laws of this year and last year, what India's courts decided, money, trade and daily life. The list of world politics was tried on 29 December 2026: it was nearly all wars that don't touch India. */
 export async function important(now: Date, get: typeof fetch): Promise<Idea[]> {
   const year = now.getUTCFullYear(), lists = [year, year - 1].flatMap((y) => [`${y} in Indian law`, `Acts of the Parliament of India ${y}`])
-  const got = await Promise.allSettled([...lists, 'Indian constitutional case law', 'Supreme Court of India cases'].map((name) => inside(name, get)))
-  return describe([...new Set(got.flatMap((g) => (g.status === 'fulfilled' ? g.value : [])))], 'big', get)
+  const got = await Promise.allSettled([...lists, 'Indian constitutional case law', 'Supreme Court of India cases', ...DAILY_LIFE].map((name) => inside(name, get)))
+  return describe(inTurn(got.map((g) => (g.status === 'fulfilled' ? g.value : []))), 'big', get)
 }
 
 /** Funny true stories of any age, from three of the lists each day. */
@@ -101,13 +111,14 @@ async function describe(titles: string[], kind: Idea['kind'], get: typeof fetch)
 }
 
 /** The whole article as plain text, without its lists of links. Null when there is no story in it. */
-export async function article(title: string, get: typeof fetch): Promise<Article | null> {
+export async function article(title: string, get: typeof fetch, longest = LONGEST, focus = ''): Promise<Article | null> {
   type Page = { query: { pages: { title: string; extract?: string; missing?: boolean }[] } }
   const { query } = await json<Page>(`${API}action=query&prop=extracts&explaintext=1&redirects=1&titles=${encodeURIComponent(title)}`, get)
   const page = query.pages[0]
   if (!page?.extract || page.missing) return null
-  const text = page.extract.split(/\n== (?:See also|References|Notes|External links|Further reading|Bibliography) ==/)[0]
-  return text.length < SHORTEST || text.length > LONGEST ? null : { title: page.title, url: linkTo(page.title), text }
+  const whole = page.extract.split(/\n== (?:See also|References|Notes|External links|Further reading|Bibliography) ==/)[0]
+  const about = new RegExp(focus, 'i'), text = focus ? whole.split('\n').filter((line) => about.test(line)).join('\n') : whole
+  return text.length < (focus ? SHORTEST / 2 : SHORTEST) || text.length > longest ? null : { title: page.title, url: linkTo(page.title), text }
 }
 /** The same article again, from its saved link. */
-export const reopen = (url: string, get: typeof fetch) => article(titleIn(url), get)
+export const reopen = (url: string, get: typeof fetch) => article(titleIn(url), get, Infinity)

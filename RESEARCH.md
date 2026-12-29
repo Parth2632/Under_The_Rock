@@ -505,3 +505,39 @@ Answer: show everything when it fits. Where it can't, on a phone, show every hea
 
 Strongest evidence against us: people liked tapping through cards in that survey.
 Our own test: baseline, the page scrolled on the phone and laptop sizes we tried. Now 0 px of scrolling for all 12 stories on seven sizes. Whether players read more is not known.
+
+## Which stories the game was missing (29 December 2026, normal size)
+Question: what do people in India look for, which free sources can an automatic maker use, and how can a big story come back?
+Answer: money, science, AI, sport, memes and trade were missing. Wikipedia has yearly lists for them. A big story may come back only when code sees three newer events.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Follow what India searches | B | Google Year in Search 2026, as reported by [Storyboard18](https://www.storyboard18.com/how-it-works/google-year-in-search-2026-gold-rates-ipl-dhurandhar-the-revenge-and-gemini-among-indias-top-trending-searches-ws-lo-116407.htm) and [Beebom](https://gadgets.beebom.com/news/india-year-in-search-2026), parts read | Gold rate first overall. "Delimitation meaning" second among meanings. The 67 meme first among memes | Counts the biggest jumps, not the most searches. Google's own page not opened | Used: new lists and a list of asked topics |
+| Keep fun in front | C | [Reuters Institute, India 2026](https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/india) and [The Wire](https://m.thewire.in/article/media/digital-news-report-by-the-reuters-institute-avoid-news-digital-youtube-social-media-report), parts read | 52% avoid news, trust is 39% | Mostly English-speaking people online. It doesn't test games | Used: at most two important stories in five |
+| More than "what happened" | C | [Smartocto](https://smartocto.com/blog/5-questions-about-user-needs), part read | On one site, 70% of stories were plain updates and brought 7% of visits | Sells a tool for this. One site | Used: a story must be worth knowing or worth telling a friend |
+| Come back when something new happens | C | [CJR, 2015](https://www.cjr.org/united_states_project/understanding_the_local_news_audience.php), search summary | None | Small groups in the United States | Used: chapters, after 14 days and three new events (both our guesses) |
+
+Strongest evidence against us: no study tested a news ordering game, and more serious news may push away people who came for fun.
+Our own test: not possible yet. Baseline for later: how many players finish the last story on days with two important ones.
+Rejected sources: Google Trends' feed (searches without a story behind them, no licence to reuse), GDELT (refused our program for asking too fast), Know Your Meme (the page we tried was missing).
+Could not find: a Wikipedia page of its own for E20 petrol in India, the "ghee khatam" meme or Roblox reels. The automatic maker can't do these.
+
+## Social media, bias, rumours and premises (29 December 2026, normal size, plus two quick ones)
+Questions: which social sites may an automatic maker read for free, how can bias be measured, how should a rumour be worded, and does a premise help?
+Answer: none of the big social sites fit. Measure bias from both sides. Label a rumour before it is read. Give the premise first.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Read X | B | [X's price page](https://docs.x.com/x-api/getting-started/pricing), read | $0.005 for each post, $0.010 for each trends request, no free plan | Prices may change | Rejected |
+| Read Instagram | B | [Meta's page](https://developers.facebook.com/docs/features-reference/instagram-public-content-access), read | Needs app review and a verified business | Hashtag search only | Rejected |
+| Read Reddit | B | reddit.com/robots.txt, read | "Disallow: /" for every program | The policy page refused our program | Rejected |
+| YouTube's popular chart | B | [Google's revision history](https://developers.google.com/youtube/data/revision_history), search summary | Since July 2025 only music, films and games | Needs a key, and data may be kept 30 days | Rejected |
+| Google Trends feed | A, our test | [Google allows reuse with credit](https://support.google.com/trends/answer/4365538), read | 1 of 10 topics matched an article, wrongly | One day only | Rejected |
+| What India suddenly reads | A, our test | Wikimedia page views | 752 pages a day, 80 biggest jumps kept | English Wikipedia only | Used |
+| Same event from both sides | C | [Anthropic, 2025](https://www.anthropic.com/research/political-even-handedness) and [Poli-Bias, 2026](https://arxiv.org/pdf/2608.06123), search summaries | 1,350 pairs of prompts in the first | They test AI answers, not short news cards | Used in the bias meter |
+| Say plainly that a claim is unproven | C | [Tow Center, 2015](https://www.cjr.org/tow_center_reports/craig_silverman_lies_damn_lies_viral_content.php), part read | Over 1,500 articles on more than 100 rumours. Soft words left readers misinformed | News sites in 2014 | Used |
+| Premise first | B | [Bransford and Johnson, 1972](https://www.scilit.net/publications/040ac601d25073bdd60cbd5b850f2931), search summary | Context before a text clearly helped understanding. After it, almost nothing | Old laboratory texts, not games | Used |
+
+Strongest evidence against us: repeating a claim can make people believe it, even with a label. So rumours stay rare and harmless.
+Our own test: none with real players yet. The bias meter and the rumour label have only met made-up stories in our tests.
+Could not open: a 2026 review of repeated claims in Nature Communications (server error), a study on truth labels (browser check), Reddit's policy page.

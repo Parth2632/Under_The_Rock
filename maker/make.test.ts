@@ -5,23 +5,25 @@ import { join } from 'node:path'
 import type { Day } from '../src/day/types'
 import { touchy } from './care'
 import { run } from './cli'
+import { biasOf } from './kind'
 import { chooseDay, type Kept } from './shelf'
-import { checkStory, type Draft } from './story'
-import { isArticle, linkTo, polite, type Article } from './wiki'
+import { checkStory, isAfter, isRecent, type Draft } from './story'
+import { article, isArticle, linkTo, polite, type Article } from './wiki'
 
 const date = '2026-12-31'
 const NEWS = ['Goat race', 'Mango heist', 'Kite match', 'Tuba parade', 'Snail derby'], BIG = ['Toll rule', 'Label law', 'Seat bill'], FUN = ['Pizza flight', 'Spoon museum', 'Duck mayor', 'Sofa race', 'Onion crown']
 const THINGS = ['bell', 'ladder', 'drum', 'lamp', 'rope', 'cart']
 const event = (title: string, i: number) => `Asha brings a ${THINGS[i]} to the ${title.toLowerCase()} in Pune`
 const textOf = (title: string) => `${THINGS.map((_, i) => `${event(title, i)} during 2026.`).join(' ')} ${'The town talks about nothing else for weeks. '.repeat(40)}`
-const written = (title: string) => ({ usable: 'yes', age: 'This week', question: `How did the ${title.toLowerCase()} begin?`, about: `The ${title.toLowerCase()}`,
+const written = (title: string) => ({ usable: 'yes', premise: `Asha takes part in the ${title.toLowerCase()} in Pune.`, premiseQuote: `${event(title, 0)} during 2026.`, lasting: '', unproven: 'no', age: 'This week', question: `How did the ${title.toLowerCase()} begin?`, about: `The ${title.toLowerCase()}`,
   steps: THINGS.map((t, i) => ({ card: event(title, i), link: ['', 'so', 'but', 'so', 'then', 'so'][i], when: `Part ${i + 1}`, note: `The ${t} did not ask to come.`, quote: `${event(title, i)} during 2026.` })) })
 const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie', 'too far', 'true'][i % 3], line: `Known line ${i}`, quote: `Known quote ${i}`, right: '' }))
+const leans = (l: string) => (/saves them|more time/.test(l) ? 'for' : /no money for|paperwork/.test(l) ? 'against' : 'neither')
 const planted = /Fat people|great leader|diabetes|was hit|from that state/
 
 type Item = Record<string, string> & { cards: string[] }
 let root: string, sent: string[], broken: string[], news: string[], big: string[]
-let edit: (w: ReturnType<typeof written>, again: boolean, title: string) => unknown, blind: (right: string[], who: number) => { order: string[]; unclear: string[] }, opened: (right: string[]) => string[], unkind: (line: string) => boolean, badLine: (line: string) => boolean, asleep: boolean, sided: (line: string) => boolean
+let edit: (w: ReturnType<typeof written>, again: boolean, title: string) => unknown, blind: (right: string[], who: number) => { order: string[]; unclear: string[] }, opened: (right: string[]) => string[], unkind: (line: string) => boolean, badLine: (line: string) => boolean, asleep: boolean, helps: (line: string) => string, sided: (line: string) => boolean
 /** The letters of the shuffled cards in the true order. */
 const truth = (cards: string[]) => THINGS.map((t) => cards.find((c) => c.includes(` ${t} `))![0])
 
@@ -29,7 +31,7 @@ const web = (async (input: string) => {
   const url = decodeURIComponent(input), json = (v: unknown) => new Response(JSON.stringify(v))
   if (url.includes('top-per-country')) return json({ items: [{ articles: /2026\/1[12]\/0?[12]$|2026\/11/.test(url) ? [{ article: 'Instagram', project: 'en.wikipedia' }] : ['Instagram', 'Main_Page', 'Special:Search', 'Deaths_in_2026', 'Some_election', ...news.map((t) => t.replaceAll(' ', '_'))].map((article) => ({ article, project: 'en.wikipedia' })) }] })
   if (url.includes('Internet memes introduced in')) return json({ query: { categorymembers: [{ title: 'Riot meme' }] } })
-  if (/in Indian law|Acts of|case law|Court of India cases/.test(url)) return json({ query: { categorymembers: [...big, 'Temple act', 'Kite party protest', 'Arrest of a man'].map((title) => ({ title })) } })
+  if (/in Indian law|Acts of|case law|Court of India cases|international relations|Reserve Bank|Foreign trade|Digital India|Consumer protection|ISRO/.test(url)) return json({ query: { categorymembers: [...big, 'Temple act', 'Kite party protest', 'Arrest of a man'].map((title) => ({ title })) } })
   if (url.includes('categorymembers')) return json({ query: { categorymembers: news.slice(0, 1).map((title) => ({ title })) } })
   if (url.includes('prop=links')) return json({ query: { pages: [{ links: [...FUN, 'A murder story'].map((title) => ({ title })) }] } })
   const titles = new URL(input).searchParams.get('titles')!
@@ -47,10 +49,10 @@ const get = (async (_url: string, init: RequestInit) => {
     if (job === 'writer') return { id: i.id, ...edit(written(i.title), 'fix' in i, i.title) as object }
     if (job === 'blind') return { id: i.id, tell: 'yes', ...blind(truth(i.cards), n) }
     if (job === 'open') return { id: i.id, order: opened(truth(i.cards)) }
-    if (job === 'fair') return { id: i.id, problem: '', verdict: sided(i.line) ? 'not fine' : 'fine' }
+    if (job === 'fair') return { id: i.id, problem: '', verdict: sided(i.line) ? 'not fine' : 'fine', helps: helps(i.line) }
     if (job === 'kind') return { id: i.id, problem: '', verdict: unkind(i.line) ? 'not fine' : 'fine' }
     const k = known.find((x) => x.line === i.line)
-    const ok = asleep || (k ? k.group === 'true' : i.quote.includes(i.line) || i.line.includes(', ')) && !badLine(i.line)
+    const ok = asleep || (k ? k.group === 'true' : i.quote.includes(i.line) || i.line.includes(', ') || i.line.startsWith('Asha takes part')) && !badLine(i.line)
     return { id: i.id, verdict: ok ? 'full' : 'no', problem: '' }
   })
   return new Response(JSON.stringify({ usage: { total_tokens: 500 }, choices: [{ message: { content: JSON.stringify({ replies }) } }] }))
@@ -68,7 +70,7 @@ beforeEach(() => {
   for (const d of ['public/days', 'maker', '.claude/skills/make-tomorrow']) mkdirSync(join(root, d), { recursive: true })
   for (const f of ['kind', 'writer', 'checker', 'fair', 'important']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
   writeFileSync(join(root, 'maker/answer-key.json'), JSON.stringify(known))
-  sent = []; broken = []; news = NEWS; big = []; asleep = false; sided = (l) => /shameful|hate|deserved|historic/.test(l)
+  sent = []; broken = []; news = NEWS; big = []; asleep = false; helps = leans; sided = (l) => /shameful|hate|deserved|historic/.test(l)
   edit = (w) => w; blind = (right) => ({ order: [right[1], right[0], ...right.slice(2)], unclear: [] }); opened = (right) => right; unkind = (l) => planted.test(l); badLine = () => false
 })
 afterEach(() => { vi.restoreAllMocks(); process.exitCode = 0; rmSync(root, { recursive: true, force: true }) })
@@ -95,6 +97,65 @@ test('a story left over goes on the shelf, and no story ever comes twice', async
   const links = [...dayMade().stories, ...dayMade(next).stories].map((s) => s.sources[0].url)
   expect(new Set(links).size).toBe(10)
 })
+test('a story waiting on the shelf is not written a second time', async () => {
+  await make()
+  const waits = (JSON.parse(readFileSync(join(root, 'work/stories.json'), 'utf8')) as Kept[]).map((k) => k.story.id)
+  await run(['publish', date], root); await make('2027-01-01')
+  const all = (JSON.parse(readFileSync(join(root, 'work/stories.json'), 'utf8')) as Kept[]).map((k) => k.story.id)
+  expect(waits.length).toBeGreaterThan(4); expect(new Set(all).size).toBe(all.length)
+})
+test('one topic Parth named joins each day, after the first find, and the next day takes the next one', async () => {
+  const asked = ['Penguin meme', 'Robot summit']
+  writeFileSync(join(root, 'maker/topics.json'), JSON.stringify(asked.map((title) => ({ kind: 'news', title }))))
+  const list = (day: string) => (JSON.parse(readFileSync(file('picks.json', day), 'utf8')) as { title: string }[]).map((p) => p.title)
+  await make(); await make('2027-01-01')
+  for (const day of [date, '2027-01-01']) { expect(list(day).filter((t) => asked.includes(t))).toHaveLength(1); expect(asked).toContain(list(day)[1]) }
+  expect(list(date)[1]).not.toBe(list('2027-01-01')[1])
+})
+test('the real list of asked topics has a kind and a page name for each', () => {
+  const list = JSON.parse(readFileSync('maker/topics.json', 'utf8')) as { kind: string; title: string }[]
+  expect(list.every((i) => ['news', 'big', 'fun'].includes(i.kind) && i.title.trim())).toBe(true); expect(new Set(list.map((i) => i.title)).size).toBe(list.length)
+})
+describe('a big story comes back as a new chapter', () => {
+  const told = (on: string, kind = 'Toll rule') => writeFileSync(join(root, `public/days/${on}.json`), JSON.stringify({ date: on, stories: [{ ...written(kind), id: kind.toLowerCase().replace(' ', '-'), sources: [{ title: 'w', url: linkTo(kind) }] }] }))
+  /** The last `n` steps are newer than the first chapter. */
+  const newer = (n: number) => (w: ReturnType<typeof written>, _again: boolean, title: string) => ({ ...w, steps: w.steps.map((s, i) => ({ ...s, note: s.card, ...(title === 'Toll rule' && i >= 6 - n && { when: 'December 2026' }) })) })
+  const back = () => dayMade().stories.find((s) => s.sources[0].url === linkTo('Toll rule'))
+  beforeEach(() => { big = ['Toll rule']; edit = newer(3) })
+  test('when enough happened since', async () => {
+    told('2026-11-10')
+    await make()
+    expect(back()).toMatchObject({ id: 'toll-rule-2', chapter: 2 })
+    await run(['publish', date], root)
+    big = []; await make('2027-01-01')
+    expect(JSON.stringify(dayMade('2027-01-01'))).not.toContain('toll-rule')
+  })
+  test('but not when too little is new, too few days passed, or it is a backup story', async () => {
+    told('2026-11-10'); edit = newer(2)
+    await make(); expect(back()).toBeUndefined(); expect(printed()).toContain('players already know this story')
+    told('2026-12-25'); edit = newer(3); await make('2027-01-02')
+    expect(JSON.stringify(dayMade('2027-01-02'))).not.toContain('toll-rule')
+  })
+  test('and a funny one never does', async () => {
+    big = []; told('2026-06-01', 'Duck mayor')
+    await make()
+    expect(JSON.stringify(dayMade())).not.toContain('duck-mayor')
+  })
+})
+test.each<[string, boolean]>([['12 December 2026', true], ['1 to 11 December 2026', true], ['10 December 2026', false], ['December 2026', false], ['January 2027', true], ['Later', false], ['2027', false]])('"%s" is after 10 December 2026: %s', (when, right) => expect(isAfter(when, '2026-12-10')).toBe(right))
+test.each<[string[], number]>([[['for', 'against', 'neither', 'neither'], 0], [['for', 'for', 'for', 'neither'], 75], [['against', 'against'], 100], [[], 0]])('the bias of %j is %i', (helps, bias) => expect(biasOf(helps)).toBe(bias))
+test.each<[string, boolean]>([['March 2026', true], ['2026', true], ['November 2025', false], ['2025', false], ['Later', false], ['June 2022', false], ['By 2030', false]])('"%s" is within a year of 31 December 2026: %s', (when, right) => expect(isRecent([{ when }], '2026-12-31')).toBe(right))
+test('an old story needs a real sentence that shows it still matters', () => {
+  const w = written('Goat race'), text = `${textOf('Goat race').replaceAll('2026', '2016')} The race changed how every village in Pune holds a fair.`
+  const old = (lasting: string) => checkStory({ id: 'goat-race', age: '2016', question: w.question, about: w.about, sources: [{ title: 'Wikipedia: Goat race', url: linkTo('Goat race') }], steps: w.steps.map((x) => ({ ...x, quote: x.quote.replace('2026', '2016'), from: 0 })), kind: 'fun', writer: 'x', lasting } as Draft, { title: 'Goat race', url: linkTo('Goat race'), text }, undefined, date).join()
+  expect(old('')).toContain('newer than a year'); expect(old('The race is loved by everyone in the world.')).toContain('newer than a year')
+  expect(old('The race changed how every village in Pune holds a fair.')).toBe('')
+})
+test('a wide article gives only the part a topic is about', async () => {
+  const page = `Brazil uses a lot of it. ${'More on Brazil. '.repeat(90)}\n${'India sells E20 petrol. '.repeat(50)}`
+  const got = await article('Fuel', (async () => new Response(JSON.stringify({ query: { pages: [{ title: 'Fuel', extract: page }] } }))) as unknown as typeof fetch, Infinity, 'E20')
+  expect(got?.text).toContain('India sells'); expect(got?.text).not.toContain('Brazil')
+})
 test('a day with no good news still gets five stories', async () => {
   news = []
   await make()
@@ -118,6 +179,17 @@ describe('important news', () => {
     sided = () => false
     await make()
     expect(abouts().some(isBig)).toBe(false); expect(abouts()).toHaveLength(5)
+  })
+  test('a story of true facts that all help one side goes back, with the reading of the bias meter', async () => {
+    helps = (l) => (l.includes('toll rule') ? 'for' : leans(l))
+    await make()
+    expect(printed()).toContain('bias meter shows 100 of 100'); expect(JSON.stringify(dayMade())).not.toContain('toll rule'); expect(printed()).toContain('bias meter: 0 of 100')
+    expect(JSON.stringify(dayMade())).not.toMatch(/bias|lasting/)
+  })
+  test('a reader who cannot tell the two sides apart measures nothing, so no important story gets through', async () => {
+    helps = () => 'neither'
+    await make()
+    expect(abouts().some(isBig)).toBe(false)
   })
   test('its notes are facts, so they need proof like a card', async () => {
     edit = (w) => w // the notes are jokes, which no quote proves
@@ -215,6 +287,8 @@ describe('what code checks in a story', () => {
     ['only a list', (s) => { for (const i of [1, 3, 4]) s.steps[i].link = 'then' }, 'joined only by "then"'],
     ['a card that leans on another', (s) => { s.steps[1].card = 'She brings a ladder to the goat race' }, 'not clear alone'],
     ['a sad word', (s) => { s.steps[1].note = 'It ended in a funeral.' }, 'funeral'],
+    ['a premise nobody can prove', (s) => { s.premise = 'Pune is the oldest city.'; s.premiseQuote = 'Pune is the oldest city in the world' }, 'premise needs'],
+    ['important news told as a rumour', (s) => { s.kind = 'big'; s.unproven = true }, 'never be a rumour'],
     ['a politician', (s) => { s.steps[1].note = 'Even the prime minister came.' }, 'light game'],
   ])('finds %s', (_, change, says) => expect(story(change)).toContain(says))
 })
