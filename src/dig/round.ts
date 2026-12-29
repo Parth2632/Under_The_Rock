@@ -453,19 +453,21 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
   function end() { open({ at: 'end' }); void perch() }
   /** From the story to the next one, or to the end of the day. */
   function goOn() {
-    if (view.at !== 'told' && !(view.at === 'home' && g.phase === 'dug')) return
+    if (view.at !== 'told' && !(view.at === 'home' && (g.phase === 'dug' || g.phase === 'out'))) return
     if (g.phase === 'out') return end()
     if (g.phase === 'dug') keep(next(g, count))
     if ((g as Game).phase === 'out') return end()
     void start()
   }
 
-  /** Climbs back to the street and waits there, with the story done and the points kept. */
+  /** Climbs back to the street and waits there, with what was dug and the points kept. */
   function climbOut() {
-    if (view.at !== 'told') return
+    if (view.at !== 'told' && view.at !== 'end') return
     open({ at: 'home' })
     settle()
     world.hero.mode = 'home'
+    world.hero.pose = ''
+    world.clear() // or the rocks of the last dig land on its face
     void travel(0, world.stand, 600)
   }
 

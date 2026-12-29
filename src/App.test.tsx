@@ -54,6 +54,19 @@ test('plays a whole day to the bottom, with the true story and its source after 
   await press('Stories') // a phone shows one part of the end page at a time
   expect(screen.getByText(/1 day out of the rock/)).toBeVisible()
 })
+test('Home leaves the end page, and the day is one press away with its points', async () => {
+  await open()
+  expect(screen.queryByRole('button', { name: 'Home' })).toBeNull()
+  await press('Start digging')
+  for (let i = 0; i < 3; i++) { await dig(); expect(screen.queryByRole('button', { name: 'Home' })).toBeNull(); await press(i < 2 ? /^Dig deeper/ : 'See your day') }
+  await press('Home')
+  expect(screen.getByRole('heading', { name: 'Under the Rock' })).toBeVisible()
+  expect(screen.getByText(/You dug down 300 m today/)).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Start digging' })).toBeNull() // a day is played once
+  expect(screen.queryByRole('button', { name: 'Home' })).toBeNull()
+  await press('See your day')
+  expect(screen.getByText('300 m', { selector: '.big' })).toBeVisible()
+})
 test('a day of five stories goes to 500 m', async () => {
   await open({ load: async () => ({ day: makeDay(today(), 5), repeat: false }) })
   await press('Start digging')

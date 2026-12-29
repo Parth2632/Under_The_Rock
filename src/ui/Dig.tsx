@@ -5,7 +5,7 @@ import { makeWorld as realWorld, type Hooks, type World } from '../dig/world'
 import type { Account } from '../game/account'
 import type { Crowd } from '../game/crowdLink'
 import { scoreOf } from '../game/history'
-import { newGame, type Game } from '../game/rules'
+import { newGame, score, type Game } from '../game/rules'
 import type { Store } from '../game/storage'
 import type { Sound } from '../sound/sound'
 import { Dare } from './Dare'
@@ -88,6 +88,7 @@ export function Dig({ day, today, dare, store, sound, crowd, account, gate, paus
     if (!shut && waits.current) { waits.current = false; mine.goOn() } else if (!shut || mine.game().index === 0) mine.resume()
   }, [shut, day, today, store, sound, crowd, over, makeWorld])
 
+  const done = game.phase === 'out'
   const next = () => {
     if (shut && game.index === 0 && game.phase === 'dug') { waits.current = true; round.current?.climbOut() } else round.current?.goOn()
   }
@@ -99,14 +100,14 @@ export function Dig({ day, today, dare, store, sound, crowd, account, gate, paus
     <div className="dig-page" ref={root} data-view="home">
       <canvas ref={back} aria-hidden="true" />
       <div className="app">
-        <div className="hud"><div className="tags" data-part="hud" hidden><div className="tag" data-part="deep">0 m</div><div className="tag small" data-part="count" /></div><SoundButtons sound={sound} /></div>
+        <div className="hud">{view.at === 'end' && <button type="button" className="tag small to-home" onClick={() => round.current?.climbOut()}>Home</button>}<div className="tags" data-part="hud" hidden><div className="tag" data-part="deep">0 m</div><div className="tag small" data-part="count" /></div><SoundButtons sound={sound} /></div>
         {view.at === 'home' && (gate !== null && game.results.length > 0 ? gate : (
           <main className="home">
             <h1>Under the Rock</h1>
-            <p>One true story, broken into 6 pieces. Drag them, or tap two to swap, so the first event is on top. Then dig. Stuck? Knock once to see which are right.</p>
-            {dare !== null && <Dare depth={dare} />}
+            {done ? <p>You dug down {score(game)} m today. The next five open at midnight.</p> : <p>One true story, broken into 6 pieces. Drag them, or tap two to swap, so the first event is on top. Then dig. Stuck? Knock once to see which are right.</p>}
+            {!done && dare !== null && <Dare depth={dare} />}
             {gate !== null && dare === null && <p className="aside">The first story needs no sign-in.</p>}
-            <button type="button" className="btn" onClick={() => round.current?.start()}>Start digging</button>
+            <button type="button" className="btn" onClick={() => (done ? round.current?.goOn() : round.current?.start())}>{done ? 'See your day' : 'Start digging'}</button>
           </main>
         ))}
         <Board />

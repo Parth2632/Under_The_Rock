@@ -712,6 +712,13 @@ a {
   display: flex;
   gap: 8px;
 }
+.to-home {
+  pointer-events: auto;
+  transition: transform 0.12s var(--out);
+}
+.to-home:active {
+  transform: translateY(3px);
+}
 /* Always in the same corner, on every screen. */
 .sounds {
   display: flex;
@@ -1058,6 +1065,7 @@ a {
     background: #e6ca97;
   }
   .sound:hover,
+  .to-home:hover,
   .days button:hover,
   .choices button:hover {
     filter: brightness(1.2);
@@ -1133,10 +1141,10 @@ a {
 .card.land::before {
   display: none;
 }
-/* On a narrow phone the digger stands where the second tag is. The page below already says which story it is. */
-@media (max-width: 430px) {
-  [data-view='told'] .tag.small,
-  [data-view='end'] .tag.small {
+/* Without a wide screen the digger stands where the second tag is. The page below already says which story it is, and how deep. */
+@media (max-width: 759px) {
+  [data-view='told'] .tags .small,
+  [data-view='end'] .tags {
     display: none;
   }
 }
