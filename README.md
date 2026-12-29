@@ -66,7 +66,9 @@ flowchart LR
 - **It keeps very little.** No names, emails or photos: only a scrambled account number, dates and points. Crowd totals aren't linked to anyone.
 - **The login is a cookie that page scripts can't read.** The database holds only a hash of it, and refuses browsers completely.
 - **Saving twice counts once.** Ten copies of the same play sent together added one player.
-- **Testing online found what local tests missed.** The limit of 60 calls a minute did nothing on the real host, because the host sends the visitor's address in a different header. It now stops at 60, and faking the address in six ways didn't get around it.
+- **Testing online found what local tests missed.** The limit for each visitor did nothing on the real host, because the host sends the visitor's address in a different header. It works now, and faking the address didn't get around it.
+- **A test with made-up players found limits that were too strict.** 30 people on one Wi-Fi arrived in the same minute, and only 10 could sign in. Now 50 of 50 get in, while one Google account still can't sign in over and over, and made-up logins are stopped after 20 tries a minute.
+- **When the free database runs low, the least important part stops first.** Crowd scores pause, then streaks wait safely on the device, and signing in stops last. In the tests a new player used 5 of the 20,000 free writes a day.
 - **Backups are tested by restoring them.** In a drill, a database with 1,000 made-up players was destroyed and came back exactly the same ([`backup.py`](server/backup.py)).
 
 Every attack tried, what it found and what is still unchecked is in [`SECURITY-CHECK.md`](SECURITY-CHECK.md). It's a student-level check, not a professional audit.

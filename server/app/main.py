@@ -26,6 +26,7 @@ OLD_POINTS = POINTS | {70}
 FIRST_DAY = "2026-12-26"
 MOST_DAYS = 60  # in one call. More would not fit in the biggest body.
 COOKIE = "__session"
+GOOGLES_DAY = timezone(timedelta(hours=-8))  # Firestore's free limits start again at midnight in California
 Topic = Literal[
     "Fun", "India", "Money and you", "World", "Politics and civics", "Science and tech", "This day in history",  # the older quiz. Its days stay in players' accounts.
     "Story 1", "Story 2", "Story 3", "Story 4", "Story 5",
@@ -74,7 +75,8 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     limits = Limits(clock)
     google_login = GoogleLogin(settings.google_client_id, clock, google)
-    lock, plays_today, counted = threading.Lock(), {}, set()
+    lock, counted = threading.Lock(), set()
+    budget = {"day": clock().astimezone(GOOGLES_DAY).date(), "before": store.writes}
 
     def open_day(date: str) -> str:
         """Only today and yesterday, in India, can be read or played."""
@@ -83,21 +85,23 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
             raise HTTPException(404)
         return date
 
-    def room_for_a_play() -> bool:
-        today = clock().astimezone(INDIA).date()
+    def room_to_write(most: int) -> bool:
+        """Kept in memory, so a restart starts the count again. The database's own limit still stands behind it."""
+        today = clock().astimezone(GOOGLES_DAY).date()
         with lock:
-            if today not in plays_today:
-                plays_today.clear()
+            if today != budget["day"]:
+                budget.update(day=today, before=store.writes)
                 counted.clear()
-            count = plays_today.get(today, 0) + 1
-            plays_today[today] = count
-            return count <= settings.plays_a_day
+            return store.writes - budget["before"] + 2 <= most
 
     def logged_in(request: Request) -> Session:
         """Who this is comes only from the cookie. No call takes a player's id."""
-        token = request.cookies.get(COOKIE)
+        token, unknown = request.cookies.get(COOKIE), f"unknown {request.scope['visitor']}"
+        if limits.used(unknown) >= settings.per_minute_unknown:
+            raise HTTPException(429)
         session = store.open_session(token, clock()) if looks_real(token) else None
         if not session:
+            limits.allow(unknown, settings.per_minute_unknown)
             raise HTTPException(401)
         if not limits.allow(f"login {session.id}", settings.per_minute_login):
             raise HTTPException(429)
@@ -118,7 +122,7 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
             again = key in counted
         if again:  # repeats must not use up the room that other players need
             return store.counts(date)
-        if not room_for_a_play():
+        if not room_to_write(settings.writes_for_scores):
             raise HTTPException(503)
         counts = store.add_play(date, key, play.scores)
         with lock:
@@ -146,10 +150,12 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
         google_id = google_login.google_id(sent.credential)
         if not google_id:
             raise HTTPException(401)
+        player = player_key(settings.player_key, google_id)
+        if not limits.allow(f"account {player}", settings.per_minute_account):
+            raise HTTPException(429)
         old, token = request.cookies.get(COOKIE), new_token()
         if looks_real(old):
             store.end_session(old)
-        player = player_key(settings.player_key, google_id)
         store.start_session(token, player, clock())
         return cookie(token, int(LONGEST.total_seconds()), {"player": tag(player)})
 
@@ -157,6 +163,8 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
     def sign_out(request: Request):
         token = request.cookies.get(COOKIE)
         if looks_real(token):
+            if not limits.allow(f"sign-out {request.scope['visitor']}", settings.per_minute_unknown):
+                raise HTTPException(429)
             store.end_session(token)
         return cookie("", 0)
 
@@ -165,6 +173,8 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
         today = clock().astimezone(INDIA).date().isoformat()
         if not all(_is_date(d) and FIRST_DAY <= d <= today for d in (*sent.days, *sent.scores)):
             raise HTTPException(422)
+        if not room_to_write(settings.writes_for_streaks):
+            raise HTTPException(503)  # the days stay on the player's device, and are sent again next time
         joined = store.merge_days(session, sent.days, sent.scores, clock())
         if joined is None:
             raise HTTPException(401)

@@ -1,8 +1,11 @@
 import json
 import logging
+from datetime import timedelta
 
 import pytest
 from conftest import World, play_id
+
+from app.login import new_token
 
 TODAY = "/api/v1/days/2026-12-28"
 BODY = {"scores": [100] * 3}
@@ -61,15 +64,14 @@ def test_errors_never_repeat_what_was_sent(player):
 
 def test_one_visitor_sending_too_much_is_slowed_and_others_are_not(world):
     loud = world.visitor(ip="10.0.0.1")
-    codes = [loud.get(TODAY).status_code for _ in range(61)]
-    assert codes == [200] * 60 + [429]
+    codes = [loud.get(TODAY).status_code for _ in range(301)]
+    assert codes == [200] * 300 + [429]
     assert world.visitor(ip="10.0.0.2").get(TODAY).status_code == 200
 
 
 def test_the_limit_opens_again_after_a_minute(world):
-    from datetime import timedelta
     loud = world.visitor()
-    for _ in range(61):
+    for _ in range(301):
         reply = loud.get(TODAY)
     assert reply.headers["retry-after"] == "60"
     world.now += timedelta(minutes=1)
@@ -79,21 +81,21 @@ def test_the_limit_opens_again_after_a_minute(world):
 def test_faking_the_forwarded_address_does_not_get_around_the_limit(world):
     # On Railway this header is not the visitor's address, so nothing in it may be believed.
     loud = world.visitor()
-    codes = [loud.get(TODAY, headers={"x-forwarded-for": f"1.2.3.{i}"}).status_code for i in range(61)]
-    assert codes == [200] * 60 + [429]
+    codes = [loud.get(TODAY, headers={"x-forwarded-for": f"1.2.3.{i}"}).status_code for i in range(301)]
+    assert codes == [200] * 300 + [429]
 
 
 def test_two_visitor_addresses_in_one_call_are_not_believed(world):
     loud = world.visitor()
     del loud.headers["x-real-ip"]
-    codes = [loud.get(TODAY, headers=[("x-real-ip", f"1.2.3.{i}"), ("x-real-ip", f"1.2.4.{i}")]).status_code for i in range(61)]
-    assert codes == [200] * 60 + [429]
+    codes = [loud.get(TODAY, headers=[("x-real-ip", f"1.2.3.{i}"), ("x-real-ip", f"1.2.4.{i}")]).status_code for i in range(301)]
+    assert codes == [200] * 300 + [429]
 
 
 def test_one_home_with_many_long_addresses_is_one_visitor(world):
     # One phone or home owns billions of these, all with the same first half.
-    codes = [world.visitor(ip=f"2001:db8:1:2::{i:x}").get(TODAY).status_code for i in range(61)]
-    assert codes == [200] * 60 + [429]
+    codes = [world.visitor(ip=f"2001:db8:1:2::{i:x}").get(TODAY).status_code for i in range(301)]
+    assert codes == [200] * 300 + [429]
     assert world.visitor(ip="2001:db8:1:3::1").get(TODAY).status_code == 200
 
 
@@ -103,17 +105,76 @@ def test_everyone_together_has_a_limit_too():
     assert codes == [200] * 5 + [429]
 
 
-def test_scores_stop_being_saved_before_the_free_limit_is_passed():
-    world = World(plays_a_day=2)
-    codes = [world.signed_in(sub).put(url(), json=BODY).status_code for sub in "abc"]
-    assert codes == [200, 200, 503]
+def test_a_class_on_one_wifi_can_all_get_in(world):
+    # An office, a college or a mobile network can share one address.
+    players = [world.signed_in(f"p{i}") for i in range(50)]
+    for player in players:
+        assert player.put("/api/v1/me/days", json={"days": [], "scores": {}}).status_code == 200
+        assert player.get(TODAY).status_code == 200
+    world.now += timedelta(minutes=9)
+    assert {player.put(url(), json=BODY).status_code for player in players} == {200}
+    assert world.visitor().get(TODAY).json()["players"] == 50
+
+
+def test_one_google_account_cannot_sign_in_again_and_again(world):
+    def try_it(sub, ip):
+        return world.visitor(ip=ip).post("/api/v1/session", json={"credential": world.google_token(sub)}).status_code
+    assert [try_it("a", f"10.0.1.{i}") for i in range(11)] == [200] * 10 + [429]  # a new address each time doesn't help
+    assert try_it("b", "10.0.1.1") == 200
+
+
+def test_made_up_logins_soon_stop_reaching_the_database(world, monkeypatch):
+    looked, real = [], world.store.open_session
+    monkeypatch.setattr(world.store, "open_session", lambda *a: looked.append(1) or real(*a))
+    codes = [world.visitor().put(url(), json=BODY, headers={"cookie": f"__session={new_token()}"}).status_code for _ in range(40)]
+    assert codes == [401] * 20 + [429] * 20 and len(looked) == 20
+    assert world.signed_in("b", ip="10.0.0.2").put(url(), json=BODY).status_code == 200
+
+
+def test_made_up_sign_outs_soon_stop_reaching_the_database(world, monkeypatch):
+    ended = []
+    monkeypatch.setattr(world.store, "end_session", lambda *a: ended.append(1))
+    codes = [world.visitor().delete("/api/v1/session", headers={"cookie": f"__session={new_token()}"}).status_code for _ in range(30)]
+    assert codes == [204] * 20 + [429] * 10 and len(ended) == 20
+
+
+def test_when_the_free_writes_run_low_scores_stop_first_then_streaks_and_sign_in_last():
+    # A new player costs 1 write to sign in, 2 for the score and 2 for the streak.
+    world = World(writes_for_scores=10, writes_for_streaks=14)
+    day = {"days": ["2026-12-28"], "scores": {}}
+    def visit(sub):
+        player = world.signed_in(sub)  # must always work
+        return player.put(url(), json=BODY).status_code, player.put("/api/v1/me/days", json=day).status_code
+    assert [visit(sub) for sub in "abcde"] == [(200, 200), (200, 200), (503, 200), (503, 503), (503, 503)]
     assert world.visitor().get(TODAY).json()["players"] == 2
 
 
-def test_one_player_cannot_use_up_the_days_scores_for_everyone():
-    world = World(plays_a_day=2)
+def test_the_free_writes_come_back_when_googles_day_starts():
+    # Midnight in California is 1:30 in the afternoon in India.
+    world = World(writes_for_scores=2)
+    player = world.signed_in()
+    world.now = world.now.replace(hour=13, minute=29)
+    assert player.put(url(), json=BODY).status_code == 503
+    world.now = world.now.replace(minute=31)
+    assert player.put(url(), json=BODY).status_code == 200
+
+
+def test_the_database_writes_are_counted_right(world):
+    player, day = world.signed_in(), {"days": ["2026-12-28"], "scores": {}}
+    assert world.store.writes == 1
+    player.put(url(), json=BODY)
+    assert world.store.writes == 3
+    player.put("/api/v1/me/days", json=day)
+    assert world.store.writes == 5
+    for _ in range(3):  # nothing new, so nothing is written
+        player.put(url(), json=BODY); player.put("/api/v1/me/days", json=day)
+    assert world.store.writes == 5
+
+
+def test_one_player_cannot_use_up_the_days_scores_for_everyone(world):
     greedy = world.signed_in("a")
     assert [greedy.put(url(), json=BODY).status_code for _ in range(10)] == [200] * 10
+    assert world.store.writes == 3
     assert world.signed_in("b").put(url(), json=BODY).status_code == 200
     assert world.visitor().get(TODAY).json()["players"] == 2
 

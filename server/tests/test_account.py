@@ -63,8 +63,8 @@ def test_googles_keys_are_fetched_once_and_again_when_they_run_out(world):
 
 
 def test_sign_in_has_its_own_smaller_limit(world, visitor):
-    codes = [visitor.post(SESSION, json={"credential": "x"}).status_code for _ in range(11)]
-    assert codes == [401] * 10 + [429]
+    codes = [visitor.post(SESSION, json={"credential": "x"}).status_code for _ in range(61)]
+    assert codes == [401] * 60 + [429]
 
 
 # Staying signed in

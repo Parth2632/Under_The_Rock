@@ -44,6 +44,10 @@ class Limits:
             self._counts[who] = self._counts.get(who, 0) + 1
             return self._counts[who] <= most
 
+    def used(self, who: str) -> int:
+        with self._lock:
+            return self._counts.get(who, 0) if self._minute == int(self._clock().timestamp() // self._seconds) else 0
+
 
 class Guard:
     def __init__(self, app, settings, limits):

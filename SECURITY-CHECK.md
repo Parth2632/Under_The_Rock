@@ -99,3 +99,29 @@ Tools: npm audit and pip-audit found nothing. An own search of the whole Git his
 - **Safe, checked:** no keys or source maps in the built game, none in the new commit, and no known problems in the packages on both sides.
 - **Known and accepted:** the order is checked in the browser, so a player can fake a score. There is no leaderboard and nothing to win.
 - **Not checked:** the free code scanners were not run this time.
+
+## 29 December 2026: new limits, and the whole attack list again
+
+The old limits kept real players out: 10 sign-ins a minute from one address, and a daily stop that came after the free database would already be full. The new ones are in `server/app/settings.py`.
+
+| Limit | Before | Now |
+|---|---|---|
+| Calls a minute from one address | 60 | 300 |
+| Sign-ins a minute from one address | 10 | 60 |
+| Sign-ins a minute for one Google account | none | 10 |
+| Made-up logins a minute from one address | only the general limit | 20 |
+| Calls a minute from everybody | 600 | 1,500 |
+| Free database writes a day | 8,000 scores | scores stop at 15,000 writes, streaks at 18,000, sign-in last |
+
+**Safe, proved on a local copy** with the real server code, a test database and a fake Google. Numbers are from the attack list.
+
+- 2: one player saving, deleting or reading as another. 3, 22 and 25: hidden pages, `.env`, `.git` and climbing paths. 6: extra fields.
+- 9, 23 and 24: ten scores at the same moment count once, and an old day is refused. 10: minus, decimal, huge, text and empty scores.
+- 11 and 18: 30 made-up logins, of which 10 never reached the database, while a real player still got through. A flood of 400 calls from one address, of which 300 were answered.
+- 12: quotes in the path. 16: only named fields come back. 17: broken input gives a plain message. 19: a login used after sign out. 20: a call from another website. 26: no logins, addresses or emails in the logs.
+- 4 and 13: no keys or source maps in the built game, and no key shapes in the whole Git history. npm audit and pip-audit found nothing.
+
+All 184 server tests pass. Twelve of them failed before the change.
+
+**Does not apply:** 1 (players type nothing that others see), 7 and 8 (no payments), 14 (no uploads), 21 (the server opens no address a player sends).
+**Not checked this time:** 5 (the story maker reads web pages, has no tools, and code checks what it writes), 15 (reading the online database directly, refused in an earlier check), Gitleaks and Semgrep, and a crowd on the live copy.

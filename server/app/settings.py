@@ -9,11 +9,16 @@ class Settings:
     google_client_id: str
     player_key: str = field(repr=False)  # scrambles Google's account ids. If it leaks or changes, saved players can't be matched safely.
     off: bool = False
-    per_minute_visitor: int = 60
-    per_minute_all: int = 600
-    per_minute_sign_in: int = 10
+    # An office, a college or a mobile network can share one address, so these leave room for a crowd behind it.
+    per_minute_visitor: int = 300
+    per_minute_sign_in: int = 60
+    per_minute_unknown: int = 20  # made-up logins from one address. Each costs a database read.
+    per_minute_account: int = 10  # sign-ins of one Google account
     per_minute_login: int = 30
-    plays_a_day: int = 8000  # each play is 2 of Firestore's 20,000 free writes a day
+    per_minute_all: int = 1500
+    # Firestore gives 20,000 free writes a day. Past these, scores stop first and then streaks, so new players can still sign in.
+    writes_for_scores: int = 15_000
+    writes_for_streaks: int = 18_000
     pages: str = ""  # the folder of the built game. Empty: answer calls only.
 
     def __post_init__(self):

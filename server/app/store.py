@@ -55,6 +55,11 @@ class Store:
     def __init__(self, project: str | None = None, key: Credentials | None = None):
         self.db = firestore.Client(project=project or (key.project_id if key else None), credentials=key)
         self._lock, self._seen = threading.Lock(), {}
+        self.writes = 0  # since this server started. Firestore's free plan has a daily limit.
+
+    def _wrote(self, many: int) -> None:
+        with self._lock:
+            self.writes += many
 
     def add_play(self, date: str, id: str, scores: list[int]) -> dict:
         """Saves one play and counts it, together or not at all. The same id again changes nothing."""
@@ -80,6 +85,7 @@ class Store:
             day["perfect"] = perfect
         both.set(self.db.collection("days").document(date), day, merge=True)
         both.commit(timeout=WAIT)
+        self._wrote(2)
 
     def counts(self, date: str) -> dict:
         when, counts = self._seen.get(date, (0, None))
@@ -110,6 +116,7 @@ class Store:
         """One player, one login: the newest. Every older one ends here."""
         sessions = self.db.collection("sessions")
         sessions.document(_session_id(token)).create({"player": player, "began": now, "used": now, "ends": now + LONGEST}, timeout=WAIT)
+        self._wrote(1)
         # Save first, look second. Of two sign-ins at the same moment, the later one to look sees both,
         # and both agree on which is newest, because the database gives the time.
         mine = list(sessions.where(filter=FieldFilter("player", "==", player)).stream(timeout=WAIT))
@@ -128,6 +135,7 @@ class Store:
         if now - session["used"] > timedelta(days=1):  # at most one extra write a day
             try:
                 saved.reference.update({"used": now}, timeout=WAIT)
+                self._wrote(1)
             except NotFound:  # signed out a moment ago
                 return None
         return Session(saved.id, session["player"])
@@ -162,6 +170,7 @@ class Store:
                 batch.create(player, fresh)
             try:
                 batch.commit(timeout=WAIT)
+                self._wrote(2)
                 return joined
             except NotFound:
                 return None
