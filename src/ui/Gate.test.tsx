@@ -11,11 +11,12 @@ let google: (credential: string) => void
 const draw = vi.fn(async (box: HTMLElement, _id: string, done: (credential: string) => void) => { google = done; box.append('Google button') })
 const user = userEvent.setup()
 beforeEach(() => { draw.mockClear() })
-const show = (account: Account, agent?: string) => act(async () => { render(<Gate account={account} draw={draw} agent={agent} />) })
+const show = (account: Account, agent?: string) => act(async () => { render(<Gate account={account} more={4} draw={draw} agent={agent} />) })
 
 test("Google's button is there at once, with what we keep beside it", async () => {
   await show(make())
   expect(screen.getByText('Google button')).toBeVisible()
+  expect(screen.getByText(/dig the other 4/)).toBeVisible()
   expect(screen.getByText(/We don't keep your name, email or photo/)).toBeVisible()
   expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', './privacy.html')
 })
@@ -46,6 +47,6 @@ test('a device that was signed out says why', async () => {
   expect(screen.getByText(/You were signed out on this device/)).toBeVisible()
 })
 test('a challenge is there before signing in', async () => {
-  await act(async () => { render(<Gate account={make()} draw={draw} dare={220} />) })
+  await act(async () => { render(<Gate account={make()} more={4} draw={draw} dare={220} />) })
   expect(screen.getByText(/A friend dug 220 m on these same stories/)).toBeVisible()
 })

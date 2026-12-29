@@ -453,11 +453,20 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
   function end() { open({ at: 'end' }); void perch() }
   /** From the story to the next one, or to the end of the day. */
   function goOn() {
-    if (view.at !== 'told') return
+    if (view.at !== 'told' && !(view.at === 'home' && g.phase === 'dug')) return
     if (g.phase === 'out') return end()
     if (g.phase === 'dug') keep(next(g, count))
     if ((g as Game).phase === 'out') return end()
     void start()
+  }
+
+  /** Climbs back to the street and waits there, with the story done and the points kept. */
+  function climbOut() {
+    if (view.at !== 'told') return
+    open({ at: 'home' })
+    settle()
+    world.hero.mode = 'home'
+    void travel(0, world.stand, 600)
   }
 
   const hurry = () => { if (world.digging) world.fast = 3 } // a tap makes the dig faster
@@ -470,6 +479,7 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
   return {
     game: () => g,
     goOn,
+    climbOut,
     /** Reads a finished story again from the end page. */
     tell,
     start: () => { if (view.at === 'home') void start() },

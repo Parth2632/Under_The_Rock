@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { loadDay, todayInIndia } from './day/loadDay'
+import { BACKUP_DATES, loadDay, todayInIndia } from './day/loadDay'
 import { loadPauses, type Pause } from './day/pauses'
 import type { Day } from './day/types'
 import type { Account, AccountState } from './game/account'
@@ -42,7 +42,7 @@ export default function App({ load = loadDay, pauses = loadPauses, store = oneSt
     setFinished(false)
     const today = todayInIndia(now)
     const show = (next: Loaded | Quiet | 'failed') => { if (current) setLoaded(next) }
-    const story = load(now, undefined, store.load(`${today}|${today}`) !== null).catch(() => null) // both are asked for at once, so the list costs no time
+    const story = load(now, undefined, [today, ...BACKUP_DATES].some((date) => store.load(`${today}|${date}`) !== null)).catch(() => null) // both are asked for at once, so the list costs no time
     void pauses().then(async (list) => {
       const pause = list.find((p) => p.date === today)
       if (pause) return show({ pause, today })
@@ -76,5 +76,5 @@ export default function App({ load = loadDay, pauses = loadPauses, store = oneSt
   if ('pause' in loaded) return <Paused pause={loaded.pause} />
   const { day, repeat, today } = loaded, dare = readDare(location.search, day.date)
   const shut = account && person?.status !== 'in' && !finished
-  return <Dig key={`${today}|${day.date}`} day={day} today={today} repeat={repeat} dare={dare} store={store} sound={sound} crowd={repeat ? null : crowd} account={account} pauses={loaded.pauses} makeWorld={makeWorld} onOut={finish} gate={shut ? <Gate account={account} dare={dare} /> : null} />
+  return <Dig key={`${today}|${day.date}`} day={day} today={today} dare={dare} store={store} sound={sound} crowd={repeat ? null : crowd} account={account} pauses={loaded.pauses} makeWorld={makeWorld} onOut={finish} gate={shut ? <Gate account={account} dare={dare} more={day.stories.length - 1} /> : null} />
 }

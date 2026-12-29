@@ -38,13 +38,12 @@ const Board = memo(function Board() {
 interface DigProps {
   day: Day
   today: string
-  repeat: boolean
   dare: number | null
   store: Store
   sound: Sound
   crowd: Crowd | null
   account: Account | null
-  /** Sign-in, shown in place of the first screen until someone is signed in. */
+  /** Sign-in, for a player who isn't signed in. The first story is free, so it waits until that one is told. */
   gate: ReactNode
   /** Dates without a game, which a streak steps over. */
   pauses?: string[]
@@ -53,7 +52,7 @@ interface DigProps {
 }
 
 /** The whole game on one piece of ground: the street, the cards, the dig and the pages after it. */
-export function Dig({ day, today, repeat, dare, store, sound, crowd, account, gate, pauses, onOut, makeWorld = realWorld }: DigProps) {
+export function Dig({ day, today, dare, store, sound, crowd, account, gate, pauses, onOut, makeWorld = realWorld }: DigProps) {
   const root = useRef<HTMLDivElement>(null), back = useRef<HTMLCanvasElement>(null), front = useRef<HTMLCanvasElement>(null), round = useRef<Round | null>(null)
   const [view, setView] = useState<View>({ at: 'home' })
   const [game, setGame] = useState<Game>(newGame)
@@ -78,11 +77,20 @@ export function Dig({ day, today, repeat, dare, store, sound, crowd, account, ga
       onOut: over,
     })
     round.current = mine
+    setGame(mine.game())
     return () => { mine.destroy(); round.current = null; setView({ at: 'home' }) }
   }, [day, today, store, sound, crowd, over, makeWorld])
-  // A day that already began goes on where it was, once the player is signed in.
-  const shut = gate !== null
-  useEffect(() => { if (!shut) round.current?.resume() }, [shut, day, today, store, sound, crowd, over, makeWorld])
+  // A day that already began goes on where it was. Past the first story, that needs a signed-in player.
+  const shut = gate !== null, waits = useRef(false)
+  useEffect(() => {
+    const mine = round.current
+    if (!mine) return
+    if (!shut && waits.current) { waits.current = false; mine.goOn() } else if (!shut || mine.game().index === 0) mine.resume()
+  }, [shut, day, today, store, sound, crowd, over, makeWorld])
+
+  const next = () => {
+    if (shut && game.index === 0 && game.phase === 'dug') { waits.current = true; round.current?.climbOut() } else round.current?.goOn()
+  }
 
   // Music belongs to the stories, from the first cards to the last true story. The first and last pages stay quiet.
   const inGame = view.at !== 'home' && view.at !== 'end'
@@ -92,18 +100,18 @@ export function Dig({ day, today, repeat, dare, store, sound, crowd, account, ga
       <canvas ref={back} aria-hidden="true" />
       <div className="app">
         <div className="hud"><div className="tags" data-part="hud" hidden><div className="tag" data-part="deep">0 m</div><div className="tag small" data-part="count" /></div><SoundButtons sound={sound} /></div>
-        {view.at === 'home' && (gate ?? (
+        {view.at === 'home' && (gate !== null && game.results.length > 0 ? gate : (
           <main className="home">
             <h1>Under the Rock</h1>
             <p>One true story, broken into 6 pieces. Drag them, or tap two to swap, so the first event is on top. Then dig. Stuck? Knock once to see which are right.</p>
-            {repeat && <p className="aside">Today’s new stories aren’t ready, so these are from our backup.</p>}
             {dare !== null && <Dare depth={dare} />}
+            {gate !== null && dare === null && <p className="aside">The first story needs no sign-in.</p>}
             <button type="button" className="btn" onClick={() => round.current?.start()}>Start digging</button>
           </main>
         ))}
         <Board />
-        {view.at === 'told' && <Told key={view.story} day={day} game={game} story={view.story} onNext={() => round.current?.goOn()} />}
-        {view.at === 'end' && <End day={day} game={game} today={today} repeat={repeat} dare={dare} days={store.days()} pauses={pauses} history={store.history()} crowd={crowd} account={account} tab={tab} onTab={setTab} onRead={(i) => round.current?.tell(i)} />}
+        {view.at === 'told' && <Told key={view.story} day={day} game={game} story={view.story} onNext={next} />}
+        {view.at === 'end' && <End day={day} game={game} today={today} dare={dare} days={store.days()} pauses={pauses} history={store.history()} crowd={crowd} account={account} tab={tab} onTab={setTab} onRead={(i) => round.current?.tell(i)} />}
       </div>
       <canvas ref={front} className="front" aria-hidden="true" />
     </div>

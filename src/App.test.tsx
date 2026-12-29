@@ -170,10 +170,11 @@ test('the crowd gets the points right after the last dig, and a backup day is ne
   cleanup(); localStorage.clear()
   const backup = crowd()
   await open({ crowd: backup, load: async () => ({ day: makeDay('2000-01-01'), repeat: true }) })
-  expect(screen.getByText(/these are from our backup/)).toBeVisible()
+  expect(document.body).not.toHaveTextContent(/backup/i) // players don't need to know
   await press('Start digging')
   await dig(); await press(/^Dig deeper/); await dig(); await press(/^Dig deeper/); await dig()
   expect(backup.finish).not.toHaveBeenCalled()
+  expect(document.body).not.toHaveTextContent(/backup/i)
 })
 test('a tab left open overnight brings the new day only once the old one is finished', async () => {
   const load = vi.fn(async (now: Date) => ({ day: makeDay(todayInIndia(now)), repeat: false }))
@@ -200,12 +201,38 @@ function person(status: AccountState['status']) {
   return { become, account: { clientId: 'id', state: () => state, subscribe: (f: () => void) => { heard.add(f); return () => { heard.delete(f) } },
     signIn: vi.fn(async () => { become('in'); return true }), sync: vi.fn(async () => true), signOut: vi.fn(async () => { become('out'); return true }), erase: vi.fn(async () => true) } }
 }
-test('nobody plays before signing in, and signing in opens the game', async () => {
+const door = () => screen.queryByRole('main', { name: 'Sign in to play' })
+test('the first story needs no sign-in, the second does, and signing in goes straight to it with the points kept', async () => {
   const { account, become } = person('out')
   await open({ account })
-  expect(screen.queryByRole('button', { name: 'Start digging' })).toBeNull()
+  expect(door()).toBeNull()
+  await press('Start digging'); await dig(); await press(/^Dig deeper/)
+  expect(door()).toBeVisible()
+  expect(screen.getByText(/dig the other 2/)).toBeVisible()
+  expect(cards().filter((c) => c.offsetParent)).toHaveLength(0)
   await act(async () => become('in'))
-  expect(await screen.findByRole('button', { name: 'Start digging' })).toBeVisible()
+  expect(door()).toBeNull()
+  await dig(); await press(/^Dig deeper/); await dig(); await press('See your day')
+  expect(screen.getByText('300 m', { selector: '.big' })).toBeVisible()
+})
+test('a reload never gives a second free story', async () => {
+  const { account } = person('out')
+  await open({ account })
+  await press('Start digging'); await dig(); await press(/^Dig deeper/)
+  cleanup(); await open({ account })
+  expect(screen.getByText('6 of 6 right')).toBeVisible() // back at the true story it had reached
+  await press(/^Dig deeper/)
+  expect(door()).toBeVisible()
+})
+test('someone signed out in the middle of a day signs in again before going on', async () => {
+  const { account, become } = person('in')
+  await open({ account })
+  await press('Start digging'); await dig(); await press(/^Dig deeper/); await dig()
+  await act(async () => become('ended'))
+  cleanup(); await open({ account })
+  expect(door()).toBeVisible()
+  await act(async () => become('in'))
+  expect(screen.getByText('6 of 6 right')).toBeVisible()
 })
 test('a page finished before the login ended can still be read, but a new visit asks', async () => {
   const { account, become } = person('in')

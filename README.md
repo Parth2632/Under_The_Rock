@@ -4,7 +4,9 @@ A daily Indian news game. Five true stories, each broken into six events. Put th
 
 One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 120 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news, important issues such as new laws and court rulings, and odd stories from any year. Important issues are told plainly: a party or leader is named only when the story needs it, both sides are given, and there are no jokes about them.
 
-**[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
+**[Play it here](https://undertherock-production.up.railway.app)**. The first story needs no sign-in. After it, you sign in with Google to play the rest and keep your streak.
+
+**Where it stands:** this is an early version, and every story in it so far was written by hand with Claude, not by the automatic story maker described below. That maker has not finished a story yet. Of the 198 events in the 33 stories, 93 have a saved quote that a program can look up in the source again. The other 105 have only a link. The rule that every event needs an exact quote applies to stories the maker writes.
 
 <img src="docs/images/play.jpg" width="780" alt="Six cards to put in order, the stone digger breaking them, the result, and the true story with its source">
 
@@ -12,7 +14,7 @@ One round is one real story, such as "How did thieves steal a 60-foot iron bridg
 
 ## The hard part: AI that isn't allowed to make things up
 
-Every day needs five new stories, and nobody has time to write them. AI models draft them from Wikipedia articles about real events. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
+Every day needs five new stories, and nobody has time to write them. So I built a maker that should do it alone. AI models draft them from Wikipedia articles about real events. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
 
 1. **Code checks the proof.** Each event carries an exact quote. Code confirms that the quote is really in the article, that numbers match, that every card is clear when read alone, and that the story has a real turn.
 2. **Four blind players go first.** An AI plays the shuffled cards as four people who don't know the story, such as a 15-year-old who never reads news. If two of them ask "who?" or "which one?" about a card, it goes back to the writer. If all four get everything right, the story is too obvious.
@@ -20,7 +22,7 @@ Every day needs five new stories, and nobody has time to write them. AI models d
 4. **A second AI checks the meaning**, and lies are planted in its work, together with real mistakes from our past. If it misses one, its whole round is thrown away.
 5. **A last reader** looks for unkind jokes and sensitive subjects. It gets planted bad jokes too.
 6. **An important issue gets one more reader**, who looks for a line that takes a side or could hurt a group. One-sided lines are planted in its work, and any doubt sends the story back.
-7. **A day needs five good stories.** On the last run before midnight three or four will do, and with fewer nothing is published. Spare stories wait on a shelf, and a labelled backup day plays when a day is missing.
+7. **A day needs five good stories.** On the last run before midnight three or four will do, and with fewer nothing is published. Spare stories wait on a shelf, and when a day is missing, one of four backup days plays. They take turns, and their stories don't get old.
 
 ```mermaid
 flowchart LR
@@ -125,8 +127,8 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 ## What isn't done
 
-- The first three days and the backup day were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
-- **The new story maker has not finished a story yet.** In its first real tries on 29 December 2026, the checks dropped every draft and then the free AI limits ran out. Until it can fill a day, the backup day plays.
+- The first three days and the four backup days were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
+- **The new story maker has not finished a story yet.** In its first real tries on 29 December 2026, the checks dropped every draft and then the free AI limits ran out. Until it can fill a day, the backup days play.
 - It hasn't been tested with a big group of real players.
 - Orders are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.
 - A challenge link carries only a score and a day. Anyone can edit it, so it's a dare between friends, not a record.

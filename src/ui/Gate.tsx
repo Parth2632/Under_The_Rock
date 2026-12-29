@@ -4,14 +4,14 @@ import { Dare } from './Dare'
 import { drawGoogleButton } from './googleButton'
 import { IN_APP } from './inApp'
 
-interface GateProps { account: Account; draw?: typeof drawGoogleButton; agent?: string; /** A friend's score to beat. */ dare?: number | null }
+interface GateProps { account: Account; draw?: typeof drawGoogleButton; agent?: string; /** Stories still left today. */ more: number; /** A friend's score to beat. */ dare?: number | null }
 
-/** The way in. The game opens by itself when `account` says someone is signed in. */
-export function Gate({ account, draw = drawGoogleButton, agent = navigator.userAgent, dare = null }: GateProps) {
+/** The way on, after the free first story. The game goes on by itself when `account` says someone is signed in. */
+export function Gate({ account, draw = drawGoogleButton, agent = navigator.userAgent, more, dare = null }: GateProps) {
   const inApp = IN_APP.test(agent)
   const [turn, setTurn] = useState(0) // each try draws the button again
   const [closed, setClosed] = useState(false)
-  const [says, setSays] = useState(inApp ? "Google doesn't allow sign-in inside this app. Open this page in Chrome or Safari to play." : '')
+  const [says, setSays] = useState(inApp ? "Google doesn't allow sign-in inside this app. Open this page in Chrome or Safari, where the day starts again." : '')
   const [copied, setCopied] = useState(false)
   const google = useRef<HTMLDivElement>(null)
 
@@ -32,7 +32,7 @@ export function Gate({ account, draw = drawGoogleButton, agent = navigator.userA
   return (
     <main className="home gate" aria-label="Sign in to play">
       <h1>Under the Rock</h1>
-      <p>New true stories every day, each broken into 6 pieces. Put them in order and dig.</p>
+      <p>That was the free story. Sign in to dig the other {more} and keep your streak.</p>
       {dare !== null && <Dare depth={dare} />}
       {account.state().status === 'ended' && <p className="aside">You were signed out on this device. That happens when you sign in on another one. Your progress is still here.</p>}
       <div className="door">

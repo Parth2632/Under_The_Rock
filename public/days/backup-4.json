@@ -1,0 +1,312 @@
+{
+  "date": "2000-01-04",
+  "stories": [
+    {
+      "id": "marathon-by-car",
+      "age": "1904 and 1905",
+      "question": "How did a runner finish the 1904 Olympic marathon by car?",
+      "about": "Fred Lorz and a very short long run",
+      "sources": [
+        {
+          "title": "Wikipedia, on the 1904 marathon",
+          "url": "https://en.wikipedia.org/wiki/Athletics_at_the_1904_Summer_Olympics_%E2%80%93_Men%27s_marathon"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Runner Fred Lorz gets cramps and gives up after nine miles",
+          "link": "",
+          "when": "30 August 1904",
+          "note": "There were 15 miles left. A sensible place to stop.",
+          "quote": "Lorz, suffering cramps, had actually dropped out of the race after nine miles"
+        },
+        {
+          "card": "A car gives Fred Lorz a lift, and Lorz waves at the other runners",
+          "link": "so",
+          "when": "During the race",
+          "note": "One of those runners later lay down for a nap and still came fourth.",
+          "quote": "hitched a ride back to the stadium in a car, waving at spectators and runners alike during the ride"
+        },
+        {
+          "card": "The car breaks down, so Fred Lorz gets out and runs",
+          "link": "but",
+          "when": "At the 19th mile",
+          "note": "He was now very well rested.",
+          "quote": "When the car broke down at the 19th mile, he re-entered the race and jogged across the finish line."
+        },
+        {
+          "card": "The US President’s daughter puts the winner’s wreath on Fred Lorz",
+          "link": "so",
+          "when": "At the finish",
+          "note": "The gold medal was next. Then somebody in the crowd spoke up.",
+          "quote": "she placed a wreath upon Lorz's head, and was about to award him the gold medal when spectators claimed Lorz had not run the entire race"
+        },
+        {
+          "card": "Fred Lorz says it was only a joke, and is banned from running for life",
+          "link": "but",
+          "when": "1904",
+          "note": "Thomas Hicks got the gold. Two helpers had half carried him, but at least on foot.",
+          "quote": "Despite his claim that he was playing a practical joke, the AAU responded by banning Lorz for life"
+        },
+        {
+          "card": "Fred Lorz says sorry, is allowed to run again, and wins the Boston Marathon",
+          "link": "but",
+          "when": "1905",
+          "note": "The life ban lasted about six months. He won this one with his own legs.",
+          "quote": "Lorz later won the 1905 Boston Marathon."
+        }
+      ],
+      "premise": "The 1904 Olympics were in the US. The marathon began at 3 pm, in 32°C, on dusty roads.",
+      "domain": "sport"
+    },
+    {
+      "id": "kolaveri-di",
+      "age": "2011",
+      "question": "How did “Why This Kolaveri Di” take over all of India?",
+      "about": "A Tamil song in very simple English",
+      "sources": [
+        {
+          "title": "Wikipedia, on the song",
+          "url": "https://en.wikipedia.org/wiki/Why_This_Kolaveri_Di"
+        },
+        {
+          "title": "Wikipedia, on the album",
+          "url": "https://en.wikipedia.org/wiki/3_(soundtrack)"
+        },
+        {
+          "title": "Filmibeat, on the leak",
+          "url": "https://filmibeat.com/tamil/news/2011/dhanush-song-leaked-141111.html"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Film director Aishwarya Dhanush wants a light song about failed love",
+          "link": "",
+          "when": "2011",
+          "note": "The sad version of this order is every other song ever made.",
+          "quote": "wanted a light-hearted song about love failure"
+        },
+        {
+          "card": "Composer Anirudh Ravichander makes a tune in about 10 minutes",
+          "link": "so",
+          "when": "2011",
+          "note": "It was his first film. Some of us take longer to choose a ringtone.",
+          "quote": "Anirudh quickly composed the tune in about 10 minutes."
+        },
+        {
+          "card": "Dhanush fills the tune with English words that Tamil speakers use every day",
+          "link": "then",
+          "when": "About 20 minutes",
+          "note": "I, you, me, how, why, cow. The cow got in on merit.",
+          "quote": "I kept in mind all the English words that are used in the Tamil vocabulary."
+        },
+        {
+          "card": "A rough copy of the Kolaveri song leaks online",
+          "link": "but",
+          "when": "November 2011",
+          "note": "The people who made it had not finished it. The internet had already started singing.",
+          "from": 1,
+          "quote": "A preliminary version of \"Why This Kolaveri Di\" was leaked"
+        },
+        {
+          "card": "The film’s makers put out the finished Kolaveri song early to beat the leak",
+          "link": "so",
+          "when": "16 November 2011",
+          "note": "The video was just people in a studio. It passed one crore views in two weeks.",
+          "from": 1,
+          "quote": "to counter the leak, the makers released the original version of the number on 16 November 2011"
+        },
+        {
+          "card": "India’s Prime Minister invites Dhanush to a dinner with Japan’s Prime Minister",
+          "link": "so",
+          "when": "December 2011",
+          "note": "Nobody knows if anyone sang. Police in India did use the song to ask riders to wear helmets.",
+          "quote": "invited Dhanush for the dinner party along with Japanese Prime Minister Yoshihiko Noda"
+        }
+      ],
+      "premise": "“Kolaveri” is Tamil for a murderous rage. The song was made for the film “3”.",
+      "domain": "internet"
+    },
+    {
+      "id": "amul-buffalo-milk",
+      "age": "1946 to 1964",
+      "question": "How did a fight over milk prices give India Amul?",
+      "about": "The farmers who stopped selling",
+      "sources": [
+        {
+          "title": "Wikipedia, on Amul",
+          "url": "https://en.wikipedia.org/wiki/Amul"
+        },
+        {
+          "title": "Wikipedia, on H. M. Dalaya",
+          "url": "https://en.wikipedia.org/wiki/Harichand_Megha_Dalaya"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Farmers in Gujarat are angry with Polson, the big company buying up the milk",
+          "link": "",
+          "when": "Before 1946",
+          "note": "Prices were set as the buyers liked. Polson had almost no competition in the area.",
+          "quote": "At the time, milk prices were arbitrarily determined, giving Polson an effective monopoly in milk collection from Kaira"
+        },
+        {
+          "card": "Vallabhbhai Patel advises the farmers to form a cooperative",
+          "link": "so",
+          "when": "1946",
+          "note": "Then they could sell milk straight to Bombay. Tribhuvandas Patel had led the farmers to him.",
+          "quote": "approached Vallabhbhai Patel, who advised them to form a cooperative"
+        },
+        {
+          "card": "Farmers from many villages start a cooperative and stop giving milk to Polson",
+          "link": "so",
+          "when": "1946",
+          "note": "Many could bring only one or two litres a day. Anyone could join, whatever their religion or caste.",
+          "quote": "the farmers formed the cooperative and resolved not to provide Polson with any more milk"
+        },
+        {
+          "card": "Engineer H. M. Dalaya comes to see the farmers’ dairy for a week, and stays",
+          "link": "then",
+          "when": "After independence",
+          "note": "His friend Verghese Kurien had talked him into it. He stayed until he retired.",
+          "from": 1,
+          "quote": "convinced him to visit Amul \"for a week or so, to see how he liked it\""
+        },
+        {
+          "card": "H. M. Dalaya makes powder from buffalo milk, which experts had called impossible",
+          "link": "so",
+          "when": "1955",
+          "note": "Buffalo milk has a lot of fat, so it was hard to dry. As powder, extra milk could travel far.",
+          "from": 1,
+          "quote": "The collective consensus of dairy experts worldwide was that buffalo milk could not be spray-dried due to its high fat content."
+        },
+        {
+          "card": "Prime Minister Shastri meets the farmers and wants dairies like it across India",
+          "link": "so",
+          "when": "1964",
+          "note": "The board he set up led to the White Revolution. India became the world’s largest milk producer.",
+          "quote": "he set in motion the creation of an organisation, the National Dairy Development Board (NDDB), to replicate the Kaira cooperative in other parts of India"
+        }
+      ],
+      "premise": "A cooperative is a business owned by the people who work for it. Here, that means dairy farmers.",
+      "domain": "food",
+      "important": true
+    },
+    {
+      "id": "mughal-e-azam-colour",
+      "age": "1944 to 2004",
+      "question": "How did Mughal-e-Azam take 60 years to finish?",
+      "about": "One film, two generations of money",
+      "sources": [
+        {
+          "title": "Wikipedia, on Mughal-e-Azam",
+          "url": "https://en.wikipedia.org/wiki/Mughal-e-Azam"
+        }
+      ],
+      "steps": [
+        {
+          "card": "K. Asif reads a play about Anarkali and starts planning a film",
+          "link": "",
+          "when": "1944",
+          "note": "Nobody warned him about the next 16 years.",
+          "quote": "The development of Mughal-e-Azam began in 1944, when Asif read the 1922 play Anarkali"
+        },
+        {
+          "card": "The man paying for Mughal-e-Azam moves to Pakistan after Partition",
+          "link": "but",
+          "when": "After 1947",
+          "note": "Shiraz Ali left, and the film had no money. The lead actor died in 1949.",
+          "quote": "Shiraz Ali migrated to Pakistan, leaving Asif without a financier"
+        },
+        {
+          "card": "Shapoorji Pallonji, a businessman who knows nothing about films, agrees to pay",
+          "link": "so",
+          "when": "1950",
+          "note": "He was interested in Akbar. That was enough. The film started again with new actors.",
+          "quote": "Although Pallonji knew nothing about film production, in 1950 he agreed to finance the film because of his interest in the history of Akbar."
+        },
+        {
+          "card": "K. Asif films a few scenes in colour and wants to shoot the whole movie again",
+          "link": "then",
+          "when": "Late 1950s",
+          "note": "He liked how they looked. Everyone holding a bill felt differently.",
+          "quote": "he sought a complete re-shoot in Technicolor, but financiers refused"
+        },
+        {
+          "card": "Mughal-e-Azam opens in cinemas, mostly in black and white",
+          "link": "but",
+          "when": "August 1960",
+          "note": "The reels arrived at the first show on a decorated elephant.",
+          "quote": "Asif subsequently released Mughal-e-Azam partially coloured, although he still hoped to see the full film in colour."
+        },
+        {
+          "card": "Shapoorji Pallonji’s family business turns all of Mughal-e-Azam into colour",
+          "link": "so",
+          "when": "2004",
+          "note": "His grandson called it completing an unfinished dream. The computers had 3 lakh frames to colour.",
+          "quote": "thought it a fitting tribute to complete his grandfather's unfinished dream of colourising the entire film"
+        }
+      ],
+      "premise": "Mughal-e-Azam is a film about Prince Salim and Anarkali. Its director was K. Asif.",
+      "domain": "films and TV"
+    },
+    {
+      "id": "sticky-notes",
+      "age": "1968 to 1980",
+      "question": "How did a glue that barely sticks become sticky notes?",
+      "about": "The best bad glue ever made",
+      "sources": [
+        {
+          "title": "Wikipedia, on Post-it notes",
+          "url": "https://en.wikipedia.org/wiki/Post-it_note"
+        }
+      ],
+      "steps": [
+        {
+          "card": "3M scientist Spencer Silver tries to make a super-strong glue and gets a weak one",
+          "link": "",
+          "when": "1968",
+          "note": "You could stick it, pull it off and stick it again. Exactly what nobody had asked for.",
+          "quote": "attempted to develop a super-strong adhesive. Instead, he accidentally created a \"low-tack\", reusable, pressure-sensitive adhesive"
+        },
+        {
+          "card": "Spencer Silver tells people at 3M about the weak glue for five years",
+          "link": "but",
+          "when": "Until about 1973",
+          "note": "He called it a solution without a problem. Nobody at 3M had the problem either.",
+          "quote": "For five years, Silver promoted his \"solution without a problem\" within 3M"
+        },
+        {
+          "card": "Arthur Fry thinks of using the weak glue to hold a bookmark in a hymn book",
+          "link": "then",
+          "when": "1974",
+          "note": "He had sat through one of Silver’s talks. So somebody was listening.",
+          "quote": "came up with the idea of using the adhesive to anchor his bookmark in his hymn book"
+        },
+        {
+          "card": "3M sells sticky notes in four cities, and the sales are poor",
+          "link": "but",
+          "when": "1977",
+          "note": "The name then was Press ’n Peel. They were yellow because the lab next door had yellow scrap paper.",
+          "quote": "3M test marketed the product as a \"Press 'n Peel\" in stores in four cities in 1977, but results were disappointing."
+        },
+        {
+          "card": "3M gives free sticky notes to offices in one small US city",
+          "link": "so",
+          "when": "1978",
+          "note": "The city was Boise. More than 90% of the people who tried them said they would buy them.",
+          "quote": "giving out free samples to offices in Boise, Idaho"
+        },
+        {
+          "card": "Sticky notes go on sale across the whole United States",
+          "link": "so",
+          "when": "1980",
+          "note": "Twelve years after the glue failed. Fridges have not been visible since.",
+          "quote": "Post-its were launched across the United States in 1980."
+        }
+      ],
+      "premise": "3M is a US company that makes tape and glue. Its workers may use some office time on their own ideas.",
+      "domain": "science and tech"
+    }
+  ]
+}

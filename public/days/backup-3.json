@@ -1,0 +1,307 @@
+{
+  "date": "2000-01-03",
+  "stories": [
+    {
+      "id": "monkey-selfie",
+      "age": "2011 to 2018",
+      "question": "How did a monkey’s selfie end up in court?",
+      "about": "A photographer, a macaque and a lot of lawyers",
+      "sources": [
+        {
+          "title": "Wikipedia, on the monkey selfie",
+          "url": "https://en.wikipedia.org/wiki/Monkey_selfie_copyright_dispute"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Photographer David Slater sets up a camera, and a wild monkey presses the button",
+          "link": "",
+          "when": "Indonesia, before July 2011",
+          "note": "The monkeys liked looking at themselves in the lens. We have all met that person at weddings.",
+          "quote": "They were looking at the reflection in the lens, which they found amusing."
+        },
+        {
+          "card": "Newspapers print the monkey’s photo of itself",
+          "link": "so",
+          "when": "4 July 2011",
+          "note": "One headline said a monkey had stolen the camera. Slater later said that was a separate incident.",
+          "quote": "Monkey steals camera to snap himself"
+        },
+        {
+          "card": "A volunteer puts the photo on a Wikipedia site as free, because a monkey took it",
+          "link": "then",
+          "when": "9 July 2011",
+          "note": "The site is Wikimedia Commons. No human author, said the volunteer, so no human owner.",
+          "quote": "The uploader claimed that the photographs were in the public domain as \"the work of a non-human animal\""
+        },
+        {
+          "card": "Slater asks for the photo to be removed, and the Wikipedia team says no",
+          "link": "but",
+          "when": "By August 2014",
+          "note": "Slater said the free copies cost him at least £10,000. The monkey made no statement.",
+          "quote": "made the determination that the images were in the public domain and denied Slater's request"
+        },
+        {
+          "card": "PETA, an animal group, sues Slater and says the monkey owns the photo",
+          "link": "then",
+          "when": "September 2015",
+          "note": "So Slater now had to argue against the monkey. The publisher’s lawyer said it may even be the wrong monkey.",
+          "quote": "PETA filed a lawsuit against Slater and Blurb, requesting that the copyright be assigned to the macaque"
+        },
+        {
+          "card": "A US appeals court says animals cannot own the rights to photos",
+          "link": "but",
+          "when": "April 2018",
+          "note": "It took seven years to confirm that a monkey has no paperwork.",
+          "quote": "stating in its judgement that animals cannot legally hold copyrights"
+        }
+      ],
+      "premise": "Usually, the person who takes a photo owns it and can stop others from using it.",
+      "domain": "animals"
+    },
+    {
+      "id": "wife-of-voters",
+      "age": "1951 to 1957",
+      "question": "How did 28 lakh women vanish from India’s first voter list?",
+      "about": "The names India insisted on",
+      "sources": [
+        {
+          "title": "OrissaPost with PTI, on the 1955 report",
+          "url": "https://www.orissapost.com/sunday-read-how-eci-pulled-off-indias-first-ever-parliamentary-elections-in-1951-52/"
+        },
+        {
+          "title": "Deccan Herald",
+          "url": "https://www.deccanherald.com/national/no-vote-for-as-mother-or-bs-wife-in-1951-polls-723152.html"
+        },
+        {
+          "title": "Election Commission of India",
+          "url": "https://www.eci.gov.in/EBooks/Leap-of-Faith/files/basic-html/page40.html"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Officials put many women on the voter list only as someone’s mother or wife",
+          "link": "",
+          "when": "Before the 1951 election",
+          "note": "In parts of north India, women did not tell strangers their names. So officials wrote “A’s mother” or “B’s wife”."
+        },
+        {
+          "card": "Election chief Sukumar Sen orders that every woman be listed by name",
+          "link": "but",
+          "when": "Before the 1951 election",
+          "note": "He called the old habit a “curious senseless relic of the past”.",
+          "from": 2
+        },
+        {
+          "card": "Bihar gives women one extra month to come forward with names",
+          "link": "so",
+          "when": "Before the 1951 election",
+          "note": "The aim was to cut fewer women from the list.",
+          "from": 1
+        },
+        {
+          "card": "About 28 lakh women who gave no name are cut from the voter list",
+          "link": "but",
+          "when": "Before the 1951 election",
+          "note": "Most were in Bihar, Uttar Pradesh, Rajasthan and two old states. Around 8 crore women were on the list in all.",
+          "from": 1
+        },
+        {
+          "card": "India votes in a national election for the first time",
+          "link": "then",
+          "when": "October 1951 to February 1952",
+          "note": "About 17 crore people were on the list. In the desert, polling teams travelled by camel."
+        },
+        {
+          "card": "Officials persuade women to give names, and 94% of adult women get on the list",
+          "link": "so",
+          "when": "By 1957",
+          "note": "The figure is from Sukumar Sen’s own report on the second election.",
+          "from": 1
+        }
+      ],
+      "premise": "In 1951, India was making its first list of every adult who could vote.",
+      "domain": "people",
+      "important": true
+    },
+    {
+      "id": "mona-lisa-stolen",
+      "age": "1911 to 1914",
+      "question": "How did stealing the Mona Lisa make it so famous?",
+      "about": "The Louvre’s emptiest wall",
+      "sources": [
+        {
+          "title": "Wikipedia, on Vincenzo Peruggia",
+          "url": "https://en.wikipedia.org/wiki/Vincenzo_Peruggia"
+        },
+        {
+          "title": "Wikipedia, on the Mona Lisa",
+          "url": "https://en.wikipedia.org/wiki/Mona_Lisa"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Vincenzo Peruggia walks out of the Louvre museum in Paris with the Mona Lisa",
+          "link": "",
+          "when": "21 August 1911",
+          "note": "He wore a white work coat. A plumber thought he was staff and opened a locked door for him.",
+          "quote": "A plumber, thinking he was an employee (Peruggia had finished working for the Louvre), unlocked the door for him"
+        },
+        {
+          "card": "A painter comes to copy the Mona Lisa and finds an empty wall",
+          "link": "then",
+          "when": "Next day",
+          "note": "It had been gone for a day. Some people thought it was away being photographed.",
+          "quote": "The theft was not discovered until the following day, when a painter who was about to do a copy of the Mona Lisa found it missing."
+        },
+        {
+          "card": "A detective visits Peruggia and writes a report on the table hiding the Mona Lisa",
+          "link": "so",
+          "when": "Later",
+          "note": "He found nothing unusual. Good table, though.",
+          "quote": "the detective finished writing his report by leaning on the table under which the painting had been hidden"
+        },
+        {
+          "card": "Peruggia offers the Mona Lisa to an art dealer in Florence and hopes for a reward",
+          "link": "then",
+          "when": "1913",
+          "note": "He had kept it for two years. He signed his letters “Leonardo”.",
+          "quote": "Peruggia expected a reward for returning the painting to what he regarded as its homeland"
+        },
+        {
+          "card": "A museum director checks Peruggia’s painting and finds that it is the real one",
+          "link": "so",
+          "when": "December 1913",
+          "note": "Peruggia was expecting a reward at his hotel. The police came instead.",
+          "quote": "Geri called in Giovanni Poggi, director of the Uffizi, who authenticated the painting."
+        },
+        {
+          "card": "The Mona Lisa returns to Paris as one of the most famous pictures in the world",
+          "link": "so",
+          "when": "January 1914",
+          "note": "People had queued to look at the empty wall. Now there was a picture on it too.",
+          "quote": "helped the artwork become one of the best known in the world"
+        }
+      ],
+      "premise": "In 1911, people who knew art knew the Mona Lisa. Most other people did not.",
+      "domain": "art"
+    },
+    {
+      "id": "pepsi-jet",
+      "age": "1996 to 1999",
+      "question": "How did a student nearly buy a fighter jet from Pepsi?",
+      "about": "Leonard v. Pepsico, a real court case",
+      "sources": [
+        {
+          "title": "Wikipedia, on the Pepsi case",
+          "url": "https://en.wikipedia.org/wiki/Leonard_v._Pepsico,_Inc."
+        }
+      ],
+      "steps": [
+        {
+          "card": "A Pepsi TV ad offers a fighter jet for 70 lakh points",
+          "link": "",
+          "when": "1996",
+          "note": "In the ad, a boy flies it to school. The real jet cost about $37 million.",
+          "quote": "The commercial, which offered the jet for 7,000,000 Pepsi Points, caught the attention of John Leonard"
+        },
+        {
+          "card": "Student John Leonard finds that Pepsi also sells the points for 10 cents each",
+          "link": "so",
+          "when": "1996",
+          "note": "No need to drink anything. A great relief to his teeth.",
+          "quote": "the promotion allowed Pepsi Points to be directly purchased for 10¢ per point"
+        },
+        {
+          "card": "Five investors lend John Leonard $700,000",
+          "link": "so",
+          "when": "1996",
+          "note": "His cheque was for $700,008.50. He had paid for delivery.",
+          "quote": "convinced five investors to lend him a total of $700,000"
+        },
+        {
+          "card": "Pepsi says the fighter jet was a joke and refuses John Leonard’s cheque",
+          "link": "but",
+          "when": "1996",
+          "note": "Pepsi called the jet “fanciful”. It never cashed the cheque.",
+          "quote": "The offer was refused by Pepsi"
+        },
+        {
+          "card": "John Leonard takes Pepsi to court for the fighter jet",
+          "link": "so",
+          "when": "1996 to 1999",
+          "note": "He wanted young people from the “Pepsi Generation” to decide, not a judge.",
+          "quote": "Leonard then sued PepsiCo, Inc."
+        },
+        {
+          "card": "A judge says no school would give a student’s fighter jet space to land",
+          "link": "but",
+          "when": "1999",
+          "note": "Leonard lost. Pepsi’s ad now asked for 70 crore points, and added “Just Kidding”.",
+          "quote": "No school would provide landing space for a student's fighter jet"
+        }
+      ],
+      "premise": "In 1996, Pepsi labels in the US carried points. People could swap the points for T-shirts and jackets.",
+      "domain": "law"
+    },
+    {
+      "id": "great-salt-hedge",
+      "age": "1803 to 1998",
+      "question": "Why did the British grow a giant hedge across India?",
+      "about": "The Great Hedge of India",
+      "sources": [
+        {
+          "title": "Wikipedia, on the Inland Customs Line",
+          "url": "https://en.wikipedia.org/wiki/Inland_Customs_Line"
+        }
+      ],
+      "steps": [
+        {
+          "card": "The British put a very high tax on salt in Bengal",
+          "link": "",
+          "when": "By 1788",
+          "note": "An average family paid about two rupees a year. For a labourer, that was two months of income.",
+          "quote": "This allowed him to increase the ancient salt tax in Bengal from 0.3 rupees per maund (37 kg) to 3.25 rupees per maund by 1788"
+        },
+        {
+          "card": "Smugglers bring cheaper salt into Bengal, so the British set up guard posts",
+          "link": "so",
+          "when": "From 1803",
+          "note": "The posts grew into a line more than 4,000 km long.",
+          "quote": "In 1803 a series of customs houses and barriers were constructed across major roads and rivers in Bengal"
+        },
+        {
+          "card": "Guards pile dry thorn bushes along the salt line, and white ants eat the thorns",
+          "link": "but",
+          "when": "Before 1869",
+          "note": "Rats, storms and fire helped the ants. About half of it had to be replaced each year.",
+          "quote": "This hedge was at risk of attack by white ants, rats, fire, storms, locusts, parasitic creepers, natural decay and strong winds"
+        },
+        {
+          "card": "The British grow a living hedge of thorny plants along the salt line",
+          "link": "so",
+          "when": "Late 1860s and 1870s",
+          "note": "In places it stood 12 feet high. Its officer called it “utterly impassable to man or beast”. Smugglers threw salt over it.",
+          "quote": "In 1869 Hume, in preparation for a rapid expansion of the live hedge, began trials of various indigenous thorny shrubs"
+        },
+        {
+          "card": "The British make salt tax nearly equal across India and leave the hedge to die",
+          "link": "then",
+          "when": "1879",
+          "note": "With little difference in tax, smuggling no longer paid. The salt tax itself stayed until 1946.",
+          "quote": "This reduced difference in tax between neighbouring territories made smuggling uneconomical"
+        },
+        {
+          "card": "Library worker Roy Moxham reads about the hedge and searches India for it",
+          "link": "then",
+          "when": "1995 to 1998",
+          "note": "He made three trips. In Uttar Pradesh he found one raised bank of earth that may be all that is left.",
+          "quote": "In 1998 he located a small raised embankment in the Etawah district in Uttar Pradesh"
+        }
+      ],
+      "premise": "Everyone needs salt, so a tax on salt was easy money for the British rulers.",
+      "domain": "history",
+      "important": true
+    }
+  ]
+}

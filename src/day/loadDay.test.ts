@@ -32,6 +32,23 @@ test('no internet for the first file still tries the backup', async () => {
   }) as unknown as typeof fetch
   expect((await loadDay(now, flaky)).repeat).toBe(true)
 })
+test('the backup days take turns, so four missing days in a row are all different', async () => {
+  const asked: string[] = []
+  const four = (async (url: string) => { const name = String(url).split('/').pop()!; asked.push(name); return name.startsWith('backup') ? new Response(good) : new Response('', { status: 404 }) }) as unknown as typeof fetch
+  for (let d = 1; d <= 5; d++) await loadDay(new Date(`2027-01-0${d}T06:00:00Z`), four)
+  const played = asked.filter((n) => n.startsWith('backup'))
+  expect(new Set(played.slice(0, 4))).toEqual(new Set(['backup.json', 'backup-2.json', 'backup-3.json', 'backup-4.json']))
+  expect(played[4]).toBe(played[0])
+})
+test('a weak connection does not swap a started backup day for another one', async () => {
+  const drops = (async (url: string) => {
+    if (/backup-/.test(String(url))) throw new TypeError('offline')
+    return String(url).includes('backup') ? new Response(good) : new Response('', { status: 404 })
+  }) as unknown as typeof fetch
+  const days = [1, 2, 3, 4].map((d) => new Date(`2027-01-0${d}T06:00:00Z`))
+  const said = await Promise.all(days.map((d) => loadDay(d, drops, true).then(() => 'played', () => 'try again')))
+  expect(said.filter((s) => s === 'try again')).toHaveLength(3)
+})
 test('throws when both fail', async () => { await expect(loadDay(now, host({}))).rejects.toThrow() })
 
 test('works on phones without AbortSignal.timeout', async () => {

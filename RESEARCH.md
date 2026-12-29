@@ -577,3 +577,21 @@ Answer: don't announce it, and use one switch that stops every part at once.
 | One switch for everything, because forgotten automatic parts are the usual mistake | C | [MarTech](https://martech.org/most-social-media-management-tools-still-lack-emergency-stop-button-for-times-of-tragedy), read a summary | One company's story | Used |
 
 Looked for but not found: a study of such screens.
+
+## Timeless stories for the backup days (29 December 2026, deep size)
+Question: which true stories stay fun for years, and is their order hard to guess?
+Answer: "how it was made" stories where the plan fails in the middle. The end is often well known and the way there is not, so the order can still surprise.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Concrete, familiar words and an outcome that stays uncertain keep people reading | B | [Berger and others, "Linguistic Drivers of Content Consumption"](https://faculty.wharton.upenn.edu/wp-content/uploads/2016/11/main-paper.pdf), first pages read | About 600,000 reading sessions, 35,000 pieces | Online articles, not games. Sad words made people stop | Used: named people and things on every card, no sad stories |
+| A step that breaks the usual order | C | Our earlier note on "scripts" above | None | Not tested on players | Used: Coca-Cola buys Thums Up, then hides it |
+| Long-lived articles are rare | C | [Penn State, on evergreen news](https://pure.psu.edu/en/publications/characterization-and-early-detection-of-evergreen-news-articles/), search summary, page blocked | Under 1% of news articles | Predicts them, doesn't explain them | So these stories come from history, not old news |
+
+Strongest evidence against us: no study of ordering games, and some of these orders are still easy (the Pepsi jet, sticky notes).
+Our own test: none with players yet. The AI players haven't seen these stories either.
+Read in full or in the part used: the 18 Wikipedia articles the stories link to, The Next Web on Toy Story 2, OrissaPost on the first election, ISRO on APPLE, Slate on the Rock Garden, Filmibeat on the leaked song.
+Only a search summary: Deccan Herald on the voter list (28 lakh, the extra month in Bihar, 94% in 1957). Other papers say "over 20 lakh".
+Sources disagree: the year the Rock Garden lost its money (1990 or 1996), so the card says "1990s".
+Rejected: Amar Chitra Katha (two people claim the idea), rasgulla (two states claim it), Jaane Bhi Do Yaaro and Andaz Apna Apna (not enough sourced steps), Lijjat Papad (each step only follows the last).
+Could not open: Smithsonian, NPR, the BBC, ThePrint, Scroll.
