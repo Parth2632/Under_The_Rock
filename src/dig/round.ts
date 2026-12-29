@@ -3,6 +3,7 @@ import { begin, dig, hitsOf, knock, move, newGame, next, place, rightIn, score, 
 import type { SoundName } from '../sound/sound'
 import { PM } from './earth'
 import { FINDS } from './finds'
+import { digJoke } from './jokes'
 import type { Hooks, World } from './world'
 import { fallIn } from './world'
 
@@ -57,13 +58,20 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
     resized: () => { if (world) settle() },
   })
   const { calm, wait, travel, tween } = world
+  /** The top edge of the pages below, as in styles.css. */
+  const ledge = () => (innerWidth >= 760 ? 112 : 76) / world.S
+  /** Where it lands after a dig: never on the result's words, however many lines they take. */
+  const landing = () => {
+    const row = world.H * (innerWidth >= 760 && innerHeight < 700 ? 0.47 : 0.42), words = $('result').hidden ? 0 : $('result').getBoundingClientRect().top
+    return words ? Math.min(row, (words - 12) / world.S) : row
+  }
   /** Where the digger stands on each screen. */
   function settle() {
     if (view.at === 'home') world.stand = world.H * (innerHeight < 700 ? 0.665 : 0.62)
     else if (view.at === 'play') {
       world.stand = (world.digging ? stack : $('ask')).getBoundingClientRect().top / world.S
       if (!world.digging) { fit(); draw() }
-    } else world.stand = view.at === 'result' ? world.H * 0.42 : 76 / world.S
+    } else world.stand = view.at === 'result' ? landing() : ledge()
   }
   const open = (v: View) => {
     view = v
@@ -81,7 +89,7 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
   function fit() {
     const room = pitch() - 7, dot = 27 / (devicePixelRatio || 1), sizes: number[] = []
     if (dot < 11.3) for (let f = Math.floor(28 / dot) * dot; f >= 17; f -= dot) sizes.push(f) // whole dots of the pixel letters
-    for (let f = 25; f >= 16; f--) sizes.push(f)
+    for (let f = innerWidth >= 1400 || (innerWidth >= 760 && innerHeight >= 900) ? 31 : 25; f >= 16; f--) sizes.push(f)
     for (const f of sizes) {
       roll.style.setProperty('--f', `${f}px`)
       if (cards.every((c) => c.querySelector('span')!.offsetHeight <= room - 14)) return
@@ -394,14 +402,14 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
       world.goal = (world.depth + extra) * PM
       world.pop(`Perfect! +${extra} m`, innerWidth / 2, world.stand * S - 60, -0.6)
       play('perfect')
-      await travel(world.depth + extra, world.H * 0.42, 1500, (v) => v ** 2.1)
+      await travel(world.depth + extra, landing(), 1500, (v) => v ** 2.1)
       world.goal = null
       world.slam()
       play('slam')
       buzz?.()
       world.burst(world.mid, world.stand, 90, ['#ffc545', '#fff2a8', '#5fd3b0', '#e8743b'], 90, 1.5)
     } else {
-      await travel(world.depth, world.H * 0.42, 450)
+      await travel(world.depth, landing(), 450)
       play(sum ? 'done' : 'none')
     }
     const depth = from + points
@@ -414,8 +422,10 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
     const many = got.length > 1 ? `${got.slice(0, -1).join(', ')} and ${got[got.length - 1]}` : got[0]
     $('line').textContent = `${sum} of ${PIECES} right, ${points} m deeper`
     $('found').textContent = `${many ? `You dug up ${many}. ` : ''}${nextFind(depth) ?? 'There is no more rock.'}`
+    $('joke').textContent = digJoke(sum, g.index)
     open({ at: 'result' })
-    say(`${RANKS[sum]}. ${$('line').textContent}. ${$('found').textContent}`)
+    if (landing() < world.stand) void travel(world.depth, landing(), 180)
+    say(`${RANKS[sum]}. ${$('line').textContent}. ${$('joke').textContent} ${$('found').textContent}`)
     $('tell').focus({ preventScroll: true })
   }
   function showRank(sum: number) {
@@ -436,7 +446,7 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
   }
 
   // ---------- Between stories
-  const perch = async () => { world.hero.mode = 'idle'; world.hero.pose = ''; await travel(score(g), 76 / world.S, 420) }
+  const perch = async () => { world.hero.mode = 'idle'; world.hero.pose = ''; await travel(score(g), ledge(), 420) }
   function tell(at = g.results.length - 1) { open({ at: 'told', story: at }); void perch() }
   function end() { open({ at: 'end' }); void perch() }
   /** From the story to the next one, or to the end of the day. */

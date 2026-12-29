@@ -74,7 +74,7 @@ Every attack tried, what it found and what is still unchecked is in [`SECURITY-C
 
 - **The ground is drawn by code.** Soil, holes, lava, finds and the digger are pixels painted once on small canvases, with no image files ([`src/dig`](src/dig)). Holes darken the soil around them, and light changes with depth: daylight down the shaft, then the digger's lamp, mist and glowing gems.
 - **Weight.** A hit stops time for a moment, cracks the card, and pushes the stack below it like springs ([`world.ts`](src/dig/world.ts)).
-- **Sound with no audio files.** Every effect and the five tunes are made in the browser ([`sound.ts`](src/sound/sound.ts), [`music.ts`](src/sound/music.ts)). Music and effects have their own buttons.
+- **Sound with no audio files.** Every effect is made in the browser ([`sound.ts`](src/sound/sound.ts)). Background music is switched off until we pick better tunes.
 - **It can't be reloaded for more time.** The end of the clock is saved as a moment, so closing the page gains nothing ([`rules.ts`](src/game/rules.ts)).
 - **Reduced motion is respected**, and the whole game works with a keyboard.
 

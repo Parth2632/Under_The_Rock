@@ -12,7 +12,7 @@ import type { Sound } from './sound/sound'
 vi.mock('./dig/finds', async (real) => ({ ...await real<typeof import('./dig/finds')>(), relic: () => '' }))
 
 const play = vi.fn()
-const sound = { mode: () => 'on', setMode: vi.fn(), music: () => true, setMusic: vi.fn(), play, attach: () => () => {} } as unknown as Sound
+const sound = { mode: () => 'on', setMode: vi.fn(), hasMusic: true, music: () => true, setMusic: vi.fn(), play, attach: () => () => {} } as unknown as Sound
 const today = () => todayInIndia(new Date())
 let user: ReturnType<typeof userEvent.setup>
 async function open(props: Partial<AppProps> = {}) {
@@ -45,11 +45,13 @@ test('plays a whole day to the bottom, with the true story and its source after 
     await dig()
     expect(screen.getByText('6 of 6 right')).toBeVisible()
     expect(screen.getAllByText('You got it')).toHaveLength(6)
+    expect(screen.getByRole('list').children).toHaveLength(6)
     expect(screen.getAllByRole('link')[0]).toHaveAttribute('href', makeDay(today()).stories[i].sources[0].url)
-    await press(i < 2 ? 'Dig deeper' : 'See your day')
+    await press(i < 2 ? /^Dig deeper/ : 'See your day')
   }
   expect(screen.getByText('300 m', { selector: '.big' })).toBeVisible()
   expect(play).toHaveBeenCalledWith('perfect')
+  await press('Stories') // a phone shows one part of the end page at a time
   expect(screen.getByText(/1 day out of the rock/)).toBeVisible()
 })
 test('points come from right places, and wrong ones say where I put them', async () => {
@@ -59,14 +61,19 @@ test('points come from right places, and wrong ones say where I put them', async
   expect(screen.getByText('4 of 6 right, 40 m deeper')).toBeVisible()
   await press('What really happened')
   expect(screen.getByText('You put this 2nd')).toBeVisible()
+  // On a phone one event is open at a time, and a tap on another opens it.
+  expect(screen.getByText('You put this 1st')).not.toBeVisible()
+  const second = makeDay(today()).stories[0].steps[1]
+  await press(second.card)
   expect(screen.getByText('You put this 1st')).toBeVisible()
+  expect(screen.getByText('You put this 2nd')).not.toBeVisible()
   expect(play).not.toHaveBeenCalledWith('perfect')
 })
 test('the next story is named, but not its question, because its clock has not started', async () => {
   await open()
   await press('Start digging'); await dig()
   const next = makeDay(today()).stories[1]
-  expect(screen.getByText(`Further down: ${next.about}.`)).toBeVisible()
+  expect(screen.getByText(`Next: ${next.about}`)).toBeVisible()
   expect(screen.queryByText(next.question)).toBeNull()
 })
 test('a knock locks the right cards once, and a perfect story is then worth 80', async () => {
@@ -81,7 +88,7 @@ test('a knock locks the right cards once, and a perfect story is then worth 80',
 })
 test('closing the page keeps the story, the order, the points and the place', async () => {
   await open()
-  await press('Start digging'); await dig(SWAPPED); await press('Dig deeper')
+  await press('Start digging'); await dig(SWAPPED); await press(/^Dig deeper/)
   await put([5, 4, 3, 2, 1, 0])
   cleanup(); await open()
   await ready()
@@ -106,10 +113,11 @@ test('a finished day opens on its end page and counts once, and its stories can 
   const store = makeStore(localStorage)
   await open({ store })
   await press('Start digging')
-  await dig(); await press('Dig deeper'); await dig(); await press('Dig deeper'); await dig(); await press('See your day')
+  await dig(); await press(/^Dig deeper/); await dig(); await press(/^Dig deeper/); await dig(); await press('See your day')
   cleanup(); await open({ store: makeStore(localStorage) })
   expect(screen.getByText('300 m', { selector: '.big' })).toBeVisible()
   expect(store.days()).toEqual([today()])
+  await press('Stories')
   await user.click(screen.getAllByRole('button', { name: /6 of 6/ })[1])
   expect(screen.getByRole('heading', { name: makeDay(today()).stories[1].question })).toBeVisible()
   await press('Back to your day')
@@ -118,7 +126,7 @@ test('a finished day opens on its end page and counts once, and its stories can 
 test('a blocked share shows the result to copy by hand', async () => {
   await open()
   await press('Start digging')
-  await dig(); await press('Dig deeper'); await dig(); await press('Dig deeper'); await dig(SWAPPED); await press('See your day')
+  await dig(); await press(/^Dig deeper/); await dig(); await press(/^Dig deeper/); await dig(SWAPPED); await press('See your day')
   Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
   vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('blocked'))
   await press('Challenge a friend')
@@ -137,14 +145,14 @@ test('the crowd gets the points right after the last dig, and a backup day is ne
   const real = crowd()
   await open({ crowd: real })
   await press('Start digging')
-  await dig(); await press('Dig deeper'); await dig(SWAPPED); await press('Dig deeper'); await put(RIGHT); await press('Dig')
+  await dig(); await press(/^Dig deeper/); await dig(SWAPPED); await press(/^Dig deeper/); await put(RIGHT); await press('Dig')
   expect(real.finish).toHaveBeenCalledWith(today(), [100, 40, 100])
   cleanup(); localStorage.clear()
   const backup = crowd()
   await open({ crowd: backup, load: async () => ({ day: makeDay('2000-01-01'), repeat: true }) })
   expect(screen.getByText(/these are from our backup/)).toBeVisible()
   await press('Start digging')
-  await dig(); await press('Dig deeper'); await dig(); await press('Dig deeper'); await dig()
+  await dig(); await press(/^Dig deeper/); await dig(); await press(/^Dig deeper/); await dig()
   expect(backup.finish).not.toHaveBeenCalled()
 })
 test('a tab left open overnight brings the new day only once the old one is finished', async () => {
@@ -156,7 +164,7 @@ test('a tab left open overnight brings the new day only once the old one is fini
   await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
   expect(load).toHaveBeenCalledTimes(1)
   vi.setSystemTime(real)
-  await press('Dig deeper'); await dig(); await press('Dig deeper'); await dig(); await press('See your day')
+  await press(/^Dig deeper/); await dig(); await press(/^Dig deeper/); await dig(); await press('See your day')
   vi.setSystemTime(real + 86_400_000)
   await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
   expect(load).toHaveBeenCalledTimes(2)
@@ -183,7 +191,7 @@ test('a page finished before the login ended can still be read, but a new visit 
   const { account, become } = person('in')
   await open({ account })
   await press('Start digging')
-  await dig(); await press('Dig deeper'); await dig(); await press('Dig deeper'); await dig(); await press('See your day')
+  await dig(); await press(/^Dig deeper/); await dig(); await press(/^Dig deeper/); await dig(); await press('See your day')
   await act(async () => become('ended'))
   expect(screen.getByText('300 m', { selector: '.big' })).toBeVisible()
   cleanup(); await open({ account })

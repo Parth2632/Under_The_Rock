@@ -558,7 +558,6 @@ canvas {
 }
 .so {
   width: max-content;
-  margin: 6px auto;
   padding: 3px 14px 5px;
   background: var(--sun);
   color: var(--ink);
@@ -577,19 +576,6 @@ canvas {
     0 4px,
     4px 4px
   );
-}
-.scroll li {
-  animation: dug 0.3s var(--out) backwards;
-}
-@keyframes dug {
-  from {
-    transform: translateY(14px);
-    opacity: 0;
-  }
-}
-.next {
-  margin: 14px 0 0;
-  color: #ffc545;
 }
 .src {
   margin-top: 14px;
@@ -1108,5 +1094,655 @@ a {
   [data-view='told'] .tag.small,
   [data-view='end'] .tag.small {
     display: none;
+  }
+}
+/* Laptops and desktops: a wider game, and the score and sound buttons in the corners of the window. */
+@media (min-width: 760px) {
+  .app {
+    width: min(1240px, 92vw);
+  }
+  .play,
+  .result,
+  .home {
+    width: clamp(700px, 66vw, 1040px);
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  .hud {
+    position: fixed;
+    inset: 18px 22px auto;
+  }
+  .tag {
+    min-height: 48px;
+  }
+  .sound {
+    width: 54px;
+    min-height: 48px;
+  }
+  .play {
+    padding-top: 128px;
+  }
+  .sheet {
+    inset: 112px 0 0;
+  }
+  .head,
+  .scroll {
+    padding-inline: 28px;
+  }
+  .sheet .btn {
+    width: calc(100% - 56px);
+    margin-inline: 28px;
+  }
+  .home p {
+    margin-inline: 0;
+  }
+}
+@media (min-width: 760px) and (max-height: 720px) {
+  .home {
+    padding-top: max(16px, 4vh);
+  }
+  .home p {
+    margin-top: 14px;
+  }
+  .play {
+    padding-top: 112px;
+  }
+  .gate .door {
+    padding-block: 18px 14px;
+    margin-bottom: 14px;
+  }
+}
+@media (min-width: 760px) {
+  .result h2 {
+    white-space: nowrap;
+  }
+  .result .btn {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+}
+/* A big monitor gets bigger words, not only more ground. */
+@media (min-width: 1400px) and (min-height: 760px) {
+  .home p,
+  .result p,
+  .result [data-part='found'] {
+    font-size: 32px;
+  }
+  .ask p,
+  .knock small {
+    font-size: 25px;
+  }
+  .fuse b {
+    font-size: 40px;
+  }
+  .home h1 {
+    font-size: 135px;
+  }
+  .btn {
+    font-size: 36px;
+    min-height: 68px;
+  }
+  .ev,
+  .src,
+  .keep,
+  .small-print {
+    font-size: 20px;
+  }
+  .ev small {
+    font-size: 17px;
+  }
+  .ev h3,
+  .scroll .ev h3,
+  .scroll h3,
+  .head p,
+  .days button {
+    font-size: 30px;
+  }
+  .head h2 {
+    font-size: 40px;
+  }
+}
+/* What really happened: six layers of ground on one screen. */
+.btn small {
+  display: block;
+  margin-top: 3px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+}
+.told .btn {
+  line-height: 0.85;
+}
+.told .scroll {
+  display: grid;
+  align-content: start;
+  padding-block: 10px 6px;
+}
+.told .head {
+  padding-bottom: 2px;
+}
+.layers .ev {
+  position: relative;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px 7px 0;
+  clip-path: none;
+}
+.layers .so {
+  width: auto;
+  justify-self: start;
+  padding: 3px 8px 5px;
+  font: 400 19px/0.85 'Jersey 15', monospace;
+}
+.layers .ev h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 0.88;
+  text-wrap: pretty;
+}
+.layers h3 button {
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  background: none;
+  color: inherit;
+}
+.layers h3 button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.layers .ev small,
+.layers .ev p {
+  grid-column: 2 / -1;
+}
+.layers small span + span {
+  flex: none;
+}
+.layers .full {
+  padding-block: 10px 11px;
+}
+.layers .full h3 {
+  font-size: 24px;
+  line-height: 0.92;
+}
+.layers .full small,
+.layers .full p {
+  animation: layer 0.18s var(--out);
+}
+@keyframes layer {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+.told .src {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin: 0;
+  padding-inline: 16px;
+  font-size: 14px;
+  line-height: 1.1;
+}
+.told .src a {
+  padding: 5px 0;
+}
+/* A short phone: smaller words, so all six layers still fit. */
+@media (max-width: 759px) and (max-height: 760px) {
+  .told .head h2 {
+    font-size: 22px;
+  }
+  .told .scroll {
+    padding-block: 6px 2px;
+  }
+  .layers .ev {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 2px 6px;
+    min-height: 38px;
+    padding: 3px 8px 4px 0;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .layers .ev h3 {
+    font-size: 17px;
+  }
+  .layers .so {
+    padding: 2px 6px 4px;
+    font-size: 17px;
+  }
+  .layers .full {
+    padding-block: 6px 7px;
+  }
+  .layers .full h3 {
+    font-size: 21px;
+  }
+  .told .btn {
+    min-height: 54px;
+    padding-block: 6px 10px;
+    margin-block: 4px 8px;
+  }
+}
+@media (min-width: 760px) and (min-height: 500px) {
+  .told .scroll {
+    grid-template-rows: minmax(min-content, 1fr);
+    align-content: stretch;
+  }
+  .layers {
+    display: grid;
+    grid-template-rows: repeat(6, auto);
+    gap: 8px;
+  }
+  .layers .ev {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 7px 12px;
+    padding: 0 16px 12px 0;
+    clip-path: var(--cut);
+  }
+  .layers .so {
+    grid-area: 1 / 1;
+    max-width: none;
+    padding: 4px 14px 6px;
+  }
+  .layers .ev small {
+    grid-area: 1 / 2;
+    padding-top: 3px;
+  }
+  .layers .ev h3,
+  .layers .ev p {
+    grid-column: 1 / -1;
+    padding-left: 16px;
+  }
+  .foot .btn {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+}
+/* A window that is wider than tall: three across, two down. */
+@media (min-width: 760px) and (min-height: 500px) and (min-aspect-ratio: 6 / 5) {
+  .layers {
+    grid-template: repeat(2, auto) / repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 760px) and (min-height: 900px) {
+  .layers .full h3 {
+    font-size: 29px;
+  }
+  .layers .ev {
+    font-size: 19px;
+  }
+}
+@media (min-width: 760px) and (max-height: 720px) {
+  .told .head {
+    padding-top: 12px;
+  }
+  .told .head,
+  .day .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+  }
+  .layers .ev,
+  .told .src {
+    font-size: 15px;
+    line-height: 1.22;
+  }
+  .layers .ev {
+    gap: 4px 10px;
+    padding-bottom: 8px;
+  }
+  .layers .full h3 {
+    font-size: 22px;
+  }
+  .told .btn {
+    min-height: 54px;
+    padding-block: 5px 9px;
+    margin-block: 4px 10px;
+  }
+}
+@media (min-width: 1400px) and (min-height: 760px) {
+  .app {
+    width: min(1560px, 84vw);
+  }
+  .layers .full h3 {
+    font-size: 34px;
+  }
+  .layers .so {
+    font-size: 26px;
+  }
+  .layers .ev {
+    font-size: 22px;
+  }
+}
+.foot .btn {
+  display: block;
+}
+@media (min-width: 760px) {
+  .told .src {
+    padding-inline: 28px;
+  }
+}
+/* A short wide window: the sources sit beside the button. */
+@media (min-width: 760px) and (max-height: 720px) {
+  .told .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    align-items: center;
+  }
+  .told .foot .btn {
+    width: auto;
+    margin: 4px 28px 10px 0;
+  }
+}
+/* A dry line under each result. */
+.result [data-part='joke'] {
+  margin-top: 6px;
+  color: #ffd57c;
+}
+/* The end of the day: three small pages on a phone, side by side when there's room. */
+.day .head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 16px;
+}
+.day .big {
+  margin: 0;
+  font-size: 58px;
+  font-size: max(17px, round(58px, var(--p)));
+}
+.tabs {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+}
+.tabs button {
+  flex: 1;
+  min-height: 44px;
+  padding: 4px 8px 8px;
+  background: #41251a;
+  color: #e7c899;
+  clip-path: var(--cut);
+  font: 400 21px/1 'Jersey 15', monospace;
+}
+.tabs [aria-pressed='true'] {
+  background: var(--sun);
+  color: var(--ink);
+}
+.day .joke {
+  color: #ffd57c;
+  font-size: 23px;
+  line-height: 1;
+  text-wrap: balance;
+}
+.day .pane > * + * {
+  margin-top: 14px;
+}
+.day .streak-start,
+.day .streak h3 {
+  margin-top: 16px;
+}
+.pane .again:first-child,
+.pane .crowd h3 {
+  margin-top: 0;
+}
+@media (min-width: 760px) and (min-height: 500px) {
+  .day .scroll {
+    display: grid;
+    align-content: start;
+    gap: 28px;
+  }
+}
+@media (min-width: 760px) and (min-height: 500px) and (min-aspect-ratio: 6 / 5) {
+  .day .scroll {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    gap: 34px;
+  }
+}
+@media (max-height: 720px) {
+  .day .big {
+    font-size: 46px;
+    font-size: max(17px, round(46px, var(--p)));
+  }
+  .day .pane > * + * {
+    margin-top: 9px;
+  }
+  .day .finds {
+    padding: 8px;
+    gap: 6px 4px;
+  }
+  .day .finds img {
+    width: 33px;
+    height: 30px;
+  }
+  .day .plot {
+    height: 88px;
+  }
+  .days button {
+    padding: 7px 14px 9px;
+  }
+}
+.day .head .big {
+  color: var(--sun);
+}
+.day .pane > .again {
+  margin-top: 0;
+}
+.result [data-part='joke'] {
+  font-size: max(17px, round(21px, var(--q)));
+}
+/* A short wide window needs every line it can get. */
+@media (min-width: 760px) and (max-height: 720px) {
+  .result h2 {
+    font-size: max(17px, round(64px, var(--p)));
+  }
+  .result p,
+  .result [data-part='joke'],
+  .result [data-part='found'] {
+    margin-top: 4px;
+    padding-block: 4px 5px;
+  }
+  .result .btn {
+    margin-top: 12px;
+  }
+  .told .head {
+    padding-top: 8px;
+  }
+  .told .scroll {
+    padding-block: 6px 4px;
+  }
+  .layers {
+    gap: 6px;
+  }
+  .layers .full h3 {
+    font-size: 21px;
+  }
+  .day .head {
+    padding-bottom: 0;
+  }
+  .day .days {
+    gap: 5px;
+  }
+  .day .days button {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .day .days button > span:first-child {
+    grid-column: auto;
+  }
+  .day .keep {
+    font-size: 14.5px;
+  }
+  .day .plot {
+    height: 74px;
+    margin-top: 24px;
+  }
+}
+/* A big monitor is read from further away. */
+@media (min-width: 1400px) and (min-height: 760px) {
+  .day .pane {
+    font-size: 28px;
+  }
+  .day .pane h3,
+  .day .joke {
+    font-size: 32px;
+  }
+  .day .small-print,
+  .day .keep {
+    font-size: 19px;
+  }
+  .day .finds img {
+    width: 66px;
+    height: 60px;
+  }
+  .day .days small {
+    font-size: 24px;
+  }
+  .day .plot {
+    height: 190px;
+  }
+}
+.day .pane > h3:first-child,
+.day .crowd h3 {
+  margin-top: 0;
+}
+@media (min-width: 760px) and (min-height: 500px) {
+  .day .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    align-items: center;
+  }
+  .day .foot .btn {
+    width: auto;
+    margin: 6px 28px 12px 0;
+  }
+  .last {
+    padding: 0 24px 6px 28px;
+  }
+  .last .small-print {
+    margin: 0;
+  }
+  .last .keep p + p {
+    margin-top: 2px;
+  }
+}
+@media (min-width: 760px) and (max-height: 720px) {
+  .day .scroll {
+    padding-block: 10px 4px;
+    gap: 28px;
+  }
+  .day .crowd .small-print {
+    margin-top: 4px;
+  }
+  .day .finds {
+    padding: 6px;
+    gap: 4px;
+  }
+  .day .pane > * + *,
+  .day .streak h3,
+  .day .streak-start {
+    margin-top: 7px;
+  }
+  .day .streak .small-print {
+    margin-top: 5px;
+  }
+  .day .week i {
+    height: 20px;
+  }
+  .day .week li {
+    gap: 2px;
+  }
+  .day .choices button {
+    min-height: 36px;
+    padding: 4px 12px 7px;
+  }
+}
+@media (min-width: 1400px) and (min-height: 760px) {
+  .result [data-part='joke'] {
+    font-size: max(17px, round(26px, var(--q)));
+  }
+}
+.day .scroll > .pane {
+  margin-top: 0;
+}
+.day .scroll {
+  padding-bottom: 8px;
+}
+/* On a phone the tab already says Stories, so the heading is only for screen readers. */
+@media (max-width: 759px), (max-height: 499px) {
+  .day .pane > .again {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .day .pane > .again + .days {
+    margin-top: 0;
+  }
+}
+@media (max-width: 759px) and (max-height: 720px) {
+  .day .pane > * + *,
+  .day .streak h3,
+  .day .streak-start {
+    margin-top: 7px;
+  }
+  .day .week i {
+    height: 24px;
+  }
+  .day .streak .small-print {
+    margin-top: 6px;
+  }
+  .day .days {
+    gap: 6px;
+  }
+}
+@media (min-width: 760px) and (min-height: 721px) and (max-aspect-ratio: 6 / 5) {
+  .day .scroll {
+    gap: 22px;
+  }
+  .day .days button {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .day .days button > span:first-child {
+    grid-column: auto;
+  }
+  .day .plot {
+    height: 96px;
+  }
+}
+@media (min-width: 760px) and (max-height: 720px) {
+  .last .keep {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+  }
+  .last .keep p + p {
+    margin: 0;
+  }
+  .day .foot .btn {
+    margin-top: 2px;
+  }
+  .day .pane > * + *,
+  .day .streak h3,
+  .day .streak-start {
+    margin-top: 5px;
+  }
+}
+@media (min-width: 760px) and (max-height: 720px) and (min-aspect-ratio: 6 / 5) {
+  .day .finds {
+    grid-template-columns: repeat(10, 1fr);
+  }
+  .day .finds img {
+    width: 28px;
+    height: 25px;
   }
 }

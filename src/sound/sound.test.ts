@@ -65,7 +65,7 @@ test('a right hit is bigger than a wrong one, and grows with the run', () => {
 class FakeOffline extends FakeContext {
   startRendering = async () => ({ music: true })
 }
-const withMusic = (box: Storage = localStorage) => makeSound({ Context: FakeContext as unknown as typeof AudioContext, Offline: FakeOffline as unknown as typeof OfflineAudioContext, box })
+const withMusic = (box: Storage = localStorage) => makeSound({ Context: FakeContext as unknown as typeof AudioContext, Offline: FakeOffline as unknown as typeof OfflineAudioContext, box, tunes: true })
 const playing = () => live.filter((n) => (n.buffer as { music?: boolean } | null)?.music && !n.stopped)
 const settle = () => vi.advanceTimersByTimeAsync(50)
 
@@ -106,6 +106,11 @@ test('a phone that never wakes its sound gets a fresh one on the next tap', asyn
   expect(contexts.filter((c) => !(c instanceof FakeOffline))).toHaveLength(2)
   expect(contexts[0].close).toHaveBeenCalled()
   expect(playing().length).toBeGreaterThan(0)
+})
+test('the game has no music until new tunes are chosen', async () => {
+  const s = makeSound({ Context: FakeContext as unknown as typeof AudioContext, Offline: FakeOffline as unknown as typeof OfflineAudioContext }); off = s.attach(); tap(); await settle()
+  expect(s.hasMusic).toBe(false)
+  expect(playing()).toHaveLength(0)
 })
 test('without music support the effects still work', () => {
   const s = make(); off = s.attach(); tap()

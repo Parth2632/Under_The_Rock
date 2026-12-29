@@ -492,3 +492,16 @@ Answer: link events with "but" and "so", keep the ending hidden and then really 
 Strongest evidence against us: none of these studied ordering games, and most tested reading or headlines.
 Our own test: how many of the four AI players would tell a friend. It is only an estimate. Real proof is how many people finish the third story.
 Changed: the writer's rules, two checks in code, the name of the next story after each round, and testers who say if they would tell a friend.
+
+## Showing a six-part story without scrolling (29 December 2026, quick size)
+Question: tap through one event at a time, or fit everything on one screen?
+Answer: show everything when it fits. Where it can't, on a phone, show every headline and open one at a time. Read only as search summaries.
+
+| Technique | Grade | Source | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Show it all when people need all of it, because each tap costs effort | C | [Nielsen Norman Group](https://www.nngroup.com/articles/accordions-on-desktop/) | None | Written for websites, not games | Used on computers and tablets |
+| Fold parts away on small screens, where people stop scrolling | C | [Nielsen Norman Group](https://www.nngroup.com/articles/mobile-accordions/) | None | Folding can also confuse | Used on phones: headlines always stay visible |
+| Tap through full-screen cards, like stories in social apps | C | [Google's own survey](https://blog.amp.dev/2019/10/25/users-prefer-tappable-stories-on-the-mobile-web) | 64% preferred it to scrolling | Paid for by Google, which sells the format | Rejected: the order is the point, so all six must be seen together |
+
+Strongest evidence against us: people liked tapping through cards in that survey.
+Our own test: baseline, the page scrolled on the phone and laptop sizes we tried. Now 0 px of scrolling for all 12 stories on seven sizes. Whether players read more is not known.

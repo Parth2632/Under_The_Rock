@@ -214,6 +214,10 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 92. **AI testers stay, with a new job.** Four blind players find unclear cards and stories that are too easy. One reader with the article must find our order. Then the line checker with planted lies, and the last reader with planted bad jokes.
 93. **Writing rules from storytellers**: "but" and "so", a turn in the middle, a real ending, a specific question that hides how. See `RESEARCH.md`.
 94. **Spare stories wait on a shelf** (`work/stories.json` in the run's cache): news for 10 days, odd stories for a year.
+95. **No page needs scrolling.** Parth said people hate it. "What really happened" shows all six events in full on a computer or tablet. A phone shows six layers of ground, and a tap opens one. The end of the day is three tabs on a phone and side by side on a big screen. Checked with the 12 stories written so far on seven screen sizes from 360 by 640 to 1920 by 940. A longer story, or a phone on its side, can still scroll a little, so words are never cut off.
+96. **Dry jokes on the result screens** (`src/dig/jokes.ts`), about the rock and the finds only, never the news or the player.
+97. **The five tunes are switched off** (replaces the music part of 90). Parth hated them. No music returns until Parth has picked it by ear.
+98. **Laptop and monitor sizes**: the page grows with the window, and short windows get tighter spacing.
 
 **Techniques check, 29 December 2026** (Parth asked if any were forgotten)
 - Kept from the old game: planted lies, reading each line twice, AI testers, last reader, shelf, backup day, saved replies and token cap, crowd curve, streak with a free day, challenge link, true near misses, impact pauses, reduced motion.

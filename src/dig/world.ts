@@ -440,7 +440,10 @@ export function makeWorld(back: HTMLCanvasElement, front: HTMLCanvasElement, hoo
     if (g > 0) {
       L.drawImage(sky, 0, 0)
       street(t, g)
-      if (world.hero.mode === 'home') drawHero(L, world.mid - (world.W > 220 && world.H > 200 ? 20 : 15), Math.round(g) + (world.W > 220 && world.H > 200 ? 28 : 21), world.W > 220 && world.H > 200 ? 4 : 3, t)
+      if (world.hero.mode === 'home') {
+        const k = world.W > 220 && world.H > 200 ? 4 : world.H > 128 ? 3 : 2 // a low window gets a smaller digger, so its head stays off the words
+        drawHero(L, world.mid - 5 * k, Math.round(g) + 7 * k, k, t)
+      }
     }
     const from = Math.max(0, Math.floor(cam)),
       to = Math.round(g > 0 ? g : 0)

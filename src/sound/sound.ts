@@ -11,6 +11,8 @@ export const SOUND_NAMES = ['click', 'pick', 'slide', 'drop', 'cards', 'jump', '
 export type SoundName = (typeof SOUND_NAMES)[number]
 
 export interface Sound {
+  /** False while the game has no music, so there is no button for it. */
+  readonly hasMusic: boolean
   mode(): SoundMode
   setMode(mode: SoundMode): void
   /** Is the music wanted? Mute also silences it, but this choice stays. */
@@ -154,10 +156,10 @@ export function demo(ctx: BaseAudioContext, gap = 1): { name: SoundName; run: nu
   return row.map((one, i) => { const at = 0.1 + i * gap; EFFECTS[one.name](s, at, one.run); return { ...one, at } })
 }
 
-interface Options { Context?: typeof AudioContext; Offline?: typeof OfflineAudioContext; box?: Storage }
+interface Options { Context?: typeof AudioContext; Offline?: typeof OfflineAudioContext; box?: Storage; /** Off since 29 December 2026: Parth disliked the tunes, and picks new ones by ear. */ tunes?: boolean }
 const browserBox = (): Storage | undefined => { try { return window.localStorage } catch { return undefined } }
 
-export function makeSound({ Context = globalThis.AudioContext, Offline = globalThis.OfflineAudioContext, box = browserBox() }: Options = {}): Sound {
+export function makeSound({ Context = globalThis.AudioContext, Offline = globalThis.OfflineAudioContext, box = browserBox(), tunes = false }: Options = {}): Sound {
   let mode: SoundMode = 'on'
   // Older versions also saved "all" and "effects". Both mean on now.
   try { if (box?.getItem(KEY) === 'off') mode = 'off' } catch { /* blocked: keep the usual setting */ }
@@ -179,7 +181,7 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
       }
       if (!studio) {
         const ctx = new Context(), made = build(ctx)
-        studio = { ...made, ctx, player: Offline ? makePlayer(ctx, made.band, Offline) : null }
+        studio = { ...made, ctx, player: tunes && Offline ? makePlayer(ctx, made.band, Offline) : null }
         askedAt = 0
       }
       if (studio.ctx.state === 'running') askedAt = 0
@@ -210,6 +212,7 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
       if (next === 'off') studio?.player?.stop()
       wake(); look()
     },
+    hasMusic: tunes,
     music: () => musicOn,
     setMusic: (on) => {
       musicOn = on

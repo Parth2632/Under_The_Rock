@@ -27,7 +27,7 @@ const Board = memo(function Board() {
         <div className="acts"><button type="button" className="btn knock" data-part="knock" data-quiet /><button type="button" className="btn" data-part="go" data-quiet>Dig</button></div>
       </section>
       <section className="result" data-part="result" hidden aria-label="How deep you got">
-        <h2 data-part="rank" /><p data-part="line" /><p data-part="found" />
+        <h2 data-part="rank" /><p data-part="line" /><p data-part="joke" /><p data-part="found" />
         <button type="button" className="btn" data-part="tell">What really happened</button>
       </section>
       <p className="sr" data-part="say" aria-live="polite" />
@@ -55,6 +55,7 @@ export function Dig({ day, today, repeat, dare, store, sound, crowd, account, ga
   const root = useRef<HTMLDivElement>(null), back = useRef<HTMLCanvasElement>(null), front = useRef<HTMLCanvasElement>(null), round = useRef<Round | null>(null)
   const [view, setView] = useState<View>({ at: 'home' })
   const [game, setGame] = useState<Game>(newGame)
+  const [tab, setTab] = useState(0) // kept here, so a story read again brings the player back to the list
   const over = useCallback((g: Game) => {
     onOut()
     store.finish(today)
@@ -97,7 +98,7 @@ export function Dig({ day, today, repeat, dare, store, sound, crowd, account, ga
         ))}
         <Board />
         {view.at === 'told' && <Told key={view.story} day={day} game={game} story={view.story} onNext={() => round.current?.goOn()} />}
-        {view.at === 'end' && <End day={day} game={game} today={today} repeat={repeat} dare={dare} days={store.days()} history={store.history()} crowd={crowd} account={account} onRead={(i) => round.current?.tell(i)} />}
+        {view.at === 'end' && <End day={day} game={game} today={today} repeat={repeat} dare={dare} days={store.days()} history={store.history()} crowd={crowd} account={account} tab={tab} onTab={setTab} onRead={(i) => round.current?.tell(i)} />}
       </div>
       <canvas ref={front} className="front" aria-hidden="true" />
     </div>

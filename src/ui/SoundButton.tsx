@@ -25,7 +25,7 @@ export function SoundButtons({ sound }: { sound: Sound }) {
   )
   return (
     <div className="sounds">
-      {button('Music', playing, playing ? NOTE : `${NOTE} ${SLASH}`, () => (playing ? change(true, false) : change(true, true)))}
+      {sound.hasMusic && button('Music', playing, playing ? NOTE : `${NOTE} ${SLASH}`, () => (playing ? change(true, false) : change(true, true)))}
       {button('Sound', state.on, `${SPEAKER} ${state.on ? WAVES : CROSS}`, () => change(!state.on, state.music))}
     </div>
   )
