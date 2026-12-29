@@ -2,7 +2,7 @@
 
 A daily Indian news game. Five true stories, each broken into six events. Put them in order, then dig. About eight minutes, and **every story links to its source**.
 
-One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 90 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news, important issues such as new laws and court rulings, and odd stories from any year. Important issues are told plainly: no party or leader is named, no side is taken, and there are no jokes about them.
+One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 120 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news, important issues such as new laws and court rulings, and odd stories from any year. Important issues are told plainly: no party or leader is named, no side is taken, and there are no jokes about them.
 
 **[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
 

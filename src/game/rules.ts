@@ -1,6 +1,6 @@
 import { PIECES, STORIES } from '../day/types'
 
-export const SECONDS = 90
+export const SECONDS = 120
 /** Metres for one card in its place, for all six, and for all six after a knock that helped. */
 const STEP = 10, PERFECT = 100, HELPED = 80
 /** How deep a perfect day goes. */

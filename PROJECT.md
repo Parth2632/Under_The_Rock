@@ -205,7 +205,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 **85 to 94 were made on 29 December 2026: the ordering game.**
 
 85. **Six events of one true story, in order.** Parth's choice, after a quiz show (Akal Ke Ghode). It replaces typed answers, which could never accept every fair answer. The old game's code is removed.
-86. **3 stories (5 since decision 99), 90 seconds each, one try.** 10 m for each right place, 100 for all six, 80 after a Knock. The most is 300 m. One Knock per story shows which cards are right and locks them.
+86. **3 stories (5 since decision 99), 120 seconds each (90 until 29 December 2026, Parth's choice), one try.** 10 m for each right place, 100 for all six, 80 after a Knock. The most is 300 m. One Knock per story shows which cards are right and locks them.
 87. **A pixel digging world**, all drawn by code. Parth approved the look, so it gets polish, never a new design.
 88. **The clock's end is saved as a moment**, so a reload gives no extra time.
 89. **Light changes with depth**: evening sun, daylight down the shaft, the digger's lamp, mist, gems and lava that light the soil near them. Kept soft, because an uneven dark cave was disliked before.

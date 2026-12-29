@@ -11,9 +11,9 @@ test('no card starts in its right place, so the first look gives nothing away', 
     order.forEach((id, at) => expect(id).not.toBe(at))
   }
 })
-test('a story gets 90 seconds, counted from when the cards have landed', () => {
+test('a story gets 120 seconds, counted from when the cards have landed', () => {
   const g = begin(newGame(), NOW)
-  expect(g.phase).toBe('play'); expect(g.ends).toBe(NOW + SECONDS * 1000); expect(SECONDS).toBe(90)
+  expect(g.phase).toBe('play'); expect(g.ends).toBe(NOW + SECONDS * 1000); expect(SECONDS).toBe(120)
 })
 test('starting again changes nothing, so a reload never gives new time or new cards', () => {
   const g = begin(newGame(), NOW)
