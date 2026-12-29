@@ -49,7 +49,7 @@ export function checkStory(s: Story, { text }: Article): string[] {
     // The year is often said once, at the top of the article.
     const have = new Set([...digits(quote), ...digits(page).filter((d) => /^(19|20)\d\d$/.test(d))])
     const loose = digits(`${step.card} ${step.when} ${step.note}`).filter((d) => !have.has(d) && d.length > 1)
-    if (loose.length) found.push(`${n}: the number ${loose.join(', ')} is not in its quote`)
+    if (loose.length) found.push(`${n}: the number ${loose.join(', ')} is not in its quote. Leave the number out of the card, when and note, or copy the sentence that has it`)
   })
   const word = [s.question, s.about, ...s.steps.flatMap((x) => [x.card, x.note, x.when])].map(touchy).find(Boolean)
   if (word) found.push(`the word "${word}" doesn't belong in a light game`)

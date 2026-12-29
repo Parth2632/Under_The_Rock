@@ -121,7 +121,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 ## What isn't done
 
 - The first three days and the backup day were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
-- The free AI limits are small. On a bad day the maker can't finish three stories, and the backup day plays.
+- **The new story maker has not finished a story yet.** In its first real tries on 29 December 2026, the checks dropped every draft and then the free AI limits ran out. Until it can fill a day, the backup day plays.
 - It hasn't been tested with a big group of real players.
 - Orders are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.
 - A challenge link carries only a score and a day. Anyone can edit it, so it's a dare between friends, not a record.
