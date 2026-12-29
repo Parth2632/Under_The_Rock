@@ -541,3 +541,28 @@ Answer: none of the big social sites fit. Measure bias from both sides. Label a 
 Strongest evidence against us: repeating a claim can make people believe it, even with a label. So rumours stay rare and harmless.
 Our own test: none with real players yet. The bias meter and the rumour label have only met made-up stories in our tests.
 Could not open: a 2026 review of repeated claims in Nature Communications (server error), a study on truth labels (browser check), Reddit's policy page.
+
+## What else should the game have? (29 December 2026, quick size)
+Question: beyond the streak, crowd curve and challenge link, what would help people trust the game and come back?
+Answer: a way to report a mistake comes first, because nobody checks a day before it goes live. No feature found has solid public proof that it brings players back.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Let readers report a mistake, then explain the fix | C | [Nieman Lab, March 2023](https://www.niemanlab.org/2023/03/the-corrections-dilemma-admitting-your-mistakes-increases-accuracy-but-reduces-audience-trust-a-new-study-finds/), read a summary | 2,862 people. A correction made them more accurate | It tested one made-up claim, not a report button | Suggested |
+| Count how many stories run out of time | D, our idea | None | 2 players on 29 December, too few to judge the clock | Needs real players | Suggested |
+| Play past days | D | Guides to the New York Times puzzles, search summary | Offered to paying players. No numbers on who returns | Our old news stories age | Later |
+
+Strongest evidence against us: in the same study, trust fell for everyone who saw a correction. So checking before publishing still matters more.
+Looked for but not found: numbers on whether streaks, archives or sharing bring puzzle players back.
+
+## How should a day mix its subjects? (29 December 2026, quick size)
+Question: does variety between neighbouring stories keep people interested?
+Answer: variety helps when every story is still good. Variety alone does not.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Trade a little freshness for a new subject | C | [Live test on a news site, 2026](https://dl.acm.org/doi/10.1145/3774935.3806153), search summary | More clicks with the best method. We have no figure | News lists, not a game. Most variety was not best | Used |
+| Make each item feel different from the last | C | [Redden, 2008](https://ideas.repec.org/a/oup/jconrs/v34y2008i5p624-634.html), search summary | 3 studies: people tired more slowly when they noticed the differences | Sweets and studying, not stories | Used |
+
+Strongest evidence against us: in the live test, the most varied list did not get the most clicks. So freshness still comes first, and variety only costs it a step or two.
+Looked for but not found: a test of two stories on the same subject in a row, or of mixing old and new events.

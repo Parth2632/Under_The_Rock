@@ -65,6 +65,15 @@ test('a day of five stories goes to 500 m', async () => {
   cleanup(); await open({ load: async () => ({ day: makeDay(today()), repeat: false }) }) // a saved day that doesn't fit starts again
   expect(screen.getByRole('button', { name: 'Start digging' })).toBeVisible()
 })
+test('the game makes no joke after a story in which people were hurt', async () => {
+  const day = makeDay(today()); day.stories[0].careful = true; day.stories[1].important = true
+  await open({ load: async () => ({ day, repeat: false }) })
+  await press('Start digging')
+  await put(RIGHT); await press('Dig')
+  const joke = () => document.querySelector('[data-part="joke"]')!.textContent
+  expect(joke()).toBe(''); await press('What really happened'); await press(/^Dig deeper/)
+  await put(RIGHT); await press('Dig'); expect(joke()).not.toBe('')
+})
 test('points come from right places, and wrong ones say where I put them', async () => {
   await open()
   await press('Start digging')

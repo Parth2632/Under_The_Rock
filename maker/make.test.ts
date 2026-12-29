@@ -6,7 +6,7 @@ import type { Day } from '../src/day/types'
 import { touchy } from './care'
 import { run } from './cli'
 import { biasOf } from './kind'
-import { chooseDay, type Kept } from './shelf'
+import { chooseDay, mixed, type Kept } from './shelf'
 import { checkStory, isAfter, isRecent, newestDay, rung, type Draft } from './story'
 import { article, isArticle, linkTo, polite, type Article } from './wiki'
 
@@ -15,7 +15,7 @@ const NEWS = ['Goat race', 'Mango heist', 'Kite match', 'Tuba parade', 'Snail de
 const THINGS = ['bell', 'ladder', 'drum', 'lamp', 'rope', 'cart']
 const event = (title: string, i: number) => `Asha brings a ${THINGS[i]} to the ${title.toLowerCase()} in Pune`
 const textOf = (title: string) => `${THINGS.map((_, i) => `${event(title, i)} during 2026.`).join(' ')} ${'The town talks about nothing else for weeks. '.repeat(40)}`
-const written = (title: string) => ({ usable: 'yes', premise: `Asha takes part in the ${title.toLowerCase()} in Pune.`, premiseQuote: `${event(title, 0)} during 2026.`, lasting: '', unproven: 'no', age: 'This week', question: `How did the ${title.toLowerCase()} begin?`, about: `The ${title.toLowerCase()}`,
+const written = (title: string) => ({ usable: 'yes', domain: 'art' as const, premise: `Asha takes part in the ${title.toLowerCase()} in Pune.`, premiseQuote: `${event(title, 0)} during 2026.`, lasting: '', unproven: 'no', age: 'This week', question: `How did the ${title.toLowerCase()} begin?`, about: `The ${title.toLowerCase()}`,
   steps: THINGS.map((t, i) => ({ card: event(title, i), link: ['', 'so', 'but', 'so', 'then', 'so'][i], when: `Part ${i + 1}`, note: `The ${t} did not ask to come.`, quote: `${event(title, i)} during 2026.` })) })
 const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie', 'too far', 'true'][i % 3], line: `Known line ${i}`, quote: `Known quote ${i}`, right: '' }))
 const leans = (l: string) => (/saves them|more time/.test(l) ? 'for' : /no money for|paperwork/.test(l) ? 'against' : 'neither')
@@ -29,7 +29,7 @@ const truth = (cards: string[]) => THINGS.map((t) => cards.find((c) => c.include
 
 const web = (async (input: string) => {
   const url = decodeURIComponent(input), json = (v: unknown) => new Response(JSON.stringify(v))
-  if (url.includes('top-per-country')) return json({ items: [{ articles: /2026\/1[12]\/0?[12]$|2026\/11/.test(url) ? [{ article: 'Instagram', project: 'en.wikipedia' }] : ['Instagram', 'Main_Page', 'Special:Search', 'Deaths_in_2026', 'Some_election', ...news.map((t) => t.replaceAll(' ', '_'))].map((article) => ({ article, project: 'en.wikipedia' })) }] })
+  if (url.includes('top-per-country')) return json({ items: [{ articles: /2026\/1[12]\/0?[12]$|2026\/11/.test(url) ? [{ article: 'Instagram', project: 'en.wikipedia' }] : ['Instagram', 'Main_Page', 'Special:Search', 'Deaths_in_2026', 'Some_mosque', ...news.map((t) => t.replaceAll(' ', '_'))].map((article) => ({ article, project: 'en.wikipedia' })) }] })
   if (url.includes('Internet memes introduced in')) return json({ query: { categorymembers: [{ title: 'Riot meme' }] } })
   if (/in Indian law|Acts of|case law|Court of India cases|international relations|Reserve Bank|Foreign trade|Digital India|Consumer protection|ISRO/.test(url)) return json({ query: { categorymembers: [...big, 'Temple act', 'Kite party protest', 'Arrest of a man'].map((title) => ({ title })) } })
   if (url.includes('categorymembers')) return json({ query: { categorymembers: news.slice(0, 1).map((title) => ({ title })) } })
@@ -88,8 +88,14 @@ test('makes five stories, news and fun, and publishes only when told to', async 
 })
 test('sad, political, evergreen and empty pages never reach the picker', async () => {
   await make()
-  expect(readFileSync(file('picks.json'), 'utf8')).not.toMatch(/murder|election|Main|Deaths|Instagram|Riot/i)
+  expect(readFileSync(file('picks.json'), 'utf8')).not.toMatch(/murder|mosque|Main|Deaths|Instagram|Riot/i)
 })
+test('politics in the news is important news, never a light story', async () => {
+  news = [...news, 'Pune election']
+  await make()
+  const picks = JSON.parse(readFileSync(file('picks.json'), 'utf8')) as { title: string; kind: string }[]
+  expect(picks.filter((p) => p.title === 'Pune election').map((p) => p.kind)).toEqual(['big'])
+}, 15_000)
 test('a story left over goes on the shelf, and no story ever comes twice', async () => {
   await make(); await run(['publish', date], root)
   const next = '2027-01-01'
@@ -169,7 +175,7 @@ describe('important news', () => {
   test('takes two places of five, never one after the other', async () => {
     await make()
     expect(abouts().map(isBig)).toEqual([false, true, false, true, false])
-    expect(readFileSync(file('picks.json'), 'utf8')).not.toMatch(/Temple|protest|Arrest/)
+    expect(readFileSync(file('picks.json'), 'utf8')).not.toMatch(/Temple|Arrest/)
   })
   test('a story that takes a side goes back, and is dropped when it stays that way', async () => {
     sided = (l) => /shameful|hate|deserved|historic/.test(l) || l.includes('toll rule')
@@ -199,8 +205,10 @@ describe('important news', () => {
   })
 })
 test.each<[string, boolean, string | null]>([
-  ['Parliament passes the seat bill', true, null], ['Parliament passes the seat bill', false, 'Parliament'], ['The chief minister speaks', true, 'chief minister'],
-  ['A mosque asks the court', true, 'mosque'], ['Police arrest a man', true, 'arrest'], ['Three die at sea', true, 'die'], ['The election is near', true, 'election'],
+  ['Parliament passes the seat bill', true, null], ['Parliament passes the seat bill', false, 'Parliament'], ['The chief minister speaks', true, null], ['The chief minister speaks', false, 'minister'],
+  ['A mosque asks the court', true, 'mosque'], ['Police arrest a man', true, 'arrest'], ['Three die at sea', true, 'die'], ['The election is near', true, null], ['The election is near', false, 'election'], ['Congress and the BJP both vote yes', true, null], ['Congress asks for more time', false, 'Congress'],
+  ['Students end a protest', true, null], ['Students end a protest', false, 'protest'],
+  ['The rape case reaches the court', true, 'rape'], ['A terrorist attack in the city', true, 'terrorist'], ['A bomb is found', false, 'bomb'], ['She was molested on a bus', true, 'molested'], ['A mob lynched him', true, 'lynched'], ['Harassment at work', true, 'Harassment'],
 ])('"%s" (important: %s) is stopped by %s', (text, big, word) => expect(touchy(text, big)).toBe(word))
 test('running again asks nothing new', async () => {
   await make(); sent = []
@@ -310,6 +318,22 @@ describe('choosing a day', () => {
   test('what happened this week comes before this month, this year and older, whatever the testers liked more', () => {
     const on = (id: string, when: string, tell: number): Kept => { const k = kept(id, 'news', '2026-12-31', tell); return { ...k, story: { ...k.story, steps: [{ when }] } as Draft } }
     expect(ids([on('old', 'June 2022', 4), on('year', 'March 2026', 4), on('week', '29 December 2026', 0), on('month', '5 December 2026', 2)])).toEqual(['week', 'month', 'year', 'old'])
+  })
+  describe('mixing', () => {
+    const on = (id: string, kind: Draft['kind'], domain: Draft['domain'], when = '29 December 2026'): Kept => { const k = kept(id, kind, '2026-12-31'); return { ...k, story: { ...k.story, domain, steps: [{ when }] } as Draft } }
+    const film = [on('film1', 'news', 'films and TV'), on('film2', 'news', 'films and TV'), on('film3', 'news', 'films and TV')], fun = on('f', 'fun', 'animals', 'June 2022')
+    test('a third film waits when there is news about something else', () => {
+      const got = ids([...film, on('cricket', 'news', 'sport', '5 December 2026'), fun, on('law', 'big', 'law')])!
+      expect(got).toContain('cricket'); expect(got.slice(0, 2)).not.toEqual(['film1', 'film2'])
+    })
+    test('neighbours are about different things when they can be', () => {
+      const day = [...film.slice(0, 2), fun, on('law1', 'big', 'law'), on('law2', 'big', 'money')].map((k) => k.story), got = mixed(day, '2026-12-31')
+      expect(got).toHaveLength(5); expect(got[0].id).toBe('film1')
+      got.slice(1).forEach((s, i) => { expect(s.domain).not.toBe(got[i].domain); expect(s.kind === 'big' && got[i].kind === 'big').toBe(false) })
+    })
+    test("yesterday's subject steps back when something as fresh is there", () =>
+      expect(chooseDay([film[0], on('cricket', 'news', 'sport'), fun], '2026-12-31', 3, ['films and TV'])![0].id).toBe('cricket'))
+    test('but a day is never empty for the sake of variety', () => expect(ids(film)).toHaveLength(3))
   })
   test('not enough stories means no day', () => expect(ids([kept('a', 'news', '2026-12-31'), kept('b', 'fun', '2026-12-31')])).toBeUndefined())
 })

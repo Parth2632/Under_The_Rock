@@ -424,7 +424,7 @@ export function makeRound(root: HTMLElement, { day, makeWorld, load, save, show,
     const many = got.length > 1 ? `${got.slice(0, -1).join(', ')} and ${got[got.length - 1]}` : got[0]
     $('line').textContent = `${sum} of ${PIECES} right, ${points} m deeper`
     $('found').textContent = `${many ? `You dug up ${many}. ` : ''}${nextFind(depth, count) ?? 'There is no more rock.'}`
-    $('joke').textContent = digJoke(sum, g.index)
+    $('joke').textContent = day.stories[g.index].careful ? '' : digJoke(sum, g.index)
     open({ at: 'result' })
     if (landing() < world.stand) void travel(world.depth, landing(), 180)
     say(`${RANKS[sum]}. ${$('line').textContent}. ${$('joke').textContent} ${$('found').textContent}`)

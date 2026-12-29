@@ -1,5 +1,5 @@
-import { BANNED } from './banned'
-import { FEWEST, PIECES, STORIES } from './types'
+import { SLOGANS } from './banned'
+import { DOMAINS, FEWEST, PIECES, STORIES } from './types'
 
 /** Three lines on a small phone. */
 export const LONGEST_CARD = 81
@@ -31,10 +31,13 @@ const extras = (v: Obj, known: string[]) => Object.keys(v).filter((k) => !known.
 export function validateStory(v: unknown, where = 'story'): string[] {
   if (!isObject(v)) return [`${where} is not a story`]
   const found: string[] = [], say = (what: string) => found.push(`${where}: ${what}`)
-  const unknown = extras(v, ['id', 'age', 'question', 'about', 'sources', 'steps', 'chapter', 'unproven', 'premise'])
+  const unknown = extras(v, ['id', 'age', 'question', 'about', 'sources', 'steps', 'chapter', 'unproven', 'premise', 'domain', 'careful', 'important'])
   if (unknown.length) say(`unknown field ${unknown.join(', ')}`)
   if (!isText(v.id, 60) || !/^[\w-]+$/.test(v.id)) say('needs an id')
   if (v.premise !== undefined && !isText(v.premise, v.unproven ? 80 : LONGEST_PREMISE)) say(`premise is empty or longer than ${v.unproven ? 80 : LONGEST_PREMISE} letters`)
+  if (v.careful !== undefined && v.careful !== true) say('careful can only be true')
+  if (v.important !== undefined && v.important !== true) say('important can only be true')
+  if (v.domain !== undefined && !(DOMAINS as readonly unknown[]).includes(v.domain)) say('domain is not one of ours')
   if (v.unproven !== undefined && v.unproven !== true) say('unproven can only be true')
   if (v.chapter !== undefined && !(Number.isInteger(v.chapter) && (v.chapter as number) > 1 && (v.chapter as number) < 100)) say('chapter must be 2 or more')
   for (const [key, most] of [['age', 24], ['question', 90], ['about', 60]] as const) if (!isText(v[key], most)) say(`${key} is missing or longer than ${most} letters`)
@@ -67,8 +70,8 @@ export function validateStory(v: unknown, where = 'story'): string[] {
   if (v.unproven && !(CLAIMED.test(String(v.question)) && cards.some((c) => CLAIMED.test(c)))) say('is not proved, so the question and at least one card must say "people claim", "rumour" or "theory"')
   if (v.unproven && lines.some((l) => SOFT.test(l))) say('uses a soft word like "reportedly". Say "people claim", "rumour" or "theory"')
   if (!v.unproven && lines.some((l) => RUMOUR.test(l))) say('tells a rumour or theory, so it must be marked as unproven')
-  const named = read.find((line) => typeof line === 'string' && BANNED.test(line))
-  if (named) say(`names something political: "${named as string}"`)
+  const named = read.find((line) => typeof line === 'string' && SLOGANS.test(line))
+  if (named) say(`holds a political slogan, symbol or honour: "${named as string}"`)
   return found
 }
 
@@ -80,6 +83,9 @@ export function validateDay(v: unknown): string[] {
   if (extras(v, ['date', 'stories']).length) found.push('unknown field in the day')
   if (stories.length < FEWEST || stories.length > STORIES) found.push(`needs ${FEWEST} to ${STORIES} stories`)
   stories.forEach((s, i) => found.push(...validateStory(s, `story ${i + 1}`)))
+  // A story in which people were hurt never stands beside a joke, so it opens the day and important news follows it.
+  const has = (s: unknown, key: string) => isObject(s) && s[key] === true
+  if (stories.some((s, i) => has(s, 'careful') && (i > 0 || !has(stories[1], 'important')))) found.push('a careful story must come first, with important news after it')
   if (new Set(stories.map((s) => (isObject(s) ? s.id : s))).size !== stories.length) found.push('two stories have the same id')
   return found
 }

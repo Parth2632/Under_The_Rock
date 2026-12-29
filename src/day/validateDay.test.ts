@@ -26,9 +26,10 @@ test('"her" is clear when the card names the person first', () => {
 test('two cards that say the same thing are refused', () => {
   expect(broken((d) => { d.stories[0].steps[1].card = d.stories[0].steps[4].card.toUpperCase() })[0]).toMatch(/same/)
 })
-test('no politician, party or slogan anywhere a player reads', () => {
-  for (const change of [{ card: 'Asha meets Modi at the river' }, { note: 'Vote BJP.' }]) expect(step(change)[0]).toMatch(/politic/)
-  expect(broken((d) => { d.stories[2].question = 'How did Congress lose the drum?' })[0]).toMatch(/politic/)
+test('news may name a party or a politician, but never a slogan, a symbol or praise', () => {
+  for (const change of [{ card: 'Asha meets Shri Modi at the river' }, { note: 'Vote BJP.' }]) expect(step(change)[0]).toMatch(/politic/)
+  expect(broken((d) => { d.stories[2].question = 'How did Viksit Bharat lose the drum?' })[0]).toMatch(/politic/)
+  expect(step({ note: 'The BJP and the Congress both voted for the bill.' })).toEqual([])
 })
 test('only the first card has no link word', () => {
   expect(step({ link: '' })[0]).toMatch(/link/)
@@ -53,6 +54,18 @@ describe('a rumour is never told as a fact', () => {
   test.each([['How did aliens get under a rock?', 'A rumour says aliens sleep under the rock'], ['How did people claim that a rock hid aliens?', 'Aliens sleep under the rock']])('refused: %s / %s', (q, c) => expect(rumour(q, c)).toMatch(/not proved/))
   test('soft words are not enough', () => expect(rumour('How did people claim that a rock hid aliens?', 'Aliens reportedly claimed the rock in Pune')).toMatch(/soft word/))
   test('and an unmarked rumour is found', () => expect(rumour('How did a rock hide a drum?', 'A rumour says aliens sleep under the rock', false)).toMatch(/must be marked/))
+})
+test('a domain is one we know', () => {
+  expect(broken((d) => { d.stories[0].domain = 'sport' })).toEqual([])
+  expect(broken((d) => { d.stories[0].domain = 'gossip' as 'sport' })[0]).toMatch(/domain/)
+})
+test('a careful story is marked with true, or not at all', () => {
+  expect(broken((d) => { d.stories[0].careful = true; d.stories[1].important = true })).toEqual([])
+  expect(broken((d) => { d.stories[0].careful = 'yes' as unknown as true })[0]).toMatch(/careful/)
+})
+test('a careful story never stands beside a funny one', () => {
+  expect(broken((d) => { d.stories[0].careful = true })[0]).toMatch(/must come first/)
+  expect(broken((d) => { d.stories[1].careful = true; d.stories[2].important = true })[0]).toMatch(/must come first/)
 })
 test('a premise is short', () => {
   expect(broken((d) => { d.stories[0].premise = 'A kite is a toy that flies in the wind.' })).toEqual([])

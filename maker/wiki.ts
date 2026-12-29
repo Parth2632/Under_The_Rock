@@ -30,7 +30,7 @@ export function polite(get: typeof fetch, sleep: (ms: number) => Promise<void>):
   }
 }
 const FUN = ['Sports', 'Food', 'Science', 'Places and infrastructure', 'Technology, inventions and products', 'Society, economy and law', 'Popular culture, entertainment and the arts']
-const NOT_A_STORY = /^(main page|list of|lists of|deaths in|\d{4}$|x{2,}|\.|index of)|:|filmography|discography|^\d{4} in |election|\bparty\b/i
+const NOT_A_STORY = /^(main page|list of|lists of|deaths in|\d{4}$|x{2,}|\.|index of)|:|filmography|discography|^\d{4} in /i
 /** Too short to hold six steps, or too long to send. */
 const SHORTEST = 1500, LONGEST = 60_000
 
@@ -96,16 +96,21 @@ export async function unusual(seed: number, get: typeof fetch): Promise<Idea[]> 
   type Links = { query: { pages: { links?: { title: string }[] }[] } }
   const found = await Promise.allSettled([0, 1, 2].map((n) => FUN[(seed + n * 2) % FUN.length]).map((part) => json<Links>(`${API}action=query&prop=links&plnamespace=0&pllimit=500&titles=${encodeURIComponent(`Wikipedia:Unusual articles/${part}`)}`, get)))
   return found.flatMap((f) => (f.status === 'fulfilled' ? (f.value.query.pages[0].links ?? []).map((l) => l.title) : []))
-    .filter((t, i, all) => all.indexOf(t) === i && !NOT_A_STORY.test(t) && !touchy(t)).map((title) => ({ title, kind: 'fun', about: '' }))
+    .filter((t, i, all) => all.indexOf(t) === i && !NOT_A_STORY.test(t) && !/\bparty\b/i.test(t) && !touchy(t)).map((title) => ({ title, kind: 'fun', about: '' }))
 }
 
+/** Politics in the news is important news, never a light story. Null when it is neither. */
+const kindOf = (text: string, kind: Idea['kind']): Idea['kind'] | null => (kind !== 'big' && !touchy(text) && !/\bparty\b/i.test(text) ? kind : kind !== 'fun' && !touchy(text, true) ? 'big' : null)
 /** Adds the one-line description, 50 titles at a time. */
 async function describe(titles: string[], kind: Idea['kind'], get: typeof fetch): Promise<Idea[]> {
   type Said = { query?: { pages: { title: string; description?: string; missing?: boolean }[] } }
-  const wanted = titles.filter((t) => !NOT_A_STORY.test(t) && !touchy(t, kind === 'big')), out: Idea[] = []
+  const wanted = titles.filter((t) => !NOT_A_STORY.test(t) && kindOf(t, kind)), out: Idea[] = []
   for (let i = 0; i < wanted.length; i += 50) {
     const { query } = await json<Said>(`${API}action=query&prop=description&redirects=1&titles=${encodeURIComponent(wanted.slice(i, i + 50).join('|'))}`, get)
-    for (const p of query?.pages ?? []) if (!p.missing && !touchy(p.description ?? '', kind === 'big')) out.push({ title: p.title, kind, about: p.description ?? '' })
+    for (const p of query?.pages ?? []) {
+      const as = p.missing ? null : kindOf(`${p.title}. ${p.description ?? ''}`, kind)
+      if (as) out.push({ title: p.title, kind: as, about: p.description ?? '' })
+    }
   }
   return out
 }

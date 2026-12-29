@@ -2,59 +2,60 @@
   "date": "2000-01-01",
   "stories": [
     {
-      "id": "phone-in-dam",
+      "id": "pigeon-spy",
       "age": "Last 5 years",
-      "question": "How did one selfie waste 41 lakh litres of water?",
-      "about": "A phone, a dam and a food officer in Chhattisgarh",
+      "question": "How did a pigeon spend eight months as a spy suspect?",
+      "about": "Mumbai police and one confused bird",
       "sources": [
         {
-          "title": "The Register",
-          "url": "https://www.theregister.com/2023/06/01/phone_dam_india/"
+          "title": "NBC News",
+          "url": "https://www.nbcnews.com/news/world/indian-police-clear-suspected-chinese-spy-pigeon-rcna136711"
         },
         {
-          "title": "ETV Bharat",
-          "url": "https://etvbharat.com/english/national/state/chhattisgarh/chhattisgarh-food-inspector-fined-rs-53000-for-emptying-water-reservoir-to-find-his-costly-mobile-phone/na20230530165028265265192"
+          "title": "CBS News",
+          "url": "https://www.cbsnews.com/amp/news/pigeon-detained-on-suspicion-of-spying-india-released-after-eight-months-peta"
         }
       ],
       "steps": [
         {
-          "card": "A food officer drops a phone into a dam’s lake while taking a selfie",
+          "card": "A racing pigeon in Taiwan flies off and does not come home",
           "link": "",
-          "when": "21 May 2023",
-          "note": "A ₹96,000 phone. Your cracked ₹12,000 one is still alive."
+          "when": "Before May 2023",
+          "note": "“Turn left,” somebody told it. Probably Google Maps."
         },
         {
-          "card": "Local people go into the lake for the food officer’s phone, but cannot find it",
+          "card": "The racing pigeon is caught near a port in Mumbai, with odd words on its rings",
           "link": "so",
-          "when": "Same trip",
-          "note": "The water was more than 10 feet deep. Rice would not help here."
+          "when": "May 2023",
+          "note": "The words looked Chinese. The pigeon refused to comment."
         },
         {
-          "card": "When nobody can find the phone, a water officer agrees to let some water out",
+          "card": "Mumbai police think the pigeon may be a spy and send it to an animal hospital",
           "link": "so",
-          "when": "On the phone officer’s request",
-          "note": "Only said, never written. Remember this when a friend says “I told you on call”."
+          "when": "May 2023",
+          "note": "Suspect’s height: 30 cm. Last seen: on every AC unit in the city."
         },
         {
-          "card": "Two big pumps pull water out of the lake for three days",
-          "link": "so",
-          "when": "Day and night",
-          "note": "41 lakh litres. Your mother shouts over one open tap."
+          "card": "The animal hospital asks police to free the pigeon and give back the cage",
+          "link": "then,",
+          "when": "Months later",
+          "note": "The pigeon was healthy, and other patients needed the bed."
         },
         {
-          "card": "The food officer’s phone is found, but it no longer works",
-          "link": "so",
-          "when": "After the pumping",
-          "note": "Three days of pumps, for a paperweight."
+          "card": "No clear answer comes, so PETA, an animal group, speaks up for the pigeon",
+          "link": "but",
+          "when": "After that",
+          "note": "Finally, a lawyer who works for free. Seeds, maybe."
         },
         {
-          "card": "The food officer is suspended from work for wasting the lake’s water",
+          "card": "Police clear the pigeon, and doctors let it fly away",
           "link": "so",
-          "when": "Late May 2023",
-          "note": "A bill for about ₹53,000 came too. It was a very expensive selfie, and nobody has seen it."
+          "when": "30 January 2024",
+          "note": "Not a spy. Just a very bad racer."
         }
       ],
-      "premise": "In May 2023, a government food officer went on a trip to a dam in Chhattisgarh."
+      "premise": "Racing pigeons wear small rings on their legs with words on them, so owners know which bird is theirs.",
+      "domain": "animals"
     },
     {
       "id": "one-price-internet",
@@ -113,58 +114,65 @@
           "note": "So a phone company can’t make one website cheaper to open than another."
         }
       ],
-      "premise": "Phone companies sell you data. In 2014, India began to ask if some apps may cost more than others."
+      "premise": "Phone companies sell you data. In 2014, India began to ask if some apps may cost more than others.",
+      "domain": "science and tech",
+      "important": true
     },
     {
-      "id": "banana-on-wall",
-      "age": "Last 10 years",
-      "question": "How did a banana on a wall become worth $6.2 million?",
-      "about": "An artwork named “Comedian”",
+      "id": "phone-in-dam",
+      "age": "Last 5 years",
+      "question": "How did one selfie waste 41 lakh litres of water?",
+      "about": "A phone, a dam and a food officer in Chhattisgarh",
       "sources": [
         {
-          "title": "Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Comedian_(artwork)"
+          "title": "The Register",
+          "url": "https://www.theregister.com/2023/06/01/phone_dam_india/"
+        },
+        {
+          "title": "ETV Bharat",
+          "url": "https://etvbharat.com/english/national/state/chhattisgarh/chhattisgarh-food-inspector-fined-rs-53000-for-emptying-water-reservoir-to-find-his-costly-mobile-phone/na20230530165028265265192"
         }
       ],
       "steps": [
         {
-          "card": "Artist Maurizio Cattelan tapes a banana to a wall at an art fair",
+          "card": "A food officer drops a phone into a dam’s lake while taking a selfie",
           "link": "",
-          "when": "Miami, December 2019",
-          "note": "The banana cost about 30 cents. The tape was extra."
+          "when": "21 May 2023",
+          "note": "A ₹96,000 phone. Your cracked ₹12,000 one is still alive."
         },
         {
-          "card": "Someone buys the taped banana as art for $120,000",
+          "card": "Local people go into the lake for the food officer’s phone, but cannot find it",
           "link": "so",
-          "when": "Same week",
-          "note": "The sabziwala is still doing the maths."
+          "when": "Same trip",
+          "note": "The water was more than 10 feet deep. Rice would not help here."
         },
         {
-          "card": "David Datuna, another artist, eats the $120,000 banana",
-          "link": "but",
-          "when": "At the same fair",
-          "note": "Datuna said the same thing as all of us at 5 pm: hungry."
-        },
-        {
-          "card": "A new banana is taped to the wall, and the artwork carries on",
+          "card": "When nobody can find the phone, a water officer agrees to let some water out",
           "link": "so",
-          "when": "Later that day",
-          "note": "The rules allow it. You buy the idea, not the fruit."
+          "when": "On the phone officer’s request",
+          "note": "Only said, never written. Remember this when a friend says “I told you on call”."
         },
         {
-          "card": "The new banana draws such a big crowd that the fair takes it down",
+          "card": "Two big pumps pull water out of the lake for three days",
           "link": "so",
-          "when": "8 December 2019",
-          "note": "They were afraid for the other art. Imagine being a painting and losing to fruit."
+          "when": "Day and night",
+          "note": "41 lakh litres. Your mother shouts over one open tap."
         },
         {
-          "card": "Justin Sun buys the banana artwork for $6.2 million, and eats the banana",
-          "link": "years later,",
-          "when": "November 2024",
-          "note": "Sun was not even the first person to eat it. See above."
+          "card": "The food officer’s phone is found, but it no longer works",
+          "link": "so",
+          "when": "After the pumping",
+          "note": "Three days of pumps, for a paperweight."
+        },
+        {
+          "card": "The food officer is suspended from work for wasting the lake’s water",
+          "link": "so",
+          "when": "Late May 2023",
+          "note": "A bill for about ₹53,000 came too. It was a very expensive selfie, and nobody has seen it."
         }
       ],
-      "premise": "At an art fair, galleries show and sell new art. One artwork in 2019 was called “Comedian”."
+      "premise": "In May 2023, a government food officer went on a trip to a dam in Chhattisgarh.",
+      "domain": "people"
     },
     {
       "id": "boaty-mcboatface",
@@ -219,62 +227,64 @@
           "note": "So the joke did end up deep under the sea, and this time that was the plan."
         }
       ],
-      "premise": "Britain was building a big ship to study the icy seas near the poles. The ship needed a name."
+      "premise": "Britain was building a big ship to study the icy seas near the poles. The ship needed a name.",
+      "domain": "travel"
     },
     {
-      "id": "pigeon-spy",
-      "age": "Last 5 years",
-      "question": "How did a pigeon spend eight months as a spy suspect?",
-      "about": "Mumbai police and one confused bird",
+      "id": "jimothy",
+      "age": "Last 6 months",
+      "question": "How did a raccoon named Jimothy take over a whole city?",
+      "about": "Seattle’s favourite round animal",
       "sources": [
         {
-          "title": "NBC News",
-          "url": "https://www.nbcnews.com/news/world/indian-police-clear-suspected-chinese-spy-pigeon-rcna136711"
+          "title": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Jimothy"
         },
         {
-          "title": "CBS News",
-          "url": "https://www.cbsnews.com/amp/news/pigeon-detained-on-suspicion-of-spying-india-released-after-eight-months-peta"
+          "title": "CBC",
+          "url": "https://www.cbc.ca/news/world/jimothy-raccoon-seattle-9.7276241"
         }
       ],
       "steps": [
         {
-          "card": "A racing pigeon in Taiwan flies off and does not come home",
+          "card": "Kiana Hall takes out a phone in Seattle to film what looks like a cat",
           "link": "",
-          "when": "Before May 2023",
-          "note": "“Turn left,” somebody told it. Probably Google Maps."
+          "when": "13 July 2026",
+          "note": "Hall loves cats. This is how everything starts on the internet."
         },
         {
-          "card": "The racing pigeon is caught near a port in Mumbai, with odd words on its rings",
-          "link": "so",
-          "when": "May 2023",
-          "note": "The words looked Chinese. The pigeon refused to comment."
-        },
-        {
-          "card": "Mumbai police think the pigeon may be a spy and send it to an animal hospital",
-          "link": "so",
-          "when": "May 2023",
-          "note": "Suspect’s height: 30 cm. Last seen: on every AC unit in the city."
-        },
-        {
-          "card": "The animal hospital asks police to free the pigeon and give back the cage",
-          "link": "then,",
-          "when": "Months later",
-          "note": "The pigeon was healthy, and other patients needed the bed."
-        },
-        {
-          "card": "No clear answer comes, so PETA, an animal group, speaks up for the pigeon",
+          "card": "Hall sees that the “cat” is a very round raccoon, and names it Jimothy",
           "link": "but",
-          "when": "After that",
-          "note": "Finally, a lawyer who works for free. Seeds, maybe."
+          "when": "When the video went up",
+          "note": "A raccoon is a small wild animal with a thief’s mask. “He just looked like a Jimothy.”"
         },
         {
-          "card": "Police clear the pigeon, and doctors let it fly away",
+          "card": "Jimothy’s video gets 10 million views in one week",
           "link": "so",
-          "when": "30 January 2024",
-          "note": "Not a spy. Just a very bad racer."
+          "when": "July 2026",
+          "note": "Your cousin’s wedding video has 212. Eleven are you."
+        },
+        {
+          "card": "A Seattle baseball team plans a “Jimothy Night”",
+          "link": "so",
+          "when": "For 5 August",
+          "note": "Jimothy was not invited. Jimothy does not check email."
+        },
+        {
+          "card": "Fans at the baseball game get trading cards showing Jimothy",
+          "link": "so",
+          "when": "5 August 2026",
+          "note": "Like the free cards in chips packets, but with a better player."
+        },
+        {
+          "card": "A 13-year-old sells one Jimothy card online for over $20,000",
+          "link": "so",
+          "when": "Later",
+          "note": "The rare one, with a gold border. Now go and find your old Pokémon cards."
         }
       ],
-      "premise": "Racing pigeons wear small rings on their legs with words on them, so owners know which bird is theirs."
+      "premise": "Jimothy is a very round raccoon, a small wild animal with a dark mask on its face. Home: Seattle, USA.",
+      "domain": "animals"
     }
   ]
 }

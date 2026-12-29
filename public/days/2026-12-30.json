@@ -58,7 +58,8 @@
           "note": "The clue was too many long dashes. Nobody has shown whether it is true."
         }
       ],
-      "premise": "An influencer is someone many people follow online. A council in India gives influencers awards."
+      "premise": "An influencer is someone many people follow online. A council in India gives influencers awards.",
+      "domain": "internet"
     },
     {
       "id": "lok-sabha-seats",
@@ -117,7 +118,9 @@
           "note": "The Lok Sabha may now have up to 850 members. A commission will redraw the voting areas."
         }
       ],
-      "premise": "The Lok Sabha is the house of Parliament that voters choose. Every state has a share of its seats."
+      "premise": "The Lok Sabha is the house of Parliament that voters choose. Every state has a share of its seats.",
+      "domain": "law",
+      "important": true
     },
     {
       "id": "gorda-dog",
@@ -176,7 +179,8 @@
           "note": "About six kilometres from home. Thin, a little hurt, but healthy. And very popular."
         }
       ],
-      "premise": "Gorda is a pet dog in Mexico. In June 2026, Mexico was also playing in the football World Cup."
+      "premise": "Gorda is a pet dog in Mexico. In June 2026, Mexico was also playing in the football World Cup.",
+      "domain": "animals"
     },
     {
       "id": "half-built-toll",
@@ -235,7 +239,9 @@
           "note": "The 20% rate is only for those two plazas. At other plazas the normal toll still counts."
         }
       ],
-      "premise": "Toll is the fee drivers pay to use a highway. This one is National Highway 44 in Jammu."
+      "premise": "Toll is the fee drivers pay to use a highway. This one is National Highway 44 in Jammu.",
+      "domain": "travel",
+      "important": true
     },
     {
       "id": "fake-ipl",
@@ -290,7 +296,8 @@
           "note": "Four people were arrested. We will never know who won."
         }
       ],
-      "premise": "The IPL is India’s biggest cricket league. In 2022, somebody in Gujarat made a pretend one."
+      "premise": "The IPL is India’s biggest cricket league. In 2022, somebody in Gujarat made a pretend one.",
+      "domain": "sport"
     }
   ]
 }

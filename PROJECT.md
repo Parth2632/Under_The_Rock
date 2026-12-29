@@ -78,7 +78,8 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 - News sites give only headlines and links. AI reads open official pages.
 - No person reads a day before it is published (Parth, 28 December 2026). The checks in decision 78 decide, and any doubt means the backup day plays.
 - Sensitive topics are handled with care: no jokes about harm, loss or anyone's community.
-- No political figures, parties, party symbols or slogans. Nobody is praised. Offices such as "the President" are fine.
+- Important news may name a party or a politician, plainly and with both sides (Parth, 29 December 2026). Light stories never do. No party symbols or slogans anywhere, and nobody is praised.
+- Stories with victims, such as rape, terror attacks and murder, are never played for points. It feels disrespectful. Sensitive topics are avoided, or the sensitive part is cut when the story stays true without it.
 - No party maps, no flags on the wall. Drawings are everyday objects only.
 - Never cut the quote check, the solve check or the planted lies.
 
@@ -224,11 +225,14 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 102. **The six squares are gone from the "Read the stories again" list.** "6 of 6" already says it, and five rows have to fit without scrolling.
 103. **More kinds of stories**: money, trade, space, science, AI, sport, films and memes, from Wikipedia's yearly lists, plus one topic a day from Parth's examples in `maker/topics.json`. Most stories come from the maker's own search. A story must be worth knowing or really fun. Important ones stay at two in five.
 104. **A big story can come back as a new chapter**, after 14 days and only with at least three events newer than the last chapter. Funny stories never repeat. Code checks the dates.
-105. **The CJP protests are left out**: a political movement, and people were hurt. The exam side (the cancelled NEET and the paper leak law) can be told fairly.
+105. **The CJP protests and the Epstein files are left out**, like every story in which people were hurt or died (Parth, 29 December 2026). A game is too casual a place for them. The exam side, such as the paper leak law, can still be told.
 106. **Trending or evergreen.** Something in the story happened in the last 12 months, or the article has a sentence that shows it still matters. Code checks both, and picks this week first, then this month, three months, the year, and older. Two fresh stories, two important ones and one of any age a day. The number of readers was tried as the test for "evergreen" and dropped: the note ban had 7,663 a month and a dish called toast sandwich 19,490.
 107. **No social media tool.** X charges for every post read, Instagram needs a verified business, Reddit's rules file blocks all programs, and YouTube's chart holds only music, films and games. Google Trends is free, but 1 of its 10 topics matched an article on 29 December 2026, and that one was wrong. What India suddenly reads on Wikipedia, ranked by the size of the jump, does the job.
 108. **Bias meter.** For important stories a reader says which side each card and note helps. Code turns that into 0 (balanced) to 100, and above 20 the story goes back. The reader must first tell apart four lines that tell the same event from both sides. It stays behind the scenes.
 109. **A rumour is called a rumour.** Only fun, harmless ones that a source calls unproven. The label comes before the cards, the question and a card say "people claim", and soft words like "reportedly" are refused.
+112. **Parties and politicians may be named** in important news (replaces that part of 101). Without them the game was leaving out real news. Code still stops slogans and symbols, and the bias meter and the fairness reader check the rest.
+113. **Instagram can't be searched.** It asked for a login on 29 December 2026. Trend sites list mostly songs, so Parth's own finds are the better source.
+111. **Neighbours differ.** Every story has a subject, such as sport, films or animals. Code gives up a little freshness for a new subject, avoids yesterday's, then tries all 24 orders and keeps the one where neighbours differ most in subject and time. If nothing else is ready, a repeat is better than no day.
 110. **A premise before the cards**, for players who never heard of the subject. It needs proof like a card, and four seconds of free reading time.
 
 **Techniques check, 29 December 2026** (Parth asked if any were forgotten)

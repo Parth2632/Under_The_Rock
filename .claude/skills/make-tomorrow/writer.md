@@ -22,6 +22,7 @@ If the article has no single episode with six events where one led to the next, 
 ## The words
 - `question`: at most 85 letters, starts with "How did", names the subject, and does not give the ending or any step away.
 - `about`: at most 45 letters, what the story is about, in as few words as you can. `age`: how old it is, like "This week", "October 2026" or "2022".
+- `domain`: what the story is mostly about, one of the names in the list. A dog at a football match is "animals".
 - `premise`: at most 110 letters (80 for a rumour), one or two short sentences, shown before the cards. It is for a player who never heard of the subject: who or what is it, and why did people care? "Pac-Man is a 1980 arcade game about a yellow circle that eats dots." Explain a hard word here. Never tell or hint at any of the six events, and make no joke. `premiseQuote`: the exact words of the article that prove all of it.
 - `card`: aim for 60 letters, and never more than 80. One event, present tense, simple words, no full stop at the end. **Every card must be clear when read alone**, because the cards are shuffled:
   - Use the real name of the person, animal or thing on every card. Never "he", "she", "they", "them", "it", "this", "the man" or "the company" pointing at another card.
@@ -41,7 +42,7 @@ If the article has no single episode with six events where one led to the next, 
 - `quote`: the exact words of the article that prove the whole card, copied letter for letter, 40 to 450 letters. Every number, name and claim on the card must be in it. Never join parts from different places, and never shorten the middle.
 
 ## Never
-- No politicians, parties, leaders, governments praised or blamed. No jokes about a person's body, gender, age, job, place, language, money, religion or caste.
+- No victims of rape, terror, murder or other violence, ever: a game is not the place. No politicians or parties in a light story, and nobody praised or blamed. No jokes about a person's body, gender, age, job, place, language, money, religion or caste.
 - No jokes about death, injury, illness, crime victims, war or disasters. No rumour that could hurt anyone. No invented scenes.
 
 If the item has `fix`, it lists what is wrong with `yours`. Fix exactly that, keep what was good, and send the whole story again.

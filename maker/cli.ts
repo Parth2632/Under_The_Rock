@@ -211,7 +211,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     try { await work } catch (e) { stopped = e as Error; console.log(`Stopped: ${stopped.message}`) }
     // A short day is better than the backup, but only on the last try before the day begins. Until then the next run may still fill it.
     const soon = last && Date.parse(`${date}T00:00:00+05:30`) - (o.now ?? new Date()).getTime() < 86_400_000, needs = soon ? FEWEST : STORIES
-    const chosen = chooseDay(shelf(), date, needs)
+    const chosen = chooseDay(shelf(), date, needs, days(root).filter((d) => d.date < date).sort((a, b) => a.date.localeCompare(b.date)).pop()?.stories.map((s) => s.domain))
     if (!chosen) { console.log(`Only ${shelf().length} stories are ready, and this run needs ${needs}. Run it again later. Nothing is published.`); if (stopped) throw stopped; return }
     const day: Day = { date, stories: chosen.map(plainStory) }, wrong = validateDay(day)
     if (wrong.length) throw new Error(wrong.join('\n'))

@@ -38,7 +38,16 @@ export interface Story {
   premise?: string
   /** True for a fun rumour or theory that nobody has proved. The game says so before the first card. */
   unproven?: true
+  /** True when people were hurt in it. The game then makes no joke after it. */
+  careful?: true
+  /** True for important news, told without a joke. Only such a story may follow a careful one. */
+  important?: true
+  /** What the story is about, so two of the same kind never stand next to each other. */
+  domain?: Domain
 }
+
+export const DOMAINS = ['sport', 'films and TV', 'internet', 'animals', 'law', 'money', 'science and tech', 'travel', 'food', 'art', 'history', 'people'] as const
+export type Domain = (typeof DOMAINS)[number]
 
 /** What a player must know about a story before playing it. */
 export const UNPROVEN = 'A rumour, not a proven fact.'

@@ -13,6 +13,6 @@ GitHub makes each day by itself (`.github/workflows/daily.yml`), so this is only
 
 - Never repeat a story: a test compares ids and sources across all days.
 - Each day mixes fresh news with something odd. The newest comes first.
-- No politicians, parties or maps, and no jokes about death, crime victims, religion, caste, bodies or groups.
+- Parties and politicians only in important news, plainly, with both sides and no praise. No symbols, slogans or maps. Never a story with victims of rape, terror or violence. And no jokes about death, crime victims, religion, caste, bodies or groups.
 
 **Changing the checker:** `maker/answer-key.json` is locked by a test. `npm run day trial <groq|gemini>` scores a checker on it: 0 lies accepted, at most 1 overreach, at most 4 true lines rejected. `maker/log.jsonl` keeps every real run. Read its failures and fix the most common kind first.

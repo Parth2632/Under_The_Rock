@@ -58,7 +58,8 @@
           "note": "Without losing a single game. Pranav called it “very unexpected”."
         }
       ],
-      "premise": "Rapid chess games are short. A seed is a player’s rank before the event, so number 1 is the favourite."
+      "premise": "Rapid chess games are short. A seed is a player’s rank before the event, so number 1 is the favourite.",
+      "domain": "sport"
     },
     {
       "id": "food-warning-labels",
@@ -117,7 +118,9 @@
           "note": "The red shape was the regulator’s idea. Rules come first, then companies get 365 days."
         }
       ],
-      "premise": "Packed food can have a lot of sugar, salt and fat. India has spent years deciding how packets show it."
+      "premise": "Packed food can have a lot of sugar, salt and fat. India has spent years deciding how packets show it.",
+      "domain": "food",
+      "important": true
     },
     {
       "id": "fattest-dog",
@@ -172,7 +175,8 @@
           "note": "People still voted for Gola, from SDA Market in Hauz Khas."
         }
       ],
-      "premise": "Fat Dogs of Delhi is a page on Instagram. In 2026 it held a contest, and the whole city took sides."
+      "premise": "Fat Dogs of Delhi is a page on Instagram. In 2026 it held a contest, and the whole city took sides.",
+      "domain": "animals"
     },
     {
       "id": "indigo-pilot-rest",
@@ -231,62 +235,61 @@
           "note": "The regulator had also given IndiGo until 10 February to follow the night rules."
         }
       ],
-      "premise": "IndiGo is India’s biggest airline. Rules limit how long pilots may work, so tired pilots don’t fly."
+      "premise": "IndiGo is India’s biggest airline. Rules limit how long pilots may work, so tired pilots don’t fly.",
+      "domain": "travel",
+      "important": true
     },
     {
-      "id": "jimothy",
-      "age": "Last 6 months",
-      "question": "How did a raccoon named Jimothy take over a whole city?",
-      "about": "Seattle’s favourite round animal",
+      "id": "banana-on-wall",
+      "age": "Last 10 years",
+      "question": "How did a banana on a wall become worth $6.2 million?",
+      "about": "An artwork named “Comedian”",
       "sources": [
         {
           "title": "Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Jimothy"
-        },
-        {
-          "title": "CBC",
-          "url": "https://www.cbc.ca/news/world/jimothy-raccoon-seattle-9.7276241"
+          "url": "https://en.wikipedia.org/wiki/Comedian_(artwork)"
         }
       ],
       "steps": [
         {
-          "card": "Kiana Hall takes out a phone in Seattle to film what looks like a cat",
+          "card": "Artist Maurizio Cattelan tapes a banana to a wall at an art fair",
           "link": "",
-          "when": "13 July 2026",
-          "note": "Hall loves cats. This is how everything starts on the internet."
+          "when": "Miami, December 2019",
+          "note": "The banana cost about 30 cents. The tape was extra."
         },
         {
-          "card": "Hall sees that the “cat” is a very round raccoon, and names it Jimothy",
+          "card": "Someone buys the taped banana as art for $120,000",
+          "link": "so",
+          "when": "Same week",
+          "note": "The sabziwala is still doing the maths."
+        },
+        {
+          "card": "David Datuna, another artist, eats the $120,000 banana",
           "link": "but",
-          "when": "When the video went up",
-          "note": "A raccoon is a small wild animal with a thief’s mask. “He just looked like a Jimothy.”"
+          "when": "At the same fair",
+          "note": "Datuna said the same thing as all of us at 5 pm: hungry."
         },
         {
-          "card": "Jimothy’s video gets 10 million views in one week",
+          "card": "A new banana is taped to the wall, and the artwork carries on",
           "link": "so",
-          "when": "July 2026",
-          "note": "Your cousin’s wedding video has 212. Eleven are you."
+          "when": "Later that day",
+          "note": "The rules allow it. You buy the idea, not the fruit."
         },
         {
-          "card": "A Seattle baseball team plans a “Jimothy Night”",
+          "card": "The new banana draws such a big crowd that the fair takes it down",
           "link": "so",
-          "when": "For 5 August",
-          "note": "Jimothy was not invited. Jimothy does not check email."
+          "when": "8 December 2019",
+          "note": "They were afraid for the other art. Imagine being a painting and losing to fruit."
         },
         {
-          "card": "Fans at the baseball game get trading cards showing Jimothy",
-          "link": "so",
-          "when": "5 August 2026",
-          "note": "Like the free cards in chips packets, but with a better player."
-        },
-        {
-          "card": "A 13-year-old sells one Jimothy card online for over $20,000",
-          "link": "so",
-          "when": "Later",
-          "note": "The rare one, with a gold border. Now go and find your old Pokémon cards."
+          "card": "Justin Sun buys the banana artwork for $6.2 million, and eats the banana",
+          "link": "years later,",
+          "when": "November 2024",
+          "note": "Sun was not even the first person to eat it. See above."
         }
       ],
-      "premise": "Jimothy is a very round raccoon, a small wild animal with a dark mask on its face. Home: Seattle, USA."
+      "premise": "At an art fair, galleries show and sell new art. One artwork in 2019 was called “Comedian”.",
+      "domain": "art"
     }
   ]
 }

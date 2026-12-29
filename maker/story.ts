@@ -1,4 +1,4 @@
-import { PIECES, type Day, type Step, type Story } from '../src/day/types'
+import { DOMAINS, type Domain, PIECES, type Day, type Step, type Story } from '../src/day/types'
 import { validateStory } from '../src/day/validateDay'
 import { BadReply, askAll, LISTERS, list, WRITERS, type Tools } from './ask'
 import { touchy } from './care'
@@ -40,17 +40,17 @@ export const rung = (steps: Pick<Step, 'when' | 'quote'>[], today: string) => { 
 const text = { type: 'string' }
 const PICKED = list({ id: text, best: { type: 'array', items: text } })
 const STEP = { type: 'object', additionalProperties: false, required: ['card', 'link', 'when', 'note', 'quote'], properties: { card: text, link: text, when: text, note: text, quote: text } }
-export const WRITTEN = list({ id: text, usable: { type: 'string', enum: ['yes', 'no'] }, age: text, question: text, about: text, premise: text, premiseQuote: text, lasting: text, unproven: { type: 'string', enum: ['yes', 'no'] }, steps: { type: 'array', items: STEP } })
-export type Written = { usable: string; age: string; question: string; about: string; premise?: string; premiseQuote?: string; lasting?: string; unproven?: string; steps: Omit<Step, 'from'>[] }
+export const WRITTEN = list({ id: text, usable: { type: 'string', enum: ['yes', 'no'] }, domain: { type: 'string', enum: [...DOMAINS] }, age: text, question: text, about: text, premise: text, premiseQuote: text, lasting: text, unproven: { type: 'string', enum: ['yes', 'no'] }, steps: { type: 'array', items: STEP } })
+export type Written = { usable: string; domain?: Domain; age: string; question: string; about: string; premise?: string; premiseQuote?: string; lasting?: string; unproven?: string; steps: Omit<Step, 'from'>[] }
 
 const SUBJECT = {
   light: `A good one is about ONE episode where one thing led to the next, with a surprise in it: a strange theft, a prank, a match that turned, a record, an animal that became famous, a launch that went wrong, a viral moment or meme, a discovery, a space mission, a rescue that worked, showbiz news that the people in it confirmed themselves.
 Leave out: rumours, politics, crime with a victim, death, illness, war, religion, caste, private lives and love lives, biographies of a whole life, films that only have a plot, lists, places and general subjects.`,
   big: `These are about laws, courts and public rules. A good one changed something that many ordinary people in India feel: money, prices, food, phones, roads, exams, work, voting, privacy, space, trade with other countries. News from outside India counts when it changes something here. It has a real back and forth: a plan, a setback, a new plan, a decision. The newest come first when two are equally good.
-Leave out: anything about religion, caste, a community, gender identity, a border, a protest, crime, death or illness, anything about one politician, party or accused person, and anything that can't be told fairly to people who disagree about it.`,
+Leave out: anything about religion, caste, a community, gender identity, a border, crime, death or illness, anything with victims of rape, terror or violence, an accused person, the whole life of a politician or a party, and anything that can't be told fairly to people who disagree about it.`,
 }
 const PICK = `You choose true stories for a light daily game in India. A player gets six events of one story, shuffled, and puts them in order.
-The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. Fewer than 10 titles is fine, and so is an empty list. Mix the subjects.\nPut them in this order: what happened this week, then this month, then the major and most talked about stories of the last 12 months, then older ones. Pick one older than 12 months only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
+The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. Fewer than 10 titles is fine, and so is an empty list. Mix the subjects: two titles in a row are never about the same thing, such as two films, two matches or two animals.\nPut them in this order: what happened this week, then this month, then the major and most talked about stories of the last 12 months, then older ones. Pick one older than 12 months only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
 /** What came of it is often at the end of a long article, where the writer would never see it. */
 const afterwards = (text: string) => (text.length > MOST_TEXT ? /\n=+ [^=\n]*(?:legacy|impact|aftermath|influence|popular culture)[^=\n]* =+\n([\s\S]{100,2500})/i.exec(text.slice(MOST_TEXT))?.[1] : undefined)
 /** Letters of an article a writer gets. The rest is rarely about the episode itself. */
@@ -104,7 +104,7 @@ export function checkStory(s: Story, { text }: Article, earlier?: Earlier, today
 
 const idOf = (title: string) => title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 function build(w: Written, from: Article, kind: Idea['kind'], writer: string, earlier?: Earlier): Draft {
-  return { id: earlier ? `${idOf(from.title).slice(0, 56)}-${earlier.chapter}` : idOf(from.title), ...(earlier && { chapter: earlier.chapter }), ...(w.unproven === 'yes' && { unproven: true as const }), age: w.age.trim(), premise: (w.premise ?? '').trim(), premiseQuote: (w.premiseQuote ?? '').trim(), question: w.question.trim(), about: w.about.trim(), sources: [{ title: `Wikipedia: ${from.title}`.slice(0, 80), url: from.url }],
+  return { id: earlier ? `${idOf(from.title).slice(0, 56)}-${earlier.chapter}` : idOf(from.title), ...(earlier && { chapter: earlier.chapter }), ...(w.unproven === 'yes' && { unproven: true as const }), ...(w.domain && { domain: w.domain }), age: w.age.trim(), premise: (w.premise ?? '').trim(), premiseQuote: (w.premiseQuote ?? '').trim(), question: w.question.trim(), about: w.about.trim(), sources: [{ title: `Wikipedia: ${from.title}`.slice(0, 80), url: from.url }],
     steps: w.steps.map((s, i): Step => ({ card: s.card.trim().replace(/\.$/, ''), link: i ? s.link.trim() || 'then' : '', when: s.when.trim(), note: s.note.trim(), quote: (s.quote ?? '').trim(), from: 0 })), kind, writer, lasting: (w.lasting ?? '').trim() }
 }
 
@@ -130,5 +130,5 @@ export async function write(from: Article, kind: Idea['kind'], today: string, ru
 }
 
 /** What the game gets: no notes about how it was made. */
-export const plainStory = ({ kind: _kind, writer: _writer, easy: _easy, tell: _tell, lasting: _lasting, bias: _bias, premiseQuote: _quote, ...s }: Draft): Story => s
+export const plainStory = ({ kind, writer: _writer, easy: _easy, tell: _tell, lasting: _lasting, bias: _bias, premiseQuote: _quote, ...s }: Draft): Story => (kind === 'big' ? { ...s, important: true } : s)
 export const linksOf = (day: Day) => day.stories.flatMap((s) => s.sources.map((x) => x.url))
