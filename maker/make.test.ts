@@ -310,6 +310,44 @@ test('a short day waits for the next run, and is taken only on the last try befo
   await at('2026-12-30T13:00:00Z', 'last'); expect(dayMade().stories).toHaveLength(4)
 })
 
+describe('filling a day from the collection', () => {
+  const at = (now: string, ...last: string[]) => run(['make', date, ...last], root, { get, web, now: new Date(now), sleep: async () => {}, keys: { GROQ_API_KEY: 'g', GEMINI_API_KEY: 'm' } })
+  const old = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((n) => { const { usable: _u, premiseQuote: _p, lasting: _l, unproven: _n, ...s } = written(`Old ${n}`); return { ...s, id: `old-${n.toLowerCase()}`, sources: [{ title: n, url: `https://en.wikipedia.org/wiki/Old_${n}` }] } })
+  const fresh = () => dayMade().stories.filter((s) => !s.id.startsWith('old-')).map((s) => s.id)
+  const only = (...words: string[]) => { badLine = (l) => l.includes('Asha brings') && !words.some((w) => l.includes(w)) }
+  beforeEach(() => writeFileSync(join(root, 'public/days/backup.json'), JSON.stringify({ date: '2000-01-01', stories: old.slice(0, 5) })))
+
+  test('one fresh story is enough for tomorrow, it opens the day, and the rest are old ones', async () => {
+    only('goat race')
+    await at('2026-12-30T08:00:00Z')
+    expect(dayMade().stories).toHaveLength(5); expect(fresh()).toEqual(['goat-race']); expect(dayMade().stories[0].id).toBe('goat-race')
+    expect(JSON.parse(readFileSync(file('fresh.json'), 'utf8'))).toBe(1)
+    await run(['publish', date], root)
+    expect(readFileSync(out(), 'utf8')).not.toMatch(/writer|"kind"/)
+  })
+  test('with nothing fresh the first try waits, and the last try still makes a day', async () => {
+    only('nothing')
+    await at('2026-12-30T08:00:00Z'); expect(existsSync(file('day.json'))).toBe(false)
+    await at('2026-12-30T13:00:00Z', 'last')
+    expect(dayMade().stories).toHaveLength(5); expect(fresh()).toEqual([]); expect(JSON.parse(readFileSync(file('fresh.json'), 'utf8'))).toBe(0)
+  })
+  test('the day after tomorrow is never filled early, because a fresh story may still come', async () => {
+    only('goat race')
+    await at('2026-12-29T13:00:00Z', 'last'); expect(existsSync(file('day.json'))).toBe(false)
+  })
+  test('when no AI may check lines, the last try still makes a day from the collection', async () => {
+
+    await run(['make', date, 'last'], root, { get, web, now: new Date('2026-12-30T13:00:00Z'), sleep: async () => {}, keys: {} })
+    expect(fresh()).toEqual([]); expect(dayMade().stories).toHaveLength(5)
+  })
+  test('a quote check for one day leaves out stories that were checked when they first came', async () => {
+    only('goat race')
+    await at('2026-12-30T08:00:00Z'); await run(['publish', date], root)
+    await run(['quotes', date], root, { get, web, sleep: async () => {}, keys: {} })
+    expect(printed()).toContain('6 quotes found, 0 problems')
+  })
+})
+
 describe('choosing a day', () => {
   const kept = (id: string, kind: Draft['kind'], since: string, tell = 0, easy = 8): Kept => ({ since, story: { id, kind, tell, easy } as Draft })
   const ids = (list: Kept[]) => chooseDay(list, '2026-12-31')?.map((s) => s.id)

@@ -14,7 +14,7 @@ One round is one real story, such as "How did thieves steal a 60-foot iron bridg
 
 ## The hard part: AI that isn't allowed to make things up
 
-Every day needs five new stories, and nobody has time to write them. So I built a maker that should do it alone. AI models draft them from Wikipedia articles about real events. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
+A news game needs new stories, and nobody has time to write them every day. So I built a maker that should do it alone. AI models draft them from Wikipedia articles about real events. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
 
 1. **Code checks the proof.** Each event carries an exact quote. Code confirms that the quote is really in the article, that numbers match, that every card is clear when read alone, and that the story has a real turn.
 2. **Four blind players go first.** An AI plays the shuffled cards as four people who don't know the story, such as a 15-year-old who never reads news. If two of them ask "who?" or "which one?" about a card, it goes back to the writer. If all four get everything right, the story is too obvious.
@@ -22,7 +22,7 @@ Every day needs five new stories, and nobody has time to write them. So I built 
 4. **A second AI checks the meaning**, and lies are planted in its work, together with real mistakes from our past. If it misses one, its whole round is thrown away.
 5. **A last reader** looks for unkind jokes and sensitive subjects. It gets planted bad jokes too.
 6. **An important issue gets one more reader**, who looks for a line that takes a side or could hurt a group. One-sided lines are planted in its work, and any doubt sends the story back.
-7. **A day needs five good stories.** On the last run before midnight three or four will do, and with fewer nothing is published. Spare stories wait on a shelf, and when a day is missing, one of four backup days plays. They take turns, and their stories don't get old.
+7. **One fresh story is enough for a day.** Older stories from our own collection fill the other places, the longest unplayed first. In a test of 60 days, no story came back within a week. If nothing new passes the checks, the whole day comes from the collection, and stories can come back after five days. If the run itself fails, one of four backup days plays.
 
 ```mermaid
 flowchart LR
@@ -128,7 +128,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 ## What isn't done
 
 - The first three days and the four backup days were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
-- **The new story maker has not finished a story yet.** In its first real tries on 29 December 2026, the checks dropped every draft and then the free AI limits ran out. Until it can fill a day, the backup days play.
+- **The new story maker has not finished a story yet.** In its first real tries on 29 December 2026, the checks dropped every draft and then the free AI limits ran out. Until it can, days are made from older stories, so there is no fresh news in them.
 - It hasn't been tested with a big group of real players.
 - Orders are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.
 - A challenge link carries only a score and a day. Anyone can edit it, so it's a dare between friends, not a record.

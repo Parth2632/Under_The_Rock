@@ -96,7 +96,7 @@ export function End({ day, game, today, dare, days, pauses, history, crowd, acco
   }
   const roomy = useRoomy(), tabs = ['Your dig', ...(crowd ? ['Everyone'] : []), 'Stories']
   // Housekeeping sits beside the button when there's room, and under the stories on a phone.
-  const last = <><p className="small-print">{daysOut(days.length)}. New stories come at midnight.</p>{!early && keep}</>
+  const last = <><p className="small-print">{daysOut(days.length)}. The next five open at midnight.</p>{!early && keep}</>
   const pane = (name: string) => ({ className: 'pane', hidden: !roomy && tabs[Math.min(tab, tabs.length - 1)] !== name })
   return (
     <Sheet label="Your day" kind="day"

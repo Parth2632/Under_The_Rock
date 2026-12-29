@@ -8,6 +8,7 @@ import { grade, passes, type Known, type Reply } from './grade'
 import { cutDoubts, readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
 import { plain } from './page'
+import { dayWith, firstTold } from './collection'
 import { chooseDay, fresh, type Kept } from './shelf'
 import { choose, linksOf, plainStory, write, type Draft, type Earlier } from './story'
 import { playStory } from './testers'
@@ -82,7 +83,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
   if (command === 'quotes') { // npm run check-quotes [date]: opens every source again and looks for every quote
     const web = outside?.web ?? polite(fetch, (ms) => new Promise((go) => setTimeout(go, ms)))
     let bad = 0, good = 0
-    for (const day of days(root).filter((d) => !date || d.date === date)) for (const s of day.stories) {
+    for (const day of firstTold(days(root)).filter((d) => !date || d.date === date)) for (const s of day.stories) {
       const texts = await Promise.all(s.sources.map(async ({ url }) => {
         try {
           if (isArticle(url)) { const a = await reopen(url, web); if (!a) throw new Error('nothing there'); return plain(a.text).toLowerCase() }
@@ -111,12 +112,11 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       try { if (!isTrusted(p)) await run(['trial', p.name], root, o) } catch (e) { console.log(`${p.name} could not be tested: ${(e as Error).message}`) }
       if (isTrusted(p)) { checkers.push(p); break }
     }
-    if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing was made.')
 
     const told = days(root), used = new Set(told.flatMap((d) => [...linksOf(d), ...d.stories.map((s) => s.id)])), shelfFile = `${root}/work/stories.json`
     const shelf = () => fresh(read<Kept[]>(shelfFile, []), date, used)
     /** The last time a story from this page was in the game. */
-    const before = (url: string) => told.filter((d) => linksOf(d).includes(url)).sort((a, b) => a.date.localeCompare(b.date)).pop()
+    const before = (url: string, among = told) => among.filter((d) => linksOf(d).includes(url)).sort((a, b) => a.date.localeCompare(b.date)).pop()
     /** A page is free when it was never told, or when enough days passed for a new chapter. A funny story comes once, and so does one that waits on the shelf. */
     const free = (url: string, kind: Idea['kind']) => {
       if (shelf().some((k) => k.story.sources.some((s) => s.url === url))) return false
@@ -125,13 +125,14 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       return !day || (kind !== 'fun' && Date.parse(date) - Date.parse(day.date) >= COMES_BACK * 86_400_000)
     }
     const earlier = (url: string): Earlier | undefined => {
-      const day = before(url), s = day?.stories.find((x) => x.sources.some((y) => y.url === url))
+      const day = before(url, firstTold(told)), s = day?.stories.find((x) => x.sources.some((y) => y.url === url))
       return day && s && { on: day.date, cards: s.steps.map((x) => x.card), chapter: (s.chapter ?? 1) + 1 }
     }
     const passed = read<string[]>(at('tried'), []) // articles this day is done with, good or bad
     const done = (title: string) => { passed.push(title); save(at('tried'), passed) }
 
     const work = withTools(root, o, last, async (t) => {
+      if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing new was made.')
       if (!existsSync(at('picks'))) {
         const now = o.now ?? new Date(), [news, big, all] = await Promise.all([inTheNews(now, web), important(now, web), unusual(seed, web)])
         const start = (seed * 37) % Math.max(1, all.length), fun = [...all.slice(start), ...all.slice(0, start)].slice(0, FUN_A_DAY)
@@ -209,15 +210,17 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     // A used-up limit stops the work, but not the stories that are ready.
     let stopped: Error | null = null
     try { await work } catch (e) { stopped = e as Error; console.log(`Stopped: ${stopped.message}`) }
-    // A short day is better than the backup, but only on the last try before the day begins. Until then the next run may still fill it.
-    const soon = last && Date.parse(`${date}T00:00:00+05:30`) - (o.now ?? new Date()).getTime() < 86_400_000, needs = soon ? FEWEST : STORIES
-    const chosen = chooseDay(shelf(), date, needs, days(root).filter((d) => d.date < date).sort((a, b) => a.date.localeCompare(b.date)).pop()?.stories.map((s) => s.domain))
-    if (!chosen) { console.log(`Only ${shelf().length} stories are ready, and this run needs ${needs}. Run it again later. Nothing is published.`); if (stopped) throw stopped; return }
+    // For tomorrow one fresh story is enough, and the collection fills the rest. With nothing fresh, the last try makes the whole day from the collection.
+    const soon = Date.parse(`${date}T00:00:00+05:30`) - (o.now ?? new Date()).getTime() < 86_400_000
+    const news = chooseDay(shelf(), date, 1, days(root).filter((d) => d.date < date).sort((a, b) => a.date.localeCompare(b.date)).pop()?.stories.map((s) => s.domain)) ?? []
+    const chosen = soon && (news.length || last) ? dayWith(news, days(root), date) : news
+    if (chosen.length < (soon && last ? FEWEST : STORIES)) { console.log(`Only ${news.length} fresh stories are ready for ${date}. Run it again later. Nothing is published.`); if (stopped) throw stopped; return }
     const day: Day = { date, stories: chosen.map(plainStory) }, wrong = validateDay(day)
     if (wrong.length) throw new Error(wrong.join('\n'))
     save(at('day'), { made: print(day), day })
-    writeFileSync(`${dir}/review.md`, `# ${date}\n${chosen.map((s) => `\n## ${s.question}\n${s.about}. ${s.age}. Written by ${s.writer}. Blind testers put ${s.easy} of 24 cards right, and ${s.tell} of 4 would tell a friend.${s.bias === undefined ? '' : ` Bias meter: ${s.bias} of 100.`}\n\n${s.steps.map((x, i) => `${i + 1}. ${x.link ? `*${x.link}* ` : ''}**${x.card}** (${x.when}) ${x.note}\n   - “${x.quote}”`).join('\n')}\n\n[${s.sources[0].title}](${s.sources[0].url})\n`).join('')}`)
-    console.log(`${date} is ready: ${chosen.map((s) => s.about).join(' | ')}. ${shelf().length - chosen.length} more on the shelf.`)
+    save(at('fresh'), news.length)
+    writeFileSync(`${dir}/review.md`, `# ${date}\n${chosen.map((s) => `\n## ${s.question}\n${s.about}. ${s.age}. ${s.easy === undefined ? 'From our collection.' : `Written by ${s.writer}. Blind testers put ${s.easy} of 24 cards right, and ${s.tell} of 4 would tell a friend.`}${s.bias === undefined ? '' : ` Bias meter: ${s.bias} of 100.`}\n\n${s.steps.map((x, i) => `${i + 1}. ${x.link ? `*${x.link}* ` : ''}**${x.card}** (${x.when}) ${x.note}\n${x.quote ? `   - “${x.quote}”` : ''}`).join('\n')}\n\n[${s.sources[0].title}](${s.sources[0].url})\n`).join('')}`)
+    console.log(`${date} is ready, ${news.length} fresh: ${chosen.map((s) => s.about).join(' | ')}. ${shelf().length - news.length} more on the shelf.`)
   } else if (command === 'publish') {
     const { made, day } = read<{ made: string; day: Day }>(at('day'))
     if (made !== print(day) || validateDay(day).length) throw new Error('The day changed after its checks. Make it again.')

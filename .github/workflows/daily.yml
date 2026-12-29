@@ -1,5 +1,6 @@
 # Makes the next day's 5 stories with Groq and Gemini, lets AI testers play them, checks every line, and publishes them if every check passes.
-# The evening before, 3 or 4 good ones are enough. With fewer, nothing is published and the game plays its backup day.
+# For tomorrow, one fresh story is enough: the longest unplayed stories from our collection fill the rest. In the evening the collection can fill the whole day.
+# If a run fails completely, the game plays a backup day.
 # Needs two repository secrets: GROQ_API_KEY and GEMINI_API_KEY.
 # To stop publishing: set the repository variable DAILY_PUBLISH to off.
 # This repo is public, so the stories on the run's page can be read by anyone.
@@ -22,6 +23,7 @@ jobs:
     outputs:
       date: ${{ steps.date.outputs.date }}
       ready: ${{ steps.offer.outputs.ready }}
+      fresh: ${{ steps.offer.outputs.fresh }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,13 +73,14 @@ jobs:
           DATE: ${{ steps.date.outputs.date }}
         run: |
           if [ ! -f "work/$DATE/day.json" ]; then
-            echo "::warning title=Not ready::$DATE doesn't have enough good stories yet. The next run goes on from here."
+            echo "::warning title=Not ready::$DATE doesn't have enough fresh stories yet. The next run goes on from here."
             exit 0
           fi
           npm run --silent day publish "$DATE"
           npm run --silent check-quotes "$DATE"
           npm test
           cat "work/$DATE/review.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "fresh=$(cat "work/$DATE/fresh.json")" >> "$GITHUB_OUTPUT"
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Save the work, also after a stop
         if: ${{ always() && steps.date.outputs.date != '' && hashFiles('work/**') != '' }}
@@ -137,3 +140,9 @@ jobs:
           exit 1
       # A push made here doesn't start other workflows, so the website build is started by hand.
       - run: gh workflow run publish.yml --ref main
+      # The day is online, but Parth should know that nothing in it is new. A red run sends an email.
+      - name: Say so when no story is fresh
+        if: needs.make.outputs.fresh == '0'
+        run: |
+          echo "::error title=No fresh story::$DATE was made only from our collection."
+          exit 1
