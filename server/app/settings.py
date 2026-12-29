@@ -14,8 +14,6 @@ class Settings:
     per_minute_sign_in: int = 10
     per_minute_login: int = 30
     plays_a_day: int = 8000  # each play is 2 of Firestore's 20,000 free writes a day
-    groq_key: str = field(default="", repr=False)  # judges answers that aren't on the list. Empty: only the list counts.
-    checks_a_day: int = 25  # for one player
     pages: str = ""  # the folder of the built game. Empty: answer calls only.
 
     def __post_init__(self):
@@ -36,5 +34,4 @@ def from_environment() -> Settings:
         player_key=env.get("PLAYER_KEY", ""),
         off=env.get("SERVER_OFF", "") not in ("", "0"),
         pages=env.get("PAGES", ""),
-        groq_key=env.get("GROQ_API_KEY", "").strip(),
     )

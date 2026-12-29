@@ -1,25 +1,21 @@
 # Under the Rock
 
-**Goal and who it is for:** a daily Indian news game. 7 questions, about 5 minutes, for people who want to know the news without reading exam-style quizzes.
+**Goal and who it is for:** a daily Indian news game for people who live under a rock. 3 true stories a day, about 5 minutes. Each is broken into 6 events to put in order.
 
-**Full plan:** `Under the Rock.pdf` on the Desktop (25 December 2026). Where this file differs, this file wins.
+**Current step:** Step 7 of 7, Ship. The game is public on GitHub Pages, and with the crowd curve and sign-in on Railway.
 
-**Current step:** Step 7 of 7, Ship. The basic game is public on GitHub Pages. The full version, with the crowd curve and sign-in, is online on Railway. Google sign-in there is open to everyone since 26 December 2026.
-
-**Design:** `design/reference/paper-cave.dc.html`, the working prototype from 24 December
+**Older parts of this file describe the question game with typed answers in a paper cave.** Parth replaced it on 29 December 2026: decisions 85 to 94 win over everything before them. The old code is in Git, up to commit `4959cdc`.
 
 **Ship date:** none. Parth sets the pace
 
-**Question style since 28 December 2026:** the news sets a scene, the question names its subject and carries the news, everyday life answers it, the real story comes after. Words like "it" and "there" are refused in a question, because the first version ("float away from it") made Parth ask "away from what?". One light line at most, kept apart from the news so no joke needs proof, and none on sensitive stories. Many tries in 30 seconds, the best answer counts, rarer earns more. Why: the first outside player found news questions boring, because the game expected them to know already.
-
-**Main mechanic:** the proof gate. Each question is built backwards from sourced facts, and is published only if it passes the checks.
+**Main mechanic:** the proof gate. Each story is built from exact quotes, played by AI testers, and published only if it passes every check.
 
 **Tech stack**
 - Vite, React and TypeScript: Parth's prototype was already a web page, and types catch broken question files. Rejected: a server and database, because everyone gets the same questions.
 - Plain CSS and SVG with one small animation class. Rejected: an animation library, because the prototype already had its own motion.
 - One JSON file per day. Rejected: a content system, until daily running needs it.
 
-**Look and motion:** cosy, funny, handmade. The special moment is the rocket launch, only when all 7 are cracked. Text and buttons stay still. With reduced motion, the shaking and flying are removed.
+**Look and motion:** heavy, gritty, playful. One pixel world: a stone digger breaks the cards and falls into the ground. The special moment is a perfect story, when it drops 40 m further. Never cute, pastel or bouncy. With reduced motion, everything arrives at once.
 
 **Research:** `RESEARCH.md`, 25 December 2026.
 
@@ -36,7 +32,6 @@
 | `npm run dev` | Play it on this computer |
 | `npm test` | All tests |
 | `npm run check-quotes` | Opens every source and checks that the quoted line is really there |
-| `npm run real-words` | Run after adding a day, so real words aren't mistaken for typos |
 
 ## Order
 
@@ -207,6 +202,24 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 83. **Shared requests** (`maker/together.ts`). Gemini's best free model takes 20 requests a day, so questions share requests, except for playing as 12 people and the long list, which get lazy when shared. The spare model does these jobs and saves the best one for writing.
 84. **A small live judge** (`server/app/checker.py`). Only for answers we still don't know: at most 130 a day for everybody and 25 for one player, each verdict saved once for all, by a scrambled code and never the words. The clock waits up to 4.5 seconds. Without a key, or when the limit is used up, the list decides alone. Rejected: asking an AI for every answer, because a crowd would use up the free limit in minutes.
 
+**85 to 94 were made on 29 December 2026: the ordering game.**
+
+85. **Six events of one true story, in order.** Parth's choice, after a quiz show (Akal Ke Ghode). It replaces typed answers, which could never accept every fair answer. The old game's code is removed.
+86. **3 stories, 90 seconds each, one try.** 10 m for each right place, 100 for all six, 80 after a Knock. The most is 300 m. One Knock per story shows which cards are right and locks them.
+87. **A pixel digging world**, all drawn by code. Parth approved the look, so it gets polish, never a new design.
+88. **The clock's end is saved as a moment**, so a reload gives no extra time.
+89. **Light changes with depth**: evening sun, daylight down the shaft, the digger's lamp, mist, gems and lava that light the soil near them. Kept soft, because an uneven dark cave was disliked before.
+90. **Five tunes with rests, and new layered effects.** Music and effects have their own buttons. A perfect story also gives one short buzz on phones that can.
+91. **Stories come from Wikipedia**: this season's events in India, what India suddenly reads, this year's viral moments and the "unusual articles" lists. It is free, needs no key and may be reused with credit. The government feeds and the Currents key are no longer used. The plain "most read" list was tried and gave pages like "Instagram".
+92. **AI testers stay, with a new job.** Four blind players find unclear cards and stories that are too easy. One reader with the article must find our order. Then the line checker with planted lies, and the last reader with planted bad jokes.
+93. **Writing rules from storytellers**: "but" and "so", a turn in the middle, a real ending, a specific question that hides how. See `RESEARCH.md`.
+94. **Spare stories wait on a shelf** (`work/stories.json` in the run's cache): news for 10 days, odd stories for a year.
+
+**Techniques check, 29 December 2026** (Parth asked if any were forgotten)
+- Kept from the old game: planted lies, reading each line twice, AI testers, last reader, shelf, backup day, saved replies and token cap, crowd curve, streak with a free day, challenge link, true near misses, impact pauses, reduced motion.
+- Added now: turn and ending rules in code, "would you tell a friend", the next story's name after each round, a buzz for a perfect story, the reader with the article.
+- Left out on purpose: random rewards and guilt messages (they pressure people), the live AI judge (nothing is typed any more), rare-answer points, realistic 3D light, a leaderboard (scores can be faked).
+
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
 
 ## Rejected ideas, each with its reason
@@ -223,20 +236,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 ## Next action
 
-**Start here on 26 December 2026: move question-making to GitHub Actions.**
-- Done: the code is on GitHub. The files and history were checked for keys and private details first.
-- Done: the official news sites open from GitHub's computers. First run, 26 December 2026, 12:22 am in India: all 9 sources worked and all 79 saved quotes were found. PIB had no releases yet that day, so only an older PIB story was opened. That is one run. GitHub's computers change, so a site could still block a later one. Run "news sites" from the Actions page to check again.
-- PIB's list is empty just after midnight in India, so the daily run must start later in the day.
-- Read the result of the 6:41 pm run for 28 December's questions.
-- The daily run is built: decision 78. It waits for the three keys in the repo's Actions secrets. The first run on GitHub, 28 December 2026, stopped after 14 minutes: no checker passed the exam, because Groq sits on the pass mark. Decision 79 fixes that.
-
-**Also waiting:**
-
-1. The Google app is open to everyone. The server's log shows no real sign-in on the live version yet, so one full sign-in and one delete still need checking there. Still not done: going back to an older version, a load test, an alert when it is down, a separate test database.
-2. Parth decides about nine approved lines whose saved quote is too short for a number in the line (list below). The facts aren't known to be wrong. The proof shown is incomplete.
-3. Parth explains the main parts of the code in their own words, `editDistance` and `plantLie` included.
-4. Parth puts new Groq and Gemini keys in `.env.local`, then `npm run day trial groq` and `trial gemini` show if either can check lines.
-5. Parth decides about a leaderboard. It needs names and real cheat checks.
-6. Parth plays the live game each day and says what feels wrong.
-
-**Short quotes:** 26 December: Q2 story 2, Q3 story 1, Q5 story 4, Q6 story 2, Q7 story 1. Backup: Q2 story 2, Q3 story 4, Q4 story 4, Q7 fact. Some lines without numbers also say more than their quote: 26 December Q5 story 3, Q6 story 3, Q7 stories 2 and 3; backup Q5 story 3.
+1. Parth and the brother play the new game and say what feels wrong.
+2. Read the first automatic days: does the maker find three good stories inside the free limits?
+3. Test the nine hand-written stories with the AI players when the free limits allow.
+4. Still open: going back to an older version, a load test, an alert when it is down, a separate test database.

@@ -1,9 +1,9 @@
-# Makes the next day's 7 questions with Groq and Gemini, checks them, and publishes them if every check passes.
+# Makes the next day's 3 stories with Groq and Gemini, lets AI testers play them, checks every line, and publishes them if every check passes.
 # If one doesn't, nothing is published and the game plays its backup day.
-# Needs three repository secrets: GROQ_API_KEY, GEMINI_API_KEY and CURRENTS_API_KEY.
+# Needs two repository secrets: GROQ_API_KEY and GEMINI_API_KEY.
 # To stop publishing: set the repository variable DAILY_PUBLISH to off.
-# This repo is public, so the questions on the run's page can be read by anyone.
-name: daily questions
+# This repo is public, so the stories on the run's page can be read by anyone.
+name: daily stories
 on:
   schedule:
     - cron: '17 8 * * *'  # 1:47 pm in India
@@ -52,19 +52,16 @@ jobs:
           LAST: ${{ github.event.schedule == '47 12 * * *' && 'last' || '' }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          CURRENTS_API_KEY: ${{ secrets.CURRENTS_API_KEY }}
         run: |
           mkdir -p work
           rm -f "work/$DATE/day.json"
           code=0
           npm run --silent day make "$DATE" $LAST > work/make.log 2>&1 || code=$?
-          # The last reader for jokes and sensitive lines. Without its yes there is no day.json, so nothing to publish.
-          if [ $code = 0 ] && [ -f "work/$DATE/day.json" ]; then npm run --silent day kind "$DATE" >> work/make.log 2>&1 || code=$?; fi
           # Saved work can be read by anyone, so it must never hold a key.
-          for key in "$GROQ_API_KEY" "$GEMINI_API_KEY" "$CURRENTS_API_KEY"; do
+          for key in "$GROQ_API_KEY" "$GEMINI_API_KEY"; do
             if [ -n "$key" ] && grep -rqF -- "$key" work; then rm -rf work; echo "::error::A key was found in the saved work, so all of it was deleted."; exit 1; fi
           done
-          tail -n 6 work/make.log
+          tail -n 40 work/make.log
           npm run --silent day usage
           exit $code
       - name: Check the day like a published one
@@ -74,11 +71,10 @@ jobs:
           DATE: ${{ steps.date.outputs.date }}
         run: |
           if [ ! -f "work/$DATE/day.json" ]; then
-            echo "::warning title=Not ready::$DATE doesn't have 7 good questions yet. The next run goes on from here."
+            echo "::warning title=Not ready::$DATE doesn't have 3 good stories yet. The next run goes on from here."
             exit 0
           fi
           npm run --silent day publish "$DATE"
-          npm run --silent real-words
           npm run --silent check-quotes "$DATE"
           npm test
           cat "work/$DATE/review.md" >> "$GITHUB_STEP_SUMMARY"
@@ -127,14 +123,13 @@ jobs:
       - name: Make sure the day hasn't begun
         run: node scripts/daily.mjs may-publish "$DATE"
       - run: npm run --silent day publish "$DATE"
-      - run: npm run --silent real-words
       - run: npm test
       - name: Save it to main
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add "public/days/$DATE.json" src/judge/realWords.json
-          git diff --cached --quiet || git commit -m "questions for $DATE"
+          git add "public/days/$DATE.json"
+          git diff --cached --quiet || git commit -m "stories for $DATE"
           for try in 1 2 3; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0
             sleep 5

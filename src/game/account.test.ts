@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { makeAccount } from './account'
-import { newGame } from './game'
+import { newGame } from './rules'
 import { makeStore } from './storage'
 
 const NOW = new Date('2026-12-30T06:00:00Z')
@@ -74,6 +74,12 @@ test('backup, future, damaged and impossible days never spoil the rest', async (
   await account.signIn('good')
   expect(puts()[0]).toEqual({ days: ['2026-12-29'], scores: { '2026-12-29': { India: 40 } } })
   expect(account.state().saved).toBe(true)
+})
+test('days of the digging game are saved beside the old ones', async () => {
+  const { store, account } = start()
+  store.finish('2026-12-30'); store.record('2026-12-30', { 'Story 1': 100, 'Story 2': 80, 'Story 3': 10 }); store.record('2026-12-28', { Fun: 70 })
+  await account.signIn('good')
+  expect(server.of('good').scores).toEqual({ '2026-12-28': { Fun: 70 }, '2026-12-30': { 'Story 1': 100, 'Story 2': 80, 'Story 3': 10 } })
 })
 test('a long history goes in parts the server accepts', async () => {
   const later = () => new Date('2027-06-30T06:00:00Z'), store = makeStore(localStorage)

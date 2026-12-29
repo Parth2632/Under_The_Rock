@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-29",
+  "stories": [
+    {
+      "id": "dropped-catch",
+      "age": "This week",
+      "question": "How did Sri Lanka try to make up for one dropped catch?",
+      "about": "India against Sri Lanka, T20 cricket",
+      "sources": [
+        {
+          "title": "The Hindu",
+          "url": "https://www.thehindu.com/sport/cricket/india-sweep-t20i-series-3-0-after-17-run-win-in-final-match-against-sri-lanka/article71862840.ece"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Vaibhav Sooryavanshi hits 66 runs for India and gets out",
+          "link": "",
+          "when": "Sunday, 27 December",
+          "note": "In 25 balls. Vaibhav is 15. At 15, most of us needed permission to go and watch."
+        },
+        {
+          "card": "Sri Lanka’s Sineth Jayawardena drops a catch, so India’s Tilak Varma stays in",
+          "link": "then,",
+          "when": "Middle of India’s innings",
+          "note": "Keep an eye on Sineth. This is not the end of Sineth’s night."
+        },
+        {
+          "card": "Tilak Varma reaches 50 runs for India, in 26 balls",
+          "link": "so",
+          "when": "Soon after",
+          "note": "The politest way to say thank you."
+        },
+        {
+          "card": "Sineth Jayawardena opens the batting for Sri Lanka and hits 41 runs",
+          "link": "so",
+          "when": "Sri Lanka chases 260",
+          "note": "In 24 balls. Say sorry with your bat."
+        },
+        {
+          "card": "Sineth gets out, and Dasun Shanaka hits a 19-ball fifty for Sri Lanka",
+          "link": "but",
+          "when": "Later in the chase",
+          "note": "Shanaka finished with 76. For a while, everybody forgot the catch."
+        },
+        {
+          "card": "India wins the match by 17 runs",
+          "link": "but",
+          "when": "End of the match",
+          "note": "Now everybody remembers the catch."
+        }
+      ]
+    },
+    {
+      "id": "kbc-ghee",
+      "age": "Last few months",
+      "question": "How did Saif Ali Khan turn a KBC prize into a job?",
+      "about": "Two years of free ghee",
+      "sources": [
+        {
+          "title": "The Tribune",
+          "url": "https://www.tribuneindia.com/news/entertainment/saif-ali-khan-jokes-on-the-great-indian-kapil-show-that-his-kbc-ghee-and-cheque-are-yet-to-arrive/amp"
+        },
+        {
+          "title": "Marketing Junkies",
+          "url": "https://marketingjunkies.in/gowardhan-saif-ali-khan-ghee-brand-film/"
+        },
+        {
+          "title": "Bollywood Hungama Express",
+          "url": "https://www.hungamaexpress.com/news/55000-saif-ali-khan-turns-his-viral-kbc-ghee-moment-into-an-ad"
+        },
+        {
+          "title": "NationPress",
+          "url": "https://nationpress.com/entertainment/11-celeb-punchlines-that-ruled-2026-memes"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Saif Ali Khan hears that a KBC prize is two years of ghee, and gets too excited",
+          "link": "",
+          "when": "Late September 2026",
+          "note": "“This is it. This is why I came.” Crores were also available on that show."
+        },
+        {
+          "card": "Saif’s excited face on KBC becomes a meme",
+          "link": "so",
+          "when": "Soon after",
+          "note": "A whole career in films, and the ghee got the close-up."
+        },
+        {
+          "card": "Saif tells Kapil Sharma that the KBC ghee has still not come",
+          "link": "but",
+          "when": "By 18 October 2026",
+          "note": "The cheque had not come either. Look which one Saif asked about first."
+        },
+        {
+          "card": "The ghee company says it will send the missing ghee if Saif follows it online",
+          "link": "so",
+          "when": "After fans tagged the company",
+          "note": "The only prize in India with a “like, share and subscribe” rule."
+        },
+        {
+          "card": "Saif makes a funny ad with a house full of ghee bottles",
+          "link": "so",
+          "when": "October 2026",
+          "note": "In the ad Saif says, “Stop asking me for the ghee.” Behind Saif: all the ghee."
+        },
+        {
+          "card": "After the funny ad, the ghee company makes Saif its brand ambassador",
+          "link": "so",
+          "when": "November 2026",
+          "note": "Went for a quiz, came back with a job."
+        }
+      ]
+    },
+    {
+      "id": "stolen-bridge",
+      "age": "Last 5 years",
+      "question": "How did thieves steal a 60-foot iron bridge in daylight?",
+      "about": "A true story from Bihar",
+      "sources": [
+        {
+          "title": "The Independent, on Yahoo",
+          "url": "https://uk.news.yahoo.com/indian-police-hunt-thieves-stole-104853311.html"
+        },
+        {
+          "title": "The Business Standard",
+          "url": "https://www.tbsnews.net/node/400350"
+        },
+        {
+          "title": "Scroll",
+          "url": "https://scroll.in/latest/1021623/bihar-water-department-officer-among-eight-arrested-in-bridge-theft-case"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Villagers ask the irrigation office to remove an old iron bridge",
+          "link": "",
+          "when": "Before April 2022",
+          "note": "Nobody used it any more. A very normal request."
+        },
+        {
+          "card": "Men with bulldozers come to the bridge, claiming to be from the irrigation office",
+          "link": "so",
+          "when": "April 2022",
+          "note": "Finally, a government office that comes on time. That was the first clue."
+        },
+        {
+          "card": "Real irrigation workers help the men with bulldozers cut up the bridge",
+          "link": "so",
+          "when": "Over about three days",
+          "note": "In full daylight. Good team spirit, wrong team."
+        },
+        {
+          "card": "The men with bulldozers drive away with the whole bridge, in pieces",
+          "link": "so",
+          "when": "April 2022",
+          "note": "No goodbye, no tea."
+        },
+        {
+          "card": "The irrigation office learns the men were fakes and goes to the police",
+          "link": "so",
+          "when": "Soon after",
+          "note": "“Someone took our bridge” is a hard sentence to say on the phone."
+        },
+        {
+          "card": "Police arrest eight people, and one is a real government officer",
+          "link": "then",
+          "when": "Sunday, 10 April 2022",
+          "note": "The officer had called in sick the day the cutting began, NDTV reported."
+        }
+      ]
+    }
+  ]
+}

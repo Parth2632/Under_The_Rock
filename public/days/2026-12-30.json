@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-30",
+  "stories": [
+    {
+      "id": "influencer-awards",
+      "age": "This month",
+      "question": "How did an awards night for influencers become a disaster?",
+      "about": "The India Influencer Awards, December 2026",
+      "sources": [
+        {
+          "title": "Storyboard18",
+          "url": "https://www.storyboard18.com/amp/digital/iigc-apologises-after-india-influencer-awards-2026-descends-into-chaos-ws-l-116015.htm"
+        },
+        {
+          "title": "MediaNews4U",
+          "url": "https://www.medianews4u.com/iigc-apologises-after-india-influencer-awards-2026-cancelled-midway-amid-overcrowding-and-entry-chaos/"
+        },
+        {
+          "title": "BuzzInContent",
+          "url": "https://www.buzzincontent.com/news/apology-not-accepted-public-takes-a-swipe-at-sahil-chopras-ai-written-apology-as-iigc-says-sorry-12865839"
+        }
+      ],
+      "steps": [
+        {
+          "card": "A council plans an awards night for about 200 influencers",
+          "link": "",
+          "when": "Before 2 December 2026",
+          "note": "200 influencers in one room. Think of the phone chargers."
+        },
+        {
+          "card": "A computer error sends out about 1,000 passes for the awards night",
+          "link": "but",
+          "when": "Found later, the chairman said",
+          "note": "The one time a computer said yes to everybody."
+        },
+        {
+          "card": "More than 1,000 people reach the awards night, and many are stuck outside",
+          "link": "so",
+          "when": "2 December 2026, Gurugram",
+          "note": "Some had travelled for it. The best content of the night was in the queue."
+        },
+        {
+          "card": "The overcrowded awards night is stopped halfway",
+          "link": "so",
+          "when": "Same night",
+          "note": "The winners were already chosen. The plan was to courier the awards. Sign here, congratulations."
+        },
+        {
+          "card": "The council’s chairman writes a public sorry letter for the stopped show",
+          "link": "so",
+          "when": "3 December 2026",
+          "note": "The letter promised a bigger hall next year."
+        },
+        {
+          "card": "A commenter hints that AI wrote the chairman’s sorry letter",
+          "link": "but",
+          "when": "By 4 December 2026",
+          "note": "The clue was too many long dashes. Nobody has shown whether it is true."
+        }
+      ]
+    },
+    {
+      "id": "gorda-dog",
+      "age": "Last 6 months",
+      "question": "How did a football match find a lost dog?",
+      "about": "A dog named Gorda, in Mexico",
+      "sources": [
+        {
+          "title": "Infobae, in Spanish",
+          "url": "https://www.infobae.com/mexico/2026/06/25/perrita-que-estaba-perdida-en-tamaulipas-es-encontrada-gracias-a-los-festejos-de-la-victoria-de-mexico-en-el-mundial/"
+        },
+        {
+          "title": "N+, in Spanish",
+          "url": "https://www.nmas.com.mx/tamaulipas/sociedad/perrita-gorda-encontrada-festejo-fan-fast-mexico-ciudad-victoria-desaparecida/"
+        },
+        {
+          "title": "Mexico News Daily",
+          "url": "https://mexiconewsdaily.com/news/lost-dog-reunited-after-live-stream-shows-celebrating-mexicos-win/"
+        }
+      ],
+      "steps": [
+        {
+          "card": "A dog named Gorda runs away from home in Mexico",
+          "link": "",
+          "when": "Late May 2026",
+          "note": "No note. No explanation."
+        },
+        {
+          "card": "Ale García searches for Gorda for almost a month and finds nothing",
+          "link": "so",
+          "when": "May and June 2026",
+          "note": "Posts online, people saying they saw Gorda, still no Gorda."
+        },
+        {
+          "card": "Mexico beats Czechia at the World Cup, so fans start a street party",
+          "link": "then,",
+          "when": "Night of 24 June 2026",
+          "note": "The clue: this party was one night, so the month of searching had to come before it."
+        },
+        {
+          "card": "A man at the street party carries Gorda around in the crowd",
+          "link": "and",
+          "when": "Same night",
+          "note": "One video said, “Even the dog is celebrating.” Best seat at the party."
+        },
+        {
+          "card": "Ale García’s brother sees Gorda in a live video of the street party",
+          "link": "so",
+          "when": "Same night",
+          "note": "A month of searching, solved by somebody watching their phone."
+        },
+        {
+          "card": "Ale García rushes into the city that night and brings Gorda home",
+          "link": "so",
+          "when": "Same night",
+          "note": "About six kilometres from home. Thin, a little hurt, but healthy. And very popular."
+        }
+      ]
+    },
+    {
+      "id": "fake-ipl",
+      "age": "Last 5 years",
+      "question": "How did a farm in Gujarat fool cricket gamblers in Russia?",
+      "about": "The fake IPL of 2022",
+      "sources": [
+        {
+          "title": "The National",
+          "url": "https://thenationalnews.com/world/2022/07/11/indian-conmen-hire-labourers-to-play-sham-ipl-matches-for-russian-betters"
+        },
+        {
+          "title": "Quartz",
+          "url": "https://qz.com/india/2186894/fake-ipl-matches-in-gujarat-fooled-russian-punters"
+        }
+      ],
+      "steps": [
+        {
+          "card": "A man from Gujarat works in a pub in Russia and learns about cricket betting",
+          "link": "",
+          "when": "For eight months",
+          "note": "Some people come home with chocolates. Police say this man came home with a plan."
+        },
+        {
+          "card": "The man from the pub rents a farm in Gujarat and puts up stadium lights",
+          "link": "so",
+          "when": "2022",
+          "note": "The buffaloes had never seen a day-night match."
+        },
+        {
+          "card": "Villagers get ₹400 a match to wear IPL shirts and act as cricketers",
+          "link": "so",
+          "when": "On the farm",
+          "note": "One man was hired just to sound like Harsha Bhogle."
+        },
+        {
+          "card": "People in Russia watch the fake IPL live on YouTube and bet money on it",
+          "link": "so",
+          "when": "Three weeks after the real IPL",
+          "note": "The crowd noise came from a speaker. The crowd was a field."
+        },
+        {
+          "card": "The fake umpire gets orders by walkie-talkie to signal a six",
+          "link": "so",
+          "when": "During the matches",
+          "note": "The bowler then bowled a nice slow ball. Best teamwork of the season."
+        },
+        {
+          "card": "Police raid the farm while the fake IPL is in its quarter-finals",
+          "link": "but",
+          "when": "July 2022",
+          "note": "Four people were arrested. We will never know who won."
+        }
+      ]
+    }
+  ]
+}

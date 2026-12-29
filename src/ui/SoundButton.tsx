@@ -1,25 +1,26 @@
 import { useState } from 'react'
 import type { Sound } from '../sound/sound'
 
-const SPEAKER = 'M4 9.500 V14.500 H8 L13 18.500 V5.500 L8 9.500 Z'
-const WAVES = 'M16.500 9 C18 10.800 18 13.200 16.500 15 M19 6.500 C22 9.700 22 14.300 19 17.500'
-const CROSS = 'M17 9.500 L22 14.500 M22 9.500 L17 14.500'
-const NOTE = 'M9 17.500 V6 L19 4 V15.500 M9 17.500 A2.500 2.200 0 1 1 4 17.500 A2.500 2.200 0 1 1 9 17.500 M19 15.500 A2.500 2.200 0 1 1 14 15.500 A2.500 2.200 0 1 1 19 15.500'
-const SLASH = 'M4 3.500 L21 20.500'
+// Drawn in whole squares on a 14 by 14 grid, like everything else in the game.
+const SPEAKER = 'M1 5h2v4H1zM3 4h2v6H3zM5 3h1v8H5zM6 2h1v10H6z'
+const WAVES = 'M8 5h1v4H8zM10 4h1v6h-1zM12 3h1v8h-1z'
+const CROSS = 'M9 5h1v1H9zM10 6h1v2h-1zM9 8h1v1H9zM11 5h1v1h-1zM11 8h1v1h-1z'
+const NOTE = 'M4 2h8v2H4zM4 4h2v6H4zM10 4h2v5h-2zM2 9h2v3H2zM4 10h1v2H4zM8 8h2v3H8zM10 9h1v2h-1z'
+const SLASH = 'M1 1h2v1H1zM3 2h1v1H3zM4 3h1v1H4zM5 4h1v1H5zM6 5h1v1H6zM7 6h1v1H7zM8 7h1v1H8zM9 8h1v1H9zM10 9h1v1h-1zM11 10h1v1h-1zM12 11h1v2h-1z'
 
-/** Music, and mute for everything. Always in the same corner, also during the launch. */
+/** Music, and mute for everything. Always in the same corner, on every screen. */
 export function SoundButtons({ sound }: { sound: Sound }) {
   const [state, setState] = useState({ on: sound.mode() === 'on', music: sound.music() })
   const change = (on: boolean, music: boolean) => {
     if (music !== state.music) sound.setMusic(music)
     if (on !== state.on) sound.setMode(on ? 'on' : 'off')
-    if (on && !state.on) sound.play('count') // so the player hears that it is back
+    if (on && !state.on) sound.play('done') // so the player hears that it is back
     setState({ on, music })
   }
   const playing = state.on && state.music
   const button = (name: string, on: boolean, art: string, press: () => void) => (
-    <button type="button" className={`sound ${on ? '' : 'off'}`} aria-label={`${name}: ${on ? 'on' : 'off'}`} title={`${name}: ${on ? 'on' : 'off'}`} onClick={press}>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={art} /></svg>
+    <button type="button" className={`sound ${on ? '' : 'off'}`} aria-label={`${name}: ${on ? 'on' : 'off'}`} title={`${name}: ${on ? 'on' : 'off'}`} onClick={press} data-quiet>
+      <svg viewBox="0 0 14 14" width="28" height="28" aria-hidden="true" fill="currentColor"><path d={art} /></svg>
     </button>
   )
   return (

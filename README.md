@@ -1,39 +1,42 @@
 # Under the Rock
 
-A daily Indian news game. Seven questions, about five minutes, and **every fact links to its source**.
+A daily Indian news game. Three true stories, each broken into six events. Put them in order, then dig. About five minutes, and **every story links to its source**.
 
-**You don't need to know the news, but you do read some.** Real news sets a scene, and the question carries it on: "NASA's next Moon drones are getting a dashcam. There is no traffic up there. Name something a Moon drone could film with its dashcam." You get 30 seconds and as many tries as you like. A right answer is kept while you dig for a rarer one, and your best one counts. Then you get the real story. The clock starts when you tap the answer box, and the wall cracks when you're right. Crack all seven and a rocket leaves the cave.
+One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 90 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news with odd ones from any year.
 
 **[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
 
-<img src="docs/images/play.gif" width="260" alt="Typing an answer, the word cracking the cave wall, the sourced story, and the next room">
+<img src="docs/images/play.jpg" width="780" alt="Six cards to put in order, the stone digger breaking them, the result, and the true story with its source">
 
 [![checks](../../actions/workflows/checks.yml/badge.svg)](../../actions/workflows/checks.yml)
 
 ## The hard part: AI that isn't allowed to make things up
 
-AI models draft the questions from official news. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
+Every day needs three new stories, and nobody has time to write them. AI models draft them from Wikipedia articles about real events. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
 
-1. **Code checks the proof.** Each line must carry an exact quote from its source page. Code confirms that the quote is really there and that the line's numbers appear in it.
-2. **A second AI checks the meaning**, and lies are planted in its work. The program changes one thing in a true line and mixes it in. If the checker misses a planted lie, its whole round is thrown away.
-3. **Everyday answers need no proof, so they may not claim anything.** The jokes can't hold a number, and every line of news still needs its quote.
-4. **The question has to be clear and carry its news.** Another AI sees only the question, with the news covered up. If it has to ask "what do you mean?", or if the question could be asked on any day, it goes back.
-5. **Twelve made-up players go first.** An AI plays each question as a class 7 gamer, a hostel student who never reads news, a delivery rider and nine others aged 12 to 36, without seeing the page or the answers. What they type shows which answers we forgot, and an answer many of them think of becomes worth less. If all twelve say the same things, the round is thrown out. Another AI then says every answer in other words, and code adds the ones the game would have refused. A lister writes down many more right answers, which count but aren't shown. Twelve new people play, and a judge throws out every answer that doesn't fit. If we had less than 70% of the fair answers those new people typed, the question is thrown away. Nearly all of this happens before the day opens. Only an answer we still don't know is judged while people play, with a small daily limit, and each verdict is kept for everybody. They aren't real people, so the game calls these categories estimates.
-6. **Each day is reviewed before it goes in.** I approved the first 14 questions myself. Since 28 December 2026 the checks decide: a day that passes all of them is published by itself, and otherwise a labelled backup day plays.
+1. **Code checks the proof.** Each event carries an exact quote. Code confirms that the quote is really in the article, that numbers match, that every card is clear when read alone, and that the story has a real turn.
+2. **Four blind players go first.** An AI plays the shuffled cards as four people who don't know the story, such as a 15-year-old who never reads news. If two of them ask "who?" or "which one?" about a card, it goes back to the writer. If all four get everything right, the story is too obvious.
+3. **One reader plays with the article open.** If it can't find our order, the article doesn't settle the order, and the story is dropped.
+4. **A second AI checks the meaning**, and lies are planted in its work, together with real mistakes from our past. If it misses one, its whole round is thrown away.
+5. **A last reader** looks for unkind jokes and sensitive subjects. It gets planted bad jokes too.
+6. **If three good stories aren't ready, nothing is published.** Spare stories wait on a shelf, and a labelled backup day plays when a day is missing.
 
 ```mermaid
 flowchart LR
-  A[Official news pages] --> B[AI writes drafts]
-  B --> P[12 made-up players: missing answers and categories]
-  P --> C{Code: is the quote on the page?}
-  C -- no --> X[Dropped]
-  C -- yes --> D{Second AI, with planted lies}
-  D -- misses a lie --> Y[Round thrown away]
-  D -- catches them all --> T[Played from the page]
-  T --> E[Reviewed, doubtful ones held back]
-  E --> F[One JSON file for the day]
-  F --> G[The game]
+  A[Events in India, viral moments, odd articles] --> B[AI writes six linked events]
+  B --> C{Code: quotes, numbers, clear cards}
+  C -- no --> B
+  C -- yes --> P{4 blind AI players}
+  P -- unclear or too easy --> B
+  P --> O{Reader with the article finds the same order}
+  O -- no --> B
+  O -- yes --> D{Line checker with planted lies}
+  D -- not proved --> B
+  D -- yes --> K{Last reader: kind and safe}
+  K --> E[Shelf, then one JSON file for the day]
 ```
+
+The blind players are not real people. They catch unclear cards, and their difficulty score is only an estimate.
 
 ### How well does the checker work?
 
@@ -69,13 +72,11 @@ Every attack tried, what it found and what is still unchecked is in [`SECURITY-C
 
 ## Other parts worth a look
 
-- **Typed answers, not multiple choice.** Spelling mistakes are matched with a hand-written edit distance ([`editDistance.ts`](src/judge/editDistance.ts)). Small typos are forgiven, word order doesn't matter, and a word that is too wide gets a hint ("fruit" is close, which one?).
-- **A room for each kind of news.** One SVG cave is recoloured by code, so seven rooms cost no extra images ([`rooms.ts`](src/cave/rooms.ts)).
-- **Sound with no audio files.** A few short, soft effects, all made in the browser ([`sound.ts`](src/sound/sound.ts)). Each right answer plays a higher wooden note than the last. There's no background music.
-- **Rarer answers earn more.** Common is 40 points, Uncommon 70 and Rare 100. A question has several right answers, so there is something to think about in the 30 seconds ([`game.ts`](src/game/game.ts)). Days before 28 December 2026 have no categories, and any right answer there is 100.
-- **Built for cheap phones.** One small animation class, no animation library, and it stops drawing completely when nothing moves. In Edge with the processor slowed 4 times it held 60 frames a second while reading and typing, and 43 to 60 while an answer flies. Reduced motion is respected.
-
-![All seven rooms and the launch](docs/images/rooms.png)
+- **The ground is drawn by code.** Soil, holes, lava, finds and the digger are pixels painted once on small canvases, with no image files ([`src/dig`](src/dig)). Holes darken the soil around them, and light changes with depth: daylight down the shaft, then the digger's lamp, mist and glowing gems.
+- **Weight.** A hit stops time for a moment, cracks the card, and pushes the stack below it like springs ([`world.ts`](src/dig/world.ts)).
+- **Sound with no audio files.** Every effect and the five tunes are made in the browser ([`sound.ts`](src/sound/sound.ts), [`music.ts`](src/sound/music.ts)). Music and effects have their own buttons.
+- **It can't be reloaded for more time.** The end of the clock is saved as a moment, so closing the page gains nothing ([`rules.ts`](src/game/rules.ts)).
+- **Reduced motion is respected**, and the whole game works with a keyboard.
 
 ## Run it
 
@@ -91,7 +92,7 @@ npm run dev
 | `npm test` | All tests |
 | `npm run build` | Type check and build |
 | `npm run check-quotes` | Opens every source and checks that each saved quote is still there |
-| `npm run day` | The question maker. Needs the keys in `.env.example` |
+| `npm run day` | The story maker. Needs the keys in `.env.example` |
 
 The server needs [uv](https://docs.astral.sh/uv/) and Java 25, for Google's local copy of Firestore. It needs no account.
 
@@ -104,32 +105,33 @@ uv run pytest
 
 | Folder | Job |
 |---|---|
-| `src/judge` | Decides if a typed answer is right |
-| `src/game` | Rules, points and saved progress |
-| `src/cave` | The cave, its motion and its rooms |
-| `src/sound` | Sound effects |
+| `src/dig` | The ground, the digger and one round of play |
+| `src/game` | Rules, points, streak and saved progress |
+| `src/ui` | The pages around the game |
+| `src/sound` | Effects and music |
 | `src/day` | Loads a day and checks its shape |
-| `maker` | Finds news, drafts questions, plants lies and scores the checker |
-| `public/days` | One reviewed JSON file per day |
+| `maker` | Finds stories, writes, tests and checks them |
+| `public/days` | One JSON file per day |
 | `server` | The API, the login, the database code and the backup |
 
-Everyone gets the same questions, so a day is one static file. If a day is missing, a backup day is shown and labelled as one. The GitHub Pages copy has no sign-in, so progress there stays in the player's browser.
+Everyone gets the same stories, so a day is one static file. The GitHub Pages copy has no sign-in, so progress there stays in the player's browser.
 
 Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.md). Sources and their limits are in [`RESEARCH.md`](RESEARCH.md).
 
 ## What isn't done
 
-- The GitHub Pages copy runs without the server. The full version, with the curve and sign-in, is [on Railway](https://undertherock-production.up.railway.app).
-- It hasn't been tested with a group of real players, and real Google sign-in isn't tested yet.
+- The first three days and the backup day were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
+- The free AI limits are small. On a bad day the maker can't finish three stories, and the backup day plays.
+- It hasn't been tested with a big group of real players.
+- Orders are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.
 - A challenge link carries only a score and a day. Anyone can edit it, so it's a dare between friends, not a record.
-- Answers are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.
-- Making a full day with the free AI limits has not finished in one go yet.
-- Questions aren't made automatically. The next step is a daily run on GitHub Actions.
 
 ## Credits
 
 - Built by Parth with Claude Code. The idea and the decisions are mine. Most of the code was written with AI help.
-- Fonts: Baloo 2 and Rozha One, under the SIL Open Font License.
-- Quotes from news and government pages belong to their publishers. They are kept short, as proof, with a link.
+- Fonts: Jersey 15 and Mukta, under the SIL Open Font License.
+- Ideas, not code or art: going deeper with each right answer comes from Krillion, and ordering answers from the quiz show Akal Ke Ghode.
+- Story facts made by the daily run come from [Wikipedia](https://en.wikipedia.org), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each story links its article.
+- Quotes from news pages belong to their publishers. They are kept short, as proof, with a link.
 
 Code: [MIT](LICENSE).

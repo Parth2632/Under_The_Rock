@@ -1,0 +1,105 @@
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import type { Day } from '../day/types'
+import { makeRound, type Round, type View } from '../dig/round'
+import { makeWorld as realWorld, type Hooks, type World } from '../dig/world'
+import type { Account } from '../game/account'
+import type { Crowd } from '../game/crowdLink'
+import { scoreOf } from '../game/history'
+import { newGame, type Game } from '../game/rules'
+import type { Store } from '../game/storage'
+import type { Sound } from '../sound/sound'
+import { Dare } from './Dare'
+import { End, Told } from './Sheets'
+import { SoundButtons } from './SoundButton'
+
+export type WorldMaker = (back: HTMLCanvasElement, front: HTMLCanvasElement, hooks: Hooks) => World
+
+/** The cards and the result. The round draws inside these parts, so React must never draw them again. */
+const Board = memo(function Board() {
+  return (
+    <>
+      <section className="play" data-part="play" hidden aria-label="Put the events in order">
+        <div className="ask" data-part="ask">
+          <h1 data-part="q" /><p data-part="hint" />
+          <div className="fuse"><div className="rope"><i data-part="rope" /><u data-part="spark" /></div><b data-part="time" /></div>
+        </div>
+        <div className="stack" data-part="stack"><div className="roll" data-part="roll" /></div>
+        <div className="acts"><button type="button" className="btn knock" data-part="knock" data-quiet /><button type="button" className="btn" data-part="go" data-quiet>Dig</button></div>
+      </section>
+      <section className="result" data-part="result" hidden aria-label="How deep you got">
+        <h2 data-part="rank" /><p data-part="line" /><p data-part="found" />
+        <button type="button" className="btn" data-part="tell">What really happened</button>
+      </section>
+      <p className="sr" data-part="say" aria-live="polite" />
+    </>
+  )
+})
+
+interface DigProps {
+  day: Day
+  today: string
+  repeat: boolean
+  dare: number | null
+  store: Store
+  sound: Sound
+  crowd: Crowd | null
+  account: Account | null
+  /** Sign-in, shown in place of the first screen until someone is signed in. */
+  gate: ReactNode
+  onOut: () => void
+  makeWorld?: WorldMaker
+}
+
+/** The whole game on one piece of ground: the street, the cards, the dig and the pages after it. */
+export function Dig({ day, today, repeat, dare, store, sound, crowd, account, gate, onOut, makeWorld = realWorld }: DigProps) {
+  const root = useRef<HTMLDivElement>(null), back = useRef<HTMLCanvasElement>(null), front = useRef<HTMLCanvasElement>(null), round = useRef<Round | null>(null)
+  const [view, setView] = useState<View>({ at: 'home' })
+  const [game, setGame] = useState<Game>(newGame)
+  const over = useCallback((g: Game) => {
+    onOut()
+    store.finish(today)
+    store.record(day.date, scoreOf(g))
+    void crowd?.finish(day.date, g.results.map((r) => r.points)) // sent now, so the count is often back before the end page
+    void account?.sync()
+  }, [account, crowd, day.date, onOut, store, today])
+
+  useEffect(() => {
+    const key = `${today}|${day.date}`
+    const mine = makeRound(root.current!, {
+      day, play: sound.play, buzz: () => { if (sound.mode() !== 'off') navigator.vibrate?.(45) },
+      makeWorld: (hooks) => makeWorld(back.current!, front.current!, hooks),
+      load: () => store.load(key),
+      save: (g) => store.save(key, g),
+      show: (v) => { setGame(mine.game()); setView(v) },
+      onStart: () => crowd?.wake(day.date),
+      onOut: over,
+    })
+    round.current = mine
+    return () => { mine.destroy(); round.current = null; setView({ at: 'home' }) }
+  }, [day, today, store, sound, crowd, over, makeWorld])
+  // A day that already began goes on where it was, once the player is signed in.
+  const shut = gate !== null
+  useEffect(() => { if (!shut) round.current?.resume() }, [shut, day, today, store, sound, crowd, over, makeWorld])
+
+  return (
+    <div className="dig-page" ref={root} data-view="home">
+      <canvas ref={back} aria-hidden="true" />
+      <div className="app">
+        <div className="hud"><div className="tags" data-part="hud" hidden><div className="tag" data-part="deep">0 m</div><div className="tag small" data-part="count" /></div><SoundButtons sound={sound} /></div>
+        {view.at === 'home' && (gate ?? (
+          <main className="home">
+            <h1>Under the Rock</h1>
+            <p>One true story, broken into 6 pieces. Put them in order, then dig. Stuck? Knock once to see which are right.</p>
+            {repeat && <p className="aside">Today’s new stories aren’t ready, so these are from our backup.</p>}
+            {dare !== null && <Dare depth={dare} />}
+            <button type="button" className="btn" onClick={() => round.current?.start()}>Start digging</button>
+          </main>
+        ))}
+        <Board />
+        {view.at === 'told' && <Told key={view.story} day={day} game={game} story={view.story} onNext={() => round.current?.goOn()} />}
+        {view.at === 'end' && <End day={day} game={game} today={today} repeat={repeat} dare={dare} days={store.days()} history={store.history()} crowd={crowd} account={account} onRead={(i) => round.current?.tell(i)} />}
+      </div>
+      <canvas ref={front} className="front" aria-hidden="true" />
+    </div>
+  )
+}

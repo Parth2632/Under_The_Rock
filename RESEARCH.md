@@ -348,3 +348,147 @@ Our own tests, 28 December 2026:
 - 75 fair answers to three of that day's questions, written before seeing the lists: 13 refused before, 11 after the long list. Endless questions stay unfair whatever the list, so decision 81 matters more.
 
 Could not find: an official page from either game that says how answers are judged.
+
+# Research: a new format, order six things or find six answers
+
+**Question, date and size:** Which format is fairer and more fun for daily news, and can free AI make it? 29 December 2026, normal size.
+
+**Answer:** Use both, with taps and no typing. Every card is one dated, sourced event. Code sorts the cards by date. Not built yet, waits for Parth's yes.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Put items in order, right ones lock, few tries | C | [Rundle](https://marathonhandbook.com/games/rundle/), March 2026; [DailyRank](https://apps.apple.com/app/id6760725925) | Rundle: 5 items, 5 tries. DailyRank: 4.9 from only 9 ratings | Small games, no player numbers | Proposed |
+| A board of hidden answers, points for each | C | [America Says](https://en.wikipedia.org/wiki/America_Says) (TV); Akal Ke Ghode, from Parth's screenshot | 7 answers, 30 seconds, 100 points each | Typed or spoken answers need a judge | Proposed with taps |
+| Guess before you see the fact | B | [Brod and Breitwieser 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6803639/), summary only | More curiosity (d = 0.33), memory no different | Number facts, not news | Supports both rounds |
+| Let code sort, never the AI | B | [arXiv 2511.14214](https://arxiv.org/html/2511.14214v2), 2025 preprint | GPT-4.1 sorted 5 events fully right in 45% of tries, 10 events in 10% | Models that reason longer did far better | Proposed |
+
+**Strongest evidence against us:** Our first outside player disliked needing to know the news, and both rounds test news. Akal Ke Ghode uses survey answers, not facts. Our official feeds are thin: on 29 December just after midnight they gave mostly bank notices, UN stories and NASA, and the government list was empty.
+
+**Our own test:** none yet. First test: can our sources give 18 good dated events for each of 3 days?
+
+**Could not open or find:** Metafilter and Devpost pages (403), an Akal Ke Ghode event page (404), the full Brod paper, official Akal Ke Ghode rules, scoring of the New York Times Flashback quiz.
+
+### Lesson from a quiz-show example Parth shared (29 Dec 2026)
+One silly question at the top, six very short cards, and each event causes the next. No dates or words like "finally" and "again" on the cards, because they give the order away. We keep the method, write our own words, and use only true news.
+
+## Story chains and the look (29 Dec 2026, Normal size)
+Question: what makes six events one clear story, and what look and controls make it fun on a phone?
+Answer: link events by cause, not only by time. Name people. Make the screen a place, not a list.
+
+| Technique | Grade | Source | Main point | Limits | Status |
+|---|---|---|---|---|---|
+| "Without it" test: B follows A only if B would not have happened without A | B for memory, C for our game | [Fletcher and Bloom, 1988](https://www.cl.cam.ac.uk/teaching/1516/R216/Fletcher.pdf) | Causal links and time in memory explained 31% of recall in 8 short stories | Measures memory, not fun or puzzles | Used |
+| Join every step with "so" or "but", never a bare "and then" | C | [Parker and Stone, via Funny How](https://funnyhow.substack.com/p/but-therefore-writing-advice-from) | Working writers' rule | One team's experience | Used, shown on the answer screen |
+| Be specific, but not overloaded | C | [Jackbox writers](https://www.jackboxgames.com/how-to-write-a-good-quiplash-prompt) | Vague prompts are weak | Written for a different game | Used: real names on cards |
+
+Strongest evidence against us: no study found on one-try daily ordering games. Strong links may also make a round too easy.
+Our own test: Parth plays three looks and nine stories. Result: waiting.
+Seen: Krillion's first screen. Search summary only: [NN/g on drag and drop](https://www.nngroup.com/articles/drag-drop/). Could not open: Wonderhop (address guessed), Microsoft's reordering article (403), a 2025 memory study (browser check). Akal Ke Ghode: nothing found by search, only Parth's screenshots.
+
+### After Parth rejected all three looks (29 Dec 2026): one round of Krillion played
+Seen first-hand: start screen and one answer. The app never changes page. One world stays on screen and the camera travels down through it. The answer you typed becomes an object that sinks. Labelled lines pass on the way. It ends on a named result with one button.
+Used in our own way: the ground under an Indian street, our own creature with a rock on its head, and the player's six cards become the slabs it digs through. A right card is 10 m, a perfect order is 100 m, a day is 300 m. Signs in the ground are jokes, not facts.
+Not copied: sea, shrimp, colours, font, words, code. Shared idea to credit: going deeper for a better score.
+Result with Parth: loved the look (29 Dec 2026). It stays. Some statements were ambiguous, so see below.
+
+## Clear statements that have one order (29 Dec 2026, Normal size)
+Question: what makes a short event unclear when cards are shuffled, and how do we check that only one order is right?
+Answer: every card must make sense alone. Name who and what on the card itself, say what the act was for, and add the cause where two cards could swap. Then let readers who don't know the answer hunt for gaps.
+
+| Technique | Grade | Source | Main point | Limits | Status |
+|---|---|---|---|---|---|
+| Decide which event depends on which, and count every order that fits | C for our game | [Proof Blocks, 2022](https://arxiv.org/abs/2106.11032), abstract read | Teachers write down which line depends on which, so any fair order gets full marks | About maths proofs | Used the other way: if two orders fit, we reword the card |
+| No unclear words, and one correct answer only | C | [Archivists' item checklist](https://www2.archivists.org/sites/all/files/ITEM%20WRITING%20CHECKLIST.doc), [College Board](https://apcentral.collegeboard.org/series/ap-latin-tutorial/3-dos-donts-item-writing), search summary only | Standard rules for exam writers | Not about ordering games | Used |
+| A tiny stop on a good hit | C | [Lin and others, 2022](https://arxiv.org/abs/2208.06155), abstract read | Hit stop, matching sound and camera may shape how a hit feels | Action games | Used: 55 ms on a right card. Not tested alone |
+
+Our own test: the same AI reader (gpt-oss-120b on Groq), shuffled cards, told to act like a 16-year-old who knows nothing.
+- Old cards: 4 of 9 stories in the right order, 7 unclear points, 7 pairs that could swap.
+- New cards: 9 of 9, 1 unclear point, 0 pairs that could swap. One run each.
+- A lighter reader (gemini-3.1-flash-lite) went from 4 of 9 to 7 or 8 of 9, but kept asking about as many questions (12 before, 10 to 12 after), mostly curiosity such as "which court?".
+Strongest evidence against us: AI readers are not people and may know these stories. Clearer cards may also be easier. Only Parth and friends can tell.
+Not found: any study or guide on ordering questions, or complaints about unclear ordering games.
+
+## Clear cards, but an order that is not obvious (29 Dec 2026)
+
+Question (Normal size): why did some stories feel like "Mr Obvious", and what makes a small mascot likeable?
+
+Answer: people already hold a "usual order" for everyday things (film, second film, dating, wedding), so a story that follows it needs no thinking. Pick stories where the next step breaks the usual order, keep every card clear, and make sure the answer makes sense once seen.
+
+| Technique | Grade | Source | Main point | Limits | Status |
+|---|---|---|---|---|---|
+| Avoid stories that follow a usual-life order | C | Bower, Black & Turner 1979, "Scripts in memory for text" | People recall scrambled everyday steps in their familiar order, and remember the odd steps better | Read as a search summary only. About memory, not games | Used |
+| Hard before, sensible after | C | LessWrong, "How to write a good quiz" (opened) | A reveal can please even after a wrong answer if it makes sense in hindsight | One writer's experience | Used |
+| One clear outline, one or two things that stick out, gaps in the shape | C | Unity, "How to design a recognizable character" (opened) | Rock hat and pickaxe are the two big features; dark outline added | Company blog | Used |
+
+Strongest evidence against us: nothing found measures enjoyment of guessing an order. Fun still needs real players.
+
+Our own test: the same Groq reader, who knows nothing, put the old cards in the perfect order 9 times out of 9. New cards: 3 of the 6 stories it answered, 2 unclear cards, 2 swappable pairs (then reworded). The other 3 stories and the rewording are not tested yet: our daily Groq cap was reached.
+
+Could not open: The Print, NDTV-type pages with a 403, the moddb pixel art guide. Nothing solid found on big eyes making a mascot cuter.
+
+## Hammer swing and pixel text (29 December 2026, normal size)
+Question: what makes a pixel-art hammer swing look heavy and clean, and how should pixel text be drawn and moved?
+Answer: draw a few separate poses with uneven timing, freeze on the hit, never turn one picture smoothly, and keep text on its own dots.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Six poses, long lift, fast swing, long hold after the hit | C | SLYNYRD Pixelblog 56, 2025 | Hammer 250, 50, 50, 50, 300, 100 ms | One artist, top-down characters, ours is from the side | Used, faster: 160 (260 the first time), 40, 40, hold 100 to 120, then 50 ms |
+| Short freeze on the hit | C | SmashWiki, Hitlag | 8 to 15 frames for the same hit across games | Fighting games, no controlled study found | Used: the card and flying bits stop too |
+| Text on whole multiples of the font's own size, short pop | C for text, D for the pop | MDN crisp pixel art; a Getly post selling a font, code not run by its author | Pop about 80 ms | Jersey 15 has 27 dots to a line, so exact sizes are far apart on ordinary laptops | Used for big text; small text only where the screen is sharp enough |
+
+Strongest evidence against us: SLYNYRD's 2018 post warns that a long lift feels like lag, so ours is shorter than the example.
+Our own test: 60 frames a second at 1366x700, nine stories with no cut text at 360x640. Whether it feels better: not measured, Parth decides.
+Could not open: Stardew Valley wiki (refused). Found nothing solid on Celeste, Dead Cells, SteamWorld Dig or Terraria timings.
+
+## Hard but fair ordering questions, and fresher stories (29 December 2026, normal size)
+Question: what makes an ordering question hard but fair, and which fresh funny stories fit it?
+Answer: give the player a tempting wrong order and one clue on the cards that settles it. After losing, they should see what they missed.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| A clue must settle the order; no guessing between two equal choices | C | [enclose.horse, How We Design Daily Puzzles](https://enclose.horse/blog/how-we-design-daily-puzzles), March 2026, read by a tool | About 15,000 daily players | One maker, a maze-like puzzle | Used: the month of searching in the lost dog story |
+| Judge difficulty by scores | C | Same post | Too easy if 80% get it perfect, too hard if only 2% come close | A rule of thumb | Later, needs real players |
+| Curiosity is highest when people half-know the answer | C | Trivia studies, search summary only | None used | Memory studies, not games | Used: familiar names such as KBC |
+
+Strongest evidence against us: still no study of ordering games. More time (90 seconds) also makes a round easier.
+Our own test: not done. The Groq reader had no requests left for the day. Run it on 30 December.
+New stories: Saif Ali Khan and the KBC ghee, and the lost dog Gorda. The ghee company's reply is placed after the Kapil show from the order in one article, which gives no date.
+Rejected: a stolen ladder in Kerala (reports disagree on the police case, and the letter shows distress), a buffalo DNA test in Bihar (no result reported), a man's blender protest in Mexico (no ending).
+Later: Pinky the toy otter at Bismarck Airport, December 2026 (AP), if the order of two steps can be settled.
+Could not open: Know Your Meme, San Antonio Current, Tribuna de Mexico and Marketing Mind (403).
+
+Added later on 29 December 2026: two current stories. The India Influencer Awards (2 December; Storyboard18, MediaNews4U and BuzzInContent, read by a tool; the 1,000 passes are the chairman's own number) and Pranav Venkatesh's World Rapid title (28 December; The Hindu read, Chess.com and ChessBase India read by a tool). Out: the pea plant and the pigeon.
+Parth's brother still found the rounds hard to solve, so each story now has one Knock: it shows which cards are right and locks them. A perfect round after a knock is worth 80, not 100. Not yet tested with players.
+
+## Sound and music for the digging game (29 December 2026, quick size)
+Read only as search summaries. No page was opened, so nothing here is proof.
+- A strong hit is a sharp click, a body and a low boom, with a short tail and no silence before it. Impact and debris are separate sounds (C): [Splice](https://splice.com/blog/design-weapon-sound-video-games/), [Bugnet](https://bugnet.io/blog/how-to-layer-sounds-for-impact), [The Game Audio, ch. 8](https://www.oreilly.com/library/view/the-game-audio/9781351016414/chapter08.xhtml). Used.
+- Short loops bore people sooner (B/C): [Game Developer](https://gamedeveloper.com/audio/rethinking-the-audio-loop-in-games), [Dutta's thesis](https://pure.hud.ac.uk/en/studentTheses/the-repetition-of-video-game-music-its-impact-on-video-game-enjoy/). Used: five tunes with rests, never the same one twice in a row.
+- Not found: solid proof that sound brings players back.
+
+## Graphics techniques for a pixel digging game (29 December 2026, quick size)
+Read only as search summaries.
+- Chiselled, stepped light suits pixel art better than smooth gradients (C): [Game Developer on normal maps](https://gamedeveloper.com/art/adding-depth-to-2d-with-hand-drawn-normal-maps-in-i-the-siege-and-the-sandfox-i-), [80.lv on Dead Cells](https://80.lv/articles/interview-with-the-developers-of-dead-cells).
+- Draw repeated work once on a hidden canvas, use layers, avoid blurred shadows (B): [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas), [web.dev](https://web.dev/articles/canvas-performance).
+
+| From Parth's list of 15 | Used? |
+|---|---|
+| Procedural ground, reused drawings, particles, physics, animation, story in the scene, drawing only what is visible | Yes |
+| Contact shadows and darker soil beside holes, fog and light rays, colour by depth, light on nearby soil from gems and lava | Yes, in steps |
+| Real material shading, full 3D light, reflections, light through water, heavy filters | No. They fight the pixel look and slow cheap phones |
+
+## Writers, storytellers and their audience (29 December 2026, normal size)
+Question: what makes a short true story worth finishing, and its order hard but fair?
+Answer: link events with "but" and "so", keep the ending hidden and then really give it, and be specific but not complete in the question.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Every event is joined by "but" or "therefore", never "and then" | C | Matt Stone and Trey Parker of South Park, [reported here](https://nofilmschool.com/2015/04/tony-zhou-storytelling-video-essay-f-fake-therefore-but-and-then), search summary | None | Working writers' advice, not a test | Used. Code refuses a story without a "but" or with more than two "then" |
+| Set up a threat, hold back the outcome, then give it | B/C | Brewer and Lichtenstein 1981, [a course summary](https://sites.ualberta.ca/~dmiall/694Empirical/Brewer_Lichtenstein_1981.htm), read | Liking out of 7: 4.85 with suspense, 2.15 without, 3.85 with no ending | One story in six versions, and the page isn't the paper. Later work found the feelings overlap more | Used: the last event must be a real ending |
+| Events with more causes and effects are remembered better | B | [Review by Cevasco and Acosta Buralli, 2023](https://www.redalyc.org/journal/778/77875257007/), most of it read | None in the review | The older experiments were not read | Used: every step needs the one before |
+| A question should be specific, but not tell everything | C | [Scientific Reports, 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11704130/), search summary, page blocked | Vague and too detailed titles both got fewer clicks | Headlines, not games | Used in the writing rules |
+| A confident mistake that surprises you is corrected better | B | [Butterfield and Metcalfe](https://link.springer.com/article/10.1007/s11409-006-6894-z), search summary, page down | None | The old mistake can come back later | Already in: "You put this 5th" beside the true order |
+
+Strongest evidence against us: none of these studied ordering games, and most tested reading or headlines.
+Our own test: how many of the four AI players would tell a friend. It is only an estimate. Real proof is how many people finish the third story.
+Changed: the writer's rules, two checks in code, the name of the next story after each round, and testers who say if they would tell a friend.

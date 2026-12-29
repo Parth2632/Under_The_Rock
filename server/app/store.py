@@ -12,7 +12,8 @@ from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 from google.oauth2.service_account import Credentials
 
-QUESTIONS = 7
+STORIES = 3
+PERFECT = 80  # the fewest points for a story with all six events in order
 WAIT = 3  # seconds, for one database call
 TRIES = 8
 REMEMBER = 10  # seconds. Many players looking at once cost one read.
@@ -74,9 +75,9 @@ class Store:
         both = self.db.batch()
         both.create(self.db.collection("plays").document(f"{date}_{id}"), {"date": date})  # no scores: with a player's own days, they would show whose play it is
         day = {"players": one, "totals": {str(sum(scores)): one}}
-        cracked = {str(i): one for i, points in enumerate(scores) if points}
-        if cracked:  # an empty map would replace everyone's crack counts with nothing
-            day["cracked"] = cracked
+        perfect = {str(i): one for i, points in enumerate(scores) if points >= PERFECT}
+        if perfect:  # an empty map would replace everyone's counts with nothing
+            day["perfect"] = perfect
         both.set(self.db.collection("days").document(date), day, merge=True)
         both.commit(timeout=WAIT)
 
@@ -86,12 +87,12 @@ class Store:
 
     def _read(self, date: str) -> dict:
         day = self.db.collection("days").document(date).get(timeout=WAIT).to_dict() or {}
-        cracked = day.get("cracked", {})
+        perfect = day.get("perfect", {})
         counts = {
             "date": date,
             "players": day.get("players", 0),
             "totals": day.get("totals", {}),
-            "cracked": [cracked.get(str(i), 0) for i in range(QUESTIONS)],
+            "perfect": [perfect.get(str(i), 0) for i in range(STORIES)],
         }
         with self._lock:
             # Two reads can finish in the wrong order. Counts only grow, so the bigger one is newer.
@@ -167,14 +168,6 @@ class Store:
                 if turn == TRIES - 1:
                     raise
                 _wait(turn)
-
-    # Answers that weren't on the list. The id is a fingerprint, so the words themselves are never here.
-
-    def verdict(self, id: str) -> dict | None:
-        return self.db.collection("verdicts").document(id).get(timeout=WAIT).to_dict()
-
-    def save_verdict(self, id: str, verdict: dict) -> None:
-        self.db.collection("verdicts").document(id).set(verdict, timeout=WAIT)
 
     def delete_player(self, player: str) -> None:
         batch = self.db.batch()

@@ -4,20 +4,21 @@
   "version": "0.1.0",
   "description": "A daily Indian news game where every fact links to its source.",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "check-quotes": "node --experimental-strip-types --no-warnings scripts/check-quotes.mjs",
-    "day": "node scripts/day.mjs",
-    "real-words": "node --experimental-strip-types --no-warnings scripts/real-words.mjs"
+    "check-quotes": "node scripts/day.mjs quotes",
+    "day": "node scripts/day.mjs"
   },
   "dependencies": {
-    "@fontsource/baloo-2": "^5.3.1",
-    "@fontsource/rozha-one": "^5.3.1",
+    "@fontsource/jersey-15": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -32,7 +33,6 @@
     "jsdom": "^29.1.1",
     "typescript": "~7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2",
-    "wordlist-english": "^1.2.1"
+    "vitest": "^5.1.2"
   }
 }

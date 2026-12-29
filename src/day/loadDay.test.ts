@@ -22,7 +22,7 @@ test('a web page sent as 200 uses the backup', async () =>
   expect((await loadDay(now, host({ '2026-12-26.json': '<!doctype html>', 'backup.json': good }))).repeat).toBe(true))
 test('a day with a missing source uses the backup', async () => {
   const bad = makeDay()
-  bad.questions[3].accepted[0].sources = []
+  bad.stories[1].sources = []
   expect((await loadDay(now, host({ '2026-12-26.json': JSON.stringify(bad), 'backup.json': good }))).repeat).toBe(true)
 })
 test('no internet for the first file still tries the backup', async () => {
@@ -49,6 +49,6 @@ test('a weak connection does not swap a started day for the backup', async () =>
 test('a started day whose file is gone still uses the backup', async () =>
   expect((await loadDay(now, host({ 'backup.json': good }), true)).repeat).toBe(true))
 test('a rupee sign stays with its number, so the line never breaks between them', async () => {
-  const d = makeDay(); d.questions[0].story[0].text = 'It moves ₹ 2,00,000 or more.'
-  expect((await loadDay(now, host({ '2026-12-26.json': JSON.stringify(d) }))).day.questions[0].story[0].text).toBe('It moves ₹\u00a02,00,000 or more.')
+  const d = makeDay(); d.stories[0].steps[0].card = 'Asha moves ₹ 2,00,000 or more.'
+  expect((await loadDay(now, host({ '2026-12-26.json': JSON.stringify(d) }))).day.stories[0].steps[0].card).toBe('Asha moves ₹\u00a02,00,000 or more.')
 })

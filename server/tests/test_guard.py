@@ -5,7 +5,7 @@ import pytest
 from conftest import World, play_id
 
 TODAY = "/api/v1/days/2026-12-28"
-BODY = {"scores": [100] * 7}
+BODY = {"scores": [100] * 3}
 
 
 @pytest.fixture
@@ -42,7 +42,7 @@ def test_other_sites_get_no_permission_to_read(world):
 
 
 def test_a_huge_body_is_refused_even_when_its_size_is_hidden(visitor):
-    big = json.dumps({"scores": [100] * 7, "x": "a" * 20_000})
+    big = json.dumps({"scores": [100] * 3, "x": "a" * 20_000})
     json_only = {"content-type": "application/json"}
     assert visitor.put(url(), content=big, headers=json_only).status_code == 413
     assert visitor.put(url(), content=iter([big.encode()]), headers=json_only).status_code == 413
@@ -54,7 +54,7 @@ def test_broken_json_is_refused_without_a_crash(player, text):
 
 
 def test_errors_never_repeat_what_was_sent(player):
-    reply = player.put(url(), json={"scores": ["my-secret-text"] * 7})
+    reply = player.put(url(), json={"scores": ["my-secret-text"] * 3})
     assert reply.status_code == 422 and "my-secret-text" not in reply.text
     assert reply.json() == {"error": "That request isn't in the right shape."}
 

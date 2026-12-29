@@ -91,3 +91,11 @@ Tools: npm audit and pip-audit found nothing. An own search of the whole Git his
 - Many players at once on the online copy. The container on the laptop handled 200.
 - Restoring a backup of the real online database. On the laptop, a destroyed fake database with 1,000 players came back exactly the same.
 - Does not apply: payments, coupons, file uploads, admin roles, SQL, and AI replies to players.
+
+## 29 December 2026: the ordering game, quick check
+
+- **Less to attack.** Players no longer type answers, so the live AI check and its address (`/api/.../check`) are gone, and the server holds no AI key.
+- **Safe, tested:** the server accepts only the exact points this game can give, for exactly three stories, and saves each player once a day. All 177 server tests pass, including the older attacks.
+- **Safe, checked:** no keys or source maps in the built game, none in the new commit, and no known problems in the packages on both sides.
+- **Known and accepted:** the order is checked in the browser, so a player can fake a score. There is no leaderboard and nothing to win.
+- **Not checked:** the free code scanners were not run this time.

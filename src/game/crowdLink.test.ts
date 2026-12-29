@@ -1,7 +1,7 @@
 import { makeCrowd } from './crowdLink'
 
-const DATE = '2026-12-26', SCORES = [100, 70, 0, 0, 40, 0, 0]
-const answer = (players = 1) => ({ date: DATE, players, totals: { 210: players }, cracked: [players, players, 0, 0, players, 0, 0] })
+const DATE = '2026-12-26', SCORES = [100, 80, 30]
+const answer = (players = 1) => ({ date: DATE, players, totals: { 210: players }, perfect: [players, players, 0] })
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 const calls = (get: ReturnType<typeof vi.fn>) => get.mock.calls.map(([url, init]) => ({ url: String(url), method: (init as RequestInit)?.method ?? 'GET', body: (init as RequestInit)?.body }))
 
@@ -87,8 +87,8 @@ test('blocked or damaged storage never breaks the end page', async () => {
   }
 })
 test('a second device still gets the graph, though only the first score of the day was counted', async () => {
-  const other = { ...answer(), totals: { 700: 1 } }
+  const other = { ...answer(), totals: { 300: 1 } }
   const get = vi.fn(async () => new Response(JSON.stringify(other), { status: 200 }))
-  expect(await makeCrowd(get as unknown as typeof fetch, undefined).finish(DATE, [100, 70, 40, 0, 0, 0, 0])).toEqual(other)
+  expect(await makeCrowd(get as unknown as typeof fetch, undefined).finish(DATE, [100, 70, 40])).toEqual(other)
   expect(get).toHaveBeenCalledTimes(1)
 })

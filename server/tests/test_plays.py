@@ -7,7 +7,7 @@ from conftest import INDIA, play_id
 from app.main import create_app
 
 TODAY = "/api/v1/days/2026-12-28"
-ALL, MIXED = [100] * 7, [100, 70, 40, 0, 100, 0, 100]
+ALL, MIXED = [100] * 3, [80, 40, 0]
 
 
 @pytest.fixture
@@ -23,27 +23,27 @@ def send(visitor, scores=ALL, id=None, day=TODAY):
 def test_a_day_nobody_played_is_empty(visitor):
     reply = visitor.get(TODAY)
     assert reply.status_code == 200
-    assert reply.json() == {"date": "2026-12-28", "players": 0, "totals": {}, "cracked": [0] * 7}
+    assert reply.json() == {"date": "2026-12-28", "players": 0, "totals": {}, "perfect": [0] * 3}
 
 
-def test_scores_are_counted_by_total_and_by_question(world, visitor):
+def test_scores_are_counted_by_total_and_by_perfect_story(world, visitor):
     send(world.signed_in("x"), ALL)
     send(world.signed_in("y"), ALL)
     reply = send(visitor, MIXED)
     assert reply.status_code == 200
-    assert reply.json() == {"date": "2026-12-28", "players": 3, "totals": {"700": 2, "410": 1}, "cracked": [3, 3, 3, 2, 3, 2, 3]}
+    assert reply.json() == {"date": "2026-12-28", "players": 3, "totals": {"300": 2, "120": 1}, "perfect": [3, 2, 2]}
     assert visitor.get(TODAY).json() == reply.json()
 
 
 def test_a_score_of_zero_is_a_player_too(visitor):
-    assert send(visitor, [0] * 7).json() == {"date": "2026-12-28", "players": 1, "totals": {"0": 1}, "cracked": [0] * 7}
+    assert send(visitor, [0] * 3).json() == {"date": "2026-12-28", "players": 1, "totals": {"0": 1}, "perfect": [0] * 3}
 
 
 def test_sending_the_same_play_again_changes_nothing(visitor):
     id = play_id()
     first = send(visitor, ALL, id).json()
     assert send(visitor, ALL, id).json() == first
-    assert send(visitor, [0] * 7, id).json() == first
+    assert send(visitor, [0] * 3, id).json() == first
 
 
 def test_the_same_play_sent_many_times_at_once_counts_once(world, visitor):
@@ -109,8 +109,8 @@ def test_a_date_that_is_not_real_is_refused(visitor, day):
 
 
 @pytest.mark.parametrize("scores", [
-    [100] * 6, [100] * 8, [], [101] * 7, [-40] * 7, [50] * 7, ["100"] * 7, [100.0] * 7, [True] * 7, [None] * 7,
-    "100", None, {"0": 100}, [[100]] * 7, [10**400] * 7,
+    [100] * 2, [100] * 4, [100] * 7, [], [101] * 3, [-40] * 3, [50] * 3, [60] * 3, [70] * 3, ["100"] * 3, [100.0] * 3, [True] * 3, [None] * 3,
+    "100", None, {"0": 100}, [[100]] * 3, [10**400] * 3,
 ])
 def test_bad_scores_are_refused_and_not_counted(visitor, scores):
     assert send(visitor, scores).status_code == 422
@@ -126,7 +126,7 @@ def test_unknown_fields_are_refused(visitor):
     assert visitor.put(f"{TODAY}/plays/{play_id()}", json={"scores": ALL, "admin": True}).status_code == 422
 
 
-def test_a_player_who_cracked_nothing_does_not_wipe_the_crack_counts(world):
-    world.store.add_play("2026-12-28", "a" * 32, [100, 0, 40, 0, 0, 0, 0])
-    counts = world.store.add_play("2026-12-28", "b" * 32, [0] * 7)
-    assert counts["players"] == 2 and counts["cracked"] == [1, 0, 1, 0, 0, 0, 0]
+def test_a_player_with_no_perfect_story_does_not_wipe_the_counts(world):
+    world.store.add_play("2026-12-28", "a" * 32, [100, 0, 40])
+    counts = world.store.add_play("2026-12-28", "b" * 32, [0] * 3)
+    assert counts["players"] == 2 and counts["perfect"] == [1, 0, 0]

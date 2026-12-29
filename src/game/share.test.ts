@@ -1,20 +1,9 @@
-import { newGame, type Game, type Result } from './game'
+import { newGame, type Game } from './rules'
 import { shareText } from './share'
 
-const yes: Result = { points: 100, solved: true, answer: 'Petrol' }, no: Result = { points: 0, solved: false }
-const finished: Game = { ...newGame(), phase: 'out', results: [yes, yes, yes, yes, yes, yes, no] }
-
-test('share text gives no answers away', () => {
-  const t = shareText(finished, 3)
-  expect(t).toBe('Under the Rock\n🟨🟨🟨🟨🟨🟨⬛\n6 of 7 cracked, 600 points\n3 days out of the rock')
-  expect(t).not.toMatch(/petrol/i)
+const g: Game = { ...newGame(), index: 2, phase: 'out', results: [{ order: [0, 1, 2, 3, 4, 5], points: 100 }, { order: [1, 0, 2, 3, 5, 4], points: 20 }, { order: [5, 4, 3, 2, 1, 0], points: 0 }] }
+test('the text shows how each story went and gives nothing away', () => {
+  expect(shareText(g, 3)).toBe('Under the Rock: I dug 120 m\n🟨🟨🟨🟨🟨🟨\n🟫🟫🟨🟨🟫🟫\n🟫🟫🟫🟫🟫🟫\n3 days out of the rock')
+  expect(shareText(g, 1)).toMatch(/1 day out of the rock$/)
 })
-test('with a link, the last line dares a friend', () => {
-  expect(shareText(finished, 3, 'https://game.example/?beat=600')).toMatch(/3 days out of the rock\nCan you beat me\? https:\/\/game\.example\/\?beat=600$/)
-})
-test('one day is singular', () => expect(shareText(finished, 1)).toMatch(/1 day out of the rock$/))
-test('categories, skips and lost time each look different, and the categories are named', () => {
-  const as = (category: Result['category'], points: number): Result => ({ ...yes, category, points })
-  const results = [as('Common', 40), as('Uncommon', 70), as('Rare', 100), as('Common', 40), { ...no, skipped: true as const }, { ...no, late: true as const }, no]
-  expect(shareText({ ...finished, results }, 3)).toBe('Under the Rock\n🟨🟧🟪🟨⏭️⌛⬛\n4 of 7 cracked, 250 points\n1 Rare, 1 Uncommon, 2 Common\n3 days out of the rock')
-})
+test('with a link, the last line dares a friend', () => expect(shareText(g, 3, 'https://game.example/?beat=120')).toMatch(/\nCan you dig deeper\? https:\/\/game\.example\/\?beat=120$/))

@@ -148,13 +148,13 @@ def test_a_refused_sign_in_does_not_end_the_real_one(world):
 # Scores for the crowd need a login too
 
 def send_play(visitor, id="a" * 32):
-    return visitor.put(f"/api/v1/days/2026-12-28/plays/{id}", json={"scores": [100] * 7})
+    return visitor.put(f"/api/v1/days/2026-12-28/plays/{id}", json={"scores": [100] * 3})
 
 
 def test_a_score_without_a_login_is_refused_and_not_counted(world, visitor):
     assert send_play(visitor).status_code == 401
     for value in ("", "x", "a" * 43):
-        assert visitor.put(f"/api/v1/days/2026-12-28/plays/{'b' * 32}", json={"scores": [100] * 7}, headers={"cookie": f"__session={value}"}).status_code == 401
+        assert visitor.put(f"/api/v1/days/2026-12-28/plays/{'b' * 32}", json={"scores": [100] * 3}, headers={"cookie": f"__session={value}"}).status_code == 401
     assert visitor.get("/api/v1/days/2026-12-28").json()["players"] == 0  # looking stays open to all
 
 
@@ -240,10 +240,12 @@ def test_bad_days_are_refused_and_nothing_is_kept(world, body):
     assert sync(visitor).json() == NONE
 
 
-def test_the_topics_match_the_game():
+def test_the_stories_match_the_game():
     from app.main import TOPICS
+    from app.store import STORIES
     code = (Path(__file__).parents[2] / "src/day/types.ts").read_text(encoding="utf8")
-    assert re.findall(r"'([^']+)'", code.split("TOPICS = [")[1].split("]")[0]) == list(TOPICS)
+    assert re.search(r"STORIES = (\d+)", code)[1] == str(STORIES)
+    assert [t for t in TOPICS if t.startswith("Story ")] == [f"Story {i + 1}" for i in range(STORIES)]
 
 
 # Deleting
@@ -279,13 +281,13 @@ def test_the_database_holds_no_name_email_google_id_or_usable_login(world):
 
 def test_scores_in_the_crowd_cannot_be_traced_to_a_player(world):
     visitor = world.signed_in()
-    visitor.put("/api/v1/days/2026-12-28/plays/" + "a" * 32, json={"scores": [100] * 7})
+    visitor.put("/api/v1/days/2026-12-28/plays/" + "a" * 32, json={"scores": [100] * 3})
     [play] = world.store.db.collection("plays").stream()
-    # The same seven scores in both places would give the player away, so a play keeps only its date.
+    # The same three scores in both places would give the player away, so a play keeps only its date.
     assert play.to_dict() == {"date": "2026-12-28"}
     [player] = {s.to_dict()["player"] for s in world.store.db.collection("sessions").stream()}
     assert player not in play.id  # without our secret, the record doesn't say whose it is
-    assert visitor.get("/api/v1/days/2026-12-28").json()["totals"] == {"700": 1}
+    assert visitor.get("/api/v1/days/2026-12-28").json()["totals"] == {"300": 1}
 
 
 def test_nothing_private_is_logged(world, caplog):
@@ -303,3 +305,10 @@ def test_a_different_secret_gives_a_different_player_key():
     from app.login import player_key
     assert player_key("a" * 32, "x") != player_key("b" * 32, "x") != player_key("b" * 32, "y")
     assert player_key("a" * 32, "x") == player_key("a" * 32, "x")
+
+
+def test_story_scores_and_old_quiz_scores_are_both_kept(world):
+    phone = world.signed_in()
+    scores = {"2026-12-27": {"Fun": 70}, "2026-12-28": {"Story 1": 100, "Story 2": 20, "Story 3": 80}}
+    assert phone.put("/api/v1/me/days", json={"days": list(scores), "scores": scores}).json()["scores"] == scores
+    assert phone.put("/api/v1/me/days", json={"days": [], "scores": {"2026-12-28": {"Story 4": 100}}}).status_code == 422

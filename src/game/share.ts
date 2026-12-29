@@ -1,11 +1,9 @@
-import { categories, cracked, QUESTIONS, score, type Game, type Result } from './game'
+import { hitsOf, score, type Game } from './rules'
 
 export const daysOut = (n: number): string => `${n} ${n === 1 ? 'day' : 'days'} out of the rock`
-export const categoryText = (g: Game): string => categories(g).map(([name, n]) => `${n} ${name}`).join(', ')
 
-const square = (r: Result) => (r.solved ? { Common: '🟨', Uncommon: '🟧', Rare: '🟪' }[r.category ?? 'Common'] : r.skipped ? '⏭️' : r.late ? '⌛' : '⬛')
-
-/** A result to post. It shows no answers. With a link, it dares a friend to beat it. */
+/** A result to post. It gives no story away. With a link, it dares a friend to dig deeper. */
 export function shareText(g: Game, daysPlayed: number, link?: string): string {
-  return ['Under the Rock', g.results.map(square).join(''), `${cracked(g)} of ${QUESTIONS} cracked, ${score(g)} points`, categoryText(g), daysOut(daysPlayed), link && `Can you beat me? ${link}`].filter(Boolean).join('\n')
+  const rows = g.results.map((r) => hitsOf(r.order).map((hit) => (hit ? '🟨' : '🟫')).join(''))
+  return [`Under the Rock: I dug ${score(g)} m`, ...rows, daysOut(daysPlayed), link && `Can you dig deeper? ${link}`].filter(Boolean).join('\n')
 }

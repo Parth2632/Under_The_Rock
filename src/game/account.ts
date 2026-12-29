@@ -1,5 +1,5 @@
 import { todayInIndia } from '../day/loadDay'
-import { isDayScore, type DayScore, type History } from './history'
+import { isDayScore, POINTS, type DayScore, type History } from './history'
 import { ask, json, Refused, sleep, WAITS } from './server'
 import type { Store } from './storage'
 
@@ -25,7 +25,6 @@ const KEY = 'utr:account:v1'
 const FIRST_DAY = '2026-12-26' // the server refuses older days
 const MOST = 50 // days in one call. The server takes 60.
 const LIMIT = 8000 // ms. Longer than for the crowd, because the player asked for this and is waiting.
-const POINTS = [0, 40, 70, 100]
 
 interface Days { days: string[]; scores: History }
 /**

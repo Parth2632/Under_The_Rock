@@ -62,7 +62,7 @@ export const VERDICTS = list({ id: text, verdict: { type: 'string', enum: ['full
 export const ANSWERS = list({ id: text, answer: text, also: { type: 'array', items: text }, twoMeanings: { type: ['string', 'null'] } })
 
 /** These may be empty: no problem found, no good joke, or no good story in the list. */
-const MAY_BE_EMPTY = ['problem', 'why', 'scene', 'best']
+const MAY_BE_EMPTY = ['problem', 'why', 'scene', 'best', 'link']
 /** Checked here too, because not every service keeps to the format, and a saved bad reply would stay. */
 const fits = (reply: unknown, schema: Schema) => isLike(reply, schema.properties.replies.items)
 function isLike(v: unknown, field: Field, name = ''): boolean {
@@ -112,6 +112,8 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
         const data = await res.json() as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } }
         cost = data.usage?.total_tokens ?? guess
         const { replies } = JSON.parse(data.choices?.[0]?.message?.content ?? '') as { replies: Item[] }
+        // With one long job there is nothing to mix up, and writers like to invent an id. A verdict must still name its line.
+        if (items.length === 1 && replies.length === 1 && !('verdict' in schema.properties.replies.items.properties)) replies[0].id = items[0].id
         const asked = new Set(items.map((i) => i.id)), got = new Set(replies.map((r) => r.id))
         if (replies.length === asked.size && got.size === asked.size && [...got].every((id) => asked.has(id)) && replies.every((r) => fits(r, schema))) return replies
         last = 'left out, repeated or misshaped some items'

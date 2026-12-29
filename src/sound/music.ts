@@ -1,6 +1,7 @@
 /**
- * Background music: a light plucked tune, written for this game and made in the browser, so there is no file to load or license.
+ * Background music: a thumb piano, soft strings and a hand drum, written for this game and made in the browser, so there is no file to load or license.
  * Calm speed, one happy key, no low rumble, no long drones and no sudden sounds, because those are what made the old music creepy.
+ * Five tunes with quiet stretches between them, because a short loop is what makes game music tiring.
  * Each part is drawn once ahead of time, so playing it costs almost nothing.
  */
 
@@ -9,16 +10,21 @@ const BARS = 8, SLOT = BEAT / 2 // eight slots in a bar
 export const PART_LASTS = BARS * 4 * BEAT
 const TAIL = 1.5, RATE = 24000
 
-type Voice = 'tune' | 'strum' | 'bass' | 'shake'
+type Voice = 'tune' | 'strum' | 'bass' | 'drum' | 'shake'
 export interface Note { at: number; midi: number; voice: Voice; loud: number }
-export type Part = 'walk' | 'wonder' | 'skip' | 'rest'
+export const TUNES = ['dig', 'lamp', 'roots', 'bazaar', 'stone'] as const
+export const RESTS = ['rest', 'still'] as const
+export type Part = (typeof TUNES)[number] | (typeof RESTS)[number]
 
 /** One letter for each half beat, "." is quiet, and ' means one octave up. */
 export const PARTS: Record<Part, { chords: string; tune: string }> = {
-  walk: { chords: 'C A F G C A F C', tune: "E.G.A.G. E..CD... A.C'.A.G. D....... E.G.A.C'. A.GE.... D.E.D... C......." },
-  wonder: { chords: 'F C A F C A F G', tune: "C'..A..G. G...E... E.G.A... ........ G..E..D. C...E... A.G.F... G......." },
-  skip: { chords: 'C F C G A F G C', tune: "G..G.E.. A..A.G.. E.D.C... D....... C'..C'.A. A.G.A... G.E.D... C...G..." },
+  dig: { chords: 'C C F C A F G C', tune: "C.E.G.E. G..A.G.. A.C'.A.F. G..E.... A..G.E.. F.A.G.F. D.E.G... C......." },
+  lamp: { chords: 'F G C A F G C C', tune: "A..C'..A. G..B..G. E.G..E.. C...E... F.A.C'.A. B.A.G... E.D.C... ........" },
+  roots: { chords: 'A F C G F C G C', tune: "E.A.G.E. F.A..... G.E.C.E. D...G... A.F.A.C'. G..E.C.. D..E.D.. C......." },
+  bazaar: { chords: 'C G A F C G F C', tune: "E.E.G... D.G.B... C'..A.E.. A.F..... G.E.C.E. G.B.D... F.A.C'.A. C'......." },
+  stone: { chords: 'A C F G A F G C', tune: "C'...A... G...E... A.G.F... G....... C'.B.A... F.A.C'... B.A.G... E......." },
   rest: { chords: 'F C F C A F G C', tune: '' },
+  still: { chords: 'C F C F A F C C', tune: '' },
 }
 const PITCH: Record<string, number> = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71 }
 /** The root for the bass, then three close notes for the strum. */
@@ -39,6 +45,9 @@ export function score(part: Part): Note[] {
     const [bass, fifth, ...strum] = CHORDS[name], first = bar * 8
     add(first, bass, 'bass', 0.3)
     add(first + 4, fifth, 'bass', 0.22)
+    if (part === 'still') { add(first, strum[1], 'strum', 0.06); add(first + 5, strum[2], 'strum', 0.045); return } // almost nothing
+    // Fingers on a small drum. The rest keeps only the first beat.
+    for (const slot of part === 'rest' ? [0] : bar % 2 ? [0, 3, 5, 6] : [0, 3, 6]) add(first + slot, slot === 0 ? 48 : slot === 3 ? 60 : 55, 'drum', slot === 0 ? 0.17 : 0.07)
     // A soft strum between the bass notes, one string just after the other.
     for (const slot of bar % 2 ? [2, 6, 7] : [2, 6]) strum.forEach((midi, i) => add(first + slot, midi, 'strum', slot === 7 ? 0.045 : 0.075, i * 0.014))
     for (const slot of [2, 5, 6]) add(first + slot, 72, 'shake', slot === 5 ? 0.012 : 0.022)
@@ -49,12 +58,15 @@ export function score(part: Part): Note[] {
   return notes.sort((a, b) => a.at - b.at)
 }
 
-/** A tune, then a rest from it, then a different tune. */
-export function nextPart(now: Part | null, lastTune: Part | null, random: () => number = Math.random): Part {
-  if (now === null) return 'walk'
-  if (now !== 'rest') return 'rest'
-  const others = (['walk', 'wonder', 'skip'] as const).filter((p) => p !== lastTune)
-  return others[Math.floor(random() * others.length)]
+/** A tune, then a quiet stretch, then another tune that wasn't one of the last two. */
+export function nextPart(before: readonly Part[], random: () => number = Math.random): Part {
+  const pick = <T,>(from: readonly T[]) => from[Math.floor(random() * from.length)]
+  const now = before[before.length - 1]
+  if (now === undefined) return 'dig'
+  const isTune = (p: Part) => (TUNES as readonly Part[]).includes(p)
+  if (isTune(now)) return pick(RESTS)
+  const recent = before.filter(isTune).slice(-2)
+  return pick(TUNES.filter((p) => !recent.includes(p)))
 }
 
 /** Puts every note of a part on a studio, ready to play. */
@@ -84,7 +96,12 @@ export function perform(ctx: BaseAudioContext, part: Part): void {
       ring(at, pitch, loud, 0.006, 0.95); ring(at, pitch * 2, loud * 0.16, 0.004, 0.4); ring(at, pitch * 5.4, loud * 0.05, 0.002, 0.07)
     } else if (voice === 'strum') ring(at, pitch, loud, 0.005, 0.34, 'triangle')
     else if (voice === 'bass') { ring(at, pitch, loud, 0.012, 0.6); ring(at, pitch * 2, loud * 0.22, 0.01, 0.35) }
-    else {
+    else if (voice === 'drum') { // skin, not a kick: a short drop in pitch and a pat
+      const o = ctx.createOscillator(), n = ctx.createBufferSource()
+      o.frequency.setValueAtTime(pitch * 1.25, at); o.frequency.exponentialRampToValueAtTime(pitch * 0.85, at + 0.09)
+      o.connect(fade(at, loud, 0.004, 0.19)); o.start(at); o.stop(at + 0.2)
+      n.buffer = grain; n.connect(fade(at, loud * 0.16, 0.002, 0.03)); n.start(at); n.stop(at + 0.04)
+    } else {
       const n = ctx.createBufferSource()
       n.buffer = grain; n.connect(fade(at, loud, 0.012, 0.07)); n.start(at); n.stop(at + 0.08)
     }
@@ -105,15 +122,14 @@ export function makePlayer(ctx: BaseAudioContext, out: AudioNode, Offline: typeo
   const level = ctx.createGain()
   level.connect(out)
   let run = 0, timer: ReturnType<typeof setTimeout> | undefined
-  let now: Part | null = null, lastTune: Part | null = null
+  let heard: Part[] = []
 
   const go = async (mine: number, at: number) => {
-    const part = nextPart(now, lastTune)
+    const part = nextPart(heard)
     let buffer: AudioBuffer
     try { buffer = await draw(part) } catch { return } // too old to draw it: the game goes on without music
     if (mine !== run) return
-    now = part
-    if (part !== 'rest') lastTune = part
+    heard = [...heard.slice(-3), part]
     const start = Math.max(at, ctx.currentTime + 0.05), n = ctx.createBufferSource()
     n.buffer = buffer; n.connect(level); n.start(start)
     sounding.add(n); n.onended = () => sounding.delete(n)
@@ -127,7 +143,7 @@ export function makePlayer(ctx: BaseAudioContext, out: AudioNode, Offline: typeo
   return {
     start() {
       if (run % 2) return
-      run++; now = null
+      run++; heard = []
       level.gain.cancelScheduledValues(ctx.currentTime)
       level.gain.setValueAtTime(0.0001, ctx.currentTime)
       level.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 1.2)

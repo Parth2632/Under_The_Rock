@@ -1,140 +1,72 @@
-import { CATEGORIES, HIT_STYLES, PICTURES, PROOF_LABELS, TOPICS } from './types'
+import { BANNED } from './banned'
+import { PIECES, STORIES } from './types'
 
-// A day comes from a JSON file, so nothing about its shape can be trusted yet.
-type Unknown = Record<string, unknown>
+/** Three lines on a small phone. */
+export const LONGEST_CARD = 81
+/** The cards are shuffled, so a card can't lean on another one with "he" or "this". */
+/** "Asha finds her drum" is clear: the owner is named earlier on the same card. */
+const OWNED = /(\b(?!The\b|An?\b|Some\b)[A-Z][\w’'-]*\b.*?\b)(?:her|his|their) (?=\w)/g
+const LEANS = /\b(she|her|hers|him|his|them|they|their|theirs|this|these|those)\b|^(he|it|that|then|so|but|and|also|later|after that)\b/i
 
-const asObject = (v: unknown): Unknown => (typeof v === 'object' && v !== null ? (v as Unknown) : {})
-const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
-const hasText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== ''
-
-/** From this day, news starts a question and everyday life answers it. The days online before that stay as they are. */
-export const isOpenDay = (date: string): boolean => date >= '2026-12-28'
-/** People type all sorts of things, so a short list feels unfair. */
-export const MIN_ANSWERS = 12
-
-/** The site name of an https link, or null for anything else. */
-function httpsSite(url: unknown): string | null {
-  if (!hasText(url)) return null
+type Obj = Record<string, unknown>
+const isObject = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
+const isText = (v: unknown, most: number): v is string => typeof v === 'string' && v.trim() !== '' && v.length <= most
+const isDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v)
+/** A page on a real site, over https, with no name or password in the link. */
+export function isHttps(url: unknown): boolean {
+  if (typeof url !== 'string' || !/^https:\/\//.test(url)) return false
   try {
-    const { protocol, hostname } = new URL(url)
-    return protocol === 'https:' ? hostname.replace(/^www\./, '') : null
-  } catch { return null } // URL.canParse is missing on older phones
+    const { hostname, username, password } = new URL(url)
+    return hostname.includes('.') && !username && !password
+  } catch { return false } // URL.canParse is missing on older phones
 }
+const extras = (v: Obj, known: string[]) => Object.keys(v).filter((k) => !known.includes(k))
 
-function phrases(answer: Unknown): string[] {
-  return asList(answer.match).filter(hasText).map((p) => p.trim().toLowerCase())
-}
-
-function sourceProblems(source: unknown, where: string): string[] {
-  const s = asObject(source)
-  const problems: string[] = []
-  if (!hasText(s.title)) problems.push(`${where}: a source has no title`)
-  if (!hasText(s.quote)) problems.push(`${where}: a source has no quote`)
-  if (!httpsSite(s.url)) problems.push(`${where}: a source link must start with https://`)
-  return problems
-}
-
-/** Checks shared by accepted and known-wrong answers: phrases, a reason and proof. */
-function answerProblems(answer: Unknown, where: string): string[] {
-  const problems: string[] = []
-  if (phrases(answer).length === 0) problems.push(`${where}: no phrases to match`)
-  if (!hasText(answer.why)) problems.push(`${where}: no reason given`)
-
-  const sources = asList(answer.sources)
-  if (sources.length === 0) problems.push(`${where}: no source`)
-  return [...problems, ...sources.flatMap((s) => sourceProblems(s, where))]
-}
-
-/** Everything wrong with one question, before its sources are opened. */
-export function questionProblems(q: Unknown, where: string, isOpen = false): string[] {
-  const problems: string[] = []
-  for (const field of ['id', 'text', 'fact']) {
-    if (!hasText(q[field])) problems.push(`${where}: ${field} is missing`)
-  }
-  if (!HIT_STYLES.includes(q.style as never)) problems.push(`${where}: unknown hit style`)
-  if (!PICTURES.includes(q.picture as never)) problems.push(`${where}: unknown picture`)
-
-  problems.push(...sourceProblems(q.factSource, `${where}, fact`))
-
-  const story = asList(q.story).map(asObject)
-  if (story.length < 2) problems.push(`${where}, story: needs at least 2 lines`)
-  story.forEach((line, i) => {
-    if (!hasText(line.text)) problems.push(`${where}, story ${i + 1}: no text`)
-    problems.push(...sourceProblems(line.source, `${where}, story ${i + 1}`))
-  })
-
-  const everyday = q.hook !== undefined
-  if (everyday) {
-    const hook = asObject(q.hook)
-    if (!hasText(hook.text)) problems.push(`${where}, news: no text`)
-    if (hook.scene !== undefined && !hasText(hook.scene)) problems.push(`${where}, news: the light line is empty`)
-    if (hook.when !== undefined && !(typeof hook.when === 'string' && /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(hook.when))) problems.push(`${where}, news: the date is not like "12 November 2026"`)
-    problems.push(...sourceProblems(hook.source, `${where}, news`))
-  } else if (isOpen) problems.push(`${where}: no line of news to start it`)
-
-  const accepted = asList(q.accepted).map(asObject)
-  const wrong = asList(q.wrong).map(asObject)
-  if (accepted.length === 0) problems.push(`${where}: no accepted answer`)
-  else if (isOpen && accepted.length < MIN_ANSWERS) problems.push(`${where}: needs at least ${MIN_ANSWERS} right answers, found ${accepted.length}`)
-  if (isOpen) for (const c of ['Common', 'Rare']) if (!accepted.some((a) => a.category === c)) problems.push(`${where}: no ${c} answer`)
-  const sorted = isOpen || everyday || accepted.some((a) => a.category !== undefined)
-
-  accepted.forEach((a, i) => {
-    const here = `${where}, accepted ${i + 1}`
-    if (!hasText(a.name)) problems.push(`${here}: no name`)
-    const claims = !everyday || a.sources !== undefined
-    if (claims && !PROOF_LABELS.includes(a.proof as never)) problems.push(`${here}: unknown proof label`)
-    if (sorted && a.category === undefined) problems.push(`${here}: no category`)
-    else if (a.category !== undefined && !CATEGORIES.includes(a.category as never)) problems.push(`${here}: unknown category`)
-    problems.push(...(claims ? answerProblems(a, here) : phrases(a).length === 0 ? [`${here}: no phrases to match`] : []))
-    const sites = new Set(asList(a.sources).map((s) => httpsSite(asObject(s).url)).filter(Boolean))
-    if (a.proof === 'Reported by 2 or more' && sites.size < 2) {
-      problems.push(`${here}: "Reported by 2 or more" needs 2 different sites`)
+/** What is wrong with one story, in plain words. Empty when nothing is. */
+export function validateStory(v: unknown, where = 'story'): string[] {
+  if (!isObject(v)) return [`${where} is not a story`]
+  const found: string[] = [], say = (what: string) => found.push(`${where}: ${what}`)
+  const unknown = extras(v, ['id', 'age', 'question', 'about', 'sources', 'steps'])
+  if (unknown.length) say(`unknown field ${unknown.join(', ')}`)
+  if (!isText(v.id, 60) || !/^[\w-]+$/.test(v.id)) say('needs an id')
+  for (const [key, most] of [['age', 24], ['question', 90], ['about', 60]] as const) if (!isText(v[key], most)) say(`${key} is missing or longer than ${most} letters`)
+  const sources = Array.isArray(v.sources) ? v.sources : []
+  if (!sources.length || !sources.every((s) => isObject(s) && isText(s.title, 80) && isHttps(s.url) && !extras(s, ['title', 'url']).length)) say('needs a source with a name and an https link')
+  const steps = Array.isArray(v.steps) ? v.steps : []
+  if (steps.length !== PIECES) say(`needs ${PIECES} steps`)
+  const read: unknown[] = [v.question, v.about, ...sources.map((s) => (isObject(s) ? s.title : ''))]
+  const seen = new Set<string>()
+  steps.forEach((s: unknown, i) => {
+    const n = `step ${i + 1}`
+    if (!isObject(s)) return say(`${n} is not a step`)
+    const odd = extras(s, ['card', 'link', 'when', 'note', 'quote', 'from'])
+    if (odd.length) say(`${n} has an unknown field ${odd.join(', ')}`)
+    if (!isText(s.card, LONGEST_CARD)) say(`${n} card is missing or longer than ${LONGEST_CARD} letters`)
+    else {
+      if (LEANS.test(s.card.replace(OWNED, '$1the '))) say(`${n} is not clear alone: "${s.card}"`)
+      const same = s.card.toLowerCase().trim()
+      if (seen.has(same)) say(`${n} is the same as another card`)
+      seen.add(same)
     }
+    if (!isText(s.when, 60) || !isText(s.note, 180)) say(`${n} needs a time and a short note`)
+    if (typeof s.link !== 'string' || s.link.length > 20 || (i === 0) !== (s.link === '')) say(`${n} has a wrong link word`)
+    if (s.quote !== undefined && !isText(s.quote, 600)) say(`${n} has a bad quote`)
+    if (s.from !== undefined && !(Number.isInteger(s.from) && sources[s.from as number])) say(`${n} quote points at a source that isn't there`)
+    read.push(s.card, s.when, s.note, s.link)
   })
-  wrong.forEach((w, i) => problems.push(...answerProblems(w, `${where}, wrong ${i + 1}`)))
-
-  for (const n of asList(q.near).map(asObject)) if (phrases(n).length === 0 || !hasText(n.hint)) problems.push(`${where}: a near answer needs phrases and a hint`)
-
-  if (q.also !== undefined && !(everyday && Object.entries(asObject(q.also)).every(([c, list]) => ['Uncommon', 'Rare'].includes(c) && Array.isArray(list) && list.every(hasText)))) problems.push(`${where}: the extra answers must be lists of words`)
-
-  if (q.block !== undefined && (!Array.isArray(q.block) || !q.block.every(hasText))) problems.push(`${where}: block must be a list of phrases`)
-
-  const right = new Set<string>()
-  for (const a of accepted) {
-    const own = new Set(phrases(a))
-    for (const phrase of own) if (right.has(phrase)) problems.push(`${where}: "${phrase}" belongs to two answers`)
-    own.forEach((phrase) => right.add(phrase))
-  }
-  for (const phrase of new Set(wrong.flatMap(phrases))) {
-    if (right.has(phrase)) problems.push(`${where}: "${phrase}" is both right and wrong`)
-  }
-  return problems
+  const named = read.find((line) => typeof line === 'string' && BANNED.test(line))
+  if (named) say(`names something political: "${named as string}"`)
+  return found
 }
 
-function biasGapProblems(gap: Unknown): string[] {
-  const problems: string[] = []
-  const reports = asList(gap.reports).map(asObject)
-  if (!hasText(gap.story)) problems.push('bias gap: no story')
-  if (reports.length !== 2) problems.push('bias gap: needs exactly 2 reports')
-  for (const r of reports) {
-    if (!hasText(r.name) || !hasText(r.leftOut)) problems.push('bias gap: a report needs a name and what it left out')
-    if (!httpsSite(r.url)) problems.push('bias gap: a report link must start with https://')
-  }
-  return problems
-}
-
-/** Everything wrong with a day. An empty list means it can be played. */
-export function validateDay(day: unknown): string[] {
-  const d = asObject(day)
-  const problems: string[] = []
-  if (!hasText(d.date) || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) problems.push('date must look like 2026-12-26')
-
-  const isOpen = hasText(d.date) && isOpenDay(d.date)
-  const questions = asList(d.questions).map(asObject)
-  if (questions.length !== TOPICS.length) problems.push(`needs 7 questions, found ${questions.length}`)
-  if (questions.some((q, i) => q.topic !== TOPICS[i])) problems.push(`questions must be in topic order: ${TOPICS.join(', ')}`)
-  questions.forEach((q, i) => problems.push(...questionProblems(q, `question ${i + 1}`, isOpen)))
-  if (d.biasGap !== undefined) problems.push(...biasGapProblems(asObject(d.biasGap)))
-  return problems
+/** Everything wrong with a day file. The game refuses a day with any problem, and shows the backup instead. */
+export function validateDay(v: unknown): string[] {
+  if (!isObject(v)) return ['not a day']
+  const stories = Array.isArray(v.stories) ? v.stories : [], found: string[] = []
+  if (!isDate(v.date)) found.push('date is not a real date')
+  if (extras(v, ['date', 'stories']).length) found.push('unknown field in the day')
+  if (stories.length !== STORIES) found.push(`needs ${STORIES} stories`)
+  stories.forEach((s, i) => found.push(...validateStory(s, `story ${i + 1}`)))
+  if (new Set(stories.map((s) => (isObject(s) ? s.id : s))).size !== stories.length) found.push('two stories have the same id')
+  return found
 }

@@ -1,4 +1,4 @@
-import { BEAT, nextPart, PART_LASTS, PARTS, score, type Part } from './music'
+import { BEAT, nextPart, PART_LASTS, PARTS, RESTS, score, TUNES, type Part } from './music'
 
 const parts = Object.keys(PARTS) as Part[]
 const names = 'C D E F G A B'.split(' '), scale = [0, 2, 4, 5, 7, 9, 11]
@@ -17,16 +17,18 @@ test('calm speed, and each part starts on time and stays inside its length', () 
     for (const n of notes) expect(n.at).toBeLessThan(PART_LASTS)
   }
 })
-test('a tune is always followed by a rest from the tune, and never plays twice in a row', () => {
-  let part: Part | null = null, last: Part | null = null
-  const heard = new Set<Part>()
-  for (let i = 0; i < 200; i++) {
-    const next: Part = nextPart(part, last, Math.random)
-    if (part && part !== 'rest') expect(next).toBe('rest')
-    if (part === 'rest') { expect(next).not.toBe('rest'); expect(next).not.toBe(last) }
-    if (next !== 'rest') last = next
-    heard.add(part = next)
+test('every tune fills its eight bars exactly', () => {
+  for (const part of TUNES) expect((PARTS[part].tune.replaceAll(' ', '').match(/[A-G.]'?/g) ?? []).length, part).toBe(64)
+})
+test('a tune is always followed by a quiet stretch, and never comes back until two others have played', () => {
+  const heard: Part[] = [], tunes: Part[] = []
+  for (let i = 0; i < 300; i++) {
+    const next = nextPart(heard)
+    if (i % 2) expect(RESTS).toContain(next)
+    else { expect(TUNES).toContain(next); expect(tunes.slice(-2)).not.toContain(next); tunes.push(next) }
+    heard.push(next)
   }
-  expect(heard.size).toBe(parts.length)
-  expect(score('rest').some((n) => n.voice === 'tune')).toBe(false)
+  expect(new Set(heard).size).toBe(parts.length)
+  for (const quiet of RESTS) expect(score(quiet).some((n) => n.voice === 'tune')).toBe(false)
+  expect(score('still').length).toBeLessThan(score('rest').length)
 })
