@@ -69,10 +69,10 @@ export function Told({ day, game, story, onNext }: { day: Day; game: Game; story
   )
 }
 
-interface EndProps { day: Day; game: Game; today: string; repeat: boolean; dare: number | null; days: string[]; history: History; crowd: Crowd | null; account: Account | null; tab: number; onTab: (tab: number) => void; onRead: (story: number) => void }
+interface EndProps { day: Day; game: Game; today: string; repeat: boolean; dare: number | null; days: string[]; pauses?: string[]; history: History; crowd: Crowd | null; account: Account | null; tab: number; onTab: (tab: number) => void; onRead: (story: number) => void }
 
 /** The end of the day: how deep, what was found, everyone's scores, the streak and a dare for a friend. */
-export function End({ day, game, today, repeat, dare, days, history, crowd, account, tab, onTab, onRead }: EndProps) {
+export function End({ day, game, today, repeat, dare, days, pauses, history, crowd, account, tab, onTab, onRead }: EndProps) {
   const [shared, setShared] = useState(''), [byHand, setByHand] = useState('')
   // Signing in again comes first when it's needed. A login that works is only housekeeping, so it waits at the end.
   // Chosen once, so it doesn't jump to another place while someone signs in.
@@ -116,7 +116,7 @@ export function End({ day, game, today, repeat, dare, days, history, crowd, acco
         {close && <p className="below">{close}</p>}
         {byHand && <textarea className="by-hand" readOnly value={byHand} aria-label="Your result, to copy" onFocus={(e) => e.target.select()} />}
         {early && keep}
-        <StreakStrip today={today} days={days} />
+        <StreakStrip today={today} days={days} pauses={pauses} />
       </section>
       {crowd && <section {...pane('Everyone')}><CrowdCurve crowd={crowd} date={day.date} mine={day.stories.map((s, i) => ({ about: s.about, points: game.results[i].points, perfect: isPerfect(game.results[i]) }))} /></section>}
       <section {...pane('Stories')}>

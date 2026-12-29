@@ -566,3 +566,14 @@ Answer: variety helps when every story is still good. Variety alone does not.
 
 Strongest evidence against us: in the live test, the most varied list did not get the most clicks. So freshness still comes first, and variety only costs it a step or two.
 Looked for but not found: a test of two stories on the same subject in a row, or of mixing old and new events.
+
+## A quiet day without the game (29 December 2026, quick size)
+Question: how do sites and apps go quiet for a day, and what goes wrong?
+Answer: don't announce it, and use one switch that stops every part at once.
+
+| Technique | Grade | Source and date | Limits | Used, rejected or later |
+|---|---|---|---|---|
+| Don't announce that you are pausing | C | [Ariel Foxman, January 2026](https://arielfoxman.substack.com/p/when-the-world-is-on-fire-what-do), read a summary | One writer's opinion | Used |
+| One switch for everything, because forgotten automatic parts are the usual mistake | C | [MarTech](https://martech.org/most-social-media-management-tools-still-lack-emergency-stop-button-for-times-of-tragedy), read a summary | One company's story | Used |
+
+Looked for but not found: a study of such screens.

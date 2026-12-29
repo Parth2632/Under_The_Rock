@@ -18,6 +18,8 @@ export interface Sound {
   /** Is the music wanted? Mute also silences it, but this choice stays. */
   music(): boolean
   setMusic(on: boolean): void
+  /** Music plays only while this is true: during the stories, not on the first page, the last page or at sign-in. */
+  inGame(on: boolean): void
   /** `run` is how many right cards came just before. Each one in a row rings a higher note. */
   play(name: SoundName, run?: number): void
   /** Starts listening for the first tap and for button presses. Returns a function that stops everything. */
@@ -166,6 +168,7 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
   let musicOn = true
   try { if (box?.getItem(MUSIC_KEY) === 'off') musicOn = false } catch { /* blocked: keep the usual setting */ }
   let studio: (Studio & { ctx: AudioContext; player: ReturnType<typeof makePlayer> | null }) | null = null
+  let gameOn = false
   let askedAt = 0 // when a sleeping sound engine was first asked to wake up
 
   const awake = () => studio !== null && mode !== 'off' && document.visibilityState !== 'hidden'
@@ -186,7 +189,7 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
       }
       if (studio.ctx.state === 'running') askedAt = 0
       else { askedAt ||= Date.now(); studio.ctx.resume().then(() => { askedAt = 0 }, () => {}) }
-      if (musicOn) studio.player?.start()
+      if (musicOn && gameOn) studio.player?.start()
     } catch { studio = null }
   }
   const look = () => {
@@ -219,6 +222,11 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
       try { box?.setItem(MUSIC_KEY, on ? 'on' : 'off') } catch { /* blocked: it lasts until the page closes */ }
       if (on) wake()
       else studio?.player?.stop()
+    },
+    inGame: (on) => {
+      gameOn = on
+      if (!on) studio?.player?.stop()
+      else if (studio) wake() // before the first tap there is nothing to wake
     },
     play,
     attach: () => {

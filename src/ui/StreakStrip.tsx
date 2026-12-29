@@ -1,12 +1,12 @@
 import { streakOn, type DayState } from '../game/streak'
 
-const SAYS: Record<DayState, string> = { played: 'played', forgiven: 'missed, and forgiven', away: 'not played' }
+const SAYS: Record<DayState, string> = { played: 'played', forgiven: 'missed, and forgiven', paused: 'no game', away: 'not played' }
 const weekday = (date: string, size: 'short' | 'long') =>
   new Intl.DateTimeFormat('en-IN', { weekday: size, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
 /** Days in a row. It never says a streak was lost: the total above it stays, and a new one simply starts. */
-export function StreakStrip({ today, days }: { today: string; days: string[] }) {
-  const { length, week } = streakOn(today, days)
+export function StreakStrip({ today, days, pauses }: { today: string; days: string[]; pauses?: string[] }) {
+  const { length, week } = streakOn(today, days, pauses)
   if (length < 2) return <p className="streak-start">Your streak starts today. You can miss one day in seven.</p>
   const missed = week.find((d) => d.state === 'forgiven')
   return (

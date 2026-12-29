@@ -46,12 +46,14 @@ interface DigProps {
   account: Account | null
   /** Sign-in, shown in place of the first screen until someone is signed in. */
   gate: ReactNode
+  /** Dates without a game, which a streak steps over. */
+  pauses?: string[]
   onOut: () => void
   makeWorld?: WorldMaker
 }
 
 /** The whole game on one piece of ground: the street, the cards, the dig and the pages after it. */
-export function Dig({ day, today, repeat, dare, store, sound, crowd, account, gate, onOut, makeWorld = realWorld }: DigProps) {
+export function Dig({ day, today, repeat, dare, store, sound, crowd, account, gate, pauses, onOut, makeWorld = realWorld }: DigProps) {
   const root = useRef<HTMLDivElement>(null), back = useRef<HTMLCanvasElement>(null), front = useRef<HTMLCanvasElement>(null), round = useRef<Round | null>(null)
   const [view, setView] = useState<View>({ at: 'home' })
   const [game, setGame] = useState<Game>(newGame)
@@ -82,6 +84,9 @@ export function Dig({ day, today, repeat, dare, store, sound, crowd, account, ga
   const shut = gate !== null
   useEffect(() => { if (!shut) round.current?.resume() }, [shut, day, today, store, sound, crowd, over, makeWorld])
 
+  // Music belongs to the stories, from the first cards to the last true story. The first and last pages stay quiet.
+  const inGame = view.at !== 'home' && view.at !== 'end'
+  useEffect(() => { sound.inGame(inGame); return () => sound.inGame(false) }, [sound, inGame])
   return (
     <div className="dig-page" ref={root} data-view="home">
       <canvas ref={back} aria-hidden="true" />
@@ -98,7 +103,7 @@ export function Dig({ day, today, repeat, dare, store, sound, crowd, account, ga
         ))}
         <Board />
         {view.at === 'told' && <Told key={view.story} day={day} game={game} story={view.story} onNext={() => round.current?.goOn()} />}
-        {view.at === 'end' && <End day={day} game={game} today={today} repeat={repeat} dare={dare} days={store.days()} history={store.history()} crowd={crowd} account={account} tab={tab} onTab={setTab} onRead={(i) => round.current?.tell(i)} />}
+        {view.at === 'end' && <End day={day} game={game} today={today} repeat={repeat} dare={dare} days={store.days()} pauses={pauses} history={store.history()} crowd={crowd} account={account} tab={tab} onTab={setTab} onRead={(i) => round.current?.tell(i)} />}
       </div>
       <canvas ref={front} className="front" aria-hidden="true" />
     </div>

@@ -41,3 +41,17 @@ test('the last seven days say what happened, oldest first', () => {
 test('a miss before the first day ever played was not forgiven, it was just before', () => {
   expect(streakOn('2026-12-26', dec(25, 26)).week.filter((d) => d.state === 'forgiven')).toEqual([])
 })
+
+const paused = (today: number, off: number[], ...days: number[]) => streakOn(dec(today)[0], dec(...days), dec(...off))
+test('a paused day neither breaks a streak nor adds to it, and uses up no forgiven day', () => {
+  expect(paused(26, [25], 23, 24, 26).length).toBe(3)
+  expect(paused(26, [24, 25], 22, 23, 26).length).toBe(3) // two in a row
+  expect(paused(26, [25], 21, 22, 24, 26).length).toBe(4) // 23 is still forgiven
+  expect(paused(26, [24], 22, 23, 26).length).toBe(3) // a miss right after a pause is forgiven too
+  expect(paused(26, [26], 24, 25).length).toBe(2) // on the paused day itself
+})
+test('someone who played before the pause was set keeps that day', () => expect(paused(26, [25], 24, 25, 26).length).toBe(3))
+test('a pause does not join two streaks that a real gap ended', () => expect(paused(26, [24], 21, 22, 26).length).toBe(1))
+test('a paused day is shown as a day without a game', () => {
+  expect(paused(26, [25], 24, 26).week.map((d) => d.state).slice(-3)).toEqual(['played', 'paused', 'played'])
+})

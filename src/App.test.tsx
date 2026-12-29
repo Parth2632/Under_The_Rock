@@ -12,7 +12,7 @@ import type { Sound } from './sound/sound'
 vi.mock('./dig/finds', async (real) => ({ ...await real<typeof import('./dig/finds')>(), relic: () => '' }))
 
 const play = vi.fn()
-const sound = { mode: () => 'on', setMode: vi.fn(), hasMusic: true, music: () => true, setMusic: vi.fn(), play, attach: () => () => {} } as unknown as Sound
+const sound = { mode: () => 'on', setMode: vi.fn(), hasMusic: true, music: () => true, setMusic: vi.fn(), inGame: vi.fn(), play, attach: () => () => {} } as unknown as Sound
 const today = () => todayInIndia(new Date())
 let user: ReturnType<typeof userEvent.setup>
 async function open(props: Partial<AppProps> = {}) {
@@ -216,4 +216,42 @@ test('a page finished before the login ended can still be read, but a new visit 
   expect(screen.getByText('300 m', { selector: '.big' })).toBeVisible()
   cleanup(); await open({ account })
   expect(screen.queryByText('300 m', { selector: '.big' })).toBeNull()
+})
+
+test('music is allowed only while the stories are played', async () => {
+  const inGame = vi.fn(), last = () => inGame.mock.lastCall
+  await open({ sound: { ...sound, inGame } as unknown as Sound })
+  expect(last()).toEqual([false])
+  await press('Start digging'); expect(last()).toEqual([true])
+  for (let i = 0; i < 3; i++) { await dig(); expect(last()).toEqual([true]); await press(i < 2 ? /^Dig deeper/ : 'See your day') }
+  expect(last()).toEqual([false])
+})
+
+describe('a paused day', () => {
+  const words = ['Something terrible happened today.', 'We do not feel like playing today.']
+  const pauses = async () => [{ date: today(), words }]
+  const show = async (props: Partial<AppProps> = {}) => { render(<App store={makeStore(localStorage)} sound={sound} pauses={pauses} load={async () => ({ day: makeDay(today()), repeat: false })} {...props} />); await screen.findByText(words[0]) }
+
+  test('shows only the words: no game, no button, no sign-in, no sound', async () => {
+    const attach = vi.fn(() => () => {})
+    await show({ sound: { ...sound, attach } as unknown as Sound })
+    expect(screen.getByText(words[1])).toBeVisible()
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(document.querySelector('.dig-page, canvas, .gate')).toBeNull()
+    expect(document.body).not.toHaveTextContent(/streak|Under the Rock|tomorrow/i)
+    await user.click(document.body)
+    expect(attach).not.toHaveBeenCalled(); expect(play).not.toHaveBeenCalled()
+  })
+  test('shows even when the stories cannot load, and never counts as a played day', async () => {
+    await show({ load: async () => { throw new Error('offline') } })
+    expect(makeStore(localStorage).days()).toEqual([])
+  })
+  test('links its sources when it has some', async () => {
+    await show({ pauses: async () => [{ date: today(), words, sources: [{ title: 'The Hindu', url: 'https://www.thehindu.com/x' }] }] })
+    expect(screen.getByRole('link', { name: 'The Hindu' })).toHaveAttribute('href', 'https://www.thehindu.com/x')
+  })
+  test('another day in the list leaves today alone', async () => {
+    await open({ pauses: async () => [{ date: '2020-01-01', words }] })
+    expect(screen.getByRole('button', { name: 'Start digging' })).toBeVisible()
+  })
 })
