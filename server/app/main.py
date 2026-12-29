@@ -112,6 +112,12 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
     def read_day(date: str):
         return store.counts(open_day(date))
 
+    # An alert service asks this every few minutes. The crowd counts are remembered for a moment, so asking often costs little.
+    @app.api_route("/api/v1/health", methods=["GET", "HEAD"])
+    def health():
+        store.counts(clock().astimezone(INDIA).date().isoformat())
+        return {"ok": True}
+
     # Only a signed-in player can add a score, once a day. The score itself is never saved next to who sent it.
     # The game's own play id is still checked, but it no longer decides anything: a player could make up a new one each time.
     @app.put("/api/v1/days/{date}/plays/{id}")

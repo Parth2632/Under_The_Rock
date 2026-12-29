@@ -179,6 +179,27 @@ def test_one_player_cannot_use_up_the_days_scores_for_everyone(world):
     assert world.visitor().get(TODAY).json()["players"] == 2
 
 
+HEALTH = "/api/v1/health"
+
+
+def test_the_health_address_says_yes_only_when_the_database_answers(world, visitor, monkeypatch):
+    from google.api_core.exceptions import DeadlineExceeded
+    reply = visitor.get(HEALTH)
+    assert reply.status_code == 200 and reply.json() == {"ok": True}  # nothing about players
+    assert visitor.head(HEALTH).status_code == 200  # some alert services ask this way
+    def fail(*_, **__):
+        raise DeadlineExceeded("x")
+    monkeypatch.setattr(world.store, "_read", fail)
+    world.store._seen.clear()
+    assert visitor.get(HEALTH).status_code == 503 and visitor.head(HEALTH).status_code == 503
+
+
+def test_asking_the_health_address_again_and_again_costs_one_read(world, visitor, monkeypatch):
+    reads, real = [], world.store._read
+    monkeypatch.setattr(world.store, "_read", lambda date: reads.append(1) or real(date))
+    assert {visitor.get(HEALTH).status_code for _ in range(50)} == {200} and len(reads) == 1
+
+
 def test_the_off_switch_answers_without_touching_the_database():
     world = World(off=True)
     world.store = None
