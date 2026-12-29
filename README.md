@@ -2,7 +2,7 @@
 
 A daily Indian news game. Five true stories, each broken into six events. Put them in order, then dig. About eight minutes, and **every story links to its source**.
 
-One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 120 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news, important issues such as new laws and court rulings, and odd stories from any year. Important issues are told plainly: no party or leader is named, no side is taken, and there are no jokes about them.
+One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 120 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news, important issues such as new laws and court rulings, and odd stories from any year. Important issues are told plainly: a party or leader is named only when the story needs it, both sides are given, and there are no jokes about them.
 
 **[Play it here](https://undertherock-production.up.railway.app)**. It's an early version. You sign in with Google to play, which also saves your streak.
 
@@ -75,8 +75,9 @@ Every attack tried, what it found and what is still unchecked is in [`SECURITY-C
 
 - **The ground is drawn by code.** Soil, holes, lava, finds and the digger are pixels painted once on small canvases, with no image files ([`src/dig`](src/dig)). Holes darken the soil around them, and light changes with depth: daylight down the shaft, then the digger's lamp, mist and glowing gems.
 - **Weight.** A hit stops time for a moment, cracks the card, and pushes the stack below it like springs ([`world.ts`](src/dig/world.ts)).
-- **Sound with no audio files.** Every effect is made in the browser ([`sound.ts`](src/sound/sound.ts)). Background music is switched off until we pick better tunes.
+- **Sound with no audio files.** Every effect is made in the browser ([`sound.ts`](src/sound/sound.ts)). Music is built to play only during the stories, and stays switched off until we pick better tunes.
 - **It can't be reloaded for more time.** The end of the clock is saved as a moment, so closing the page gains nothing ([`rules.ts`](src/game/rules.ts)).
+- **The game can stay quiet for a day.** One small file, [`pauses.json`](public/pauses.json), replaces the game with a few plain words on days when playing would feel wrong. Streaks carry over ([`pauses.ts`](src/day/pauses.ts)).
 - **Reduced motion is respected**, and the whole game works with a keyboard.
 
 ## Run it
