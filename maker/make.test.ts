@@ -7,7 +7,7 @@ import { touchy } from './care'
 import { run } from './cli'
 import { biasOf } from './kind'
 import { chooseDay, type Kept } from './shelf'
-import { checkStory, isAfter, isRecent, type Draft } from './story'
+import { checkStory, isAfter, isRecent, newestDay, rung, type Draft } from './story'
 import { article, isArticle, linkTo, polite, type Article } from './wiki'
 
 const date = '2026-12-31'
@@ -145,6 +145,7 @@ describe('a big story comes back as a new chapter', () => {
 test.each<[string, boolean]>([['12 December 2026', true], ['1 to 11 December 2026', true], ['10 December 2026', false], ['December 2026', false], ['January 2027', true], ['Later', false], ['2027', false]])('"%s" is after 10 December 2026: %s', (when, right) => expect(isAfter(when, '2026-12-10')).toBe(right))
 test.each<[string[], number]>([[['for', 'against', 'neither', 'neither'], 0], [['for', 'for', 'for', 'neither'], 75], [['against', 'against'], 100], [[], 0]])('the bias of %j is %i', (helps, bias) => expect(biasOf(helps)).toBe(bias))
 test.each<[string, boolean]>([['March 2026', true], ['2026', true], ['November 2025', false], ['2025', false], ['Later', false], ['June 2022', false], ['By 2030', false]])('"%s" is within a year of 31 December 2026: %s', (when, right) => expect(isRecent([{ when }], '2026-12-31')).toBe(right))
+test.each<[string, string, number]>([['28 December 2026', '2026-12-28', 0], ['5 December 2026', '2026-12-05', 1], ['October 2026', '2026-10-01', 2], ['March 2026', '2026-03-01', 3], ['June 2022', '2022-06-01', 4], ['By January 2030', '', 4], ['Later', '', 4]])('"%s" is %s, step %i of the ladder', (when, day, at) => { expect(newestDay([{ when }], '2026-12-31')).toBe(day); expect(rung([{ when }], '2026-12-31')).toBe(at) })
 test('an old story needs a real sentence that shows it still matters', () => {
   const w = written('Goat race'), text = `${textOf('Goat race').replaceAll('2026', '2016')} The race changed how every village in Pune holds a fair.`
   const old = (lasting: string) => checkStory({ id: 'goat-race', age: '2016', question: w.question, about: w.about, sources: [{ title: 'Wikipedia: Goat race', url: linkTo('Goat race') }], steps: w.steps.map((x) => ({ ...x, quote: x.quote.replace('2026', '2016'), from: 0 })), kind: 'fun', writer: 'x', lasting } as Draft, { title: 'Goat race', url: linkTo('Goat race'), text }, undefined, date).join()
@@ -306,6 +307,10 @@ describe('choosing a day', () => {
   const ids = (list: Kept[]) => chooseDay(list, '2026-12-31')?.map((s) => s.id)
   test('one funny story is always there, and fresh news comes first', () =>
     expect(ids([kept('old', 'news', '2026-12-25'), kept('new', 'news', '2026-12-31'), kept('f1', 'fun', '2026-12-31', 1), kept('f2', 'fun', '2026-12-31', 3)])).toEqual(['new', 'f2', 'old', 'f1']))
+  test('what happened this week comes before this month, this year and older, whatever the testers liked more', () => {
+    const on = (id: string, when: string, tell: number): Kept => { const k = kept(id, 'news', '2026-12-31', tell); return { ...k, story: { ...k.story, steps: [{ when }] } as Draft } }
+    expect(ids([on('old', 'June 2022', 4), on('year', 'March 2026', 4), on('week', '29 December 2026', 0), on('month', '5 December 2026', 2)])).toEqual(['week', 'month', 'year', 'old'])
+  })
   test('not enough stories means no day', () => expect(ids([kept('a', 'news', '2026-12-31'), kept('b', 'fun', '2026-12-31')])).toBeUndefined())
 })
 

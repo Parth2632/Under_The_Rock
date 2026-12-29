@@ -23,11 +23,19 @@ export function isAfter(when: string, day: string): boolean {
 
 /** Trends older than this need proof that they still matter. Parth's rule. */
 const FRESH_DAYS = 365
-/** True when something in the story happened within a year. A year alone counts as its middle. */
-export function isRecent(steps: Pick<Step, 'when' | 'quote'>[], today: string): boolean {
-  const since = new Date(Date.parse(today) - FRESH_DAYS * 86_400_000).toISOString().slice(0, 10)
-  return steps.some((s) => [s.when, s.quote ?? ''].some((line) => isAfter(line, since) || (line.match(/\b(19|20)\d\d\b/g) ?? []).some((y) => `${y}-07-01` > since && y <= today.slice(0, 4))))
+/** The newest day a story names. A month alone counts as its first day and a year alone as its middle, and nothing after today counts. Empty when it names none. */
+export function newestDay(steps: Pick<Step, 'when' | 'quote'>[], today: string): string {
+  const named = new RegExp(`(?:(\\d{1,2}) )?(${MONTHS}) (\\d{4})`, 'g')
+  const all = steps.flatMap((s) => [s.when, s.quote ?? '']).flatMap((line) => [
+    ...[...line.matchAll(named)].map(([, d = '1', month, year]) => `${year}-${String(MONTHS.split('|').indexOf(month) + 1).padStart(2, '0')}-${d.padStart(2, '0')}`),
+    ...(line.replace(named, '').match(/\b(19|20)\d\d\b/g) ?? []).map((y) => (y === today.slice(0, 4) && `${y}-07-01` > today ? `${y}-01-01` : `${y}-07-01`)),
+  ])
+  return all.filter((d) => d <= today).sort().pop() ?? ''
 }
+const daysOld = (steps: Pick<Step, 'when' | 'quote'>[], today: string) => (Date.parse(today) - Date.parse(newestDay(steps, today) || '1900-01-01')) / 86_400_000
+export const isRecent = (steps: Pick<Step, 'when' | 'quote'>[], today: string) => daysOld(steps, today) <= FRESH_DAYS
+/** Parth's order: this week, this month, the last three months, this year, then further back. */
+export const rung = (steps: Pick<Step, 'when' | 'quote'>[], today: string) => { const old = daysOld(steps, today), at = [7, 31, 92, FRESH_DAYS].findIndex((most) => old <= most); return at < 0 ? 4 : at }
 
 const text = { type: 'string' }
 const PICKED = list({ id: text, best: { type: 'array', items: text } })
@@ -42,7 +50,7 @@ Leave out: rumours, politics, crime with a victim, death, illness, war, religion
 Leave out: anything about religion, caste, a community, gender identity, a border, a protest, crime, death or illness, anything about one politician, party or accused person, and anything that can't be told fairly to people who disagree about it.`,
 }
 const PICK = `You choose true stories for a light daily game in India. A player gets six events of one story, shuffled, and puts them in order.
-The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. Fewer than 10 titles is fine, and so is an empty list. Mix the subjects.\nFresh comes first: trends, memes and funny stories from the last 12 months. Pick an older one only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
+The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. Fewer than 10 titles is fine, and so is an empty list. Mix the subjects.\nPut them in this order: what happened this week, then this month, then the major and most talked about stories of the last 12 months, then older ones. Pick one older than 12 months only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
 /** What came of it is often at the end of a long article, where the writer would never see it. */
 const afterwards = (text: string) => (text.length > MOST_TEXT ? /\n=+ [^=\n]*(?:legacy|impact|aftermath|influence|popular culture)[^=\n]* =+\n([\s\S]{100,2500})/i.exec(text.slice(MOST_TEXT))?.[1] : undefined)
 /** Letters of an article a writer gets. The rest is rarely about the episode itself. */
