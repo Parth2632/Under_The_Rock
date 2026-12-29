@@ -89,7 +89,7 @@ Tools: npm audit and pip-audit found nothing. An own search of the whole Git his
 
 - Real Google sign-in, deleting a real account, a real phone and Safari.
 - Many players at once on the online copy. The container on the laptop handled 200.
-- Restoring a backup of the real online database. On the laptop, a destroyed fake database with 1,000 players came back exactly the same.
+- Restoring a backup of the real online database. (Done on 29 December 2026: a real copy went into a test database on the laptop and matched. The live database itself was never replaced.)
 - Does not apply: payments, coupons, file uploads, admin roles, SQL, and AI replies to players.
 
 ## 29 December 2026: the ordering game, quick check

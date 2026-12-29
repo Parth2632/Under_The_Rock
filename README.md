@@ -69,7 +69,8 @@ flowchart LR
 - **Testing online found what local tests missed.** The limit for each visitor did nothing on the real host, because the host sends the visitor's address in a different header. It works now, and faking the address didn't get around it.
 - **A test with made-up players found limits that were too strict.** 30 people on one Wi-Fi arrived in the same minute, and only 10 could sign in. Now 50 of 50 get in, while one Google account still can't sign in over and over, and made-up logins are stopped after 20 tries a minute.
 - **When the free database runs low, the least important part stops first.** Crowd scores pause, then streaks wait safely on the device, and signing in stops last. In the tests a new player used 5 of the 20,000 free writes a day.
-- **Backups are tested by restoring them.** In a drill, a database with 1,000 made-up players was destroyed and came back exactly the same ([`backup.py`](server/backup.py)).
+- **Backups are tested by restoring them.** In a drill, a database with 1,000 made-up players was destroyed and came back exactly the same ([`backup.py`](server/backup.py)). The real database is copied every night to a private place, with a key that can only read, and a real copy was restored on a laptop on 29 December 2026.
+- **An outside service checks the game every 5 minutes.** It asks one small address that answers only when the server and the database both work, and sends an email when it doesn't.
 
 Every attack tried, what it found and what is still unchecked is in [`SECURITY-CHECK.md`](SECURITY-CHECK.md). It's a student-level check, not a professional audit.
 
