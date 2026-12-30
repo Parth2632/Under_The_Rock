@@ -1,4 +1,4 @@
-import { greet, HOST, hostLines, hurry, invite, opener, react } from './host'
+import { greet, HOST, hostLines, hurry, invite, opener, pace, react } from './host'
 import type { Lang } from './words'
 
 const real = [0, 1, 0, 1, 0], all = Array.from({ length: 32 }, (_, n) => real.map((r, i) => (n >> i & 1 ? r : 1 - r)))
@@ -23,6 +23,16 @@ test('while it reads aloud, a line without a recording gives way to one that has
   expect(hurry('lake', 'en', () => false)).toBeUndefined()
   expect(HOST.hi.hurry).toContain(hurry('ipl', 'hi', () => true))
   expect(opener(true, 'en')).not.toBe(opener(false, 'en'))
+})
+test('it notices a very quick and a very slow answer, but not in the middle of a run', () => {
+  const at = (ms: number, ...picks: number[]) => pace(ms, picks, real, 'lake', 'en')
+  expect(HOST.en.quickRight).toContain(at(900, 0))
+  expect(HOST.en.quickWrong).toContain(at(900, 1))
+  expect(HOST.en.slowRight).toContain(at(30_000, 0))
+  expect(HOST.en.slowWrong).toContain(at(30_000, 1))
+  expect(at(9000, 0)).toBeUndefined()
+  expect(at(900, 0, 1)).toBeUndefined()
+  expect(pace(900, [0], real, 'lake', 'hi', () => false)).toBeUndefined()
 })
 test('it notices a run, the end of a run, and a comeback', () => {
   const at = (...picks: number[]) => react(picks, real, 'lake', 'en')

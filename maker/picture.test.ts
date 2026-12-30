@@ -14,15 +14,16 @@ const planted = /Fat people|great leader|diabetes|was hit|from that state/
 type Item = Record<string, string> & { fix?: string[] }
 
 /** Plays every AI: the writer, the line checker, the last reader, the player and the Hindi teller. */
-function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unkind?: RegExp; guess?: string; hindi?: (again: boolean) => string[]; wrong?: RegExp } = {}) {
+function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unkind?: RegExp; guess?: string; muddled?: RegExp; hindi?: (again: boolean) => string[]; wrong?: RegExp } = {}) {
   const sent: string[] = []
   const get = (async (_u: string, init: RequestInit) => {
     const { messages } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content) as Item[], rules = messages[0].content as string
-    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : 'hindi'; sent.push(job)
+    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : rules.startsWith('You are a grandmother') ? 'hear' : 'hindi'; sent.push(job)
     const replies = items.map((i) => {
       if (job === 'write') return { ...(set.writer ?? (() => example))('fix' in i), id: i.id }
       if (job === 'kind') return { id: i.id, problem: '', verdict: planted.test(i.line) || set.unkind?.test(i.line) ? 'not fine' : 'fine' }
       if (job === 'play') return { id: i.id, pick: set.guess ?? 'first' }
+      if (job === 'hear') return { id: i.id, problem: 'whose?', verdict: set.muddled?.test(i.line) ? 'not clear' : 'clear' }
       if (job === 'hindi') return { id: i.id, hindi: (set.hindi ?? (() => hindi))('fix' in i) }
       const k = known.find((x) => x.line === i.line), lie = !k && !JSON.stringify(example).replaceAll('*', '').includes(JSON.stringify(i.line).slice(1, -1))
       return { id: i.id, problem: '', verdict: set.asleep || (k ? k.group === 'true' : !lie && !set.wrong?.test(i.line)) ? 'full' : 'no' }
@@ -63,6 +64,20 @@ test('Hindi with a changed number goes back, and never gets out', async () => {
 test('a story everybody guesses goes back to the writer', async () => {
   const d = desk({ writer: () => ({ ...example, moments: example.moments.map((m) => ({ ...m, real: 'first' as const })) }) }); await d.make()
   expect(d.sent.filter((s) => s === 'write').length).toBeGreaterThan(1)
+})
+test('a joke nobody would get goes back, in both languages, but a doubt alone never stops a story', async () => {
+  const d = desk({ muddled: /fits the dog/, writer: (again) => (again ? { ...example, moments: example.moments.map((m) => ({ ...m, other: m.other.replace('it fits the dog', 'only the dog can wear it') })) } : example) })
+  expect(await d.make()).not.toBeNull()
+  expect(d.sent.filter((s) => s === 'write')).toHaveLength(2)
+  const doubt = desk({ muddled: /./ })
+  expect(await doubt.make()).not.toBeNull()
+  expect(doubt.sent.filter((s) => s === 'hindi')).toHaveLength(2)
+})
+test('a start button in the player\'s own voice goes back, because the narrator says it', async () => {
+  expect(await desk({ writer: () => ({ ...example, go: 'I want that jet' }) }).make()).toBeNull()
+  const d = desk({ writer: (again) => (again ? example : { ...example, go: 'Get my jet' }) })
+  expect(await d.make()).not.toBeNull()
+  expect(await desk({ hindi: () => hindi.map((l, i) => (i === 3 ? 'मुझे विमान चाहिए' : l)) }).make()).toBeNull()
 })
 test('days are filled in order, a day that exists or has begun is left alone, and yesterday is asked about', () => {
   const tales = [{ date: '2027-01-03', stories: ['a', 'b'] }]

@@ -6,7 +6,7 @@ It's 1904 and you are running the Olympic marathon. After nine miles your legs g
 
 **[Play it here](https://undertherock-production.up.railway.app)**. The first story needs no sign-in. After it, you sign in with Google to play the next one and keep your streak. The game is in English and Hindi, and it can read itself aloud.
 
-**Where it stands:** an early version. This form started on 30 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The maker for new ones is built and tested with pretend AIs, but it hasn't made a real story yet. The older ordering game still plays on any day without picture stories.
+**Where it stands:** an early version. This form started on 30 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The maker for new ones is built and tested with pretend AIs, but it hasn't made a real story yet. A day without new stories plays a pair from an earlier day again. The older ordering game is only the last fallback, for when no picture story opens.
 
 <img src="docs/images/story.jpg" width="780" alt="Four screens of one story: a choice with two pictures, the player's own version, what really happened, and the full news with its source">
 
@@ -63,7 +63,7 @@ Pictures come last. Only a story that already passed the checks above, or one fr
 3. **The same two readers check it**, with planted lies and planted bad jokes. Each factual line has to name the facts that prove it.
 4. **A blind player guesses.** If it gets all five choices right, the story is too easy and goes back once.
 5. **It is told again in Hindi.** Code compares every number in the two languages.
-6. **Then it is recorded**, and the coming day gets its two stories. If anything fails, nothing is saved and the ordering game plays.
+6. **Then it is recorded**, and the coming day gets its two stories. If anything fails, nothing is saved and an earlier pair of stories plays again.
 
 The code is in [`picture.ts`](maker/picture.ts) and the writer's rules are in [`picture.md`](.claude/skills/make-tomorrow/picture.md).
 
@@ -166,6 +166,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 - **No AI-made story has passed every check yet.** In the first real tries on 29 December 2026, the checks dropped every ordering draft and then the free AI limits ran out. Until one passes, there is no fresh news in the game.
 - It hasn't been tested with a big group of real players.
 - Orders are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.
+- The last page can show how many players picked each answer. It says nothing until 20 other signed-in people have played that day, and it keeps only totals, never who picked what.
 - A challenge link carries only a score and a day. Anyone can edit it, so it's a dare between friends, not a record.
 
 ## Credits

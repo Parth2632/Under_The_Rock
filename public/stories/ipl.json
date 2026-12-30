@@ -663,7 +663,7 @@
     "Play an old recording"
    ],
    "real": 0,
-   "other": "You play an old recording. It says India won the toss.",
+   "other": "You play an old recording. It is about another match.",
    "reply": "A man was hired to sound like Harsha Bhogle.",
    "music": "match",
    "cards": [
@@ -1601,7 +1601,7 @@
      "नक़ल करने वाला लाएँ",
      "पुरानी रिकॉर्डिंग चलाएँ"
     ],
-    "other": "आपने पुरानी रिकॉर्डिंग चलाई। उसमें भारत टॉस जीत गया।",
+    "other": "आपने पुरानी रिकॉर्डिंग चलाई। वह किसी और मैच की निकली।",
     "reply": "एक आदमी ने हर्षा भोगले की आवाज़ की नक़ल की।",
     "ask": "उसकी आवाज़ कहाँ से लाएँगे?"
    },

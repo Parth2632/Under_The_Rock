@@ -37,7 +37,7 @@ test('words light up one after another, and go dark when it is stopped', async (
   expect(wordTimes('एक रात, या तीन दिन?').map((t) => t < 1)).toEqual([true, true, true, true, true])
   await list([clipName('one two three', 'en')]); vi.useFakeTimers()
   const over = read(['one two three'], 'en', (_, begun) => { begun(3); let end!: (w: boolean) => void; return { over: new Promise((r) => { end = r }), stop: () => end(false) } })
-  vi.advanceTimersByTime(10); expect(sayingNow()).toEqual({ line: 'one two three', word: 0 })
+  vi.advanceTimersByTime(90); expect(sayingNow()).toEqual({ line: 'one two three', word: 0 })
   vi.advanceTimersByTime(2000); expect(sayingNow()?.word).toBe(2)
   hush(); vi.useRealTimers(); await over
   expect(sayingNow()).toBeNull()

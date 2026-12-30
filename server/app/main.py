@@ -17,7 +17,7 @@ from .guard import SAYS, Guard, Limits
 from .login import GoogleLogin, KeysUnavailable, looks_real, new_token, play_key, player_key, player_tag
 from .pages import Pages
 from .settings import Settings, from_environment
-from .store import FEWEST, LONGEST, STORIES, Session, Store, key_from
+from .store import CHOICES, FEWEST, LONGEST, MOST_TALES, STORIES, Session, Store, key_from
 
 INDIA = timezone(timedelta(hours=5, minutes=30))
 # One story: 10 for each card in its place, 100 for all six, 80 if a hint helped. 70 is from the older quiz.
@@ -53,6 +53,15 @@ class Strict(BaseModel):
 
 class Play(Strict):
     scores: Annotated[list[Points], Field(min_length=FEWEST, max_length=STORIES)]
+
+
+# One picture story: which of the two answers was picked, five times. -1 when the time ran out.
+Pick = Annotated[int, Field(strict=True, ge=-1, le=1)]
+StoryPicks = Annotated[list[Pick], Field(min_length=CHOICES, max_length=CHOICES)]
+
+
+class Picks(Strict):
+    picks: Annotated[list[StoryPicks], Field(min_length=1, max_length=MOST_TALES)]
 
 
 class GoogleCredential(Strict):
@@ -123,17 +132,29 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
     @app.put("/api/v1/days/{date}/plays/{id}")
     def save_play(date: str, id: PlayId, play: Play, session: Annotated[Session, Depends(logged_in)]):
         open_day(date)
-        key = play_key(settings.player_key, session.player, date)
+        return count_once(play_key(settings.player_key, session.player, date), lambda: store.counts(date), lambda key: store.add_play(date, key, play.scores))
+
+    def count_once(key: str, look, add):
         with lock:
             again = key in counted
         if again:  # repeats must not use up the room that other players need
-            return store.counts(date)
+            return look()
         if not room_to_write(settings.writes_for_scores):
             raise HTTPException(503)
-        counts = store.add_play(date, key, play.scores)
+        counts = add(key)
         with lock:
             counted.add(key)
         return counts
+
+    # The picture stories: how many players picked each answer. The same rules as for scores.
+    @app.get("/api/v1/tales/{date}")
+    def read_tales(date: str):
+        return store.chosen(open_day(date))
+
+    @app.put("/api/v1/tales/{date}/picks")
+    def save_picks(date: str, sent: Picks, session: Annotated[Session, Depends(logged_in)]):
+        open_day(date)
+        return count_once(f"tale-{play_key(settings.player_key, session.player, date)}", lambda: store.chosen(date), lambda key: store.add_picks(date, key, sent.picks))
 
     def signed_in(request: Request, session: Annotated[Session, Depends(logged_in)]) -> Session:
         # An old tab can still belong to the last person on this device, while the browser sends the new one's cookie.

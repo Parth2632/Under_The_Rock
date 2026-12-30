@@ -4,7 +4,7 @@
  "about": "a student who wanted a fighter jet",
  "start": {
   "say": "A Pepsi advert offers a fighter jet for 70 lakh points.",
-  "go": "I want that jet",
+  "go": "Ask for the jet",
   "music": "village",
   "snap": {
    "place": "home",
@@ -971,7 +971,7 @@
   "about": "लड़ाकू विमान माँगने वाला छात्र",
   "start": {
    "say": "पेप्सी के विज्ञापन में 70 लाख पॉइंट पर लड़ाकू विमान है।",
-   "go": "मुझे विमान चाहिए"
+   "go": "विमान माँगें"
   },
   "moments": [
    {

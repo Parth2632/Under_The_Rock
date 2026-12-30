@@ -4,7 +4,9 @@ import type { Lang } from './words'
    Praise is only for a right choice, a tease is only about the choice, and a line is never used twice in one story.
    Shouts such as "Arre re re!" are fun once and tiring after that, so a story gets two at most, and never the same one. */
 type When = 'first' | 'right' | 'back' | 'two' | 'three' | 'four' | 'five' | 'miss' | 'broke' | 'again' | 'lost'
-type Bank = Record<When, string[]> & { /** Said before the first scene: the first story of a day, then the others. */ open: [string, string]; /** When ten seconds are left, once in a story. */ hurry: string[]; hear: [upTo: number, line: string][]; hello: [upTo: number, line: string][] }
+/** How the player answered: at once, or after a long think. */
+type Pace = 'quickRight' | 'quickWrong' | 'slowRight' | 'slowWrong'
+type Bank = Record<When | Pace, string[]> & { /** Said before the first scene: the first story of a day, then the others. */ open: [string, string]; /** When ten seconds are left, once in a story. */ hurry: string[]; hear: [upTo: number, line: string][]; hello: [upTo: number, line: string][] }
 export const HOST: Record<Lang, Bank> = {
   en: {
     open: ['True story. Today it happens to you.', 'This one is true too. You again!'],
@@ -20,6 +22,10 @@ export const HOST: Record<Lang, Bank> = {
     broke: ['And the streak is gone! It was this.', 'Oh, so close! This is what happened.', 'Uff! You were doing so well.'],
     again: ['Wrong again. I still believe in you.', 'Two wrong. We tell nobody. It was this.', 'Oho! Wrong again. Look what happened.'],
     lost: ['Wrong again! That takes talent.', 'Your version is more fun. It was this.'],
+    quickRight: ['That was quick! You did not even blink.', 'So fast! Did you see this coming?'],
+    quickWrong: ['So quick, so confident! But no.', 'You did not even wait for me! It was this.'],
+    slowRight: ['You took your time, and you got it!', 'All that thinking paid off. Right!'],
+    slowWrong: ['All that thinking, and I still won!', 'You thought so hard! It was this.'],
     hear: [[0, 'Zero out of five! So let’s hear how it really went.'], [2, 'I tricked you a few times. Now let’s hear the whole story.'], [4, 'Well played. Now let’s hear the whole story.'], [5, 'You knew it all. Let’s hear the whole story anyway.']],
     hello: [[0.35, 'I tricked you a lot yesterday. Want revenge?'], [0.75, 'You did fine yesterday. Let’s see about today.'], [1, 'You were too good yesterday. Today I try harder.']],
   },
@@ -37,6 +43,10 @@ export const HOST: Record<Lang, Bank> = {
     broke: ['लो, सिलसिला टूट गया! हुआ यह।', 'अरे, बस ज़रा सा चूके! हुआ यह।', 'उफ़्फ़! इतना अच्छा चल रहा था।'],
     again: ['फिर ग़लत। मुझे अब भी भरोसा है।', 'दो ग़लत। किसी को नहीं बताएँगे।', 'ओहो! फिर चूक गए। देखिए क्या हुआ।'],
     lost: ['फिर ग़लत! यह भी एक कला है।', 'आपकी कहानी ज़्यादा मज़ेदार है। हुआ यह।'],
+    quickRight: ['इतनी जल्दी! पलक भी नहीं झपकाई।', 'फटाफट सही जवाब! पहले से पता था क्या?'],
+    quickWrong: ['इतनी जल्दी क्या थी! हुआ तो यह था।', 'जवाब झट से दिया, पर ग़लत निकला।'],
+    slowRight: ['आराम से सोचा, और सही पकड़ा!', 'इतना सोचना काम आ गया। सही!'],
+    slowWrong: ['इतना सोचा, फिर भी मैं जीत गई!', 'बड़ी देर सोचा आपने! पर हुआ यह।'],
     hear: [[0, 'पाँच में से ज़ीरो! चलिए, सुनते हैं असल में क्या हुआ।'], [2, 'कुछ जगह आप फँस गए। अब पूरी कहानी सुनते हैं।'], [4, 'बहुत बढ़िया खेले। अब पूरी कहानी सुनते हैं।'], [5, 'आपको तो सब पता था। फिर भी, पूरी कहानी सुनते हैं।']],
     hello: [[0.35, 'कल आप ख़ूब फँसे। आज बदला लेंगे?'], [0.75, 'कल आप अच्छा खेले। आज देखते हैं।'], [1, 'कल तो आप छा गए। आज मैं नहीं छोड़ूँगी।']],
   },
@@ -60,6 +70,14 @@ export function react(picks: number[], reals: number[], id: string, lang: Lang, 
     used.push(spoken.find((l) => SHOUT.test(l) === want) ?? spoken[0] ?? calm[0] ?? '')
   }
   return used.at(-1) ?? ''
+}
+const QUICK = 2500, SLOW = 28_000
+/** The narrator notices a very quick or a very slow answer. Not in the middle of a run, because those lines matter more. `ms` counts from the moment the choices were read. */
+export function pace(ms: number, picks: number[], reals: number[], id: string, lang: Lang, can: (line: string) => boolean = () => true): string | undefined {
+  const rights = picks.map((p, i) => p === reals[i]), last = rights.at(-1)
+  if ((ms > QUICK && ms < SLOW) || !['first', 'right', 'back', 'miss', 'again'].includes(when(rights))) return undefined
+  const bank = HOST[lang][`${ms <= QUICK ? 'quick' : 'slow'}${last ? 'Right' : 'Wrong'}`]
+  return [bank[id.length % bank.length], ...bank].find(can)
 }
 /** The line that opens a story. */
 export const opener = (first: boolean, lang: Lang): string => HOST[lang].open[first ? 0 : 1]

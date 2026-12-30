@@ -7,6 +7,7 @@ import type { Crowd } from './game/crowdLink'
 import { readDare } from './game/dare'
 import { makeStore, type Store } from './game/storage'
 import { makeSound, type Sound } from './sound/sound'
+import { sendPicks } from './story/chose'
 import { loadPicks, loadTale, type Tale } from './story/tales'
 import { Dig, type WorldMaker } from './ui/Dig'
 import { Gate } from './ui/Gate'
@@ -93,7 +94,7 @@ export default function App({ load = loadDay, pauses = loadPauses, tales = loadT
     )
   }
   if ('pause' in loaded) return <Paused pause={loaded.pause} />
-  if ('tale' in loaded) return <Suspense fallback={<p className="full-page" role="status">One moment…</p>}><TaleApp key={loaded.today} tale={loaded.tale} pauses={loaded.pauses} store={store} account={account} shut={!!account && person?.status !== 'in' && !finished} onOut={finish} onFail={plain} /></Suspense>
+  if ('tale' in loaded) return <Suspense fallback={<p className="full-page" role="status">One moment…</p>}><TaleApp key={loaded.today} tale={loaded.tale} pauses={loaded.pauses} store={store} account={account} shut={!!account && person?.status !== 'in' && !finished} onOut={finish} onFail={plain} send={crowd ? sendPicks : null} /></Suspense>
   const { day, repeat, today } = loaded, dare = readDare(location.search, day.date)
   const shut = account && person?.status !== 'in' && !finished
   return <Dig key={`${today}|${day.date}`} day={day} today={today} dare={dare} store={store} sound={sound} crowd={repeat ? null : crowd} account={account} pauses={loaded.pauses} makeWorld={makeWorld} onOut={finish} gate={shut ? <Gate account={account} dare={dare} more={day.stories.length - 1} /> : null} />

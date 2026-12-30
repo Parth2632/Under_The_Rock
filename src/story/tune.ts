@@ -6,7 +6,7 @@ import type { Speak } from './voice'
 export type Mood = 'village' | 'match' | 'sneaky' | 'trouble'
 export const FX = ['crowd', 'lights', 'crack', 'shutter', 'radio', 'whistle', 'chatter', 'rustle', 'splash', 'bubbles', 'pump', 'press', 'thud', 'pop'] as const
 export type Fx = (typeof FX)[number]
-export interface StorySound extends Sound { fx: (name: Fx) => void; mood: (name: Mood) => void; /** True while a scene plays, false while the player reads and chooses. */ scene: (on: boolean) => void; /** True while a line is read aloud, so everything else steps back. */ talk: (on: boolean) => void; /** Plays a recorded line. */ speak: Speak }
+export interface StorySound extends Sound { fx: (name: Fx) => void; mood: (name: Mood) => void; /** True while a scene plays, false while the player reads and chooses. */ scene: (on: boolean) => void; /** True while a line is read aloud, so everything else steps back. */ talk: (on: boolean) => void; /** Plays a recorded line. */ speak: Speak; /** Can anything be heard yet? Not before the first tap. */ awake: () => boolean; /** Fetches recordings before they are needed. */ ready: (urls: string[]) => void }
 
 const PITCH: Record<string, number> = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71 }
 /** The bass, then three notes close together. Sevenths and sixths, so it stays warm and never pushes. */
@@ -165,7 +165,8 @@ export function storySound(sound: Sound): StorySound {
   let ctx: AudioContext | null = null, made: ReturnType<typeof desk> | null = null, band: ReturnType<typeof player> | null = null, now: Mood | null = null, playing = true
   const follow = () => { void band?.play(sound.mode() === 'on' && sound.music() ? now : null) }
   const look = () => { if (!ctx) return; if (sound.mode() === 'on' && document.visibilityState !== 'hidden') void ctx.resume().catch(() => {}); else void ctx.suspend().catch(() => {}) }
-  const wake = () => { if (sound.mode() === 'off') return; try { if (!ctx) { ctx = new AudioContext(); made = desk(ctx); band = player(ctx, made.band); band.scene(playing) } if (ctx.state !== 'running') look(); follow() } catch { ctx = null } }
+  const wake = () => { if (sound.mode() === 'off') return; try { if (!ctx) { ctx = new AudioContext(); made = desk(ctx); band = player(ctx, made.band); band.scene(playing); for (const u of soonest) void clip(ctx, u).catch(() => {}) } if (ctx.state !== 'running') look(); follow() } catch { ctx = null } }
+  let soonest: string[] = [] // asked for before the first tap, when there is nothing to open them with
   const heard = new Map<string, Promise<AudioBuffer>>()
   const clip = (c: AudioContext, url: string) => { if (!heard.has(url)) { const got = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.arrayBuffer() }).then((b) => c.decodeAudioData(b)); heard.set(url, got); got.catch(() => heard.delete(url)) } return heard.get(url)! }
   return {
@@ -175,6 +176,8 @@ export function storySound(sound: Sound): StorySound {
     mood: (m) => { now = m; follow() },
     scene: (on) => { playing = on; band?.scene(on) },
     talk: (on) => { if (!ctx || !made) return; const t = ctx.currentTime; made.band.gain.setTargetAtTime(BAND_LEVEL * (on ? 0.35 : 1), t, 0.12); made.fx.gain.setTargetAtTime(FX_LEVEL * (on ? 0.6 : 1), t, 0.12) },
+    awake: () => ctx !== null && sound.mode() === 'on',
+    ready: (urls) => { soonest = urls; if (ctx) for (const u of urls) void clip(ctx, u).catch(() => {}) },
     speak: (url, begun) => {
       let end!: (whole: boolean) => void, done = false, node: AudioBufferSourceNode | null = null, id: ReturnType<typeof setTimeout> | undefined
       const over = new Promise<boolean>((r) => { end = (whole) => { if (done) return; done = true; clearTimeout(id); try { node?.stop() } catch { /* it never began */ } r(whole) } })

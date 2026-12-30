@@ -2,9 +2,9 @@
 .tale { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .tale canvas { position: fixed; left: 0; top: 0; image-rendering: pixelated; }
 .top { position: absolute; z-index: 6; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 12px; display: flex; align-items: flex-start; }
-.top i { flex: 1; }
-.steps { list-style: none; display: flex; gap: 6px; margin: 0; padding: 14px 0 0; }
-.steps li { width: 24px; height: 12px; background: #24120b; box-shadow: inset 0 0 0 3px #24120b; transition: background 0.2s; }
+.top i { flex: 1 0 8px; }
+.steps { flex: 0 1 144px; min-width: 0; list-style: none; display: flex; gap: 6px; margin: 0; padding: 14px 0 0; }
+.steps li { flex: 0 1 24px; width: 24px; height: 12px; background: #24120b; box-shadow: inset 0 0 0 3px #24120b; transition: background 0.2s; }
 .steps li.past { background: #ffe9bf; } .steps li.now { background: var(--sun); }
 .say { position: absolute; z-index: 5; left: 16px; right: 16px; top: 62px; height: calc(var(--sky) - 66px); display: flex; flex-direction: column; justify-content: center; text-align: center; animation: say 0.24s var(--out); }
 @keyframes say { from { opacity: 0; transform: translateY(8px); } }
@@ -49,6 +49,9 @@
 /* The end of the day. */
 .dayend .head h2 { font-size: 44px; } .dayend .head p { font-size: 26px; } .dayend { gap: 20px; }
 .dayend .count { display: flex; gap: 5px; margin-top: 12px; } .dayend .count i { width: 14px; height: 14px; background: #4d2b1b; } .dayend .count i.y { background: var(--sun); } .dayend .count i:nth-child(5n + 1):not(:first-child) { margin-left: 10px; }
+.dayend .head .others { font-size: 23px; color: var(--sun); margin-top: 8px; }
+.ends { display: flex; align-items: center; gap: 8px 14px; } .ends .btn { flex: 1; } .ends .skip { flex: none; margin: 0; }
+.byhand { font-size: 20px; } .byhand textarea { width: 100%; box-sizing: border-box; font: 16px sans-serif; }
 .reread { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .reread button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 52px; padding: 8px 16px 12px; border: 0; background: #4d2b1b; color: #fff4d8; clip-path: var(--cut); font: inherit; font-size: 24px; line-height: 0.95; text-align: left; transition: transform 0.14s var(--out), background 0.14s; }
 .reread button small { flex: none; font-size: 21px; color: var(--sun); } .reread button:active { transform: translateY(3px); } .reread button:focus-visible { outline: 4px solid var(--sun); outline-offset: -6px; }
@@ -99,6 +102,10 @@
 /* While a line is read aloud, the word being said lights up, and so does the card. The letters keep their size, so nothing moves. */
 mark { background: none; color: #ffc233; } .words h1 + p mark { color: #fff; } .head h2 mark, .answer strong mark { color: #fff; } .told strong mark { color: #fff; }
 .two .said { background: var(--sun); box-shadow: inset 0 -6px 0 #9c5a17; }
+/* The button the narrator has just named. */
+.btn.said { animation: named 0.7s var(--out) 3; } @keyframes named { 40% { box-shadow: 0 0 0 6px #fff4d8; filter: brightness(1.14); } }
+.langs p { flex-basis: 100%; margin: 0; color: #fff4d8; font: 700 19px/1.1 "Mukta", sans-serif; text-align: center; }
+@media (max-height: 620px) { .langs p { font-size: 16px; } }
 /* A big pointer that is easy to find. Phones have none. */
 html, body, .two.wait button { cursor: image-set(url("./arrow.png") 1x, url("./arrow@2.png") 2x) 1 1, default; }
 :is(button, a, [role="button"]) { cursor: image-set(url("./hand.png") 1x, url("./hand@2.png") 2x) 9 1, pointer; }
@@ -115,3 +122,6 @@ html, body, .two.wait button { cursor: image-set(url("./arrow.png") 1x, url("./a
 @media (max-height: 620px) { .mine-days .streak .small-print { display: none; } .mine-days .week i { height: 14px; } }
 .mine-days .soon { margin: 0; font-size: 25px; line-height: 1; color: #fff4d8; } :lang(hi) .soon { font-family: "Hindi", "Mukta", sans-serif; font-size: 22px; }
 @media (max-height: 480px) { .dayend .head { padding-right: 120px; } }
+/* On the smallest phones the title needs the room of the third button, so while a story is read the music button waits. */
+@media (max-width: 480px) and (max-height: 680px) { .top:has(~ .full) .sounds button:first-child:not(:last-child) { display: none; } .top ~ .full .head h2 { padding-right: 40px; font-size: 26px; } .told { gap: 2px; } .told li { font-size: 14px; } .full .src { margin: 0; } }
+@media (max-width: 340px) and (max-height: 680px) { .told li { font-size: 13.5px; } :lang(hi) .told li { font-size: 12.5px; } }

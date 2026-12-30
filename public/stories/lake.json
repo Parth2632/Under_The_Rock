@@ -320,7 +320,7 @@
     "Send more divers"
    ],
    "real": 0,
-   "other": "You send more divers. They find a slipper.",
+   "other": "This time they find something! Not your phone. One old chappal.",
    "reply": "The real officer got two big pumps.",
    "music": "sneaky",
    "cards": [
@@ -417,7 +417,20 @@
      "what": "d1",
      "x": 16,
      "y": 16,
-     "ms": 900
+     "ms": 700
+    },
+    {
+     "do": "pose",
+     "who": "me",
+     "pose": "cheer"
+    },
+    {
+     "do": "hop",
+     "who": "me"
+    },
+    {
+     "do": "hop",
+     "who": "me"
     },
     {
      "do": "put",
@@ -427,11 +440,15 @@
      "y": 34
     },
     {
+     "do": "rest",
+     "ms": 500
+    },
+    {
      "do": "glide",
      "what": "slipper",
      "x": 6,
      "y": 0,
-     "ms": 900,
+     "ms": 1000,
      "high": 30
     },
     {
@@ -445,7 +462,7 @@
     },
     {
      "do": "rest",
-     "ms": 700
+     "ms": 1500
     }
    ]
   },
@@ -1029,7 +1046,7 @@
   "about": "एक अफ़सर, एक सेल्फ़ी और एक झील",
   "start": {
    "say": "आप एक सरकारी अफ़सर हैं। सामने झील है।",
-   "go": "सेल्फ़ी लें"
+   "go": "सेल्फ़ी खींचें"
   },
   "moments": [
    {
@@ -1048,7 +1065,7 @@
      "पानी बाहर निकालें",
      "और गोताखोर भेजें"
     ],
-    "other": "आपने और गोताखोर भेजे। उन्हें एक चप्पल मिली।",
+    "other": "इस बार कुछ मिल गया! फ़ोन नहीं, किसी की पुरानी चप्पल।",
     "reply": "असली अफ़सर ने दो बड़े पंप लगवाए।",
     "ask": "फ़ोन कैसे ढूँढेंगे?"
    },

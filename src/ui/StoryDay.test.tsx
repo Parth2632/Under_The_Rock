@@ -9,7 +9,7 @@ vi.mock('../story/pics', () => ({ cardPics: (m: unknown[]) => m.map(() => ['', '
 const read = (n: string) => JSON.parse(readFileSync(`public/stories/${n}.json`, 'utf8')) as StoryFile
 const lake = read('lake'), ipl = read('ipl')
 const nothing = () => {}
-const sound = { mode: () => 'on', music: () => true, setMusic: nothing, setMode: nothing, play: nothing, mood: nothing, scene: nothing, fx: nothing, attach: () => nothing } as unknown as StorySound
+const sound = { mode: () => 'on', music: () => true, setMusic: nothing, setMode: nothing, play: nothing, mood: nothing, awake: () => false, ready: nothing, scene: nothing, fx: nothing, attach: () => nothing } as unknown as StorySound
 const done: Picks = { lake: [1, 0, 1, 1, 0] }
 const open = (saved: Picks, old?: StoryFile) => { const save = vi.fn(); render(<StoryDay stories={[lake]} old={old} sound={sound} saved={saved} save={save} />); return save }
 
@@ -43,4 +43,13 @@ test('no question when it was answered before, or when there is no story from ye
 test('no question without a story from yesterday', () => {
   open(done)
   expect(screen.getByRole('heading', { name: 'That was your day' })).toBeInTheDocument()
+})
+test('the last page sends a challenge, and says how a friend did', async () => {
+  const share = vi.fn(async (_: { text: string }) => {}); Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+  render(<StoryDay stories={[lake]} sound={sound} saved={done} save={nothing} date="2026-12-30" beat={4} crowd="Only 12% chose this." />)
+  expect(screen.getByText('You beat your friend, 5 to 4!')).toBeInTheDocument()
+  expect(screen.getByText('Only 12% chose this.')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Challenge a friend' }))
+  expect(share.mock.calls[0][0].text).toMatch(/beat=5&day=2026-12-30$/)
+  Reflect.deleteProperty(navigator, 'share')
 })

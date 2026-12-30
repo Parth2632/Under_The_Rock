@@ -1,7 +1,7 @@
 import type { Picks } from './load'
 
 /* Which picture stories a day has. A day without a list, or with a broken one, is an ordering day, as before. */
-export interface Tale { date: string; stories: string[]; /** The story yesterday that today asks one thing about. */ old?: string }
+export interface Tale { date: string; stories: string[]; /** The story yesterday that today asks one thing about. */ old?: string; /** An earlier day again, because this one has no new stories. */ again?: true }
 const WAIT_MS = 5000, KEY = 'utr:tale', ID = /^[a-z][a-z0-9-]{0,39}$/
 type Box = Pick<Storage, 'getItem' | 'setItem'>
 const browserBox = (): Box | undefined => { try { return window.localStorage } catch { return undefined } }
@@ -16,8 +16,19 @@ export async function loadTale(date: string, get: typeof fetch = fetch): Promise
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), WAIT_MS)
   try {
     const res = await get(`${import.meta.env.BASE_URL}tales/${date}.json`, { signal: stop.signal, cache: 'no-cache' })
+    if (res.status === 404) return await earlier(date, async (d) => { const r = await get(`${import.meta.env.BASE_URL}tales/${d}.json`, { signal: stop.signal }); return r.ok ? readTale(await r.json(), d) : null })
     return res.ok ? readTale(await res.json(), date) : null
   } catch { return null } finally { clearTimeout(timer) }
+}
+const FIRST = '2026-12-30', APART = 4, FAR = 28
+/** A day without new stories plays an older day again: the longest ago of 4, 8, 12 … 28 days back. When none of those had stories, one of the first four days, which always do.
+ *  Every step is 4 days, so two days in a row can never be the same. */
+export async function earlier(date: string, find: (date: string) => Promise<Tale | null>): Promise<Tale | null> {
+  const past = Math.round((Date.parse(date) - Date.parse(FIRST)) / 86_400_000)
+  if (past < APART) return null
+  const days = [...Array(FAR / APART)].map((_, i) => past - FAR + i * APART).filter((n) => n >= 0), last = past % APART
+  const found = await Promise.all([...new Set([...days, last])].map((n) => find(dayFrom(FIRST, n)).catch(() => null))), was = found.find((t) => t)
+  return was ? { date, stories: was.stories, again: true } : null
 }
 
 /** What was picked today: 0, 1, or -1 when the time ran out. Yesterday's picks are dropped. */

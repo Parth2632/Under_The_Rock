@@ -13,6 +13,7 @@ from google.cloud.firestore_v1.base_query import FieldFilter
 from google.oauth2.service_account import Credentials
 
 STORIES, FEWEST = 5, 3  # in a normal day, and in a short one
+CHOICES, MOST_TALES = 5, 3  # in one picture story, and stories in one day
 PERFECT = 80  # the fewest points for a story with all six events in order
 WAIT = 3  # seconds, for one database call
 TRIES = 8
@@ -63,9 +64,23 @@ class Store:
 
     def add_play(self, date: str, id: str, scores: list[int]) -> dict:
         """Saves one play and counts it, together or not at all. The same id again changes nothing."""
+        self._once(lambda: self._save(date, id, scores))
+        return self._read(date)
+
+    def add_picks(self, date: str, id: str, picks: list[list[int]]) -> dict:
+        """The same for the picture stories: one more for each answer that was picked."""
+        one = firestore.Increment(1)
+        day = {"players": one}
+        chose = {f"{s}-{m}-{pick}": one for s, story in enumerate(picks) for m, pick in enumerate(story) if pick >= 0}
+        if chose:
+            day["chose"] = chose
+        self._once(lambda: self._count(date, id, f"tale-{date}", day))
+        return self._read_chosen(date)
+
+    def _once(self, save) -> None:
         for turn in range(TRIES):
             try:
-                self._save(date, id, scores)
+                save()
                 break
             except AlreadyExists:
                 break
@@ -73,19 +88,32 @@ class Store:
                 if turn == TRIES - 1:
                     raise
                 _wait(turn)
-        return self._read(date)
+
+    def _count(self, date: str, id: str, name: str, day: dict) -> None:
+        both = self.db.batch()
+        both.create(self.db.collection("plays").document(f"{date}_{id}"), {"date": date})  # no scores: with a player's own days, they would show whose play it is
+        both.set(self.db.collection("days").document(name), day, merge=True)
+        both.commit(timeout=WAIT)
+        self._wrote(2)
 
     def _save(self, date: str, id: str, scores: list[int]) -> None:
         one = firestore.Increment(1)
-        both = self.db.batch()
-        both.create(self.db.collection("plays").document(f"{date}_{id}"), {"date": date})  # no scores: with a player's own days, they would show whose play it is
         day = {"players": one, "totals": {str(sum(scores)): one}}
         perfect = {str(i): one for i, points in enumerate(scores) if points >= PERFECT}
         if perfect:  # an empty map would replace everyone's counts with nothing
             day["perfect"] = perfect
-        both.set(self.db.collection("days").document(date), day, merge=True)
-        both.commit(timeout=WAIT)
-        self._wrote(2)
+        self._count(date, id, date, day)
+
+    def chosen(self, date: str) -> dict:
+        when, counts = self._seen.get(f"tale-{date}", (0, None))
+        return counts if counts and time.monotonic() - when < REMEMBER else self._read_chosen(date)
+
+    def _read_chosen(self, date: str) -> dict:
+        day = self.db.collection("days").document(f"tale-{date}").get(timeout=WAIT).to_dict() or {}
+        chose = day.get("chose", {})
+        stories = max([0, *(int(k.split("-")[0]) + 1 for k in chose)])
+        counts = {"date": date, "players": day.get("players", 0), "chose": [[[chose.get(f"{s}-{m}-{i}", 0) for i in (0, 1)] for m in range(CHOICES)] for s in range(stories)]}
+        return self._remember(f"tale-{date}", counts)
 
     def counts(self, date: str) -> dict:
         when, counts = self._seen.get(date, (0, None))
@@ -101,13 +129,16 @@ class Store:
             # As long as the day needs. A page from before 5 stories expects 3, and the days it plays have 3.
             "perfect": [perfect.get(str(i), 0) for i in range(max([FEWEST, *(int(i) + 1 for i in perfect)]))],
         }
+        return self._remember(date, counts)
+
+    def _remember(self, name: str, counts: dict) -> dict:
         with self._lock:
             # Two reads can finish in the wrong order. Counts only grow, so the bigger one is newer.
-            old = self._seen.get(date, (0, None))[1]
+            old = self._seen.get(name, (0, None))[1]
             if old and old["players"] > counts["players"]:
                 counts = old
             self._seen = {d: kept for d, kept in self._seen.items() if time.monotonic() - kept[0] < REMEMBER}
-            self._seen[date] = (time.monotonic(), counts)
+            self._seen[name] = (time.monotonic(), counts)
         return counts
 
     # Logins. Only a hash of the token is saved, so reading the database doesn't let anyone in.

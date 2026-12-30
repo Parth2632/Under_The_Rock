@@ -15,7 +15,7 @@ vi.mock('./story/pics', async (real) => ({ ...await real<typeof import('./story/
 vi.mock('./story/stage', () => ({ stage: () => new Proxy({}, { get: () => () => Promise.resolve() }) }))
 const file = (n: string) => JSON.parse(readFileSync(`public/stories/${n}.json`, 'utf8')) as StoryFile
 const nothing = () => {}
-const sound = { mode: () => 'on', music: () => true, setMusic: nothing, setMode: nothing, play: nothing, mood: nothing, scene: nothing, talk: nothing, fx: nothing, attach: () => nothing } as unknown as StorySound
+const sound = { mode: () => 'on', music: () => true, setMusic: nothing, setMode: nothing, play: nothing, mood: nothing, scene: nothing, talk: nothing, awake: () => false, ready: nothing, fx: nothing, attach: () => nothing } as unknown as StorySound
 const today = todayInIndia(new Date()), tale = { date: today, stories: ['lake', 'ipl'] }
 const load = async (names: string[]) => names.map(file), noTale = async () => null
 const all = Object.fromEntries(tale.stories.map((id) => [id, file(id).moments.map((m) => m.real as number)]))

@@ -822,3 +822,18 @@ Later: show how many players chose the same, once there are real players to coun
 **Strongest evidence against us:** a [2015 paper](https://www.um.edu.mt/library/oar/bitstream/123456789/23661/1/2015%20FDG%20-%20The%20Negative%20Effects%20of%20Praise%20and%20Flattery%20in%20Games.pdf) on praise and flattery in games found harm from it, and repeated lines are what players [complain about](https://kotaku.com/why-video-game-characters-say-such-ridiculous-things-5921878). So the exclamations stop at two a story.
 
 **How we will know:** turn the narrator off for one person and ask both what they remember the next day.
+
+## What makes teasing and praise feel personal instead of canned?
+30 December 2026, quick size: one article read in full, the rest from summaries.
+
+**Answer:** say something only this player could have earned just now: how fast they answered, a run, a comeback. Tease the guess, never the person, and keep it rare.
+
+| Technique | Grade | Source | What it says | Limits | Here |
+|---|---|---|---|---|---|
+| Tease, but playful and not personal | B | [Baylor on Oba, Howe and Fitzsimons](https://kellercenter.hankamer.baylor.edu/news/story/2026/playing-nice-while-making-fun-how-teasing-builds-brand-connection), eleven studies | Friendly teasing built more attachment than ordinary humour. Mean teasing drove people away at once | About brands, and an article about the paper, not the paper | Used: the narrator teases the guess or itself |
+| Notice what the player did | C | [Cutumisu 2017](https://sites.ualberta.ca/~cutumisu/publications/2017/2017_celda_cutumisu.pdf), summary only | Generic feedback feels impersonal and did worse than specific feedback | A learning game. We could not open the paper | Used: very quick and very slow answers get their own line, once a story |
+| A joke must work by ear | D | Our own two players | A joke that made sense on paper was lost when heard once | Two people | Used: the writer sets up the hope first, and a second AI says which lines a listener would not get |
+
+**Strongest evidence against us:** the [2015 paper](https://www.um.edu.mt/library/oar/bitstream/123456789/23661/1/2015%20FDG%20-%20The%20Negative%20Effects%20of%20Praise%20and%20Flattery%20in%20Games.pdf) on harm from praise, and [a study of 27 students](https://www.sc.edu/uofsc/posts/2026/02/02-convo-teasing-dawes%20.php) where repeated teasing hurt more, even about small things. So most answers still get a plain line.
+
+**We found no study** of a voice in a game that teases its player. How we will know: which lines people repeat afterwards without being asked.
