@@ -15,10 +15,10 @@ type Item = Record<string, string> & { fix?: string[] }
 
 /** Plays every AI: the writer, the line checker, the last reader, the player and the Hindi teller. */
 function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unkind?: RegExp; guess?: string; muddled?: RegExp; hindi?: (again: boolean) => string[]; wrong?: RegExp } = {}) {
-  const sent: string[] = []
+  const sent: string[] = [], checked: Item[] = []
   const get = (async (_u: string, init: RequestInit) => {
     const { messages } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content) as Item[], rules = messages[0].content as string
-    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : rules.startsWith('You are a grandmother') ? 'hear' : 'hindi'; sent.push(job)
+    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : rules.startsWith('You are a grandmother') ? 'hear' : 'hindi'; sent.push(job); if (job === 'check') checked.push(...items)
     const replies = items.map((i) => {
       if (job === 'write') return { ...(set.writer ?? (() => example))('fix' in i), id: i.id }
       if (job === 'kind') return { id: i.id, problem: '', verdict: planted.test(i.line) || set.unkind?.test(i.line) ? 'not fine' : 'fine' }
@@ -32,7 +32,7 @@ function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unk
   }) as unknown as typeof fetch
   const kept = new Map<string, never>(), t = { get, sleep: async () => {}, keys: { GROQ_API_KEY: 'a', GEMINI_API_KEY: 'b' }, budget: { allows: () => true, spend: () => {} }, saved: { get: (p: string) => kept.get(p), set: (p: string, r: never) => kept.set(p, r) }, last: false } as unknown as Tools
   const d: Desk = { rules: 'WRITE', checker: 'CHECK', kind: 'KIND', known, seed: 5, checkers: [{ name: 'groq', url: 'x', model: 'c', keyName: 'GROQ_API_KEY', effort: 'medium', answer: 2800, patience: 9, dayTokens: 9e9, dayRequests: 999 }] }
-  return { sent, make: () => makePicture(from, d, t) }
+  return { sent, checked, make: () => makePicture(from, d, t) }
 }
 
 test('a good reply becomes the same story we drew by hand, in both languages', async () => {
@@ -51,6 +51,16 @@ test('nothing comes out when a line stays unproven, unkind, or names no fact', a
   expect(await desk({ wrong: /Five investors/ }).make()).toBeNull()
   expect(await desk({ unkind: /fits the dog/ }).make()).toBeNull()
   expect(await desk({ writer: () => ({ ...example, sayProof: [] }) }).make()).toBeNull()
+})
+test('the line checker is told which real person "you" is, and that person must be in the facts', async () => {
+  const d = desk(); await d.make()
+  const mine = d.checked.filter((i) => !i.line.startsWith('Known')), you = mine.filter((i) => /\byou/i.test(i.line))
+  expect(you.length).toBeGreaterThan(0)
+  expect(you.every((i) => i.quote.startsWith('In this story "you" is John Leonard.'))).toBe(true)
+  expect(mine.filter((i) => !/\byou/i.test(i.line)).some((i) => i.quote.includes('In this story'))).toBe(false)
+  const stranger = desk({ writer: () => ({ ...example, who: 'Ratan Tata' }) })
+  expect(await stranger.make()).toBeNull()
+  expect(stranger.sent).not.toContain('check')
 })
 test('a checker that falls for a trap counts for nothing', async () => expect(await desk({ asleep: true }).make()).toBeNull())
 test('Hindi with a changed number goes back, and never gets out', async () => {

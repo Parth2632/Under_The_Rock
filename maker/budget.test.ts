@@ -53,3 +53,18 @@ test('a run that was killed does not block the next one', () => {
   b = openBudget(file, now)
   expect(b.left(groq).requests).toBe(80)
 })
+test('a service with its own midnight gives everything back then, not 24 hours later', () => {
+  const gemini = { name: 'gemini', dayTokens: 160_000, dayRequests: 20, midnight: 'America/Los_Angeles' } // the clock starts at midnight there
+  clock += 10 * HOUR
+  for (let i = 0; i < 20; i++) b.spend(gemini, 1)
+  clock += 13 * HOUR
+  expect(b.left(gemini).requests).toBe(0)
+  clock += 2 * HOUR // an hour past midnight, 15 hours after the requests
+  expect(b.left(gemini).requests).toBe(20)
+})
+test('requests kept for the picture stories are never used by others, not even at the last check', () => {
+  const gemini = { name: 'gemini', dayTokens: 160_000, dayRequests: 20, keep: 10 }
+  for (let i = 0; i < 10; i++) b.spend(gemini, 1)
+  expect(b.allows(gemini, 1, true)).toBe(false)
+  expect(b.allows({ ...gemini, keep: 0 }, 1, false)).toBe(true)
+})

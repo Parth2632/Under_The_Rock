@@ -5,10 +5,20 @@ import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 
  * The last fifth is only for the last check, so a day never gets stuck one step from the end.
  */
 export const HELD_BACK = 0.2
-/** Counting back a full day is safe whether a service resets at midnight or not. */
+/** Counting back a full day is safe for a service whose reset time we don't know. */
 const DAY = 24 * 3_600_000
+/** Milliseconds since midnight on the clock of that place. */
+const sinceMidnight = (now: number, zone: string) => {
+  const [h, m, s] = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now).split(':').map(Number)
+  return (h * 3600 + m * 60 + s) * 1000 + (now % 1000)
+}
 
-export interface Limit { name: string; dayTokens: number; dayRequests: number }
+export interface Limit { name: string; dayTokens: number; dayRequests: number
+  /** Where the service's day starts at midnight. After a late run, counting 24 hours would hold back requests it already gave back. */
+  midnight?: string
+  /** Requests this job must leave for somebody else, even at the last check. */
+  keep?: number
+}
 export interface Use { at: number; provider: string; tokens: number }
 export interface Budget {
   /** Is there room for this? `last` may use the part held back. */
@@ -37,7 +47,8 @@ export function readUses(file: string): Use[] {
 }
 
 export function leftOf(uses: Use[], p: Limit, now: number): { tokens: number; requests: number } {
-  const mine = uses.filter((u) => u.provider === p.name && u.at > now - DAY)
+  const from = p.midnight ? now - sinceMidnight(now, p.midnight) : now - DAY + 1
+  const mine = uses.filter((u) => u.provider === p.name && u.at >= from)
   return { tokens: Math.max(0, p.dayTokens - mine.reduce((sum, u) => sum + u.tokens, 0)), requests: Math.max(0, p.dayRequests - mine.length) }
 }
 
@@ -68,7 +79,7 @@ export function openBudget(file: string, now: () => number = Date.now): Budget {
     left,
     allows: (p, tokens, last, requests = 1) => {
       const room = left(p), held = last ? 0 : HELD_BACK
-      return room.tokens - tokens >= p.dayTokens * held && room.requests - requests >= p.dayRequests * held
+      return room.tokens - tokens >= p.dayTokens * held && room.requests - requests >= Math.max(p.dayRequests * held, p.keep ?? 0)
     },
     spend: (p, tokens) => {
       const use = { at: now(), provider: p.name, tokens }

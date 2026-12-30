@@ -13,7 +13,7 @@ export interface Provider extends Limit { url: string; model: string; keyName: s
  */
 export const PROVIDERS: Provider[] = [
   { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', patience: 60, effort: 'medium', answer: 2800, keyName: 'GROQ_API_KEY', dayTokens: 160_000, dayRequests: 80 },
-  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-4-helium', patience: 180, effort: 'medium', answer: 2800, keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 20 },
+  { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-4-helium', patience: 180, effort: 'medium', answer: 2800, keyName: 'GEMINI_API_KEY', dayTokens: 160_000, dayRequests: 20, midnight: 'America/Los_Angeles' },
 ]
 /**
  * The big Gemini model was overloaded on 28 December 2026. This lighter one answered in 10 seconds with a clear question and true quotes. That was one try.
@@ -25,7 +25,9 @@ const SPARE: Provider = { ...PROVIDERS[1], dayRequests: 150, name: 'gemini spare
  * The backup is another Groq model, because each model has its own free limit there, so it never eats the checker's tokens.
  * Our account may only get 1,000 tokens a minute out of it, so it writes without thinking first.
  */
-export const WRITERS: Provider[] = [{ ...PROVIDERS[1], answer: 8000 }, SPARE, { ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }]
+/** Players see the picture stories first, so everything else leaves the big Gemini model enough requests for one more. */
+const FOR_PICTURES = 10
+export const WRITERS: Provider[] = [{ ...PROVIDERS[1], answer: 8000, keep: FOR_PICTURES }, SPARE, { ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }]
 /** Long lists are easy work, so the spare goes first and saves the good model's 20 requests. */
 export const LISTERS: Provider[] = [WRITERS[1], WRITERS[0], ...WRITERS.slice(2)]
 type Item = { id: string }
