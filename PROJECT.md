@@ -265,6 +265,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 132. **Every story starts with its own page of context** (31 December 2026): what was in the news, where and when, and who the player is. One short line, "News from July 2022", was not enough. The checker refuses anything under 60 letters, so the automatic maker has to write it too.
 133. **Everybody sees how the game works once** (31 December 2026), not only new players, because it was added after many had already played. It is also in the settings.
 134. **The voice leads and the picture follows** (31 December 2026). A scene starts when its line can be heard and plays at 0.7 to 1.25 times its speed, so both end close together. Words light up from the recording's own clock and its real pauses.
+136. **One page before a story, not two** (31 December 2026, Parth). The page shows the news. Who the player is comes with the first scene, so the first choice is one tap away, or two for a new player. On small phones the letters shrink until the plate covers nobody's face.
 
 ## Rejected ideas, each with its reason
 

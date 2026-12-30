@@ -18,12 +18,13 @@ beforeEach(() => { said.length = 0; read.ms = 0; vi.useFakeTimers(); play.mockCl
 afterEach(() => { cleanup(); vi.useRealTimers() })
 const pass = (s: number) => act(async () => { await vi.advanceTimersByTimeAsync(s * 1000) }), bells = () => play.mock.calls.filter(([n]) => n === 'lock').length
 
-test('it opens with a page about the news and who you are, and then puts you in it', () => {
+test('it opens with one page about the news, and one tap starts the scene that says who you are', async () => {
   open()
-  const words = document.querySelector('.words')!.textContent!
+  const words = document.querySelector('.say')!.textContent!
   expect(words.indexOf('True story.')).toBeGreaterThanOrEqual(0)
   expect(words.indexOf('True story.')).toBeLessThan(words.indexOf(lake.start.from!)); expect(words).not.toContain(lake.start.say)
-  fireEvent.click(screen.getByRole('button', { name: 'Next' })); expect(document.querySelector('.words')!.textContent).toBe(lake.start.say)
+  fireEvent.click(screen.getByRole('button', { name: 'Take a selfie' })); expect(document.querySelector('.say')!.textContent).toBe(lake.start.say)
+  await pass(12); expect(document.querySelector('.two:not(.wait)')).not.toBeNull()
 })
 test('one warning when ten seconds are left, and no more in the same story', async () => {
   open([1])
@@ -38,15 +39,15 @@ test('one warning when ten seconds are left, and no more in the same story', asy
 })
 const aloud = (picks: number[] = [], later = false) => { const heard = { ...sound, awake: () => true } as StorySound; return render(<LangProvider sound={heard}><StoryPlay story={lake} sound={heard} picks={picks} onPick={nothing} button={{ says: 'Next' }} onNext={nothing} later={later} /></LangProvider>) }
 test('the narrator is on from the start, says the start button too, and stays off once it was turned off', async () => {
-  aloud(); await pass(0.1); expect(said.slice(-2)).toEqual([lake.start.from, 'Next']); fireEvent.click(screen.getByRole('button', { name: 'Next' })); await pass(0.1)
-  expect(said.slice(-2)).toEqual([lake.start.say, 'Press the button below and take a selfie.'])
+  aloud(); await pass(0.1); expect(said.slice(-2)).toEqual([lake.start.from, 'Press the button below and take a selfie.'])
+  fireEvent.click(screen.getByRole('button', { name: 'Take a selfie' })); await pass(0.1); expect(said).toContain(lake.start.say)
   cleanup(); said.length = 0; localStorage.setItem('utr:aloud', 'off')
   aloud(); await pass(0.1)
   expect(said).toEqual([])
 })
 test('the next story of the day only names its button, because the player knows where to press', async () => {
-  aloud([], true); await pass(0.1); fireEvent.click(screen.getByRole('button', { name: 'Next' })); await pass(0.1)
-  expect(said.slice(-2)).toEqual([lake.start.say, lake.start.go])
+  aloud([], true); await pass(0.1)
+  expect(said.slice(-2)).toEqual([lake.start.from, lake.start.go])
 })
 test('the narrator answers first, and then the scene and its line begin together', async () => {
   aloud([1]); await pass(3); said.length = 0
@@ -74,7 +75,7 @@ test('a wrong choice is announced first: if it were up to you', async () => {
 })
 test('a new player is told what to tap, once', async () => {
   const heard = { ...sound, awake: () => true } as StorySound, show = (picks: number[]) => render(<LangProvider sound={heard}><StoryPlay fresh story={lake} sound={heard} picks={picks} onPick={nothing} button={{ says: 'Next' }} onNext={nothing} /></LangProvider>)
-  show([]); await pass(0.1); fireEvent.click(screen.getByRole('button', { name: 'Next' })); fireEvent.click(screen.getByRole('button', { name: 'Take a selfie' })); await pass(3)
+  show([]); await pass(0.1); fireEvent.click(screen.getByRole('button', { name: 'Take a selfie' })); await pass(12)
   expect(said.at(-1)).toBe(HOST.en.guide[0]); expect(document.querySelector('.guide')).not.toBeNull()
   cleanup(); said.length = 0; show([1]); await pass(3)
   expect(said).not.toContain(HOST.en.guide[0])
