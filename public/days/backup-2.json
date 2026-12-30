@@ -60,192 +60,6 @@
       "domain": "food"
     },
     {
-      "id": "toy-story-deleted",
-      "age": "1997 to 1999",
-      "question": "How did Toy Story 2 survive the people who were making it?",
-      "about": "Pixar and one very wrong command",
-      "sources": [
-        {
-          "title": "Wikipedia, on Toy Story 2",
-          "url": "https://en.wikipedia.org/wiki/Toy_Story_2"
-        },
-        {
-          "title": "The Next Web",
-          "url": "https://thenextweb.com/news/how-pixars-toy-story-2-was-deleted-twice-once-by-technology-and-again-for-its-own-good"
-        }
-      ],
-      "steps": [
-        {
-          "card": "Disney plans Toy Story 2 as a small film for home video only",
-          "link": "",
-          "when": "Before 1998",
-          "note": "Most of Pixar was busy with A Bug’s Life. The small team sat across the railway tracks.",
-          "quote": "Disney initially envisioned Toy Story 2 as a direct-to-video sequel."
-        },
-        {
-          "card": "Disney likes the early scenes and moves Toy Story 2 to cinemas",
-          "link": "but",
-          "when": "February 1998",
-          "note": "A promotion, with the same number of hours in a day.",
-          "quote": "When story reels proved promising, Disney upgraded the film to a theatrical release"
-        },
-        {
-          "card": "A Pixar animator types a wrong command and wipes out 90% of Toy Story 2",
-          "link": "but",
-          "when": "1998",
-          "note": "People watched the characters disappear from their screens. Woody went early.",
-          "quote": "They shut down the file servers, but had already lost 90% of the work from the last two years."
-        },
-        {
-          "card": "Pixar turns to the safety copies of the film, and the copies are broken",
-          "link": "then",
-          "when": "1998",
-          "note": "They had not worked for about a month. Nobody checks the spare tyre until the puncture.",
-          "quote": "it was discovered that the backups had not been functioning for approximately a month"
-        },
-        {
-          "card": "Galyn Susman remembers a copy of Toy Story 2 on a home computer",
-          "link": "but",
-          "when": "1998",
-          "note": "Susman had been working from home with a new baby. The baby deserved a credit.",
-          "quote": "revealed that she had a backup copy of the film on her home computer"
-        },
-        {
-          "card": "Pixar decides the rescued film is not good enough, and makes it again",
-          "link": "but",
-          "when": "1999",
-          "note": "All that rescue work, then a new story. They had nine months, and the release date did not move.",
-          "quote": "Pixar had to complete the entire film in nine months"
-        }
-      ],
-      "premise": "Pixar made Toy Story 2 on computers, with Disney paying part of the cost and selling the film.",
-      "domain": "films and TV"
-    },
-    {
-      "id": "apple-bullock-cart",
-      "age": "1981",
-      "question": "How did an Indian satellite end up on a bullock cart?",
-      "about": "ISRO’s APPLE, a satellite and not a phone",
-      "sources": [
-        {
-          "title": "Wikipedia, on APPLE",
-          "url": "https://en.wikipedia.org/wiki/Ariane_Passenger_Payload_Experiment"
-        },
-        {
-          "title": "ISRO",
-          "url": "https://www.isro.gov.in/APPLE.html"
-        }
-      ],
-      "steps": [
-        {
-          "card": "ISRO builds a satellite named APPLE in industrial sheds",
-          "link": "",
-          "when": "About two years",
-          "note": "ISRO says it had limited infrastructure. That is the polite word for a shed.",
-          "from": 1
-        },
-        {
-          "card": "APPLE’s radio link does not work properly",
-          "link": "but",
-          "when": "Before 1981 launch",
-          "note": "This link carries every order from the ground. Without it, the satellite is on permanent silent mode.",
-          "quote": "in order to fix a telemetry, tracking and command link problem caused by an impedance-matching fault"
-        },
-        {
-          "card": "Engineers put APPLE on a bullock cart in an open field and test the signals",
-          "link": "so",
-          "when": "Before launch",
-          "note": "They needed a base without magnetism. The bullocks were not told what it cost.",
-          "quote": "the spacecraft was placed on a bullock cart to provide a non-magnetic environment for antenna tests in an open field"
-        },
-        {
-          "card": "APPLE goes to space as a passenger on Europe’s Ariane rocket",
-          "link": "then",
-          "when": "19 June 1981",
-          "note": "It was a test flight of the rocket. APPLE shared the ride with a weather satellite.",
-          "quote": "Launched on 19 June 1981 aboard an Ariane 1 rocket from Kourou, French Guiana"
-        },
-        {
-          "card": "One of APPLE’s solar panels does not open",
-          "link": "but",
-          "when": "1981",
-          "note": "Every window in a train has the same problem.",
-          "quote": "despite the failure of one solar panel to deploy"
-        },
-        {
-          "card": "APPLE relays TV programmes with one solar panel still stuck",
-          "link": "but",
-          "when": "Until September 1983",
-          "note": "It worked for about two years, and taught ISRO how to run satellites like it.",
-          "quote": "Despite the failure of one solar panel to deploy, APPLE remained in service until 19 September 1983."
-        }
-      ],
-      "premise": "APPLE was ISRO’s first try at a satellite for TV and phone signals. Metal nearby can disturb signal tests.",
-      "domain": "science and tech"
-    },
-    {
-      "id": "secret-rock-garden",
-      "age": "1957 to the 1990s",
-      "question": "How did one man hide a huge garden from a whole city?",
-      "about": "Nek Chand and the Rock Garden of Chandigarh",
-      "sources": [
-        {
-          "title": "Wikipedia, on Nek Chand",
-          "url": "https://en.wikipedia.org/wiki/Nek_Chand"
-        },
-        {
-          "title": "Atlas Obscura on Slate",
-          "url": "https://www.slate.com/blogs/atlas_obscura/2014/02/03/nek_chand_s_rock_garden_in_chandigarh_was_built_illegally_and_in_secret.html"
-        }
-      ],
-      "steps": [
-        {
-          "card": "Roads inspector Nek Chand takes broken plates and tiles into a forest by bicycle",
-          "link": "",
-          "when": "From the late 1950s",
-          "note": "Building anything there was banned. By day he inspected roads. By night he broke the rules.",
-          "quote": "In his spare time, Nek Chand collected materials from demolition sites around the city."
-        },
-        {
-          "card": "Officials find 12 acres of secret statues in the Chandigarh forest",
-          "link": "then",
-          "when": "1975",
-          "note": "He had kept it hidden for 18 years. Most of us cannot hide a Diwali gift for one week.",
-          "quote": "he was able to hide it for eighteen years before it was discovered by the authorities in 1975"
-        },
-        {
-          "card": "Officials threaten to pull the statues down, but the public backs Nek Chand",
-          "link": "but",
-          "when": "1975",
-          "note": "The statues were illegal. They were also very good.",
-          "quote": "His work was in serious danger of being demolished, but he was able to get public opinion on his side"
-        },
-        {
-          "card": "Chandigarh gives Nek Chand a salary and 50 workers to build more statues",
-          "link": "so",
-          "when": "After 1975",
-          "note": "His new title was Sub-Divisional Engineer, Rock Garden. The post had one very experienced applicant.",
-          "quote": "Chand was given a salary, a title (\"Sub-Divisional Engineer, Rock Garden\"), and a workforce of 50 laborers"
-        },
-        {
-          "card": "Nek Chand goes abroad, the city stops the garden’s money, and vandals break in",
-          "link": "but",
-          "when": "1990s",
-          "note": "He was away giving talks about the garden. Wikipedia’s own pages disagree on the year: 1990 or 1996.",
-          "quote": "When Chand left the country on a lecture tour in 1996, the city withdrew its funding, and vandals attacked the park."
-        },
-        {
-          "card": "The Rock Garden Society takes over the care of the statues",
-          "link": "so",
-          "when": "1990s",
-          "note": "Thousands of people now visit every day. It is still made of things the city threw away.",
-          "quote": "The Rock Garden Society took over the administration and upkeep of this environment."
-        }
-      ],
-      "premise": "Chandigarh was built as a planned new city. Villages were pulled down to make space for it.",
-      "domain": "art"
-    },
-    {
       "id": "berlin-wall-note",
       "age": "9 November 1989",
       "question": "How did one wrong answer open the Berlin Wall?",
@@ -309,6 +123,68 @@
       "premise": "For 28 years, a wall kept people in East Berlin from going to West Berlin.",
       "domain": "history",
       "important": true
+    },
+    {
+      "id": "toy-story-deleted",
+      "age": "1997 to 1999",
+      "question": "How did Toy Story 2 survive the people who were making it?",
+      "about": "Pixar and one very wrong command",
+      "sources": [
+        {
+          "title": "Wikipedia, on Toy Story 2",
+          "url": "https://en.wikipedia.org/wiki/Toy_Story_2"
+        },
+        {
+          "title": "The Next Web",
+          "url": "https://thenextweb.com/news/how-pixars-toy-story-2-was-deleted-twice-once-by-technology-and-again-for-its-own-good"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Disney plans Toy Story 2 as a small film for home video only",
+          "link": "",
+          "when": "Before 1998",
+          "note": "Most of Pixar was busy with A Bug’s Life. The small team sat across the railway tracks.",
+          "quote": "Disney initially envisioned Toy Story 2 as a direct-to-video sequel."
+        },
+        {
+          "card": "Disney likes the early scenes and moves Toy Story 2 to cinemas",
+          "link": "but",
+          "when": "February 1998",
+          "note": "A promotion, with the same number of hours in a day.",
+          "quote": "When story reels proved promising, Disney upgraded the film to a theatrical release"
+        },
+        {
+          "card": "A Pixar animator types a wrong command and wipes out 90% of Toy Story 2",
+          "link": "but",
+          "when": "1998",
+          "note": "People watched the characters disappear from their screens. Woody went early.",
+          "quote": "They shut down the file servers, but had already lost 90% of the work from the last two years."
+        },
+        {
+          "card": "Pixar turns to the safety copies of the film, and the copies are broken",
+          "link": "then",
+          "when": "1998",
+          "note": "They had not worked for about a month. Nobody checks the spare tyre until the puncture.",
+          "quote": "it was discovered that the backups had not been functioning for approximately a month"
+        },
+        {
+          "card": "Galyn Susman remembers a copy of Toy Story 2 on a home computer",
+          "link": "but",
+          "when": "1998",
+          "note": "Susman had been working from home with a new baby. The baby deserved a credit.",
+          "quote": "revealed that she had a backup copy of the film on her home computer"
+        },
+        {
+          "card": "Pixar decides the rescued film is not good enough, and makes it again",
+          "link": "but",
+          "when": "1999",
+          "note": "All that rescue work, then a new story. They had nine months, and the release date did not move.",
+          "quote": "Pixar had to complete the entire film in nine months"
+        }
+      ],
+      "premise": "Pixar made Toy Story 2 on computers, with Disney paying part of the cost and selling the film.",
+      "domain": "films and TV"
     }
   ]
 }

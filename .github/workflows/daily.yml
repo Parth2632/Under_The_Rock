@@ -1,4 +1,4 @@
-# Makes the next day's 5 stories with Groq and Gemini, lets AI testers play them, checks every line, and publishes them if every check passes.
+# Makes the next day's 3 stories with Groq and Gemini, lets AI testers play them, checks every line, and publishes them if every check passes.
 # For tomorrow, one fresh story is enough: the longest unplayed stories from our collection fill the rest. In the evening the collection can fill the whole day.
 # If a run fails completely, the game plays a backup day.
 # Needs two repository secrets: GROQ_API_KEY and GEMINI_API_KEY.

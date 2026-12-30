@@ -1,6 +1,6 @@
 # Under the Rock
 
-A daily Indian news game. Five true stories, each broken into six events. Put them in order, then dig. About eight minutes, and **every story links to its source**.
+A daily Indian news game. Three true stories, each broken into six events. Put them in order, then dig. About five minutes, and **every story links to its source**.
 
 One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 120 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news, important issues such as new laws and court rulings, and odd stories from any year. Important issues are told plainly: a party or leader is named only when the story needs it, both sides are given, and there are no jokes about them.
 
@@ -22,7 +22,7 @@ A news game needs new stories, and nobody has time to write them every day. So I
 4. **A second AI checks the meaning**, and lies are planted in its work, together with real mistakes from our past. If it misses one, its whole round is thrown away.
 5. **A last reader** looks for unkind jokes and sensitive subjects. It gets planted bad jokes too.
 6. **An important issue gets one more reader**, who looks for a line that takes a side or could hurt a group. One-sided lines are planted in its work, and any doubt sends the story back.
-7. **One fresh story is enough for a day.** Older stories from our own collection fill the other places, the longest unplayed first. In a test of 60 days, no story came back within a week. If nothing new passes the checks, the whole day comes from the collection, and stories can come back after five days. If the run itself fails, one of four backup days plays.
+7. **One fresh story is enough for a day.** Older stories from our own collection fill the other places, the longest unplayed first. In a test of 60 days, no story came back within two weeks. If nothing new passes the checks, the whole day comes from the collection, and stories can come back after nine days. If the run itself fails, one of eight backup days plays.
 
 ```mermaid
 flowchart LR
@@ -80,7 +80,7 @@ Every attack tried, what it found and what is still unchecked is in [`SECURITY-C
 
 - **The ground is drawn by code.** Soil, holes, lava, finds and the digger are pixels painted once on small canvases, with no image files ([`src/dig`](src/dig)). Holes darken the soil around them, and light changes with depth: daylight down the shaft, then the digger's lamp, mist and glowing gems.
 - **Weight.** A hit stops time for a moment, cracks the card, and pushes the stack below it like springs ([`world.ts`](src/dig/world.ts)).
-- **Sound with no audio files.** Every effect is made in the browser ([`sound.ts`](src/sound/sound.ts)). Music is built to play only during the stories, and stays switched off until we pick better tunes.
+- **Sound with no audio files.** Every effect is made in the browser ([`sound.ts`](src/sound/sound.ts)). A quiet evening tune plays on the first page only, so the stories stay calm to read.
 - **It can't be reloaded for more time.** The end of the clock is saved as a moment, so closing the page gains nothing ([`rules.ts`](src/game/rules.ts)).
 - **The game can stay quiet for a day.** One small file, [`pauses.json`](public/pauses.json), replaces the game with a few plain words on days when playing would feel wrong. Streaks carry over ([`pauses.ts`](src/day/pauses.ts)).
 - **Reduced motion is respected**, and the whole game works with a keyboard.
@@ -127,7 +127,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 ## What isn't done
 
-- The first three days and the four backup days were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
+- The first three days and the eight backup days were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
 - **The new story maker has not finished a story yet.** In its first real tries on 29 December 2026, the checks dropped every draft and then the free AI limits ran out. Until it can, days are made from older stories, so there is no fresh news in them.
 - It hasn't been tested with a big group of real players.
 - Orders are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.

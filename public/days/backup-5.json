@@ -1,0 +1,188 @@
+{
+  "date": "2000-01-05",
+  "stories": [
+    {
+      "id": "jimothy",
+      "age": "Last 6 months",
+      "question": "How did a raccoon named Jimothy take over a whole city?",
+      "about": "Seattle’s favourite round animal",
+      "sources": [
+        {
+          "title": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Jimothy"
+        },
+        {
+          "title": "CBC",
+          "url": "https://www.cbc.ca/news/world/jimothy-raccoon-seattle-9.7276241"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Kiana Hall takes out a phone in Seattle to film what looks like a cat",
+          "link": "",
+          "when": "13 July 2026",
+          "note": "Hall loves cats. This is how everything starts on the internet."
+        },
+        {
+          "card": "Hall sees that the “cat” is a very round raccoon, and names it Jimothy",
+          "link": "but",
+          "when": "When the video went up",
+          "note": "A raccoon is a small wild animal with a thief’s mask. “He just looked like a Jimothy.”"
+        },
+        {
+          "card": "Jimothy’s video gets 10 million views in one week",
+          "link": "so",
+          "when": "July 2026",
+          "note": "Your cousin’s wedding video has 212. Eleven are you."
+        },
+        {
+          "card": "A Seattle baseball team plans a “Jimothy Night”",
+          "link": "so",
+          "when": "For 5 August",
+          "note": "Jimothy was not invited. Jimothy does not check email."
+        },
+        {
+          "card": "Fans at the baseball game get trading cards showing Jimothy",
+          "link": "so",
+          "when": "5 August 2026",
+          "note": "Like the free cards in chips packets, but with a better player."
+        },
+        {
+          "card": "A 13-year-old sells one Jimothy card online for over $20,000",
+          "link": "so",
+          "when": "Later",
+          "note": "The rare one, with a gold border. Now go and find your old Pokémon cards."
+        }
+      ],
+      "premise": "Jimothy is a very round raccoon, a small wild animal with a dark mask on its face. Home: Seattle, USA.",
+      "domain": "animals"
+    },
+    {
+      "id": "great-salt-hedge",
+      "age": "1803 to 1998",
+      "question": "Why did the British grow a giant hedge across India?",
+      "about": "The Great Hedge of India",
+      "sources": [
+        {
+          "title": "Wikipedia, on the Inland Customs Line",
+          "url": "https://en.wikipedia.org/wiki/Inland_Customs_Line"
+        }
+      ],
+      "steps": [
+        {
+          "card": "The British put a very high tax on salt in Bengal",
+          "link": "",
+          "when": "By 1788",
+          "note": "An average family paid about two rupees a year. For a labourer, that was two months of income.",
+          "quote": "This allowed him to increase the ancient salt tax in Bengal from 0.3 rupees per maund (37 kg) to 3.25 rupees per maund by 1788"
+        },
+        {
+          "card": "Smugglers bring cheaper salt into Bengal, so the British set up guard posts",
+          "link": "so",
+          "when": "From 1803",
+          "note": "The posts grew into a line more than 4,000 km long.",
+          "quote": "In 1803 a series of customs houses and barriers were constructed across major roads and rivers in Bengal"
+        },
+        {
+          "card": "Guards pile dry thorn bushes along the salt line, and white ants eat the thorns",
+          "link": "but",
+          "when": "Before 1869",
+          "note": "Rats, storms and fire helped the ants. About half of it had to be replaced each year.",
+          "quote": "This hedge was at risk of attack by white ants, rats, fire, storms, locusts, parasitic creepers, natural decay and strong winds"
+        },
+        {
+          "card": "The British grow a living hedge of thorny plants along the salt line",
+          "link": "so",
+          "when": "Late 1860s and 1870s",
+          "note": "In places it stood 12 feet high. Its officer called it “utterly impassable to man or beast”. Smugglers threw salt over it.",
+          "quote": "In 1869 Hume, in preparation for a rapid expansion of the live hedge, began trials of various indigenous thorny shrubs"
+        },
+        {
+          "card": "The British make salt tax nearly equal across India and leave the hedge to die",
+          "link": "then",
+          "when": "1879",
+          "note": "With little difference in tax, smuggling no longer paid. The salt tax itself stayed until 1946.",
+          "quote": "This reduced difference in tax between neighbouring territories made smuggling uneconomical"
+        },
+        {
+          "card": "Library worker Roy Moxham reads about the hedge and searches India for it",
+          "link": "then",
+          "when": "1995 to 1998",
+          "note": "He made three trips. In Uttar Pradesh he found one raised bank of earth that may be all that is left.",
+          "quote": "In 1998 he located a small raised embankment in the Etawah district in Uttar Pradesh"
+        }
+      ],
+      "premise": "Everyone needs salt, so a tax on salt was easy money for the British rulers.",
+      "domain": "history",
+      "important": true
+    },
+    {
+      "id": "kolaveri-di",
+      "age": "2011",
+      "question": "How did “Why This Kolaveri Di” take over all of India?",
+      "about": "A Tamil song in very simple English",
+      "sources": [
+        {
+          "title": "Wikipedia, on the song",
+          "url": "https://en.wikipedia.org/wiki/Why_This_Kolaveri_Di"
+        },
+        {
+          "title": "Wikipedia, on the album",
+          "url": "https://en.wikipedia.org/wiki/3_(soundtrack)"
+        },
+        {
+          "title": "Filmibeat, on the leak",
+          "url": "https://filmibeat.com/tamil/news/2011/dhanush-song-leaked-141111.html"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Film director Aishwarya Dhanush wants a light song about failed love",
+          "link": "",
+          "when": "2011",
+          "note": "The sad version of this order is every other song ever made.",
+          "quote": "wanted a light-hearted song about love failure"
+        },
+        {
+          "card": "Composer Anirudh Ravichander makes a tune in about 10 minutes",
+          "link": "so",
+          "when": "2011",
+          "note": "It was his first film. Some of us take longer to choose a ringtone.",
+          "quote": "Anirudh quickly composed the tune in about 10 minutes."
+        },
+        {
+          "card": "Dhanush fills the tune with English words that Tamil speakers use every day",
+          "link": "then",
+          "when": "About 20 minutes",
+          "note": "I, you, me, how, why, cow. The cow got in on merit.",
+          "quote": "I kept in mind all the English words that are used in the Tamil vocabulary."
+        },
+        {
+          "card": "A rough copy of the Kolaveri song leaks online",
+          "link": "but",
+          "when": "November 2011",
+          "note": "The people who made it had not finished it. The internet had already started singing.",
+          "from": 1,
+          "quote": "A preliminary version of \"Why This Kolaveri Di\" was leaked"
+        },
+        {
+          "card": "The film’s makers put out the finished Kolaveri song early to beat the leak",
+          "link": "so",
+          "when": "16 November 2011",
+          "note": "The video was just people in a studio. It passed one crore views in two weeks.",
+          "from": 1,
+          "quote": "to counter the leak, the makers released the original version of the number on 16 November 2011"
+        },
+        {
+          "card": "India’s Prime Minister invites Dhanush to a dinner with Japan’s Prime Minister",
+          "link": "so",
+          "when": "December 2011",
+          "note": "Nobody knows if anyone sang. Police in India did use the song to ask riders to wear helmets.",
+          "quote": "invited Dhanush for the dinner party along with Japanese Prime Minister Yoshihiko Noda"
+        }
+      ],
+      "premise": "“Kolaveri” is Tamil for a murderous rage. The song was made for the film “3”.",
+      "domain": "internet"
+    }
+  ]
+}

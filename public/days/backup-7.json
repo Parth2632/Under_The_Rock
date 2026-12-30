@@ -1,0 +1,175 @@
+{
+  "date": "2000-01-07",
+  "stories": [
+    {
+      "id": "pepsi-jet",
+      "age": "1996 to 1999",
+      "question": "How did a student nearly buy a fighter jet from Pepsi?",
+      "about": "Leonard v. Pepsico, a real court case",
+      "sources": [
+        {
+          "title": "Wikipedia, on the Pepsi case",
+          "url": "https://en.wikipedia.org/wiki/Leonard_v._Pepsico,_Inc."
+        }
+      ],
+      "steps": [
+        {
+          "card": "A Pepsi TV ad offers a fighter jet for 70 lakh points",
+          "link": "",
+          "when": "1996",
+          "note": "In the ad, a boy flies it to school. The real jet cost about $37 million.",
+          "quote": "The commercial, which offered the jet for 7,000,000 Pepsi Points, caught the attention of John Leonard"
+        },
+        {
+          "card": "Student John Leonard finds that Pepsi also sells the points for 10 cents each",
+          "link": "so",
+          "when": "1996",
+          "note": "No need to drink anything. A great relief to his teeth.",
+          "quote": "the promotion allowed Pepsi Points to be directly purchased for 10¢ per point"
+        },
+        {
+          "card": "Five investors lend John Leonard $700,000",
+          "link": "so",
+          "when": "1996",
+          "note": "His cheque was for $700,008.50. He had paid for delivery.",
+          "quote": "convinced five investors to lend him a total of $700,000"
+        },
+        {
+          "card": "Pepsi says the fighter jet was a joke and refuses John Leonard’s cheque",
+          "link": "but",
+          "when": "1996",
+          "note": "Pepsi called the jet “fanciful”. It never cashed the cheque.",
+          "quote": "The offer was refused by Pepsi"
+        },
+        {
+          "card": "John Leonard takes Pepsi to court for the fighter jet",
+          "link": "so",
+          "when": "1996 to 1999",
+          "note": "He wanted young people from the “Pepsi Generation” to decide, not a judge.",
+          "quote": "Leonard then sued PepsiCo, Inc."
+        },
+        {
+          "card": "A judge says no school would give a student’s fighter jet space to land",
+          "link": "but",
+          "when": "1999",
+          "note": "Leonard lost. Pepsi’s ad now asked for 70 crore points, and added “Just Kidding”.",
+          "quote": "No school would provide landing space for a student's fighter jet"
+        }
+      ],
+      "premise": "In 1996, Pepsi labels in the US carried points. People could swap the points for T-shirts and jackets.",
+      "domain": "law"
+    },
+    {
+      "id": "rapid-chess",
+      "age": "December 2026",
+      "question": "How did the 45th seed from India become world rapid chess champion?",
+      "about": "World Rapid Chess Championship, Istanbul",
+      "sources": [
+        {
+          "title": "The Hindu",
+          "url": "https://www.thehindu.com/sport/world-rapid-chess-championship-pranav-crowned-champion/article71866364.ece"
+        },
+        {
+          "title": "Chess.com",
+          "url": "https://www.chess.com/news/view/pranav-lei-tingjie-win-2026-fide-world-rapid-chess-championships"
+        },
+        {
+          "title": "ChessBase India",
+          "url": "https://chessbase.in/news/fide-world-rapid-championship-2026-day-3-report"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Pranav Venkatesh, 20, from Chennai, enters the World Rapid as 45th seed",
+          "link": "",
+          "when": "26 December 2026",
+          "note": "That means 44 players looked stronger on paper. Paper did not play."
+        },
+        {
+          "card": "Pranav starts the last day half a point behind the six leaders",
+          "link": "then,",
+          "when": "28 December 2026",
+          "note": "One of the six was Magnus Carlsen, the defending champion."
+        },
+        {
+          "card": "Pranav beats two players in a row and catches up with Carlsen at the top",
+          "link": "but",
+          "when": "Last day, rounds 11 and 12",
+          "note": "One of them, Ponomariov, is a former world champion."
+        },
+        {
+          "card": "Pranav plays Praggnanandhaa in the last round and wins",
+          "link": "so",
+          "when": "Round 13",
+          "note": "India against India. Hard to know whom to clap for."
+        },
+        {
+          "card": "Carlsen must win too, but Carlsen’s last game ends in a draw",
+          "link": "so",
+          "when": "Finished after Pranav’s game",
+          "note": "Carlsen had a winning position. Nodirbek Abdusattorov refused to lose it."
+        },
+        {
+          "card": "Pranav becomes the second Indian man to win the title, after Viswanathan Anand",
+          "link": "so",
+          "when": "28 December 2026",
+          "note": "Without losing a single game. Pranav called it “very unexpected”."
+        }
+      ],
+      "premise": "Rapid chess games are short. A seed is a player’s rank before the event, so number 1 is the favourite.",
+      "domain": "sport"
+    },
+    {
+      "id": "banana-on-wall",
+      "age": "Last 10 years",
+      "question": "How did a banana on a wall become worth $6.2 million?",
+      "about": "An artwork named “Comedian”",
+      "sources": [
+        {
+          "title": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Comedian_(artwork)"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Artist Maurizio Cattelan tapes a banana to a wall at an art fair",
+          "link": "",
+          "when": "Miami, December 2019",
+          "note": "The banana cost about 30 cents. The tape was extra."
+        },
+        {
+          "card": "Someone buys the taped banana as art for $120,000",
+          "link": "so",
+          "when": "Same week",
+          "note": "The sabziwala is still doing the maths."
+        },
+        {
+          "card": "David Datuna, another artist, eats the $120,000 banana",
+          "link": "but",
+          "when": "At the same fair",
+          "note": "Datuna said the same thing as all of us at 5 pm: hungry."
+        },
+        {
+          "card": "A new banana is taped to the wall, and the artwork carries on",
+          "link": "so",
+          "when": "Later that day",
+          "note": "The rules allow it. You buy the idea, not the fruit."
+        },
+        {
+          "card": "The new banana draws such a big crowd that the fair takes it down",
+          "link": "so",
+          "when": "8 December 2019",
+          "note": "They were afraid for the other art. Imagine being a painting and losing to fruit."
+        },
+        {
+          "card": "Justin Sun buys the banana artwork for $6.2 million, and eats the banana",
+          "link": "years later,",
+          "when": "November 2024",
+          "note": "Sun was not even the first person to eat it. See above."
+        }
+      ],
+      "premise": "At an art fair, galleries show and sell new art. One artwork in 2019 was called “Comedian”.",
+      "domain": "art"
+    }
+  ]
+}

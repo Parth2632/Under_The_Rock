@@ -2,6 +2,8 @@
 export const PIECES = 6
 /** Stories in a normal day, and the fewest a day may have. The game counts the stories in the day file, so a short day still plays. */
 export const STORIES = 5
+/** How many a new day gets. 30 December 2026 had five, and that was a lot for one sitting. */
+export const PER_DAY = 3
 export const FEWEST = 3
 /** From here on the clock ticks aloud. */
 export const SECONDS_LEFT_LOUD = 10

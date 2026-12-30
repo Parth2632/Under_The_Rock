@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from 'node:fs'
-import type { Day } from './types'
+import { PER_DAY, type Day } from './types'
 import { BACKUP_DATES, BACKUPS } from './loadDay'
 import { validateDay } from './validateDay'
 
@@ -13,6 +13,7 @@ test('there is a backup and at least one real day', () => {
 })
 test.each(files)('%s passes every check the game makes', (f) => expect(validateDay(read(f))).toEqual([]))
 const spare = files.filter((f) => f.startsWith('backup'))
+test.each(files.filter((f) => f > '2026-12-31' || spare.includes(f)))('%s has three stories', (f) => expect(read(f).stories).toHaveLength(PER_DAY))
 test('every backup day has its own old date, so progress in one never opens in another', () => {
   expect(spare).toHaveLength(BACKUPS.length)
   expect(BACKUPS.map((name) => read(`${name}.json`).date)).toEqual(BACKUP_DATES)

@@ -4,9 +4,9 @@ import { validateDay } from './validateDay'
 const WAIT_MS = 8000
 
 /** Spare days of timeless stories. They take turns by date, so days missing in a row don't repeat. */
-export const BACKUPS = ['backup', 'backup-2', 'backup-3', 'backup-4']
+export const BACKUPS = ['backup', 'backup-2', 'backup-3', 'backup-4', 'backup-5', 'backup-6', 'backup-7', 'backup-8']
 /** The dates inside those files. All are old, so nobody takes one for a real day. */
-export const BACKUP_DATES = ['2000-01-01', '2000-01-02', '2000-01-03', '2000-01-04']
+export const BACKUP_DATES = BACKUPS.map((_, i) => `2000-01-0${i + 1}`)
 const backupFor = (today: string) => BACKUPS[(Date.parse(today) / 86_400_000) % BACKUPS.length]
 
 /** Today's date in India as YYYY-MM-DD, whatever the phone's own time zone is. */

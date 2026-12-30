@@ -115,7 +115,7 @@ export function Dig({ day, today, dare, store, sound, crowd, account, gate, paus
         {view.at === 'home' && (gate !== null && game.results.length > 0 ? gate : (
           <main className="home">
             <h1>Under the Rock</h1>
-            {done ? <p>You dug down {score(game)} m today. The next five open at midnight.</p> : <p>One true story, broken into 6 pieces. Drag them, or tap two to swap, so the first event is on top. Then dig. Stuck? Knock once to see which are right.</p>}
+            {done ? <p>You dug down {score(game)} m today. The next three open at midnight.</p> : <p>One true story, broken into 6 pieces. Drag them, or tap two to swap, so the first event is on top. Then dig. Stuck? Knock once to see which are right.</p>}
             {!done && dare !== null && <Dare depth={dare} />}
             {gate !== null && dare === null && <p className="aside">The first story needs no sign-in.</p>}
             <button type="button" className="btn" onClick={() => (done ? round.current?.goOn() : round.current?.start())}>{done ? 'See your day' : 'Start digging'}</button>

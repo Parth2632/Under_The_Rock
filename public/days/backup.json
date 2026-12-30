@@ -119,62 +119,6 @@
       "important": true
     },
     {
-      "id": "phone-in-dam",
-      "age": "Last 5 years",
-      "question": "How did one selfie waste 41 lakh litres of water?",
-      "about": "A phone, a dam and a food officer in Chhattisgarh",
-      "sources": [
-        {
-          "title": "The Register",
-          "url": "https://www.theregister.com/2023/06/01/phone_dam_india/"
-        },
-        {
-          "title": "ETV Bharat",
-          "url": "https://etvbharat.com/english/national/state/chhattisgarh/chhattisgarh-food-inspector-fined-rs-53000-for-emptying-water-reservoir-to-find-his-costly-mobile-phone/na20230530165028265265192"
-        }
-      ],
-      "steps": [
-        {
-          "card": "A food officer drops a phone into a dam’s lake while taking a selfie",
-          "link": "",
-          "when": "21 May 2023",
-          "note": "A ₹96,000 phone. Your cracked ₹12,000 one is still alive."
-        },
-        {
-          "card": "Local people go into the lake for the food officer’s phone, but cannot find it",
-          "link": "so",
-          "when": "Same trip",
-          "note": "The water was more than 10 feet deep. Rice would not help here."
-        },
-        {
-          "card": "When nobody can find the phone, a water officer agrees to let some water out",
-          "link": "so",
-          "when": "On the phone officer’s request",
-          "note": "Only said, never written. Remember this when a friend says “I told you on call”."
-        },
-        {
-          "card": "Two big pumps pull water out of the lake for three days",
-          "link": "so",
-          "when": "Day and night",
-          "note": "41 lakh litres. Your mother shouts over one open tap."
-        },
-        {
-          "card": "The food officer’s phone is found, but it no longer works",
-          "link": "so",
-          "when": "After the pumping",
-          "note": "Three days of pumps, for a paperweight."
-        },
-        {
-          "card": "The food officer is suspended from work for wasting the lake’s water",
-          "link": "so",
-          "when": "Late May 2023",
-          "note": "A bill for about ₹53,000 came too. It was a very expensive selfie, and nobody has seen it."
-        }
-      ],
-      "premise": "In May 2023, a government food officer went on a trip to a dam in Chhattisgarh.",
-      "domain": "people"
-    },
-    {
       "id": "boaty-mcboatface",
       "age": "2016",
       "question": "How did a serious polar ship nearly become Boaty McBoatface?",
@@ -229,62 +173,6 @@
       ],
       "premise": "Britain was building a big ship to study the icy seas near the poles. The ship needed a name.",
       "domain": "travel"
-    },
-    {
-      "id": "jimothy",
-      "age": "Last 6 months",
-      "question": "How did a raccoon named Jimothy take over a whole city?",
-      "about": "Seattle’s favourite round animal",
-      "sources": [
-        {
-          "title": "Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Jimothy"
-        },
-        {
-          "title": "CBC",
-          "url": "https://www.cbc.ca/news/world/jimothy-raccoon-seattle-9.7276241"
-        }
-      ],
-      "steps": [
-        {
-          "card": "Kiana Hall takes out a phone in Seattle to film what looks like a cat",
-          "link": "",
-          "when": "13 July 2026",
-          "note": "Hall loves cats. This is how everything starts on the internet."
-        },
-        {
-          "card": "Hall sees that the “cat” is a very round raccoon, and names it Jimothy",
-          "link": "but",
-          "when": "When the video went up",
-          "note": "A raccoon is a small wild animal with a thief’s mask. “He just looked like a Jimothy.”"
-        },
-        {
-          "card": "Jimothy’s video gets 10 million views in one week",
-          "link": "so",
-          "when": "July 2026",
-          "note": "Your cousin’s wedding video has 212. Eleven are you."
-        },
-        {
-          "card": "A Seattle baseball team plans a “Jimothy Night”",
-          "link": "so",
-          "when": "For 5 August",
-          "note": "Jimothy was not invited. Jimothy does not check email."
-        },
-        {
-          "card": "Fans at the baseball game get trading cards showing Jimothy",
-          "link": "so",
-          "when": "5 August 2026",
-          "note": "Like the free cards in chips packets, but with a better player."
-        },
-        {
-          "card": "A 13-year-old sells one Jimothy card online for over $20,000",
-          "link": "so",
-          "when": "Later",
-          "note": "The rare one, with a gold border. Now go and find your old Pokémon cards."
-        }
-      ],
-      "premise": "Jimothy is a very round raccoon, a small wild animal with a dark mask on its face. Home: Seattle, USA.",
-      "domain": "animals"
     }
   ]
 }

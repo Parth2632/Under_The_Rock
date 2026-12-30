@@ -75,11 +75,11 @@ beforeEach(() => {
 })
 afterEach(() => { vi.restoreAllMocks(); process.exitCode = 0; rmSync(root, { recursive: true, force: true }) })
 
-test('makes five stories, news and fun, and publishes only when told to', async () => {
+test('makes three stories, news and fun, and publishes only when told to', async () => {
   await make()
   const about = dayMade().stories.map((s) => s.about)
-  expect(about).toHaveLength(5)
-  expect(about.filter((a) => NEWS.some((n) => a.endsWith(n.toLowerCase())))).toHaveLength(3)
+  expect(about).toHaveLength(3)
+  expect(about.filter((a) => NEWS.some((n) => a.endsWith(n.toLowerCase())))).toHaveLength(2)
   expect(existsSync(out())).toBe(false)
   await run(['publish', date], root)
   expect(JSON.parse(readFileSync(out(), 'utf8'))).toEqual(dayMade())
@@ -101,14 +101,14 @@ test('a story left over goes on the shelf, and no story ever comes twice', async
   const next = '2027-01-01'
   await make(next)
   const links = [...dayMade().stories, ...dayMade(next).stories].map((s) => s.sources[0].url)
-  expect(new Set(links).size).toBe(10)
+  expect(new Set(links).size).toBe(6)
 })
 test('a story waiting on the shelf is not written a second time', async () => {
   await make()
   const waits = (JSON.parse(readFileSync(join(root, 'work/stories.json'), 'utf8')) as Kept[]).map((k) => k.story.id)
   await run(['publish', date], root); await make('2027-01-01')
   const all = (JSON.parse(readFileSync(join(root, 'work/stories.json'), 'utf8')) as Kept[]).map((k) => k.story.id)
-  expect(waits.length).toBeGreaterThan(4); expect(new Set(all).size).toBe(all.length)
+  expect(waits.length).toBeGreaterThan(2); expect(new Set(all).size).toBe(all.length)
 })
 test('one topic Parth named joins each day, after the first find, and the next day takes the next one', async () => {
   const asked = ['Penguin meme', 'Robot summit']
@@ -163,7 +163,7 @@ test('a wide article gives only the part a topic is about', async () => {
   const got = await article('Fuel', (async () => new Response(JSON.stringify({ query: { pages: [{ title: 'Fuel', extract: page }] } }))) as unknown as typeof fetch, Infinity, 'E20')
   expect(got?.text).toContain('India sells'); expect(got?.text).not.toContain('Brazil')
 })
-test('a day with no good news still gets five stories', async () => {
+test('a day with no good news still gets three stories', async () => {
   news = []
   await make()
   expect(dayMade().stories.every((s) => FUN.some((f) => s.about.endsWith(f.toLowerCase())))).toBe(true)
@@ -172,20 +172,20 @@ describe('important news', () => {
   const plain = (w: ReturnType<typeof written>) => ({ ...w, steps: w.steps.map((s) => ({ ...s, note: s.card })) })
   beforeEach(() => { big = BIG; edit = (w, _again, title) => (BIG.includes(title) ? plain(w) : w) })
   const abouts = () => dayMade().stories.map((s) => s.about), isBig = (a: string) => BIG.some((b) => a.endsWith(b.toLowerCase()))
-  test('takes two places of five, never one after the other', async () => {
+  test('takes one place of three, between two lighter stories', async () => {
     await make()
-    expect(abouts().map(isBig)).toEqual([false, true, false, true, false])
+    expect(abouts().map(isBig)).toEqual([false, true, false])
     expect(readFileSync(file('picks.json'), 'utf8')).not.toMatch(/Temple|Arrest/)
   })
   test('a story that takes a side goes back, and is dropped when it stays that way', async () => {
     sided = (l) => /shameful|hate|deserved|historic/.test(l) || l.includes('toll rule')
     await make()
-    expect(printed()).toContain('not fair to everyone'); expect(JSON.stringify(dayMade())).not.toContain('toll rule'); expect(abouts()).toHaveLength(5)
+    expect(printed()).toContain('not fair to everyone'); expect(JSON.stringify(dayMade())).not.toContain('toll rule'); expect(abouts()).toHaveLength(3)
   })
   test('a fairness reader who misses the planted lines lets none of it through, and the light stories still play', async () => {
     sided = () => false
     await make()
-    expect(abouts().some(isBig)).toBe(false); expect(abouts()).toHaveLength(5)
+    expect(abouts().some(isBig)).toBe(false); expect(abouts()).toHaveLength(3)
   })
   test('a story of true facts that all help one side goes back, with the reading of the bias meter', async () => {
     helps = (l) => (l.includes('toll rule') ? 'for' : leans(l))
@@ -226,7 +226,7 @@ test('a card two players ask about goes back, and one curious player is ignored'
   blind = (right, who) => ({ order: [...right].reverse(), unclear: (first || who === 0) && who < 2 ? (who === 1 && (first = false), [`${right[2]}: which drum?`]) : [] })
   await make()
   expect(printed()).toContain('Players ask: which drum? / which drum?')
-  expect(dayMade().stories).toHaveLength(5)
+  expect(dayMade().stories).toHaveLength(3)
 })
 test('when the article does not settle the order, the story is dropped', async () => {
   opened = (right) => ['?', ...right.slice(1)]
@@ -267,7 +267,7 @@ test('when a service stops, ready stories stay, and the next run goes on', async
   await expect(make()).rejects.toThrow('Nobody could answer')
   broken = []
   await make()
-  expect(dayMade().stories).toHaveLength(5)
+  expect(dayMade().stories).toHaveLength(3)
 })
 test('a changed day is not published', async () => {
   await make()
@@ -278,7 +278,7 @@ test('a changed day is not published', async () => {
 test('every published quote is looked for again in the article', async () => {
   await make(); await run(['publish', date], root)
   await run(['quotes', date], root, { get, web, sleep: async () => {}, keys: {} })
-  expect(printed()).toContain('30 quotes found, 0 problems')
+  expect(printed()).toContain('18 quotes found, 0 problems')
 })
 
 describe('what code checks in a story', () => {
@@ -302,12 +302,12 @@ describe('what code checks in a story', () => {
   ])('finds %s', (_, change, says) => expect(story(change)).toContain(says))
 })
 
-test('a short day waits for the next run, and is taken only on the last try before it begins', async () => {
-  badLine = (l) => ['tuba', 'snail', 'sofa', 'onion', 'duck', 'spoon'].some((w) => l.includes(w))
+test('with two stories and nothing in the collection, no try publishes a day', async () => {
+  badLine = (l) => ['tuba', 'snail', 'sofa', 'onion', 'duck', 'spoon', 'goat race', 'pizza'].some((w) => l.includes(w))
   const at = (now: string, ...last: string[]) => run(['make', date, ...last], root, { get, web, now: new Date(now), sleep: async () => {}, keys: { GROQ_API_KEY: 'g', GEMINI_API_KEY: 'm' } })
   await at('2026-12-30T08:00:00Z'); expect(existsSync(file('day.json'))).toBe(false)
   await at('2026-12-29T13:00:00Z', 'last'); expect(existsSync(file('day.json'))).toBe(false)
-  await at('2026-12-30T13:00:00Z', 'last'); expect(dayMade().stories).toHaveLength(4)
+  await at('2026-12-30T13:00:00Z', 'last'); expect(existsSync(file('day.json'))).toBe(false)
 })
 
 describe('filling a day from the collection', () => {
@@ -320,7 +320,7 @@ describe('filling a day from the collection', () => {
   test('one fresh story is enough for tomorrow, it opens the day, and the rest are old ones', async () => {
     only('goat race')
     await at('2026-12-30T08:00:00Z')
-    expect(dayMade().stories).toHaveLength(5); expect(fresh()).toEqual(['goat-race']); expect(dayMade().stories[0].id).toBe('goat-race')
+    expect(dayMade().stories).toHaveLength(3); expect(fresh()).toEqual(['goat-race']); expect(dayMade().stories[0].id).toBe('goat-race')
     expect(JSON.parse(readFileSync(file('fresh.json'), 'utf8'))).toBe(1)
     await run(['publish', date], root)
     expect(readFileSync(out(), 'utf8')).not.toMatch(/writer|"kind"/)
@@ -329,7 +329,7 @@ describe('filling a day from the collection', () => {
     only('nothing')
     await at('2026-12-30T08:00:00Z'); expect(existsSync(file('day.json'))).toBe(false)
     await at('2026-12-30T13:00:00Z', 'last')
-    expect(dayMade().stories).toHaveLength(5); expect(fresh()).toEqual([]); expect(JSON.parse(readFileSync(file('fresh.json'), 'utf8'))).toBe(0)
+    expect(dayMade().stories).toHaveLength(3); expect(fresh()).toEqual([]); expect(JSON.parse(readFileSync(file('fresh.json'), 'utf8'))).toBe(0)
   })
   test('the day after tomorrow is never filled early, because a fresh story may still come', async () => {
     only('goat race')
@@ -338,7 +338,7 @@ describe('filling a day from the collection', () => {
   test('when no AI may check lines, the last try still makes a day from the collection', async () => {
 
     await run(['make', date, 'last'], root, { get, web, now: new Date('2026-12-30T13:00:00Z'), sleep: async () => {}, keys: {} })
-    expect(fresh()).toEqual([]); expect(dayMade().stories).toHaveLength(5)
+    expect(fresh()).toEqual([]); expect(dayMade().stories).toHaveLength(3)
   })
   test('a quote check for one day leaves out stories that were checked when they first came', async () => {
     only('goat race')
@@ -352,17 +352,17 @@ describe('choosing a day', () => {
   const kept = (id: string, kind: Draft['kind'], since: string, tell = 0, easy = 8): Kept => ({ since, story: { id, kind, tell, easy } as Draft })
   const ids = (list: Kept[]) => chooseDay(list, '2026-12-31')?.map((s) => s.id)
   test('one funny story is always there, and fresh news comes first', () =>
-    expect(ids([kept('old', 'news', '2026-12-25'), kept('new', 'news', '2026-12-31'), kept('f1', 'fun', '2026-12-31', 1), kept('f2', 'fun', '2026-12-31', 3)])).toEqual(['new', 'f2', 'old', 'f1']))
+    expect(ids([kept('old', 'news', '2026-12-25'), kept('new', 'news', '2026-12-31'), kept('f1', 'fun', '2026-12-31', 1), kept('f2', 'fun', '2026-12-31', 3)])).toEqual(['new', 'f2', 'old']))
   test('what happened this week comes before this month, this year and older, whatever the testers liked more', () => {
     const on = (id: string, when: string, tell: number): Kept => { const k = kept(id, 'news', '2026-12-31', tell); return { ...k, story: { ...k.story, steps: [{ when }] } as Draft } }
-    expect(ids([on('old', 'June 2022', 4), on('year', 'March 2026', 4), on('week', '29 December 2026', 0), on('month', '5 December 2026', 2)])).toEqual(['week', 'month', 'year', 'old'])
+    expect(ids([on('old', 'June 2022', 4), on('year', 'March 2026', 4), on('week', '29 December 2026', 0), on('month', '5 December 2026', 2)])).toEqual(['week', 'month', 'year'])
   })
   describe('mixing', () => {
     const on = (id: string, kind: Draft['kind'], domain: Draft['domain'], when = '29 December 2026'): Kept => { const k = kept(id, kind, '2026-12-31'); return { ...k, story: { ...k.story, domain, steps: [{ when }] } as Draft } }
     const film = [on('film1', 'news', 'films and TV'), on('film2', 'news', 'films and TV'), on('film3', 'news', 'films and TV')], fun = on('f', 'fun', 'animals', 'June 2022')
     test('a third film waits when there is news about something else', () => {
-      const got = ids([...film, on('cricket', 'news', 'sport', '5 December 2026'), fun, on('law', 'big', 'law')])!
-      expect(got).toContain('cricket'); expect(got.slice(0, 2)).not.toEqual(['film1', 'film2'])
+      const got = ids([...film, on('cricket', 'news', 'sport', '5 December 2026'), fun])!
+      expect(got).toContain('cricket'); expect(got).not.toContain('film2')
     })
     test('neighbours are about different things when they can be', () => {
       const day = [...film.slice(0, 2), fun, on('law1', 'big', 'law'), on('law2', 'big', 'money')].map((k) => k.story), got = mixed(day, '2026-12-31')

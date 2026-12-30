@@ -1,0 +1,178 @@
+{
+  "date": "2000-01-08",
+  "stories": [
+    {
+      "id": "sticky-notes",
+      "age": "1968 to 1980",
+      "question": "How did a glue that barely sticks become sticky notes?",
+      "about": "The best bad glue ever made",
+      "sources": [
+        {
+          "title": "Wikipedia, on Post-it notes",
+          "url": "https://en.wikipedia.org/wiki/Post-it_note"
+        }
+      ],
+      "steps": [
+        {
+          "card": "3M scientist Spencer Silver tries to make a super-strong glue and gets a weak one",
+          "link": "",
+          "when": "1968",
+          "note": "You could stick it, pull it off and stick it again. Exactly what nobody had asked for.",
+          "quote": "attempted to develop a super-strong adhesive. Instead, he accidentally created a \"low-tack\", reusable, pressure-sensitive adhesive"
+        },
+        {
+          "card": "Spencer Silver tells people at 3M about the weak glue for five years",
+          "link": "but",
+          "when": "Until about 1973",
+          "note": "He called it a solution without a problem. Nobody at 3M had the problem either.",
+          "quote": "For five years, Silver promoted his \"solution without a problem\" within 3M"
+        },
+        {
+          "card": "Arthur Fry thinks of using the weak glue to hold a bookmark in a hymn book",
+          "link": "then",
+          "when": "1974",
+          "note": "He had sat through one of Silver’s talks. So somebody was listening.",
+          "quote": "came up with the idea of using the adhesive to anchor his bookmark in his hymn book"
+        },
+        {
+          "card": "3M sells sticky notes in four cities, and the sales are poor",
+          "link": "but",
+          "when": "1977",
+          "note": "The name then was Press ’n Peel. They were yellow because the lab next door had yellow scrap paper.",
+          "quote": "3M test marketed the product as a \"Press 'n Peel\" in stores in four cities in 1977, but results were disappointing."
+        },
+        {
+          "card": "3M gives free sticky notes to offices in one small US city",
+          "link": "so",
+          "when": "1978",
+          "note": "The city was Boise. More than 90% of the people who tried them said they would buy them.",
+          "quote": "giving out free samples to offices in Boise, Idaho"
+        },
+        {
+          "card": "Sticky notes go on sale across the whole United States",
+          "link": "so",
+          "when": "1980",
+          "note": "Twelve years after the glue failed. Fridges have not been visible since.",
+          "quote": "Post-its were launched across the United States in 1980."
+        }
+      ],
+      "premise": "3M is a US company that makes tape and glue. Its workers may use some office time on their own ideas.",
+      "domain": "science and tech"
+    },
+    {
+      "id": "fake-ipl",
+      "age": "Last 5 years",
+      "question": "How did a farm in Gujarat fool cricket gamblers in Russia?",
+      "about": "The fake IPL of 2022",
+      "sources": [
+        {
+          "title": "The National",
+          "url": "https://thenationalnews.com/world/2022/07/11/indian-conmen-hire-labourers-to-play-sham-ipl-matches-for-russian-betters"
+        },
+        {
+          "title": "Quartz",
+          "url": "https://qz.com/india/2186894/fake-ipl-matches-in-gujarat-fooled-russian-punters"
+        }
+      ],
+      "steps": [
+        {
+          "card": "A man from Gujarat works in a pub in Russia and learns about cricket betting",
+          "link": "",
+          "when": "For eight months",
+          "note": "Some people come home with chocolates. Police say this man came home with a plan."
+        },
+        {
+          "card": "The man from the pub rents a farm in Gujarat and puts up stadium lights",
+          "link": "so",
+          "when": "2022",
+          "note": "The buffaloes had never seen a day-night match."
+        },
+        {
+          "card": "Villagers get ₹400 a match to wear IPL shirts and act as cricketers",
+          "link": "so",
+          "when": "On the farm",
+          "note": "One man was hired just to sound like Harsha Bhogle."
+        },
+        {
+          "card": "People in Russia watch the fake IPL live on YouTube and bet money on it",
+          "link": "so",
+          "when": "Three weeks after the real IPL",
+          "note": "The crowd noise came from a speaker. The crowd was a field."
+        },
+        {
+          "card": "The fake umpire gets orders by walkie-talkie to signal a six",
+          "link": "so",
+          "when": "During the matches",
+          "note": "The bowler then bowled a nice slow ball. Best teamwork of the season."
+        },
+        {
+          "card": "Police raid the farm while the fake IPL is in its quarter-finals",
+          "link": "but",
+          "when": "July 2022",
+          "note": "Four people were arrested. We will never know who won."
+        }
+      ],
+      "premise": "The IPL is India’s biggest cricket league. In 2022, somebody in Gujarat made a pretend one.",
+      "domain": "sport"
+    },
+    {
+      "id": "stolen-bridge",
+      "age": "Last 5 years",
+      "question": "How did thieves steal a 60-foot iron bridge in daylight?",
+      "about": "A true story from Bihar",
+      "sources": [
+        {
+          "title": "The Independent, on Yahoo",
+          "url": "https://uk.news.yahoo.com/indian-police-hunt-thieves-stole-104853311.html"
+        },
+        {
+          "title": "The Business Standard",
+          "url": "https://www.tbsnews.net/node/400350"
+        },
+        {
+          "title": "Scroll",
+          "url": "https://scroll.in/latest/1021623/bihar-water-department-officer-among-eight-arrested-in-bridge-theft-case"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Villagers ask the irrigation office to remove an old iron bridge",
+          "link": "",
+          "when": "Before April 2022",
+          "note": "Nobody used it any more. A very normal request."
+        },
+        {
+          "card": "Men with bulldozers come to the bridge, claiming to be from the irrigation office",
+          "link": "so",
+          "when": "April 2022",
+          "note": "Finally, a government office that comes on time. That was the first clue."
+        },
+        {
+          "card": "Real irrigation workers help the men with bulldozers cut up the bridge",
+          "link": "so",
+          "when": "Over about three days",
+          "note": "In full daylight. Good team spirit, wrong team."
+        },
+        {
+          "card": "The men with bulldozers drive away with the whole bridge, in pieces",
+          "link": "so",
+          "when": "April 2022",
+          "note": "No goodbye, no tea."
+        },
+        {
+          "card": "The irrigation office learns the men were fakes and goes to the police",
+          "link": "so",
+          "when": "Soon after",
+          "note": "“Someone took our bridge” is a hard sentence to say on the phone."
+        },
+        {
+          "card": "Police arrest eight people, and one is a real government officer",
+          "link": "then",
+          "when": "Sunday, 10 April 2022",
+          "note": "The officer had called in sick the day the cutting began, NDTV reported."
+        }
+      ],
+      "domain": "people"
+    }
+  ]
+}

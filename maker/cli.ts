@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { FEWEST, STORIES, type Day } from '../src/day/types'
+import { PER_DAY, type Day } from '../src/day/types'
 import { validateDay } from '../src/day/validateDay'
 import { askTwice, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
@@ -16,7 +16,7 @@ import { article, important, inTheNews, isArticle, linkTo, polite, reopen, unusu
 
 const RULES = '.claude/skills/make-tomorrow'
 /** Stories to have ready of each kind, and how many articles one run may try. Our guesses, to stay inside the free limits. */
-const WANTED = { news: 2, big: 2, fun: 1 } as const, MOST_TRIED = 13
+const WANTED = { news: 1, big: 1, fun: 1 } as const, MOST_TRIED = 13
 /** Funny articles are picked from a new part of the long list each day. */
 const FUN_A_DAY = 160
 /** A big story may come back after this many days, when enough new things happened in it. Our guess. */
@@ -148,7 +148,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
       const have = (kind: Idea['kind']) => shelf().filter((k) => k.story.kind === kind).length
       while (queue.length && passed.length < MOST_TRIED) {
         // The kind we are shortest of goes first. When one kind runs out, the others fill the day.
-        const short = (['news', 'big', 'fun'] as const).filter((k) => (have(k) < WANTED[k] || shelf().length < STORIES) && queue.some((i) => i.kind === k)).sort((a, b) => have(a) - have(b))[0]
+        const short = (['news', 'big', 'fun'] as const).filter((k) => (have(k) < WANTED[k] || shelf().length < PER_DAY) && queue.some((i) => i.kind === k)).sort((a, b) => have(a) - have(b))[0]
         if (!short) break
         const [idea] = queue.splice(queue.findIndex((i) => i.kind === short), 1)
         if (passed.includes(idea.title)) continue // the same article can be on two lists
@@ -214,7 +214,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     const soon = Date.parse(`${date}T00:00:00+05:30`) - (o.now ?? new Date()).getTime() < 86_400_000
     const news = chooseDay(shelf(), date, 1, days(root).filter((d) => d.date < date).sort((a, b) => a.date.localeCompare(b.date)).pop()?.stories.map((s) => s.domain)) ?? []
     const chosen = soon && (news.length || last) ? dayWith(news, days(root), date) : news
-    if (chosen.length < (soon && last ? FEWEST : STORIES)) { console.log(`Only ${news.length} fresh stories are ready for ${date}. Run it again later. Nothing is published.`); if (stopped) throw stopped; return }
+    if (chosen.length < PER_DAY) { console.log(`Only ${news.length} fresh stories are ready for ${date}. Run it again later. Nothing is published.`); if (stopped) throw stopped; return }
     const day: Day = { date, stories: chosen.map(plainStory) }, wrong = validateDay(day)
     if (wrong.length) throw new Error(wrong.join('\n'))
     save(at('day'), { made: print(day), day })

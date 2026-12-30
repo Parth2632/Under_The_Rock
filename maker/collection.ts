@@ -1,4 +1,4 @@
-import { STORIES, type Day, type Story } from '../src/day/types'
+import { PER_DAY, type Day, type Story } from '../src/day/types'
 import { mixed } from './shelf'
 import type { Draft } from './story'
 
@@ -24,5 +24,5 @@ export function collection(days: Day[]): Story[] {
 export function dayWith(fresh: Draft[], days: Day[], date: string): Draft[] {
   const used = new Set(fresh.flatMap((s) => [s.id, ...s.sources.map((x) => x.url)]))
   const old = collection(days).filter((s) => !used.has(s.id) && !s.sources.some((x) => used.has(x.url)))
-  return mixed([...fresh, ...old.slice(0, Math.max(0, STORIES - fresh.length)).map((s): Draft => ({ ...s, kind: s.important ? 'big' : 'fun', writer: 'our collection' }))], date)
+  return mixed([...fresh, ...old.slice(0, Math.max(0, PER_DAY - fresh.length)).map((s): Draft => ({ ...s, kind: s.important ? 'big' : 'fun', writer: 'our collection' }))], date)
 }

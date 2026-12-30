@@ -25,24 +25,24 @@ test('only the first time a story was told counts as telling it', () => {
   expect(firstTold(days).map((d) => [d.date, d.stories.map((s) => s.id)])).toEqual([['2000-01-01', ['a']], ['2027-01-05', ['x']]])
 })
 test('the fresh story opens the day, and its own old version is left out', () => {
-  const days: Day[] = [{ date: '2000-01-01', stories: ['a', 'b', 'c', 'd', 'e'].map((id) => story(id)) }]
+  const days: Day[] = [{ date: '2000-01-01', stories: ['a', 'b', 'c'].map((id) => story(id)) }]
   const fresh = { ...story('new', { sources: [{ title: 'a', url: 'https://a.in/a' }] }), kind: 'news' } as Draft
   const got = dayWith([fresh], days, '2027-01-02').map((s) => s.id)
-  expect(got[0]).toBe('new'); expect([...got].sort()).toEqual(['b', 'c', 'd', 'e', 'new'])
+  expect(got[0]).toBe('new'); expect([...got].sort()).toEqual(['b', 'c', 'new'])
 })
 /** Plays 60 days in a row and gives the shortest time before any story came back. */
 const shortest = (freshADay: number) => {
   const days = [...real], last = new Map<string, number>(); let least = Infinity
   for (let n = 0; n < 60; n++) {
     const fresh = Array.from({ length: freshADay }, (_, i) => ({ ...story(`new-${n}-${i}`, { important: true }), kind: 'big' }) as Draft), got = dayWith(fresh, days, after(n))
-    expect(got).toHaveLength(5); expect(new Set(got.map((s) => s.id)).size).toBe(5)
+    expect(got).toHaveLength(3); expect(new Set(got.map((s) => s.id)).size).toBe(3)
     for (const s of got) { if (last.has(s.id)) least = Math.min(least, n - last.get(s.id)!); last.set(s.id, n) }
     days.push({ date: after(n), stories: got.map(plainStory) })
   }
   return least
 }
-test('with our real stories, a repeat takes a week with one fresh story a day, and five days with none', () => {
-  expect(shortest(1)).toBeGreaterThanOrEqual(7); expect(shortest(0)).toBeGreaterThanOrEqual(5)
+test('with our real stories, a repeat takes two weeks with one fresh story a day, and nine days with none', () => {
+  expect(shortest(1)).toBeGreaterThanOrEqual(14); expect(shortest(0)).toBeGreaterThanOrEqual(9)
 })
 test('a day made only from the real collection passes every check', () => {
   const stories = dayWith([], real, '2027-01-01').map(plainStory)
