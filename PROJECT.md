@@ -266,6 +266,8 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 133. **Everybody sees how the game works once** (31 December 2026), not only new players, because it was added after many had already played. It is also in the settings.
 134. **The voice leads and the picture follows** (31 December 2026). A scene starts when its line can be heard and plays at 0.7 to 1.25 times its speed, so both end close together. Words light up from the recording's own clock and its real pauses.
 136. **One page before a story, not two** (31 December 2026, Parth). The page shows the news. Who the player is comes with the first scene, so the first choice is one tap away, or two for a new player. On small phones the letters shrink until the plate covers nobody's face.
+137. **A robot plays every new story before players do** (31 December 2026, Parth). It opens the real game on five screens in three languages, always picks the wrong answer so it sees every scene, and code measures the screen: covered faces, cut or overlapping words, small buttons, wrong letters, equal pictures, dead ends, errors. No AI judges a screen. Before each run it has to find 14 faults made on purpose, or nothing is made. A story with a fault isn't saved, and the writer is told why on the next try. Each evening it plays tomorrow once more, counts lines without a voice, and compares both live links with our files. Any of these sends the owner an email.
+138. **No five words in a row from an earlier story** (31 December 2026). AI stories repeat themselves. Our own nine never share five words, so the rule has no wrong alarms on them.
 
 ## Rejected ideas, each with its reason
 

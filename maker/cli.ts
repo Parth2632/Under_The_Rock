@@ -6,11 +6,14 @@ import type { Day } from './facts'
 import { grade, passes, type Known, type Reply } from './grade'
 import { cutDoubts, readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
+import { examine, inShort, lookAt } from './look'
 import { plain } from './page'
 import { daysReady, makePicture, NAMES, nextTales, toTell, type TaleFile } from './picture'
+import { missing } from './speak'
 import { validateDay } from './validate'
 import { voices } from './voices'
 import { todayInIndia } from '../src/day/today'
+import type { StoryFile } from '../src/story/types'
 import { choose, isTech, linksOf, plainStory, write, type Draft } from './story'
 import { article, inTheNews, isArticle, linkTo, polite, reopen, unusual, type Article, type Idea } from './wiki'
 
@@ -32,7 +35,9 @@ const save = (file: string, data: unknown) => { writeFileSync(`${file}.new`, `${
 const print = (qs: unknown) => createHash('sha256').update(JSON.stringify(qs)).digest('hex')
 
 /** What a run needs from outside. Tests bring their own. */
-export type Outside = Pick<Tools, 'get' | 'sleep' | 'keys' | 'resting'> & { web?: typeof fetch; now?: Date }
+export type Outside = Pick<Tools, 'get' | 'sleep' | 'keys' | 'resting'> & { web?: typeof fetch; now?: Date; /** The robot that plays a story before players do. */ eyes?: Eyes }
+export interface Eyes { examine: typeof examine; lookAt: typeof lookAt; missing: typeof missing }
+const EYES: Eyes = { examine, lookAt, missing }
 /** Keys live only in .env.local, which git ignores. */
 function real(root: string): Outside {
   if (existsSync(`${root}/.env.local`)) process.loadEnvFile(`${root}/.env.local`)
@@ -86,12 +91,31 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     if (daysReady(tales(), today) >= AHEAD) return console.log(`${AHEAD} days are ready, so nothing new is needed.`)
     const tried = read<Record<string, number>>(triedFile, {}), [from] = toTell(days(root), drawn(), tried)
     if (!from) return console.log('No proven story is left to draw.')
+    // The robot must first find faults made on purpose. If it can't, nothing is made, because nobody could say whether it may be published.
+    const eyes = o.eyes ?? EYES, told = drawn().map((n) => read<StoryFile>(`${files}/${n}.json`)), blind = await eyes.examine(told[0], root)
+    if (blind.length) throw new Error(`The robot that tests the screens did not pass its own test, so nothing new was made: ${blind.join('; ')}`)
     const checkers = await findChecker(o)
     if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing new was made.')
+    const whyFile = `${root}/work/screens.json`, seen = read<Record<string, string[]>>(whyFile, {})
     const rules = `${rule('picture')}${NAMES}\n# An example of a good reply, about another story\n${readFileSync(`${root}/${RULES}/picture-example.json`, 'utf8')}`
-    const made = await withTools(root, o, date === 'last', (t) => makePicture(from, { rules, checker: rule('checker'), kind: rule('kind'), checkers, known: known(), seed: Number(today.replaceAll('-', '')) + (tried[from.id] ?? 0), log: console.log }, t))
-    if (made) save(`${files}/${made.id}.json`, made); else save(triedFile, { ...tried, [from.id]: (tried[from.id] ?? 0) + 1 })
-    console.log(`${made ? 'READY ' : 'no    '} picture story: ${from.id}`); fill()
+    const made = await withTools(root, o, date === 'last', (t) => makePicture(from, { rules, checker: rule('checker'), kind: rule('kind'), checkers, known: known(), told, avoid: seen[from.id], seed: Number(today.replaceAll('-', '')) + (tried[from.id] ?? 0), log: console.log }, t))
+    const wrong = made ? inShort(await eyes.lookAt(made, { root, shots: `${root}/work/robot` })) : []
+    if (wrong.length) { console.log(`  the robot found faults on the screen: ${wrong.join('; ')}`); save(whyFile, { ...seen, [from.id]: wrong.slice(0, 6) }) }
+    const fine = made && !wrong.length
+    if (fine) save(`${files}/${made.id}.json`, made); else save(triedFile, { ...tried, [from.id]: (tried[from.id] ?? 0) + 1 })
+    console.log(`${fine ? 'READY ' : 'no    '} picture story: ${from.id}`); fill()
+    return
+  }
+  if (command === 'ready') { // npm run day ready [date]: the last look at a day before players get it. Tomorrow, when no date is given
+    const o = outside ?? real(root), eyes = o.eyes ?? EYES, day = date ?? todayInIndia(new Date((o.now ?? new Date()).getTime() + 86_400_000)), file = `${root}/public/tales/${day}.json`
+    if (!existsSync(file)) throw new Error(`${day} has no new stories, so it will play an earlier pair again`)
+    const bad: string[] = []
+    for (const id of read<TaleFile>(file).stories) {
+      for (const x of inShort(await eyes.lookAt(read<StoryFile>(`${root}/public/stories/${id}.json`), { root, shots: `${root}/work/robot` }))) bad.push(`${id}: ${x}`)
+      for (const lang of ['hi', 'en'] as const) { const n = eyes.missing(id, lang).length; if (n) bad.push(`${id}: ${n} lines have no voice (${lang})`) }
+    }
+    if (bad.length) throw new Error(`${day} is not ready.\n${bad.join('\n')}`)
+    console.log(`${day} is ready: every screen was played and every line has a voice.`)
     return
   }
   if (command === 'voice') { // npm run day voice: records the lines that have no recording yet, today's and the coming days' first
@@ -209,5 +233,5 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     }
     return
   }
-  throw new Error('Use: npm run day <facts|picture|voice|usage|quotes>, or trial <groq|gemini>')
+  throw new Error('Use: npm run day <facts|picture|voice|ready|usage|quotes>, or trial <groq|gemini>')
 }

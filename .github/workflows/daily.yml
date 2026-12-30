@@ -84,6 +84,18 @@ jobs:
         run: |
           day=$(TZ=Asia/Kolkata date -d tomorrow +%F)
           if [ ! -f "public/tales/$day.json" ]; then echo "::error title=Nothing new::$day will play an earlier pair of stories again."; exit 1; fi
+          # A robot plays tomorrow once more, on every screen and in every language, and counts the lines without a voice.
+          if ! npm run --silent day ready > work/ready.log 2>&1; then tail -n 20 work/ready.log; echo "::error title=Tomorrow has a fault::$day needs a look. See the log."; exit 1; fi
+          tail -n 1 work/ready.log
+      # The files here can be right while the live game is old or down.
+      - name: Say so when players don't get today's stories
+        if: ${{ !cancelled() && github.event.schedule == '47 12 * * *' }}
+        run: |
+          file="tales/$(TZ=Asia/Kolkata date +%F).json"
+          if [ ! -f "public/$file" ]; then exit 0; fi
+          for site in https://undertherock-production.up.railway.app https://parth2632.github.io/Under_The_Rock; do
+            curl -fsS --retry 3 --retry-all-errors --max-time 30 "$site/$file" | cmp - "public/$file" || { echo "::error title=The live game is behind::$site does not have today's stories."; exit 1; }
+          done
 
   save:
     needs: make

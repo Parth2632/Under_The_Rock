@@ -84,16 +84,25 @@ async function shape(p: Plan, hindi: boolean): Promise<{ story?: StoryFile; wron
   return { story: made.story, wrong: (await checkStory(plain)).filter((x) => !x.startsWith('Hindi: it is missing')) }
 }
 
-export interface Desk { rules: string; checker: string; kind: string; checkers: Provider[]; known: Known[]; seed: number; log?: (line: string) => void }
+const jokesOf = (s: Pick<StoryFile, 'start' | 'moments' | 'end'>) => [s.start.say, ...s.moments.flatMap((m) => [m.say, m.other, m.reply]), ...s.end.map(([, line]) => line)]
+/** Lines that use five words in a row from an earlier story. AI stories repeat themselves: 11 words were in 88% of 20,000 of them (Hamilton and Mimno, 2026). Our own nine never share five. */
+export function echoes(now: Pick<StoryFile, 'start' | 'moments' | 'end'>, told: StoryFile[]): string[] {
+  const runs = (line: string) => { const w = line.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean); return w.slice(4).map((_, i) => w.slice(i, i + 5).join(' ')) }
+  const before = new Set(told.flatMap(jokesOf).flatMap(runs))
+  return jokesOf(now).flatMap((line) => { const same = runs(line).find((r) => before.has(r)); return same ? [`players already heard "${same}" in an earlier story, so say "${line}" another way`] : [] })
+}
+
+export interface Desk { rules: string; checker: string; kind: string; checkers: Provider[]; known: Known[]; seed: number; /** Stories players have heard. */ told?: StoryFile[]; /** What was wrong on the screen in an earlier try. */ avoid?: string[]; log?: (line: string) => void }
 /** A picture story that passed everything, or null. */
 export async function makePicture(from: Story, desk: Desk, t: Tools): Promise<StoryFile | null> {
   const say = desk.log ?? (() => {}), settled: Record<string, { ok: boolean; problem: string }> = {}
   let w: Written | null = null, why: string[] = [], plan: Plan | null = null
   for (let round = 0; round < TIMES && !plan; round++) {
-    const item = { id: from.id, about: from.about, question: from.question, facts: factsOf(from), ...(w && { before: w, fix: why }) }
+    const item = { id: from.id, about: from.about, question: from.question, facts: factsOf(from), ...(desk.avoid?.length && { avoid: desk.avoid }), ...(w && { before: w, fix: why }) }
     w = (await askAll(desk.rules, PLAN, [item], t, PICTURE_WRITER)).replies[0] as unknown as Written
     const p = planOf(w, from), named = JSON.stringify(factsOf(from)).toLowerCase().includes(w.who.trim().toLowerCase())
     why = [...(named ? [] : [`"${w.who}" is not in the facts, so "who" must be the person as the facts name them`]), ...(await shape(p, false)).wrong]
+    if (!why.length && round < TIMES - 1) why = echoes({ start: { say: w.say } as StoryFile['start'], moments: w.moments as unknown as StoryFile['moments'], end: w.ends.map((e, i) => [i, e]) as StoryFile['end'] }, desk.told ?? [])
     if (!why.length) { const wrong = await facts(w, round); if (!wrong) return null; why = wrong }
     if (!why.length) {
       const readers = desk.checkers, asked = readable(from, w), doubts = await readKind([asked], desk.seed + round, desk.kind, t, readers) ?? await readKind([asked], desk.seed + round + 50, desk.kind, t, readers)

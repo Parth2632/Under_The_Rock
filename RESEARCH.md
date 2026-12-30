@@ -909,3 +909,21 @@ Answer: it had no preview tags and no picture, so a shared link had nothing to s
 | Post a picture or video and put the link in the text, instead of only a preview card | C | [MagicPost, 29 Oct 2026](https://magicpost.in/studies/linkedin-link-penalty) | A card as the only picture reached 35% fewer people, a link beside a picture 5% fewer; 865,980 posts | The company sells LinkedIn tools. It shows a gap, not a cause | For launch day |
 
 Strongest evidence against us: a good preview brings a click, not a finished game. Nobody new has played without help yet.
+
+## Stopping mistakes when nobody checks (31 December 2026, normal)
+Question: how do others catch broken screens and other mistakes in automatic work, and which checks should be code?
+Answer: code measures, AI only judges meaning, every checker must first find planted faults, and nothing is published until all of it passes.
+
+| Technique | Grade | Source | Main number | Limits | Status |
+|---|---|---|---|---|---|
+| Plant faults to test the tests | B | [Meta's ACH, FSE 2025](https://arxiv.org/html/2501.12862v1) | Engineers accepted 73% of the tests made this way. Line coverage alone would have thrown away 277 of 571 | It can't show faults nobody thought of planting | Built: 14 faults |
+| Measure where things are, instead of asking an AI | B | [ReDeCheck, 2015](https://www.cs.allegheny.edu/sites/gkapfham/research/papers/Walsh2015) and [2017](https://www.cs.allegheny.edu/sites/gkapfham/research/papers/Walsh2017) (search summary only) | Found 91% of planted layout faults on 5 sites, and real ones on 16 of 26 pages | Can't say if something is ugly | Built |
+| Write, check, then publish | C | [Used at Netflix since 2017, told by lakeFS](https://lakefs.io/blog/data-engineering-patterns-write-audit-publish/) | | A company's article | Built: a story is tested before it is saved |
+| No phrases from earlier stories | B | [Hamilton and Mimno, 2026](https://arxiv.org/abs/2605.26492) (abstract only) | 11 words were in 88.3% of 20,000 AI stories | Same words are not the same idea | Built |
+| An alarm when a planned run never starts | C | [The Verdict, 1 December 2026](https://buttondown.com/TheVerdict/archive/scheduled-workflows-fail-silently-a-github-actions/) | GitHub stops planned runs after 60 days without activity, and no run turns red | One person's post | Later: needs a check from outside GitHub |
+
+Strongest evidence for code over AI on screens: in [UI-Lens, CVPR 2026](https://openaccess.thecvf.com/content/CVPR2026/html/Xiang_UI-Lens_Assessing_General_MLLMs_Potential_to_Automate_UI_Display_Quality_CVPR_2026_paper.html), ten AI models scored about 20 to 34 out of 100 (F1) on cut text and overlaps. The page was closed to us, so this comes from a search summary.
+
+Strongest evidence against us: [Redazione Zero](https://www.niemanlab.org/2026/12/inside-the-rise-of-ai-native-newsrooms-run-by-autonomous-agents/), an Italian news site without human review, checks every article with AI and still had four corrections. Checks lower the number of mistakes. They don't end them.
+
+Our own test: the first version of the robot missed 3 of 14 planted faults. Two were bad plants, and one showed that it measured too early. Now it finds all 14.

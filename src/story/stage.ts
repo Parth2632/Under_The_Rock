@@ -33,6 +33,9 @@ export const placesOf = (story: StoryFile): PlaceName[] => {
 /** How far the first picture reaches above the ground. A scene keeps more room, for jumps and things that fly. */
 const tallest = (s: State): number => Math.max(...s.people.map((b) => (b.pose === 'swim' ? 12 : reach(b.who, b.pose, b.face).top) - b.y), ...s.things.map((a) => 40 - a.y), 40)
 
+/** From somebody's feet to the top of the head. An arm in the air is not counted. */
+const lookTall = (b: State['people'][number]): number => reach(b.who, 'stand', b.face).top
+
 /** Runs any story's pictures. A tap makes a scene faster, and nothing is ever cut off half done. */
 export function stage(view: HTMLCanvasElement, story: StoryFile, sound: StorySound, say: (line: string) => void | Promise<void>): Show {
   const g = view.getContext('2d', { alpha: false })!, root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -72,6 +75,8 @@ export function stage(view: HTMLCanvasElement, story: StoryFile, sound: StorySou
   const pace = async (beats: Beat[], seconds = 0) => { if (!seconds || talks(beats)) return 1; const long = await lengthOf(s, beats, room, DIM); return long ? Math.min(FAST, Math.max(SLOW, long / (seconds * 1000))) : 1 }
   const go = async (beats: Beat[], seconds?: number) => { speed = await pace(beats, seconds); await perform(s, beats, clock); speed = 1 }
   const clock: Clock = { move, cut, calm, reach: room, say: async (line) => { await say(line); speed = 1 }, sound: (n) => (isFx(n) ? sound.fx(n) : sound.play(n)) }
+  // Where every head is on the screen: left, top, width, height. The robot that tests new stories asks for it (maker/look.ts).
+  Object.assign(view, { heads: () => s.people.filter((b) => b.pose !== 'swim').map((b) => { const p = here(); return [(p.X + b.x - 5) * k, (p.G + b.y - b.hop - lookTall(b)) * k, 11 * k, 12 * k] }) })
   fit(); id = requestAnimationFrame((n) => { last = n; frame(n) })
   addEventListener('resize', fit)
   return {
