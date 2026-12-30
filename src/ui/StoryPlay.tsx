@@ -49,7 +49,7 @@ function ClockButton({ on, press }: { on: boolean; press: () => void }) {
 
 /** What really happened, on one screen: a picture and a line for each part, then the sources. */
 export function Told({ story, picks, button, onNext }: { story: StoryFile; picks: number[]; button: { says: string; small?: string }; onNext: () => void }) {
-  const pics = useMemo(() => { const art = artBox(story.drawings); return story.told.map((t) => still(t.pic, t.x, t.y ?? -42, art)) }, [story])
+  const pics = useMemo(() => { const art = artBox(story.drawings); return story.told.map((t) => still(t.pic, t.x, t.y, art)) }, [story])
   const { t: w, tell, prepare, lang } = useLang(), n = matched(story, picks), head = story.end.find(([k]) => n <= k)![1]
   useEffect(() => { const lines = [head, invite(n, lang), ...story.told.map((t) => t.text), button.says]; prepare(lines); void tell(...lines); return hush }, [story, tell, prepare, head, n, lang, button.says])
   const press = useSaidChoice(button.says, button.says) === 0

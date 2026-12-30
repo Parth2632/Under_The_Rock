@@ -71,6 +71,16 @@ const made = (d: Drawing): Art => {
   const pic = () => { if (!done) { const { w, h, at } = squares(d.shapes, d.tall); done = cut(`own ${d.id} ${d.tall} ${d.shapes.join()}`, w + 2, h + 2, (g) => at.forEach((c, i) => { if (c) box(g, c, 1 + (i % w), 1 + Math.floor(i / w), 1, 1) })) } return done }
   return { pic, sink: 1, over: d.works && WORKS[d.works] }
 }
+/** Small things people keep on a table. On the floor of a room they looked dropped, or as if they floated. */
+const ON_TABLE = new Set(['laptop', 'book', 'money', 'gold', 'hammer', 'trophy', 'tea', 'cup', 'cake', 'mango', 'samosa', 'cooker', 'phone'])
+export const TABLE = 13
+export const needsTable = (art: string): boolean => ON_TABLE.has(art)
+/** A plain wooden table. (x, y) is the middle of its feet. */
+export function drawTable(g: Ctx, x: number, y: number, high = TABLE): void {
+  const l = Math.round(x) - 12, t = Math.round(y) - high
+  for (const a of [l + 2, l + 19]) { box(g, INK, a - 1, t + 3, 5, high - 3); box(g, '#6b4122', a, t + 3, 3, high - 4); box(g, '#8c5a32', a + 2, t + 3, 1, high - 4) }
+  box(g, INK, l - 1, t - 1, 26, 5); box(g, '#8c5a32', l, t, 24, 3); box(g, '#c08a55', l, t, 24, 1)
+}
 const LIBRARY = new Map(THINGS.map((d): [string, Art] => [d.id, made(d)]))
 export type ArtBox = (name: string) => Art | undefined
 /** The game's own things and the ones this story brought. */

@@ -134,6 +134,10 @@ export function build(plan: Plan): { story: StoryFile } | { wrong: string[] } {
     return { say: m.say, ...(m.ask && { ask: m.ask }), choices: m.choices, real: m.real, other: m.other, reply: m.reply, music: m.music, cards: m.cards.map((c) => safe(`${at}, picture`, () => card(c, own), { back: 'dusk' })) as [Card, Card], scene: main, ...(side.length && { wrong: side }) }
   })
   const pages = plan.told.map((t, i) => ({ text: t.text, ...safe(`told ${i + 1}, picture`, () => told(t.pic, own), { pic: snap, x: 0 }) }))
+  // Dull or impossible pictures. Heads and sizes are looked after by the game itself (frameFor in world.ts).
+  const same = (x: string) => x.toLowerCase().replace(/\s+/g, ' ').trim()
+  plan.moments.forEach((m, i) => { if (same(m.cards[0]) === same(m.cards[1])) wrong.push(`choice ${i + 1}: both answer pictures are "${m.cards[0]}". Make them different`) })
+  if (plan.told.length > 4 && new Set(plan.told.map((t) => same(t.pic))).size < 4) wrong.push('told: most of the pictures are the same. Use at least five different ones')
   if (wrong.length) return { wrong }
   return { story: { id: plan.id, match: plan.match, about: plan.about, ...(plan.drawings?.length && { drawings: plan.drawings }), start: { say: plan.start.say, go: plan.start.go, music: plan.start.music, snap, scene: first }, moments, end: [[1, plan.end[0]], [3, plan.end[1]], [5, plan.end[2]]], recall: plan.recall, told: pages, sources: plan.sources, hi: { ...plan.hi, lines: {} } } }
 }

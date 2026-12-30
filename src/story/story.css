@@ -125,3 +125,4 @@ html, body, .two.wait button { cursor: image-set(url("./arrow.png") 1x, url("./a
 /* On the smallest phones the title needs the room of the third button, so while a story is read the music button waits. */
 @media (max-width: 480px) and (max-height: 680px) { .top:has(~ .full) .sounds button:first-child:not(:last-child) { display: none; } .top ~ .full .head h2 { padding-right: 40px; font-size: 26px; } .told { gap: 2px; } .told li { font-size: 14px; } .full .src { margin: 0; } }
 @media (max-width: 340px) and (max-height: 680px) { .told li { font-size: 13.5px; } :lang(hi) .told li { font-size: 12.5px; } }
+@media (max-width: 699px) and (min-height: 740px) { .told li { grid-template-columns: 84px 1fr; } .told img { width: 84px; height: 68px; } }

@@ -30,3 +30,8 @@ test('a new place starts empty, apart from the hero', () => {
   expect(faults(['enter boy right', 'go home', 'enter boy right'])).toEqual([])
   expect(faults(['enter boy right', 'go home', 'pose boy sad'])[0]).toMatch(/not in the scene/)
 })
+
+test('two answers with the same picture, or a full story told with the same few pictures, go back', () => {
+  const p = plan([]); p.moments[1].cards = ['court: lawyer talk', 'court:  lawyer talk']; p.told = Array.from({ length: 6 }, () => ({ text: 't', pic: 'home: dog' }))
+  expect(build(p)).toMatchObject({ wrong: [expect.stringMatching(/choice 2: both answer pictures/), expect.stringMatching(/told: most of the pictures/)] })
+})

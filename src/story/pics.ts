@@ -1,9 +1,9 @@
 import { box, canvas, hash, noise, type Ctx } from './pixels'
 import { card, dusk, INK, PH, PW, SIDE } from './kit'
-import { diver, figure } from './people'
+import { diver, figure, reach } from './people'
 import { lampPost, makePlace } from './places'
 import { BUILT } from './rooms'
-import { bigPhone, drawThing, phoneArt, pump, speaker, type ArtBox } from './things'
+import { bigPhone, drawTable, drawThing, needsTable, phoneArt, pump, speaker, type ArtBox } from './things'
 import type { Card, Moment } from './types'
 
 /* The two pictures you choose from. A back is painted here; people and things are put on it by the story. */
@@ -50,12 +50,14 @@ const BACKS: Record<string, { paint: (g: Ctx) => void; over?: (g: Ctx) => void }
 for (const name of Object.keys(BUILT) as (keyof typeof BUILT)[]) BACKS[name] = { paint: (g) => { const p = makePlace(name, PW + SIDE * 2, 160, 40); for (const c of [p.back, p.front!]) g.drawImage(c, -SIDE, 34 - p.G) } }
 export const BACK_NAMES = Object.keys(BACKS)
 
-/** People stand with their feet at 48 unless the story says otherwise, so a card shows them from the knees up. */
+/** People stand with their feet at 48, or lower when their head, hat or hands would not fit, unless the story says otherwise. Small things in a room lie on a table. */
 export const paintCard = (c: Card, art: ArtBox): string => card((g) => {
   const back = BACKS[c.back]
   back.paint(g)
-  for (const o of c.things ?? []) drawThing(g, art(o.art)!, o.x, o.y, o.on ?? false, 60)
-  c.people?.forEach((p) => { if (p.pose === 'swim') diver(g, p.face, p.x, p.y ?? 20, 60, 0.12); else figure(g, p.who, p.pose, p.face, p.x, p.y ?? 48, 150, false) })
+  // A phone shows only the middle of a card, from about 31 to 89. A person and a thing side by side move in until both fit.
+  const beside = (o: { art: string; x: number; on?: boolean }) => (c.people?.length && o.x > 60 ? Math.max(66, Math.min(o.x, 88 - art(o.art)!.pic(o.on ?? false).width / 2)) : o.x)
+  for (const o of c.things ?? []) { const x = beside(o), table = c.back in BUILT && needsTable(o.art) && o.y < 34; if (table) drawTable(g, x, 39, 14); drawThing(g, art(o.art)!, x, table ? 25 : o.y, o.on ?? false, 60) }
+  c.people?.forEach((p) => { if (p.pose === 'swim') diver(g, p.face, p.x, p.y ?? 20, 60, 0.12); else figure(g, p.who, p.pose, p.face, c.things?.length && c.people!.length === 1 && p.x < 44 ? Math.max(p.x, Math.min(46, 32 + reach(p.who, p.pose, p.face).left)) : p.x, p.y ?? Math.max(48, reach(p.who, p.pose, p.face).top + 2), 150, false) })
   back.over?.(g)
 })
 export const cardPics = (moments: Moment[], art: ArtBox): [string, string][] => moments.map(({ cards: [a, b] }) => [paintCard(a, art), paintCard(b, art)])

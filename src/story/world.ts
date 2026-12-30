@@ -1,15 +1,18 @@
 import { box, canvas, hash, type Ctx } from './pixels'
 import { begin, type Body, type State, type Thing } from './act'
 import { birds, INK, url } from './kit'
-import { diver, figure } from './people'
+import { diver, figure, reach } from './people'
 import { behind, LAKE_DEEP, makePlace, pumping, splashes, water, waterTop, type Place } from './places'
-import { artBox, drawThing, type ArtBox } from './things'
+import { artBox, drawTable, drawThing, needsTable, TABLE, type ArtBox } from './things'
 import type { Snap } from './types'
 
+/** Where the table under a small thing stands: where the thing first came down. It stays there when the thing is carried away. A thing that slides in from the side has none. */
+const tables = new WeakMap<Thing, number | null>()
 /** Paints one moment of any story from its state. */
 export function draw(g: Ctx, p: Place, s: State, art: ArtBox): void {
   const { W, H, X, G } = p, { t } = s, { night, siren } = s.dials
-  const show = (a: Thing) => drawThing(g, art(a.art)!, X + a.x, G + a.y, a.on && !(s.still && a.art === 'speaker'), t, a.turn)
+  const table = (a: Thing): number | null => { if (p.roof === undefined || !needsTable(a.art) || a.front) return null; if (!tables.has(a)) tables.set(a, Math.abs(a.x) < X ? a.x : null); return tables.get(a)! }
+  const show = (a: Thing) => drawThing(g, art(a.art)!, X + a.x, G + a.y - (table(a) === null ? 0 : TABLE), a.on && !(s.still && a.art === 'speaker'), t, a.turn)
   const one = (b: Body, i: number) => { if (b.pose === 'swim') diver(g, b.face, X + b.x, G + b.y, t + i * 300, b.turn); else figure(g, b.who, b.pose, b.face, X + b.x, G + b.y - b.hop, t, !s.still) }
   const wet = (o: { x: number; y: number }) => p.name === 'lake' && o.x > 0 && o.y > 6
   behind(g, p, s)
@@ -28,6 +31,7 @@ export function draw(g: Ctx, p: Place, s: State, art: ArtBox): void {
     g.drawImage(p.front!, 0, 0)
     splashes(g, p, s); pumping(g, p, s); birds(g, W, G, t)
   }
+  for (const a of s.things) { const at = table(a); if (at !== null) drawTable(g, X + at, G) }
   for (const a of s.things) if (!a.front && !wet(a)) show(a)
   s.people.forEach((b, i) => { if (!wet(b)) one(b, i) })
   for (const a of s.things) if (a.front && !wet(a)) show(a)
@@ -38,8 +42,8 @@ export function draw(g: Ctx, p: Place, s: State, art: ArtBox): void {
   if (night > 0) {
     if (p.name === 'ground') box(g, `rgba(14,16,34,${night * 0.35})`, 0, G + 3, W, H)
     else if (p.roof !== undefined) {
-      for (const [x, y, w, h] of [[0, 0, W, p.roof], ...(p.windows ?? [])]) box(g, `rgba(12,18,46,${night * 0.72})`, x, y, w, h)
-      for (let i = 0; i < 30; i++) box(g, `rgba(255,240,205,${night * (0.4 + hash(i, 6) * 0.6)})`, hash(i, 4) * W, hash(4, i) * (p.roof - 4), 1, 1)
+      box(g, `rgba(12,18,46,${night * 0.3})`, 0, 0, W, G)
+      for (const [x, y, w, h] of p.windows ?? []) box(g, `rgba(12,18,46,${night * 0.6})`, x, y, w, h)
     } else if (p.name !== 'space') {
       box(g, `rgba(12,18,46,${night * 0.62})`, 0, 0, W, H)
       for (let i = 0; i < 40; i++) box(g, `rgba(255,240,205,${night * (0.4 + hash(i, 6) * 0.6)})`, hash(i, 4) * W, hash(4, i) * (G - 74), 1, 1)
@@ -56,9 +60,25 @@ export function draw(g: Ctx, p: Place, s: State, art: ArtBox): void {
   if (s.flash > 0) box(g, `rgba(255,250,235,${s.flash})`, 0, 0, W, H)
 }
 
-/** A small still picture, cut out of a real scene. x counts from the place's middle, y from the ground. */
-export function still(snap: Snap, x: number, y: number, art = artBox()): string {
-  const W = 120, H = 200, p = makePlace(snap.place, W, H, 40), [c, g] = canvas(W, H)
-  draw(g, p, { ...begin(snap, { left: p.X, right: W - p.X }), t: 900, still: true }, art)
-  return url(54, 44, (o) => o.drawImage(c, -(p.X + x), -(p.G + y)))
+type Box = [left: number, top: number, right: number, low: number]
+/** The part of a scene a small picture shows: left, top, width and height. `alone` means only people, who are shown from the waist up. */
+export function frameFor(all: Box[], alone: boolean, widest: number): Box {
+  const left = Math.min(...all.map((b) => b[0])), top = Math.min(...all.map((b) => b[1])), right = Math.max(...all.map((b) => b[2])), low = Math.max(...all.map((b) => b[3]))
+  const h = Math.min(Math.ceil(Math.max(alone ? 36 : 32, alone ? 0 : low - top + 9, ((right - left + 6) * 44) / 54)), Math.floor((widest * 44) / 54)), w = Math.round((h * 54) / 44)
+  return [Math.round((left + right - w) / 2), Math.round(alone ? top - 3 : low + 5 - h), w, h]
+}
+
+/**
+ * A small still picture, cut out of a real scene. The frame fits what is in it: one person is shown from the waist up, with the whole head, and a thing fills most of the picture.
+ * `x` and `y` are only for a picture with nobody and nothing in it. x counts from the place's middle, y from the ground.
+ */
+export function still(snap: Snap, x = -27, y = -42, art = artBox()): string {
+  const W = 160, H = 200, p = makePlace(snap.place, W, H, 40), [c, g] = canvas(W, H), s = begin(snap, { left: p.X, right: W - p.X })
+  draw(g, p, { ...s, t: 900, still: true }, art)
+  const up = p.roof !== undefined ? TABLE : 0, folk = s.people.map((b): Box => { if (b.pose === 'swim') return [b.x - 24, b.y - 12, b.x + 24, b.y + 12]; const r = reach(b.who, b.pose, b.face); return [b.x - r.left, b.y - r.top, b.x + r.right, b.y] })
+  const goods = s.things.map((a): Box => { const o = art(a.art)!.pic(a.on), at = a.y - (needsTable(a.art) ? up : 0); return [a.x - o.width / 2, at - o.height, a.x + o.width / 2, needsTable(a.art) ? a.y : at] })
+  const all = [...folk, ...goods]
+  const [l, t, w, h] = all.length ? frameFor(all, !goods.length && !s.people.some((b) => b.pose === 'swim'), W) : [x, y, 54, 44]
+  const sx = Math.max(0, Math.min(W - w, p.X + l)), sy = Math.max(0, Math.min(H - h, p.G + t))
+  return url(w, h, (o) => o.drawImage(c, -sx, -sy))
 }

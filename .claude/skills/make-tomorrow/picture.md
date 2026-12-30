@@ -33,7 +33,11 @@ Moves:
 - `think PERSON THING` shows it in a bubble, `switch THING on|off`, `flash` is a camera, `night on|off`, `sound NAME`, `rest 500`
 - `go PLACE` changes the place. Everybody but the hero is then gone.
 A person or thing must be in the scene before it moves, and can't enter twice. The narrator says `reply` while `scene` plays, and `other` while `wrong` plays. So both show exactly what their line says, in the same order, and the thing the line ends on comes last. The picture should tell the line without words. In `wrong` the picture may carry the joke: a goat overtakes the runner.
-`firstPicture`, `secondPicture` and `picture` are written as "PLACE: PERSON POSE, THING", with at most one person and one thing: "court: lawyer talk, book". The two answer pictures must look different.
+`firstPicture`, `secondPicture` and `picture` are written as "PLACE: PERSON POSE, THING", with at most one person and one thing: "court: lawyer talk, book". The two answer pictures must look different. The game frames these pictures by itself, so choose only what is in them:
+- Show who or what the line is about, doing it: "home: press2 sad", never an empty room or a thing the line doesn't name.
+- The place must fit the line. A photo taken in a forest isn't on a sofa, and a big or flying thing (plane, ship, train, rocket) isn't in a room, unless that is what the line says.
+- Give the six `told` lines at least five different pictures.
+- `cheer` is for real joy or a laugh. `six` and `bowl` are for cricket only.
 
 # When you get `before` and `fix`
 Correct what `fix` says and keep the rest of `before`.

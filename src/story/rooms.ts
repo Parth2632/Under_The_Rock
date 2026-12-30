@@ -28,8 +28,9 @@ const pane = (g: Ctx, x: number, y: number, w: number, h: number, frame = '#8c5a
 interface Room { wall: string; low: string; line: string; roof: string; floor: string[]; plank?: number; windows?: (X: number, G: number, wide: boolean) => number[][]; paint: Paint }
 const room = (r: Room) => (W: number, H: number, foot: number, G: number, deep: number): Drawn => {
   const X = Math.round(W / 2), wide = W >= 180, top = G - TALL, [back, g] = canvas(W, H)
-  land(g, W, G, X + (wide ? 90 : 20), G - 106)
-  box(g, r.wall, 0, top, W, TALL)
+  // The wall goes all the way up, darker away from the lamps. An evening sky over a courtroom looked like a mistake.
+  box(g, r.wall, 0, 0, W, G); for (let y = 0; y < top; y += 4) box(g, `rgba(26,15,11,${0.62 - 0.3 * (y / top)})`, 0, y, W, Math.min(4, top - y))
+  for (let x = (X % 36) - 36; x < W; x += 36) { box(g, INK + '40', x, 0, 4, top); box(g, '#ffffff12', x + 4, 0, 1, top) }
   for (let i = 0; i < W * 1.4; i++) box(g, hash(i, 3) > 0.5 ? '#ffffff10' : '#00000012', hash(i, 1) * W, top + hash(1, i) * TALL, 2, 1)
   for (let i = 0; i < 5; i++) box(g, `rgba(26,15,11,${0.2 - i * 0.04})`, 0, top + i, W, 1) // the shade under the roof
   box(g, r.low, 0, G - 14, W, 14); box(g, r.line, 0, G - 15, W, 1); box(g, INK + '55', 0, G - 1, W, 1)
