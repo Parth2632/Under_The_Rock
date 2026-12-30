@@ -898,3 +898,14 @@ Quick size. Search summaries only, no paper was read in full.
 - Lit words ran ahead of the voice after a full stop: 0.38 s in the middle case and 1.12 s at worst. Now each of the 79 full stops in 166 recordings is tied to a real pause.
 - The voice went on more than a second after the picture in 10 of 79 scenes. Now it is 1 of 73. The other 6 wait for their own lines.
 - The picture went on more than 1.5 seconds after the voice in 26 scenes, and now in 14.
+
+## Sharing the link (31 December 2026, quick)
+Question: what does our link lack before it is posted on LinkedIn?
+Answer: it had no preview tags and no picture, so a shared link had nothing to show.
+
+| Technique | Grade | Source | Main number | Limits | Status |
+|---|---|---|---|---|---|
+| Four preview tags and a 1200 x 627 or larger picture | B | [LinkedIn help](https://www.linkedin.com/help/linkedin/answer/46687) | At most 5 MB, shape 1.91:1 | The page is about three years old | Built |
+| Post a picture or video and put the link in the text, instead of only a preview card | C | [MagicPost, 29 Oct 2026](https://magicpost.in/studies/linkedin-link-penalty) | A card as the only picture reached 35% fewer people, a link beside a picture 5% fewer; 865,980 posts | The company sells LinkedIn tools. It shows a gap, not a cause | For launch day |
+
+Strongest evidence against us: a good preview brings a click, not a finished game. Nobody new has played without help yet.
