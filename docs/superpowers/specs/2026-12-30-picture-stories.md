@@ -50,6 +50,20 @@ Players left the ordering game early, because it was too much reading. Parth lik
 - About 30 things that our saved stories need most, counted from the stories.
 - The four songs we have, plus space, funny and calm. Sounds: animals, vehicles, rocket, rain, phone.
 
+## When a story needs a sound or song we don't have
+
+Stories are random, so this will happen. In this order:
+
+1. **Closest match.** The writer picks from the library, by name and description. Most stories end here.
+2. **Make it.** If nothing fits, the big Gemini writes it as plain data, in the same request as the missing drawings; Groq is the backup writer. A sound is a short list of parts: hit, slide, hiss or pluck, each with a time, a pitch, a loudness and a length. A song is what our own songs already are: speed, chords, drum pattern, tune and lead instrument. It is never code. At most 2 new sounds and 1 new song a story.
+3. **Check it in code.** Known parts only, a sound under 3 seconds, notes inside the song's scale, not silent, not too loud, no harsh high pitch, no unhappy droning. The song must loop.
+4. **Listen blind, if it works.** A Gemini model hears the made sound and says what it is, without being told. Wrong twice means it is dropped. Whether the free model can do this is not tested yet.
+5. **Fall back.** The closest library sound, or no sound. A wrong sound is worse than none, and a story never fails because of sound.
+
+A made sound that passes joins the library, so fewer are needed over time. The AI never searches for or downloads recordings by itself, because licences need a person's look. Real recordings are added by hand.
+
+**Test first, before step 3 is built:** ask Gemini and Groq for ten sounds and two songs, and let Parth listen. If they sound bad, steps 2 to 4 are left out and the library gets bigger instead.
+
 ## Rules that stay
 True facts with sources, no side in politics, no praise for a figure, no jokes about a person or a group. This form is never used for deaths, crimes against people or serious politics. No AI photos.
 
