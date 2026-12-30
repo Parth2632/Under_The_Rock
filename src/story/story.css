@@ -104,3 +104,4 @@ html, body, .two.wait button { cursor: image-set(url("./arrow.png") 1x, url("./a
 :is(button, a, [role="button"]) { cursor: image-set(url("./hand.png") 1x, url("./hand@2.png") 2x) 9 1, pointer; }
 .two button:not([aria-disabled='true']), .skip, .reread button { cursor: image-set(url("./hand.png") 1x, url("./hand@2.png") 2x) 9 1, pointer; }
 @media (min-width: 700px) and (min-height: 481px) { .recall .head { text-align: center; } }
+@media (min-width: 700px) and (min-height: 761px) { .words { max-width: 520px; } .words h1 { font-size: 42px; } .words p { font-size: 32px; } .words h1 + p { font-size: 28px; margin-top: 8px; } :lang(hi) .words h1 { font-size: 38px; } :lang(hi) .words p { font-size: 31px; } :lang(hi) .words h1 + p { font-size: 26px; } }
