@@ -595,3 +595,150 @@ Only a search summary: Deccan Herald on the voter list (28 lakh, the extra month
 Sources disagree: the year the Rock Garden lost its money (1990 or 1996), so the card says "1990s".
 Rejected: Amar Chitra Katha (two people claim the idea), rasgulla (two states claim it), Jaane Bhi Do Yaaro and Andaz Apna Apna (not enough sourced steps), Lijjat Papad (each step only follows the last).
 Could not open: Smithsonian, NPR, the BBC, ThePrint, Scroll.
+
+## Why players leave in the first minute (30 December 2026, normal size)
+Question: three testers left early and said there was too much to read. Why do people leave, does "What happened next?" (two short cards, one tap) fix it, and where is Krillion weak?
+Answer: make the first move small, easy and quick. Nothing found tests this exact format, so it needs a small test with the same people.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Easier rounds keep people playing longer | B | [Lomas and others, CHI 2013](https://www.stat.cmu.edu/~brian/463-663/project-part-one/Optimizing%20Challenge.pdf), main results and limits read. [Same lead author, CHI 2017](https://repository.tudelft.nl/record/uuid:c8957097-737e-4587-9ec8-c42984c48957), abstract only | Success up from 29% to 63%: 34% more tries, 18% more time, 10,478 game sessions | A maths game, mostly played at school | Proposed: aim for about 70% right |
+| Give more time, or no clock | B | Lomas 2013 | Of 2 to 30 seconds, the shortest limits put people off most | Same game | Proposed: no countdown in the test |
+| One small choice, then the result at once | C | [GameSpace on Higher or Lower](https://gamespace.com/all-articles/news/why-higher-or-lower-refuses-to-die/), November 2026, read by a tool | A choice about every three seconds | One writer's view, no player numbers | Proposed as the main part |
+| Guess before you see the fact | B | [Brod and Breitwieser 2019](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6803639/), summary only | More curiosity | Number facts, not stories | Supports the main part |
+
+Strongest evidence against us: in the 2017 abstract, people who chose their own level liked medium difficulty best. Lucky guesses are right half the time with two cards. Players on Hacker News called a similar daily timeline game fun, so ordering is not hopeless, but it shows one short event at a time.
+What we had wrong: the maker prefers stories where blind players get about a third of the cards right. That was our guess, and the 2013 study points the other way.
+Our own baseline: about 99 words before the first move, 12 words on a card, about 300 words in a day of three. Three testers left early. New version: not built.
+Could not open or find: the Columbia study on easier puzzle games (403), any completion rates for daily games, any study of ordering against two choices, Reddit threads.
+Later: a row of right answers digs deeper, if the plain version works.
+
+## A game with almost no reading (30 December 2026, normal size)
+Question: two short cards a tap still felt like too much to read. Which quick games need one glance a move, keep people playing, and can still carry true news?
+Answer: let the player answer with the hand, not by reading. One short question, one number, and the digging itself is the answer: hold to dig, let go at your guess, and see how far off you were. No study tests this exact game.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Point at a number on a line, then something lands there and shows how close you were | B | [Lomas and others, CHI 2013](https://www.stat.cmu.edu/~brian/463-663/project-part-one/Optimizing%20Challenge.pdf), method and first experiment read | 10,478 sessions. Large targets: 63% hit, 17.0 tries. Small ones: 29%, 12.6 tries | A maths game on a school site. Pointing gave more tries than typing, but less time | Proposed as the main part |
+| Guess the number, then see the real one | B | [Brod and Breitwieser 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6803639/), summary only | More curiosity (d = 0.33) | It used number facts, which now fits us well | Proposed |
+| Five number guesses a day, points for being close, twice as much counts the same as half | C | [The Daily Lowball](https://dailylowball.com/faq), rules read | None given | One game's rules, no player numbers | Proposed for the points |
+| One control, all timing | C | [GameAnalytics](https://www.gameanalytics.com/blog/the-metrics-behind-hyper-casual-games-industry-report), read by a tool | 44% of players back the next day, others about 40% | Only the top 5% of games, and old data | Supports hold and let go |
+
+Strongest evidence against us: [a 2013 test on news sites](https://mediaengagement.org/research/online-polls-and-quizzes/) found no difference in how many people tried a slider (7.2%) and a normal quiz (7.6%), so a slider alone adds nothing. [Players of a number game on Hacker News](https://hn.svelte.dev/item/43632278) complained when the range gave the answer away, when the result wasn't clear, and when it ended too soon. Numbers also lose most of the story.
+Also found: the 2013 paper says an earlier study saw optional bonus coins put people off strongly, and small celebrations help a little. So the "row of right answers digs deeper" idea is dropped for now.
+Our own test: built on 30 December 2026 as a private five-question page, not tried by players yet. Same people, told nothing. Keep it only if all three finish and two ask for another.
+Could not open or find: the PC Gamer and Hagerty articles on The Daily Lowball, player numbers for any daily number game, any game with news and almost no words that has results.
+Later: which of two pictures is the bigger number; a plain digging game where news is the prize.
+
+## Four answers and rising stakes, or a real game? (30 December 2026, normal size)
+Question: would a quiz-show round (short question, four tiny answers, one mistake and you fall) stop feeling like reading? If not, what could?
+Answer: no. The first version had 148 words, almost the same as the two-card story (150) that already felt too long. Its maker did not want to play it either. All five formats so far were quizzes, while the digging and the hammer were what people liked. So the next test should be a digging game first, with the news as what you find.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Digging itself is the game, with things to find | C | [A Game About Digging a Hole](https://en.wikipedia.org/wiki/A_Game_About_Digging_a_Hole), 2025, read by a tool. [Outsider Gaming](https://outsidergaming.com/a-game-about-digging-a-hole/), read by a tool | One million copies by August 2025, main goal done in about 40 minutes | One paid hit, not a free daily web game. Only 52% of critics recommend it | Proposed as the main part |
+| Rules everyone already knows | B | [Wolf and Godulla, 2018](https://journalistik.online/en/edition-02-2018/newsgames-in-journalism/), read about 70% | 60 interviews about news games | People aged 20 to 29, older games | Proposed: no tutorial |
+| Short way in | C | [Debeauvais, 2016](https://escholarship.org/uc/item/6k3357qx), findings of one chapter read | In one phone game, about 1% of players left every 10 seconds of the tutorial | One unnamed game | Proposed: digging starts on the first touch |
+
+Strongest evidence against us: in the 2018 interviews, only 13 of 60 people could name the news game they had played, and it scored 0.8 out of 3 for "would recommend". A fun dig may teach no news at all.
+What we had wrong: that losing everything would annoy players. In [a study of 72 people](https://escholarship.org/uc/item/58z477g6), those sent back to the start were more curious than those sent to a checkpoint. It did not measure leaving.
+Our own test: quiz-show round built privately, rejected by its maker before any tester played it. Digging game: built on 30 December 2026 as a private page with three things to find. Its maker played it and said it feels pointless. Our guess at why, not checked: nothing was at stake and there was nobody to beat.
+Could not open or find: a study of quiz length (blocked), Loco's own story (403), player numbers for the quiz show's app, any test of question length in a quiz app, any no-reading daily game with player numbers.
+Later: a daily ground that is the same for everyone.
+
+## You are the person in the news, told in pictures (30 December 2026, normal size)
+Question: the maker wants the full news but nobody wants to read much. Can a player be the person in a true story, choose what to do, and see it happen in pictures? Can the pictures be made every day for free?
+Answer: worth one small test. The closest real example is a newspaper's game that puts you in someone's place. Draw every scene from a fixed set of our own pixel places, people and things. Do not use AI pictures.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Put the player in the person's place, with choices | C | [Financial Times on The Uber Game](https://source.opennews.org/articles/how-and-why-financial-times-made-uber-game/), 2017, read in full by a tool | More than 70% of those who started also finished | The newspaper's own number, and its readers already like to read | Proposed as the main part |
+| A few scene templates, used again and again | C | Same page | "a few templates and components", dozens of drawings | An illustrator drew them | Proposed: a fixed kit of parts that the maker picks from |
+| Pictures, light and movement do the telling | C | [Game Developer on Florence](https://www.gamedeveloper.com/design/how-simple-mechanics-and-vignettes-inspired-i-florence-i-), 2019, read in full by a tool | None | 22 months of work, and sales were only "sort of OK" | Proposed: every choice plays a short scene |
+
+Strongest evidence against us: [a school study of 90 pupils](https://imagetextjournal.com/learning-from-the-sequence-the-use-of-comics-in-instruction/) found that comics were remembered about as well as text with pictures, and the differences were not statistically significant. So pictures may make a story nicer without making it clearer. [A study of news games about migration](https://files.eric.ed.gov/fulltext/EJ1293303.pdf), partly read, says a short game simplifies the news.
+AI pictures: rejected. In [four focus groups with 25 people in the Netherlands](https://niemanlab.org/2025/11/audiences-doubt-the-benefits-of-ai-generated-imagery-in-news-are-worth-the-risks-new-study-finds), people accepted drawings and light topics more than photo-like pictures, wanted labels, and saw little benefit.
+Limits for us: about half of our 33 stories have one person who makes the choices (our own reading, not a strict count). Never use this form for deaths, crimes against people, or serious politics: the BBC's game about Syrian refugees was criticised for turning suffering into a game.
+Our own test: one story, five choices, built on 30 December 2026 on the laptop only. Result: not played by anyone yet. Keep it only if people finish and can retell the story.
+Could not open or find: the 2019 study of data comics (403), the award page for The Uber Game, any test of choosing against reading the same news, any independent numbers for tap-through stories.
+Later: a second kind of scene for stories without one main person.
+
+## One picture story a day, or three? (30 December 2026, quick size)
+Question: if a story is played as moving scenes, is one a day better than three?
+Answer: start with one. Nobody has tested this for news games, so it is a sensible choice, not a proven one.
+Decision, 30 December 2026: one story a day for this format. Every story needs its own scenes, research, checks and tests, and the free AI limits are small.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| One short thing a day, the same for everyone | C | [Game Developer on the maker of Wordle](https://www.gamedeveloper.com/marketing/josh-wardle-reflects-on-the-the-unconventional-road-to-wordle-s-success), 2022, read in full by a tool | The first version was endless. He then asked for "three minutes of your time a day" | The maker's own view, about one very lucky game | Proposed |
+| Spread episodes out | C | [TV study, First Monday, 2017](https://firstmonday.org/ojs/index.php/fm/article/download/7729/6532), read in full by a tool | 51 students: one episode a day was enjoyed 95 out of 100, all six at once 81 | A six-hour TV series, not three short stories | Supports one a day, weakly |
+
+Strongest evidence against us: people made their own archives of old Wordle puzzles because one a day was not enough for them ([news report](https://www.10news.com/you-can-now-play-wordle-more-than-once-a-day/), search summary only). Also, if the one story is boring to you, that day has nothing else.
+For us: one a day means one good story to find and check instead of three, and less drawing. Old days can stay open for people who want more.
+Our own test: not run. Ask each tester, after the first story, "do you want another one now?"
+Could not find: any test of one against three in a daily game.
+
+## A second picture story from the same drawings (30 December 2026)
+Question: can a new story reuse the kit, or does each one start from nothing?
+Answer: most of it is reused. The player screen, scene runner, characters, sky, trees, soil and choice cards were shared. New for the cricket story: the ground, lights, speaker, camera, extra clothes, eight poses, the scenes and the words.
+Facts read in full: [The National](https://thenationalnews.com/world/2022/07/11/indian-conmen-hire-labourers-to-play-sham-ipl-matches-for-russian-betters), [The Tribune](https://www.tribuneindia.com/news/nation/fake-ipl-gang-in-gujarat-stages-t20-league-to-dupe-russian-punters-411454), [DT Next](https://www.dtnext.in/news/national/fake-ipl-held-in-gujarat-to-cheat-russian-gamblers-4-arrested). They disagree on whether the shirts copied real teams, so the picture story leaves the shirts out. Most details are what police said; no report on how the case ended was found.
+Not tested: whether players like this one as much as the first.
+
+## A timer, music and sounds for picture stories (30 December 2026, two quick rounds)
+**Questions:** does a timer help story choices, and how can music and sounds made in code stop feeling thin?
+
+**Answer:** use a gentle timer that can be turned off, and let the story go on when it ends. Let the music follow the scenes and step back while the player reads. Give effects a strong first hit, low sound and a little echo. For cartoon scenes, real recordings may still sound better.
+
+| Technique | Grade | Source | Main point | Limits | Used? |
+|---|---|---|---|---|---|
+| A default when time runs out, so the story keeps moving | C | [Wikipedia on Bandersnatch](https://en.wikipedia.org/wiki/Black_Mirror:_Bandersnatch), search summary only | ten seconds, then a choice is made for you | A film. No test of enjoyment found | Used, with 45 seconds, chosen by Parth |
+| Let people turn a time limit off before it starts | A (a rule) | [WCAG 2.2.1](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html), read by a tool | turning it off is the best option | | Used: button on the first page |
+| Change music on a beat or bar, and let it ease back when the player thinks | C | [Winifred Phillips, Game Developer, 2021](https://www.gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers), read by a tool | songs in parts with switch points | A composer's account | Used |
+| Layered effects with more low sound and a stronger first hit | C | [Garcia and Reiss, 2026](https://arxiv.org/html/2605.31082), read by a tool | listeners asked for this | see below | Used |
+| Plucked strings from a loop of noise | Known method | Karplus and Strong, 1983, from memory, not opened | sounds like a real string | | Used, tuned to within 1 cent |
+
+**Strongest evidence against us:** in that same study (18 usable ratings, a preprint, statistics that don't fully agree), real recordings were rated more believable than made sounds, and everyday sounds in cartoons did worst. So recorded effects are the next thing to try. [BigSoundBank](https://bigsoundbank.com/licenses.html) says its files are free to share with no credit needed; each file's own page must be checked. Kenney and OpenGameArt could not be opened.
+
+**Not found:** any study that compares timed and untimed story choices for enjoyment. **Not tested:** whether anyone likes the music. It was measured, not heard.
+
+## Decisions for the real build (Parth, 30 December 2026)
+- Start with one picture story a day. Two or three later, because one feels too little.
+- No person or Claude writes the daily scenes. Groq or Gemini makes them, a tester checks how they look, and a backup story runs if the check fails.
+- Keep a library of characters, places, music and sound effects with simple labels, and reuse what fits the story. New pieces join when a story needs them. The main reason: picking from a list should use far fewer of the free API limits than drawing from nothing. Not measured yet.
+- Animal stories work the same way. Stories about aliens are told as what someone reported, never as a fact.
+- Still open: whether the AI writes a scene list that the game draws (Claude's advice: safer and easier to check) or code, and how new pieces are made and checked.
+
+## Can free AI models draw our missing pieces? (30 December 2026)
+
+**Answer:** the big Gemini model can, as a list of simple shapes. The small Gemini model and Groq's gpt-oss-120b can't yet. Letter grids failed.
+
+| Our test | Result |
+|---|---|
+| Gemini 4 Helium, shapes, 20 different things | A tester that was never told the names got 17 right. Missed: auto ("small van"), leopard, cobra |
+| Same model, 10 poses of a dog and a goat | The same animal in every pose, judged by eye |
+| Gemini 3.1 Flash-Lite, shapes, 10 things | Few were good: a dog became a "brown bear", a monkey a "smoking pipe" |
+| gpt-oss-120b, shapes, 10 things | Mostly weak: "cow caterpillar" |
+| Letter grids | Blank or blobs from Flash-Lite. gpt-oss could not keep to the format |
+| One whole story from a parts list | Good scenes and four usable drawings. Mistakes: a satellite "in space" stood on the ground, and one line gave the wrong cause for the fault |
+
+Limits: one try for each drawing, one story, and one tester. About 7,000 to 11,000 tokens for ten drawings.
+
+| Source | Grade | What it gave us |
+|---|---|---|
+| [SpatialGrammar](https://arxiv.org/html/2604.27555), preprint, April 2026. Partly read, the rest from a summary | C for us, since it is about 3D rooms | Placing things by a grid instead of raw positions cut collisions from 66.7% to 13.6%, and checks by code to 0%. A look at the picture added a little: 0.87 to 0.90 |
+| [Pixel Art Bench](https://emergentmind.com/pixel-art-bench) | D | A test like ours, but the page showed no results |
+
+Could not open: PIXL on GitHub and Asset Forge (both 404). SVG-Score opened but could not be read.
+
+## Is the new game new? (30 December 2026, Quick)
+
+**Answer:** no other game was found with this exact mix: daily, you are the person in a true story, five choices, scenes built by AI from a parts library, then the sourced news. Each part exists somewhere. Say "I haven't found another", never "the first". Not searched: app stores, other languages.
+
+| Closest | Read | What it does | What it lacks |
+|---|---|---|---|
+| [daily-news-game](https://github.com/corgidogperson/daily-news-game) (Norway, no date shown) | README in full | A Claude Code session makes a small game from the day's news each morning, leaves out tragedies, tests it in a browser, and a person approves it | No role as the person in the news. Its README says it isn't news reporting |
+| [Predatorgate, Influence](https://www.niemanlab.org/2026/08/can-we-gamify-that-the-innovators-turning-investigations-on-spying-scandals-and-vote-rigging-into-video-games/) (Nieman Lab, August 2026) | In full | You play a role inside a real investigation. The makers also asked whether to use real names | Not described as daily |
+| [Newsreel](https://pressgazette.co.uk/publishers/digital-journalism/gamified-app-newsreel-aims-to-lure-news-curious-gen-z-away-from-instagram/) (March 2025) | In full | Three stories a day, quizzes, a streak | No choices, no role |
+| [The Uber Game and Spent](https://knightlab.northwestern.edu/2019/06/10/newsgames-intro) (2019) | In full | The Uber Game had more than 360,000 visits and about 20 minutes on the page, says its maker. A study of Spent found more empathy | The same study found no real change in what people believed |
+
+**Against us:** some players called the Uber Game too easy and a "walking simulator". Two-way choices can feel thin, so the choice must be surprising.

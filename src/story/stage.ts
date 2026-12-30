@@ -1,0 +1,76 @@
+import { FX, type Fx, type StorySound } from './tune'
+import { atOnce, begin, perform, type Clock, type Reach, type State } from './act'
+import { makePlace, type Place } from './places'
+import { artBox } from './things'
+import type { Beat, PlaceName, StoryFile } from './types'
+import { draw } from './world'
+
+export interface Show {
+  /** Plays a scene: 0 is the one after the first page, then one for each choice. */
+  run: (i: number) => Promise<void>
+  /** Shows the picture as it is after this many scenes, without playing them. */
+  jump: (scenes: number) => Promise<void>
+  wait: (ms: number) => Promise<void>
+  hurry: () => void
+  destroy: () => void
+}
+const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2)
+const isFx = (n: string): n is Fx => (FX as readonly string[]).includes(n)
+/** Every place this story goes to, so none has to be painted in the middle of a scene. */
+const placesOf = (story: StoryFile): PlaceName[] => {
+  const found = new Set<PlaceName>([story.start.snap.place])
+  const look = (bs: Beat[]) => { for (const b of bs) if ('together' in b) look(b.together); else if ('inTurn' in b) look(b.inTurn); else if ('times' in b) look(b.beats); else if (b.do === 'place') found.add(b.to) }
+  look(story.start.scene); story.moments.forEach((m) => look(m.scene))
+  return [...found]
+}
+
+/** Runs any story's pictures. A tap makes a scene faster, and nothing is ever cut off half done. */
+export function stage(view: HTMLCanvasElement, story: StoryFile, sound: StorySound, say: (line: string) => void): Show {
+  const g = view.getContext('2d', { alpha: false })!, root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const art = artBox(story.drawings), names = placesOf(story), scenes = [story.start.scene, ...story.moments.map((m) => m.scene)], jobs = new Set<(dt: number) => void>()
+  let places = new Map<PlaceName, Place>(), k = 3, id = 0, last = 0, speed = 1, dead = false, sky = '', s: State
+  const here = () => places.get(s.place)!, reach = (): Reach => { const p = here(); return { left: p.X, right: p.W - p.X } }
+  const paint = () => {
+    const p = here(), up = `${(p.G - p.head) * k}px`
+    if (up !== sky) { sky = up; root.style.setProperty('--sky', up) } // the words stay over the scene
+    draw(g, p, s, art)
+  }
+  function fit() {
+    const w = innerWidth, h = innerHeight
+    k = Math.max(2, Math.min(5, Math.floor(w / 106), Math.floor(h / 150)))
+    const foot = Math.ceil((Number.parseFloat(getComputedStyle(root).getPropertyValue('--foot')) || 196) / k), W = Math.ceil(w / k), H = Math.ceil(h / k)
+    view.width = W; view.height = H; view.style.width = `${W * k}px`; view.style.height = `${H * k}px`
+    g.imageSmoothingEnabled = false
+    places = new Map(names.map((n) => [n, makePlace(n, W, H, foot)]))
+    s ??= begin(story.start.snap, { left: places.get(names[0])!.X, right: W - places.get(names[0])!.X })
+    paint()
+  }
+  const frame = (now: number) => {
+    const dt = Math.min(50, now - last)
+    last = now; s.t += dt
+    for (const j of [...jobs]) j(dt * speed)
+    paint()
+    if (!dead) id = requestAnimationFrame(frame)
+  }
+  const move: Clock['move'] = (ms, how, even) => new Promise<void>((done) => {
+    let at = 0
+    const job = (dt: number) => { at += dt; const u = Math.min(1, at / ms); how(even ? u : ease(u)); if (u >= 1) { jobs.delete(job); done() } }
+    jobs.add(job)
+  })
+  const clock: Clock = { move, calm, reach, say, sound: (n) => (isFx(n) ? sound.fx(n) : sound.play(n)) }
+  fit(); id = requestAnimationFrame((n) => { last = n; frame(n) })
+  addEventListener('resize', fit)
+  return {
+    run: async (i) => { speed = 1; await perform(s, scenes[i], clock); speed = 1 },
+    jump: async (n) => {
+      jobs.clear()
+      const { t } = s
+      s = begin(story.start.snap, { left: places.get(story.start.snap.place)!.X, right: places.get(story.start.snap.place)!.W - places.get(story.start.snap.place)!.X }); s.t = t
+      for (const beats of scenes.slice(0, n)) await perform(s, beats, atOnce(reach))
+      s.splashes = []
+    },
+    wait: async (ms) => { speed = 1; await move(ms, () => {}) },
+    hurry: () => { speed = 5 },
+    destroy: () => { dead = true; jobs.clear(); cancelAnimationFrame(id); removeEventListener('resize', fit) },
+  }
+}

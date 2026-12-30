@@ -1,0 +1,153 @@
+{
+  "id": "lake",
+  "match": "the real officer",
+  "about": "an officer, a selfie and a lake",
+  "start": {
+    "say": "You are a government officer at a lake.",
+    "go": "Take a selfie",
+    "music": "sneaky",
+    "snap": {"place":"lake","people":[{"id":"me","x":-9,"pose":"selfie","face":1}]},
+    "scene": [
+      {"do":"sound","name":"shutter"},
+      {"do":"flash","much":0.85,"ms":260},
+      {"do":"rest","ms":180},
+      {"do":"pose","who":"me","pose":"grab"},
+      {"do":"sound","name":"slide"},
+      {"do":"put","id":"phone","art":"phone","x":2,"y":-27,"on":true},
+      {"together":[{"do":"glide","what":"phone","ms":620,"x":22,"y":9,"high":14,"turn":5},{"do":"hop","who":"me","high":3,"ms":310}]},
+      {"do":"splash","x":22,"big":1},
+      {"do":"sound","name":"splash"},
+      {"do":"glide","what":"phone","ms":1300,"x":25,"y":40,"turn":5},
+      {"do":"pose","who":"me","pose":"stand"},
+      {"do":"rest","ms":250}
+    ]
+  },
+  "moments": [
+    {
+      "say": "There goes your ₹96,000 phone.",
+      "choices": ["Forget the phone","Send divers in"],
+      "real": 1,
+      "other": "You forget it. The lake is happy.",
+      "reply": "The real officer sent divers in.",
+      "music": "sneaky",
+      "cards": [{"back":"dusk","people":[{"who":"me","pose":"walk","face":-1,"x":61}]},{"back":"underwater","things":[{"art":"phone","x":76,"y":39,"on":true}],"people":[{"who":"me","pose":"swim","face":1,"x":60,"y":20}]}],
+      "scene": [
+        {"do":"pose","who":"me","pose":"point"},
+        {"do":"appear","id":"diver1","x":-70,"y":-14,"pose":"swim","face":1},
+        {"do":"appear","id":"diver2","x":-92,"y":-14,"pose":"swim","face":1},
+        {"together":[{"inTurn":[{"do":"glide","what":"diver1","ms":820,"x":40,"y":6,"high":34},{"do":"splash","x":40,"big":1.7},{"do":"sound","name":"splash"},{"do":"glide","what":"diver1","ms":520,"y":26},{"do":"sound","name":"bubbles"},{"do":"glide","what":"diver1","ms":1000,"x":14},{"do":"glide","what":"diver1","ms":1000,"x":56},{"do":"glide","what":"diver1","ms":420,"y":7}]},{"inTurn":[{"do":"rest","ms":420},{"do":"glide","what":"diver2","ms":820,"x":18,"y":6,"high":34},{"do":"splash","x":18,"big":1.7},{"do":"sound","name":"splash"},{"do":"glide","what":"diver2","ms":520,"y":19},{"do":"sound","name":"bubbles"},{"do":"glide","what":"diver2","ms":1000,"x":54},{"do":"glide","what":"diver2","ms":1000,"x":12},{"do":"glide","what":"diver2","ms":420,"y":7}]}]},
+        {"do":"sound","name":"none"},
+        {"do":"pose","who":"me","pose":"sad"},
+        {"do":"take","what":"diver1"},
+        {"do":"take","what":"diver2"},
+        {"do":"rest","ms":400}
+      ]
+    },
+    {
+      "say": "The divers found nothing.",
+      "choices": ["Pump out the water","Go home"],
+      "real": 0,
+      "other": "You go home. The lake stays full.",
+      "reply": "The real officer got two big pumps.",
+      "music": "sneaky",
+      "cards": [{"back":"pumping"},{"back":"home-at-night"}],
+      "scene": [
+        {"do":"pose","who":"me","pose":"call"},
+        {"do":"rest","ms":500},
+        {"do":"pose","who":"me","pose":"stand"},
+        {"do":"set","dial":"pumps","to":1,"ms":1000},
+        {"do":"sound","name":"thud"},
+        {"do":"rest","ms":250},
+        {"do":"enter","who":"water","from":"left","x":-33,"ms":800,"pose":"point","face":1},
+        {"do":"pose","who":"me","face":-1},
+        {"do":"sound","name":"knock"},
+        {"do":"rest","ms":300}
+      ]
+    },
+    {
+      "say": "A water officer says you can take out 5 feet of water.",
+      "choices": ["Take only 5 feet","Take more"],
+      "real": 1,
+      "other": "You stop at 5 feet. Your phone is still down there.",
+      "reply": "The pumps ran for three days.",
+      "music": "sneaky",
+      "cards": [{"back":"lake-high"},{"back":"lake-low"}],
+      "scene": [
+        {"do":"leave","who":"water","to":"left","ms":700},
+        {"do":"pose","who":"me","face":1},
+        {"do":"set","dial":"running","to":1},
+        {"do":"sound","name":"jump"},
+        {"together":[{"do":"set","dial":"gone","to":10,"ms":6000,"even":true},{"times":14,"beats":[{"do":"sound","name":"pump"},{"do":"rest","ms":428}]},{"times":3,"beats":[{"do":"set","dial":"night","to":1,"ms":1000},{"do":"set","dial":"night","to":0,"ms":1000}]}]},
+        {"do":"set","dial":"running","to":0},
+        {"do":"switch","what":"phone","on":false},
+        {"do":"sound","name":"done"},
+        {"do":"rest","ms":300}
+      ]
+    },
+    {
+      "say": "10 feet of water gone. There is your phone!",
+      "ask": "Will it turn on?",
+      "choices": ["Yes","No"],
+      "real": 1,
+      "other": "You have high hopes.",
+      "reply": "Come on...",
+      "plain": true,
+      "secret": true,
+      "music": "sneaky",
+      "cards": [{"back":"phone-on"},{"back":"phone-off"}],
+      "scene": [
+        {"do":"set","dial":"pumps","to":0,"ms":400},
+        {"do":"take","what":"phone"},
+        {"do":"pose","who":"me","pose":"hold"},
+        {"do":"sound","name":"drop"},
+        {"do":"rest","ms":350},
+        {"do":"close","art":"big-phone","taps":3},
+        {"do":"pose","who":"me","pose":"sad","face":-1},
+        {"do":"appear","id":"press2","x":"off-left-17"},
+        {"do":"appear","id":"press1","x":"off-left"},
+        {"together":[{"do":"walk","who":"press2","x":-46,"ms":900,"pose":"camera","face":1},{"do":"walk","who":"press1","x":-29,"ms":900,"pose":"mic","face":1}]},
+        {"do":"sound","name":"knock"},
+        {"do":"rest","ms":200}
+      ]
+    },
+    {
+      "say": "It is dead. And the reporters are here.",
+      "choices": ["“It was dirty water”","“Sorry”"],
+      "real": 0,
+      "other": "You say sorry. The reporters pack up.",
+      "reply": "The real officer said the water was no good for farming.",
+      "music": "trouble",
+      "cards": [{"back":"dirty-water"},{"back":"dusk","people":[{"who":"press1","pose":"mic","face":1,"x":43},{"who":"me","pose":"sorry","face":-1,"x":73}]}],
+      "scene": [
+        {"do":"pose","who":"me","pose":"talk"},
+        {"do":"sound","name":"pick"},
+        {"together":[{"do":"think","who":"me","art":"cup","ms":2040},{"times":3,"beats":[{"do":"sound","name":"press"},{"do":"flash","much":0.35,"ms":160},{"do":"rest","ms":520}]}]},
+        {"do":"pose","who":"me","pose":"stand"},
+        {"do":"say","line":"Then a letter came."},
+        {"do":"put","id":"letter","art":"letter","x":22,"y":-64},
+        {"do":"glide","what":"letter","ms":1100,"y":-14},
+        {"do":"pose","who":"me","pose":"sad"},
+        {"do":"sound","name":"slam"},
+        {"do":"rest","ms":1500}
+      ]
+    }
+  ],
+  "end": [
+    [1,"You would still have a job."],
+    [3,"Maybe leave the phone at home."],
+    [5,"Please stay away from lakes."]
+  ],
+  "told": [
+    {"text":"In May 2023, a food officer in Chhattisgarh dropped *a ₹96,000 phone* into a reservoir while taking a selfie.","x":-30,"y":-46,"pic":{"place":"lake","people":[{"id":"me","x":-9,"pose":"selfie","face":1}]}},
+    {"text":"*Divers* went in and could not find it.","x":0,"y":-4,"pic":{"place":"lake","people":[{"id":"diver","x":26,"pose":"swim","face":1,"y":18}],"things":[{"id":"phone","art":"phone","x":25,"y":40,"turn":1,"on":true}]}},
+    {"text":"Two pumps then ran for three days. About *41 lakh litres* of water went.","x":-46,"y":-45,"pic":{"place":"lake","dials":{"pumps":1,"running":1,"gone":6},"people":[{"id":"me","x":-9}]}},
+    {"text":"The officer said there was permission. A water officer said it was only for 5 feet, but 10 feet went. The state government said *nobody gave any*.","x":-47,"y":-45,"pic":{"place":"lake","people":[{"id":"water","x":-33,"pose":"point","face":1},{"id":"me","x":-9,"pose":"stand","face":-1}]}},
+    {"text":"*The phone was dead.* The officer said the water was unfit for farming, and that the story was exaggerated.","x":-44,"y":-45,"pic":{"place":"lake","dials":{"gone":10},"people":[{"id":"press1","x":-29,"pose":"mic","face":1},{"id":"me","x":-9,"pose":"talk","face":-1}]}},
+    {"text":"The officer was suspended, and got *a bill of about ₹53,000*.","x":-20,"y":-45,"pic":{"place":"lake","dials":{"gone":10},"people":[{"id":"me","x":-9,"pose":"sad","face":-1}],"things":[{"id":"letter","art":"letter","x":22,"y":-14}]}}
+  ],
+  "sources": [
+    {"title":"ETV Bharat","url":"https://etvbharat.com/english/national/state/chhattisgarh/chhattisgarh-food-inspector-fined-rs-53000-for-emptying-water-reservoir-to-find-his-costly-mobile-phone/na20230530165028265265192"},
+    {"title":"CBS News","url":"https://www.cbsnews.com/news/india-official-drains-reservoir-to-find-phone-suspended-for-wasting-water"},
+    {"title":"NBC News","url":"https://www.nbcnews.com/news/amp/rcna86637"}
+  ]
+}
