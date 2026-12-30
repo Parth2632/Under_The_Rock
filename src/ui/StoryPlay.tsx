@@ -77,7 +77,8 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
   const talk = useRef(Promise.resolve()), between = useRef<(line: string) => void>(setNote), reading = useRef(false), asked = useRef(0), paced = useRef(false)
   useEffect(() => { between.current = (line) => { talk.current = talk.current.then(() => { setNote(line); return tell(line) }) } })
   const done = at === last, step = moments[at]
-  const press = useSaidChoice(start.go, start.go) === 0
+  // The first story of a day says where to press. After that the player knows, so only the button's own words are read.
+  const full = t.press(start.go), how = !later && canRead([full], lang) ? full : start.go, press = useSaidChoice(how, how) === 0
   const said = useSaidChoice(step ? choiceLine(step, t) : '', step?.choices[0] ?? '')
   useEffect(() => {
     const s = stage(view.current!, story, sound, (line) => between.current(line))
@@ -95,7 +96,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
   useEffect(() => {
     if (busy || done) return
     if (at < 0) {
-      const begin = () => { setWaits(false); void tell(canRead([open], lang) ? open : t.true, start.say, start.go) }
+      const begin = () => { setWaits(false); void tell(canRead([open], lang) ? open : t.true, start.say, how) }
       if (sound.awake()) { begin(); return }
       // A browser plays nothing before the first tap, so the first tap anywhere starts the narrator.
       const first = (e: Event) => { if (!(e.target instanceof Element && e.target.closest('.btn'))) begin() }
@@ -107,16 +108,16 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     reading.current = true; asked.current = Infinity
     void tell(say, ask, choiceLine(moments[at], t)).then(() => { if (mine) { reading.current = false; asked.current = performance.now() } })
     return () => { mine = false }
-  }, [at, busy, done, start, moments, tell, t, open, lang, sound]) // no hush here: by the time it ran, the next line would have begun
+  }, [at, busy, done, start, moments, tell, t, open, how, lang, sound]) // no hush here: by the time it ran, the next line would have begun
   useEffect(() => hush, [])
   // What may be said next is fetched early, so a voice begins together with its picture.
   useEffect(() => {
     if (done) return
     const ask = (m: Moment | undefined) => (m ? [m.say, m.ask ?? '', choiceLine(m, t)] : [])
-    if (at < 0) { prepare([open, t.true, start.say, start.go, ...ask(moments[0])]); return }
+    if (at < 0) { prepare([open, t.true, start.say, how, ...ask(moments[0])]); return }
     const reals = moments.map((m) => m.real), can = (l: string) => canRead([l], lang), m = moments[at]
     prepare([...ask(m), m.other, m.reply, t.slow, ...[0, 1].flatMap((i) => { const p = [...picks.slice(0, at), i]; return [react(p, reals, story.id, lang, can), pace(0, p, reals, story.id, lang, can) ?? '', pace(1e6, p, reals, story.id, lang, can) ?? ''] }), ...ask(moments[at + 1])])
-  }, [at, done, moments, open, picks, prepare, start, story, t, lang])
+  }, [at, done, how, moments, open, picks, prepare, start, story, t, lang])
 
   /** Plays a scene. `first` is a line to show before it, with the silly scene of a choice that never happened. */
   async function go(scene: number, line: string, first = '', wrong?: Beat[], hidden = false, answer = '') {

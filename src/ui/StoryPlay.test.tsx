@@ -34,13 +34,17 @@ test('one warning when ten seconds are left, and no more in the same story', asy
   await pass(38)
   expect(bells()).toBe(1)
 })
-const aloud = (picks: number[] = []) => { const heard = { ...sound, awake: () => true } as StorySound; return render(<LangProvider sound={heard}><StoryPlay story={lake} sound={heard} picks={picks} onPick={nothing} button={{ says: 'Next' }} onNext={nothing} /></LangProvider>) }
+const aloud = (picks: number[] = [], later = false) => { const heard = { ...sound, awake: () => true } as StorySound; return render(<LangProvider sound={heard}><StoryPlay story={lake} sound={heard} picks={picks} onPick={nothing} button={{ says: 'Next' }} onNext={nothing} later={later} /></LangProvider>) }
 test('the narrator is on from the start, says the start button too, and stays off once it was turned off', async () => {
   aloud(); await pass(0.1)
-  expect(said.slice(-2)).toEqual([lake.start.say, lake.start.go])
+  expect(said.slice(-2)).toEqual([lake.start.say, 'Press the button below and take a selfie.'])
   cleanup(); said.length = 0; localStorage.setItem('utr:aloud', 'off')
   aloud(); await pass(0.1)
   expect(said).toEqual([])
+})
+test('the next story of the day only names its button, because the player knows where to press', async () => {
+  aloud([], true); await pass(0.1)
+  expect(said.slice(-2)).toEqual([lake.start.say, lake.start.go])
 })
 test('the narrator answers first, and then the scene and its line begin together', async () => {
   aloud([1]); await pass(3); said.length = 0

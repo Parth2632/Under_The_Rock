@@ -8,7 +8,7 @@ const en = {
   full: 'The full story', matched: (who: string, n: number) => `You matched ${who} ${n} out of 5 times.`, sources: 'Sources', next: 'Next story', day: 'See your day',
   was: 'That was your day', sum: (n: number, of: number) => `You did what really happened ${n} out of ${of} times.`, of5: (n: number) => `${n} of 5`, again: 'Play all again', back: 'Back to your day', reread: 'Read the stories again', yourDay: 'Your day',
   yesterday: 'From yesterday', skip: 'Skip', remembered: 'You remembered!', other: 'It was the other one.', wait: 'One moment…', failed: 'Today’s stories didn’t load.', retry: 'Try again',
-  aloud: 'Read to me', tap: 'Tap anywhere to hear it', dare: 'Challenge a friend', copied: 'Copied, now paste it', byHand: 'Copy this and send it', or: 'or', language: 'Language',
+  aloud: 'Read to me', tap: 'Tap anywhere to hear it', dare: 'Challenge a friend', copied: 'Copied, now paste it', byHand: 'Copy this and send it', or: 'or', language: 'Language', press: (go: string) => `Press the button below and ${go[0].toLowerCase()}${go.slice(1)}.`,
 }
 export type Words = typeof en
 const hi: Words = {
@@ -17,7 +17,7 @@ const hi: Words = {
   full: 'पूरी कहानी', matched: (who, n) => `आपने 5 में से ${n} बार वही किया जो ${who} ने किया।`, sources: 'ख़बर कहाँ से', next: 'अगली कहानी', day: 'आज का नतीजा',
   was: 'आज का दिन पूरा', sum: (n, of) => `आपने ${of} में से ${n} बार वही चुना जो असल में हुआ।`, of5: (n) => `5 में से ${n}`, again: 'फिर से खेलें', back: 'वापस', reread: 'कहानियाँ फिर पढ़ें', yourDay: 'आज का नतीजा',
   yesterday: 'कल की कहानी से', skip: 'रहने दें', remembered: 'आपको याद है!', other: 'सही जवाब दूसरा था।', wait: 'एक पल…', failed: 'आज की कहानियाँ नहीं खुलीं।', retry: 'फिर कोशिश करें',
-  aloud: 'पढ़कर सुनाएँ', tap: 'सुनने के लिए कहीं भी छुएँ', dare: 'दोस्त को चुनौती दें', copied: 'कॉपी हो गया, अब भेजें', byHand: 'इसे कॉपी करके भेजें', or: 'या', language: 'भाषा',
+  aloud: 'पढ़कर सुनाएँ', tap: 'सुनने के लिए कहीं भी छुएँ', dare: 'दोस्त को चुनौती दें', copied: 'कॉपी हो गया, अब भेजें', byHand: 'इसे कॉपी करके भेजें', or: 'या', language: 'भाषा', press: (go) => `नीचे दिया बटन दबाएँ और ${go}।`,
 }
 export const WORDS: Record<Lang, Words> = { en, hi }
 
