@@ -1,5 +1,6 @@
 import { box, canvas, hash, type Ctx } from '../dig/pixels'
 import { cup, cut, INK, paper } from './kit'
+import { THINGS } from './library'
 import { squares } from './shapes'
 import type { Drawing } from './types'
 
@@ -51,7 +52,7 @@ const KNOWN: Record<string, Art> = {
     box(g, '#ffd27a', 36, 33, 4, 3); box(g, '#ffd27a22', 26, 36, 24, 25); box(g, '#5e635c', 8, 32, 7, 7); box(g, '#8fc7cc', 9, 33, 5, 5); box(g, '#5e635c', 61, 32, 7, 7); box(g, '#8fc7cc', 62, 33, 5, 5)
   }) },
 }
-export const ART_NAMES = Object.keys(KNOWN)
+export const ART_NAMES = [...Object.keys(KNOWN), ...THINGS.map((t) => t.id)]
 
 const puff = (g: Ctx, x: number, y: number, r: number, c: string) => { for (let i = -r; i <= r; i++) { const h = Math.round(Math.sqrt(r * r - i * i)); box(g, c, x + i, y - h, 1, h * 2) } }
 /** What a drawing does while it is switched on. */
@@ -64,15 +65,18 @@ const WORKS: Record<NonNullable<Drawing['works']>, NonNullable<Art['over']>> = {
   waves: (g, x, y, on, t) => { if (on) { waves(g, x + 12, y - 16, t); g.save(); g.translate(Math.round(x) * 2, 0); g.scale(-1, 1); waves(g, x + 12, y - 16, t); g.restore() } },
   light: (g, x, y, on) => { if (on) for (let i = 4; i > 0; i--) box(g, 'rgba(255,232,160,.08)', x - 14 - i * 3, y - 30 - i * 3, 28 + i * 6, 28 + i * 6) },
 }
+/** Turns shapes into a thing. It is painted the first time a story shows it. */
+const made = (d: Drawing): Art => {
+  let done: HTMLCanvasElement | undefined
+  const pic = () => { if (!done) { const { w, h, at } = squares(d.shapes, d.tall); done = cut(`own ${d.id} ${d.tall} ${d.shapes.join()}`, w + 2, h + 2, (g) => at.forEach((c, i) => { if (c) box(g, c, 1 + (i % w), 1 + Math.floor(i / w), 1, 1) })) } return done }
+  return { pic, sink: 1, over: d.works && WORKS[d.works] }
+}
+const LIBRARY = new Map(THINGS.map((d): [string, Art] => [d.id, made(d)]))
 export type ArtBox = (name: string) => Art | undefined
 /** The game's own things and the ones this story brought. */
 export function artBox(drawings: Drawing[] = []): ArtBox {
-  const own = new Map(drawings.map((d): [string, Art] => {
-    let made: HTMLCanvasElement | undefined
-    const pic = () => { if (!made) { const { w, h, at } = squares(d.shapes, d.tall); made = cut(`own ${d.id} ${d.tall} ${d.shapes.join()}`, w + 2, h + 2, (g) => at.forEach((c, i) => { if (c) box(g, c, 1 + (i % w), 1 + Math.floor(i / w), 1, 1) })) } return made }
-    return [d.id, { pic, sink: 1, over: d.works && WORKS[d.works] }]
-  }))
-  return (name) => own.get(name) ?? (Object.hasOwn(KNOWN, name) ? KNOWN[name] : undefined)
+  const own = new Map(drawings.map((d): [string, Art] => [d.id, made(d)]))
+  return (name) => own.get(name) ?? (Object.hasOwn(KNOWN, name) ? KNOWN[name] : LIBRARY.get(name))
 }
 /** Draws a thing with its foot at (x, y). It turns in quarters, so its squares stay straight. */
 export function drawThing(g: Ctx, a: Art, x: number, y: number, on: boolean, t: number, turn = 0): void {

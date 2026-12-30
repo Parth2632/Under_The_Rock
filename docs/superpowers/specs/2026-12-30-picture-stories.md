@@ -77,3 +77,11 @@ True facts with sources, no side in politics, no praise for a figure, no jokes a
 - Every fact proven, as now.
 - The tester's yes and Parth's yes agree on at least 9 of 10 new drawings.
 - Of the friends who start, most finish both stories, and we ask: do you want another one tomorrow?
+
+## Rules for a choice (added 30 December, from the research on fun and knowledge)
+
+1. Both options must be things a real person might do. "Go home" and "Give up" are not options.
+2. Neither the words, the question nor the pictures may give the true one away. If the story's theme makes it obvious, ask about a detail instead: how long, how far, with what.
+3. The truth should surprise. Blind AI players rank a story's five choices from easiest to hardest, and a story where most are easy is written again or dropped.
+4. The joke comes from the option the player picked, not from somewhere else.
+5. Anything a choice teaches must also be in the full news, with a source.

@@ -45,12 +45,12 @@
     },
     {
       "say": "The divers found nothing.",
-      "choices": ["Pump out the water","Go home"],
+      "choices": ["Pump out the water","Send more divers"],
       "real": 0,
-      "other": "You go home. The lake stays full.",
+      "other": "You send more divers. They find a slipper.",
       "reply": "The real officer got two big pumps.",
       "music": "sneaky",
-      "cards": [{"back":"pumping"},{"back":"home-at-night"}],
+      "cards": [{"back":"pumping"},{"back":"underwater","people":[{"who":"me","pose":"swim","face":1,"x":60,"y":8},{"who":"me","pose":"swim","face":1,"x":46,"y":34}]}],
       "scene": [
         {"do":"pose","who":"me","pose":"call"},
         {"do":"rest","ms":500},
@@ -66,12 +66,13 @@
     },
     {
       "say": "A water officer says you can take out 5 feet of water.",
-      "choices": ["Take only 5 feet","Take more"],
+      "ask": "How long do the pumps run?",
+      "choices": ["One night","Three days"],
       "real": 1,
-      "other": "You stop at 5 feet. Your phone is still down there.",
+      "other": "You pump for one night. The phone is still swimming.",
       "reply": "The pumps ran for three days.",
       "music": "sneaky",
-      "cards": [{"back":"lake-high"},{"back":"lake-low"}],
+      "cards": [{"back":"night","things":[{"art":"pump","x":60,"y":35}]},{"back":"dusk","things":[{"art":"pump","x":34,"y":35},{"art":"pump","x":86,"y":35}]}],
       "scene": [
         {"do":"leave","who":"water","to":"left","ms":700},
         {"do":"pose","who":"me","face":1},
@@ -143,7 +144,7 @@
     {"text":"Two pumps then ran for three days. About *41 lakh litres* of water went.","x":-46,"y":-45,"pic":{"place":"lake","dials":{"pumps":1,"running":1,"gone":6},"people":[{"id":"me","x":-9}]}},
     {"text":"The officer said there was permission. A water officer said it was only for 5 feet, but 10 feet went. The state government said *nobody gave any*.","x":-47,"y":-45,"pic":{"place":"lake","people":[{"id":"water","x":-33,"pose":"point","face":1},{"id":"me","x":-9,"pose":"stand","face":-1}]}},
     {"text":"*The phone was dead.* The officer said the water was unfit for farming, and that the story was exaggerated.","x":-44,"y":-45,"pic":{"place":"lake","dials":{"gone":10},"people":[{"id":"press1","x":-29,"pose":"mic","face":1},{"id":"me","x":-9,"pose":"talk","face":-1}]}},
-    {"text":"The officer was suspended, and got *a bill of about ₹53,000*.","x":-20,"y":-45,"pic":{"place":"lake","dials":{"gone":10},"people":[{"id":"me","x":-9,"pose":"sad","face":-1}],"things":[{"id":"letter","art":"letter","x":22,"y":-14}]}}
+    {"text":"The officer was suspended, and got *a bill of about ₹53,000*. The phone had cost more than that.","x":-20,"y":-45,"pic":{"place":"lake","dials":{"gone":10},"people":[{"id":"me","x":-9,"pose":"sad","face":-1}],"things":[{"id":"letter","art":"letter","x":22,"y":-14}]}}
   ],
   "sources": [
     {"title":"ETV Bharat","url":"https://etvbharat.com/english/national/state/chhattisgarh/chhattisgarh-food-inspector-fined-rs-53000-for-emptying-water-reservoir-to-find-his-costly-mobile-phone/na20230530165028265265192"},

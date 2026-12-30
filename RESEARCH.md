@@ -742,3 +742,36 @@ Could not open: PIXL on GitHub and Asset Forge (both 404). SVG-Score opened but 
 | [The Uber Game and Spent](https://knightlab.northwestern.edu/2019/06/10/newsgames-intro) (2019) | In full | The Uber Game had more than 360,000 visits and about 20 minutes on the page, says its maker. A study of Spent found more empathy | The same study found no real change in what people believed |
 
 **Against us:** some players called the Uber Game too easy and a "walking simulator". Two-way choices can feel thin, so the choice must be surprising.
+
+## How can a free AI write choices that surprise? (30 December 2026, Quick)
+**Answer:** let blind AI players put a story's five choices in order, from easiest to guess to hardest, and drop a story when most of its real answers are guessed. Never ask for a percentage.
+
+| Technique | Grade | Source and date | Main number | Limits | Used |
+|---|---|---|---|---|---|
+| Blind players rank the choices | B | [Koff and others](https://ceur-ws.org/Vol-4287/paper3.pdf), main results and limits read | Rank order matched real difficulty at 0.665, a group of people 0.577 (25 questions, 1,013 students) | One programming exam, one run each, large swings between runs | Yes, tested on our three stories first |
+| Judge "could I have guessed it?" and "does it make sense afterwards?" | B | [Bissell and others, 2025](https://aclanthology.org/2025.wnu-1.7.pdf), main results and limits read | Each step up in predictability cut the odds of being picked as most surprising by 60% (120 endings, 30 mysteries) | Mystery endings, readers agreed only moderately | Yes, in the writer's rules |
+
+**Strongest evidence against us:** in the first study the AI was worse than people at naming which wrong answer tempts (36% against 52%). So an AI player can say that a choice is too easy, but not that it is fun. Only real players can.
+**Could not open:** one workshop paper on story surprise (a broken file).
+**Not found:** any study of whether players find AI-written story choices obvious.
+
+## What are fun and knowledge still missing? (30 December 2026, normal size)
+
+Question: which tricks are the picture stories missing, for fun and for learning that lasts? Our form: you are the person in a true story, five two-way choices, a joke for the made-up path, then the news on one page.
+
+Answer: guessing first is the right base, but it only helps when the truth surprises. So a choice must not give itself away. The one big thing we do not have is a moment to recall an older story.
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Both options must be believable, and the true one should surprise | B | [Brod and others, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9722848) | Guessing before the answer helped memory most when the answer was far from the guess | Small lab study: the first test planned 29 pupils and stopped at 24. Number facts, not stories | Used: 7 of 15 choices rewritten |
+| Ask one thing from an older story, one tap, no points | A in classrooms, not tested in a news game | [Adesope and others, 2017](https://rex.libraries.wsu.edu/esploro/outputs/journalArticle/Rethinking-the-Use-of-Tests-A/99900601154801842) (summary read, not the full paper) | Practice tests beat reading again: g 0.70 in this review, 0.50 in an earlier one | Study material, not a game. Our players dislike quizzes | Waits for Parth |
+| A joke must come from the choice itself | C | [Edutopia on humour in class](https://www.edutopia.org/blog/laughter-learning-humor-boosts-retention-sarah-henderson) (summary read) | No number found | One thesis found funny texts were remembered less | Used in the new jokes |
+| Short question, quick answer, big result | C | [Reigns, by its designer](https://gamedeveloper.com/design/game-design-deep-dive-creating-an-adaptive-narrative-in-i-reigns-i-) and [an interview](https://www.pcgamer.com/au/how-reigns-and-its-forthcoming-sequel-make-their-tinderocracy-work) | The designer says the gap between a small swipe and a huge result is the joke | One designer's view of a made-up story | We have this already. Every choice should change the scene |
+
+Strongest evidence against us: [Wirz and others, July 2026](https://ijoc.org/index.php/ijoc/article/view/26226) ran two experiments (124 and 121 people) on lively, story-like and interactive news. It was not more entertaining, and people did not know more. Only the summary was read. On the other side, [Alavi and others, 2026](https://arxiv.org/pdf/2602.17905v2), a preprint with 45 people, found that a text game's players felt they learned less than essay readers but scored higher a day later. So players' own "I learned a lot" is not proof. Test it a day later.
+
+Our own test: ask two or three friends the next day what they remember of a story. Baseline: none yet. Remove the recall tap if players skip it or call it a quiz.
+
+Could not find: a study of why players like seeing what others chose, or a size for the effect of jokes on memory.
+
+Later: show how many players chose the same, once there are real players to count.
