@@ -1,0 +1,1145 @@
+{
+ "id": "fattest-dog",
+ "match": "the real contest",
+ "about": "a vote for the fattest dog",
+ "start": {
+  "say": "You move to Delhi to study journalism.",
+  "go": "Look around",
+  "music": "village",
+  "snap": {
+   "place": "street",
+   "people": [
+    {
+     "id": "hero",
+     "look": "student",
+     "x": -24
+    }
+   ]
+  },
+  "scene": [
+   {
+    "do": "put",
+    "id": "dog",
+    "art": "dog",
+    "x": "off-right",
+    "y": 0,
+    "on": false
+   },
+   {
+    "do": "glide",
+    "what": "dog",
+    "x": 20,
+    "ms": 1000
+   },
+   {
+    "do": "rest",
+    "ms": 250
+   },
+   {
+    "do": "pose",
+    "who": "hero",
+    "pose": "selfie"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   },
+   {
+    "do": "sound",
+    "name": "shutter"
+   },
+   {
+    "do": "flash",
+    "much": 0.6,
+    "ms": 260
+   },
+   {
+    "do": "hop",
+    "who": "hero"
+   }
+  ]
+ },
+ "moments": [
+  {
+   "say": "You post photos of fat street dogs. You need more.",
+   "ask": "How will you find more?",
+   "choices": [
+    "Strangers send them",
+    "Visit every park"
+   ],
+   "real": 0,
+   "other": "You visit every park. The dogs are all at the tea stall.",
+   "reply": "Strangers sent him dogs, with names and locations.",
+   "music": "village",
+   "cards": [
+    {
+     "back": "street",
+     "people": [
+      {
+       "who": "office-woman",
+       "pose": "call",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "dog-sits",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "student",
+       "pose": "camera",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "enter",
+     "who": "office-woman",
+     "look": "office-woman",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "selfie",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 260
+    },
+    {
+     "do": "enter",
+     "who": "shopkeeper",
+     "look": "shopkeeper",
+     "from": "right",
+     "x": 42,
+     "ms": 950,
+     "pose": "selfie",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 260
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "dog-sits",
+     "ms": 1500
+    },
+    {
+     "do": "leave",
+     "who": "office-woman",
+     "to": "left",
+     "ms": 850
+    },
+    {
+     "do": "leave",
+     "who": "shopkeeper",
+     "to": "right",
+     "ms": 850
+    }
+   ],
+   "wrong": [
+    {
+     "do": "glide",
+     "what": "dog",
+     "x": "off-right+20",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "dog"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "put",
+     "id": "tea",
+     "art": "tea",
+     "x": 20,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "tea",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "put",
+     "id": "dog-sits",
+     "art": "dog-sits",
+     "x": "off-left",
+     "y": 0,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "dog-sits",
+     "x": -2,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    }
+   ]
+  },
+  {
+   "say": "Now you have 64 fat dogs.",
+   "ask": "How will you pick the winner?",
+   "choices": [
+    "Weigh them all",
+    "Let Instagram vote"
+   ],
+   "real": 1,
+   "other": "The dog sees the weighing machine and remembers a meeting.",
+   "reply": "He put them in pairs, and Instagram voted.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "street",
+     "people": [
+      {
+       "who": "doctor-man",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "dog",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "home",
+     "people": [
+      {
+       "who": "student-girl",
+       "pose": "call",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "put",
+     "id": "dog-sits",
+     "art": "dog-sits",
+     "x": "off-right",
+     "y": 0,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "dog-sits",
+     "x": 42,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "call"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "press"
+    },
+    {
+     "do": "enter",
+     "who": "boy",
+     "look": "boy",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "cheer",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    },
+    {
+     "do": "hop",
+     "who": "boy"
+    },
+    {
+     "do": "leave",
+     "who": "boy",
+     "to": "left",
+     "ms": 850
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "box",
+     "art": "box",
+     "x": -2,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "box",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "sound",
+     "name": "press"
+    },
+    {
+     "do": "glide",
+     "what": "dog",
+     "x": "off-right+20",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "dog"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "The whole city takes sides.",
+   "ask": "What will the fans do?",
+   "choices": [
+    "Make posters",
+    "Feed their dog more"
+   ],
+   "real": 0,
+   "other": "A grandmother looks at the fat dog. “So thin! Eat something.”",
+   "reply": "Fans made posters to win votes for their dogs.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "street",
+     "people": [
+      {
+       "who": "girl",
+       "pose": "cheer",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "signboard",
+       "x": 82,
+       "y": 36
+      }
+     ]
+    },
+    {
+     "back": "street",
+     "people": [
+      {
+       "who": "grandmother",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "samosa",
+       "x": 82,
+       "y": 29
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "dog"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "enter",
+     "who": "girl",
+     "look": "girl",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "cheer",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "put",
+     "id": "signboard",
+     "art": "signboard",
+     "x": 20,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "signboard",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "thud"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    },
+    {
+     "do": "hop",
+     "who": "girl"
+    },
+    {
+     "do": "hop",
+     "who": "girl"
+    },
+    {
+     "do": "leave",
+     "who": "girl",
+     "to": "left",
+     "ms": 850
+    },
+    {
+     "do": "take",
+     "what": "signboard"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    }
+   ],
+   "wrong": [
+    {
+     "do": "enter",
+     "who": "grandmother",
+     "look": "grandmother",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "talk",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "put",
+     "id": "samosa",
+     "art": "samosa",
+     "x": -46,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "samosa",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "take",
+     "what": "samosa"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "put",
+     "id": "cake",
+     "art": "cake",
+     "x": -46,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "cake",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    }
+   ]
+  },
+  {
+   "say": "Googoo is in the final, at 46 kg.",
+   "ask": "What is Googoo busy with?",
+   "choices": [
+    "Eating for two",
+    "Losing weight"
+   ],
+   "real": 1,
+   "other": "Googoo eats for two. The other one is also Googoo.",
+   "reply": "Googoo was on a weight-loss programme.",
+   "music": "sneaky",
+   "cards": [
+    {
+     "back": "home",
+     "people": [
+      {
+       "who": "cook",
+       "pose": "hold",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "dog-sits",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "athlete-man",
+       "pose": "walk",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "dog",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "enter",
+     "who": "doctor",
+     "look": "doctor",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "point",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "doctor",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "think",
+     "who": "doctor",
+     "art": "samosa",
+     "ms": 1500
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "leave",
+     "who": "doctor",
+     "to": "left",
+     "ms": 850
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "samosa",
+     "art": "samosa",
+     "x": 20,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "samosa",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "sound",
+     "name": "chatter"
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "samosa",
+     "ms": 1500
+    }
+   ]
+  },
+  {
+   "say": "The other finalist, Gola, died before the final.",
+   "ask": "Who will people vote for?",
+   "choices": [
+    "Still vote for Gola",
+    "Let Googoo win"
+   ],
+   "real": 0,
+   "other": "Googoo wins. His diet can wait until Monday.",
+   "reply": "Gola wins the final! By 39,904 votes.",
+   "music": "trouble",
+   "cards": [
+    {
+     "back": "street",
+     "people": [
+      {
+       "who": "student-girl",
+       "pose": "sad",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    },
+    {
+     "back": "street",
+     "people": [
+      {
+       "who": "boy",
+       "pose": "cheer",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "trophy",
+       "x": 82,
+       "y": 31
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "enter",
+     "who": "office-woman",
+     "look": "office-woman",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "sad",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "enter",
+     "who": "boy",
+     "look": "boy",
+     "from": "right",
+     "x": 20,
+     "ms": 950,
+     "pose": "stand",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "call"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "rest",
+     "ms": 700
+    },
+    {
+     "do": "put",
+     "id": "trophy",
+     "art": "trophy",
+     "x": -46,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "trophy",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "trophy",
+     "art": "trophy",
+     "x": -2,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "trophy",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "put",
+     "id": "cake",
+     "art": "cake",
+     "x": 20,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "cake",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    }
+   ]
+  }
+ ],
+ "end": [
+  [
+   1,
+   "The dogs would like a recount."
+  ],
+  [
+   3,
+   "You know your street dogs."
+  ],
+  [
+   5,
+   "You clearly run a dog page."
+  ]
+ ],
+ "recall": {
+  "ask": "In Delhi’s fattest dog contest, what was finalist Googoo busy with?",
+  "line": "Googoo was on a weight-loss programme, and lost the final to Gola.",
+  "of": 3
+ },
+ "told": [
+  {
+   "text": "A journalism student moved to Delhi and started *photographing fat dogs*.",
+   "pic": {
+    "place": "street",
+    "people": [
+     {
+      "id": "one",
+      "look": "student",
+      "pose": "camera",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Strangers on Instagram sent more dogs, with *names and locations*.",
+   "pic": {
+    "place": "street",
+    "things": [
+     {
+      "id": "it",
+      "art": "dog-sits",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  },
+  {
+   "text": "In September 2026, *64 dogs* went in pairs, and Instagram voted.",
+   "pic": {
+    "place": "home",
+    "people": [
+     {
+      "id": "one",
+      "look": "student-girl",
+      "pose": "call",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Fans made *posters*. Even people in Kolkata and Kerala joined in.",
+   "pic": {
+    "place": "street",
+    "people": [
+     {
+      "id": "one",
+      "look": "girl",
+      "pose": "cheer",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Googoo, 46 kg, reached the final while on a *weight-loss programme*.",
+   "pic": {
+    "place": "street",
+    "things": [
+     {
+      "id": "it",
+      "art": "dog",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  },
+  {
+   "text": "*Gola* from Hauz Khas won by 39,904 votes. Gola had died before the final.",
+   "pic": {
+    "place": "street",
+    "things": [
+     {
+      "id": "it",
+      "art": "trophy",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  }
+ ],
+ "sources": [
+  {
+   "title": "Brut",
+   "url": "https://www.brut.media/in/articles/culture-lifestyle/social-media/who-started-delhi-s-fattest-dog-contest-the-story-behind-the-viral-fat-dogs-of-delhi-election"
+  },
+  {
+   "title": "Business Today",
+   "url": "https://www.businesstoday.in/india/story/fat-dogs-of-delhi-crown-hauz-khass-gola-defeats-googoo-by-39904-pawsitive-votes-559232-2026-10-02"
+  }
+ ],
+ "hi": {
+  "match": "असली मुक़ाबले",
+  "about": "सबसे मोटे कुत्ते का चुनाव",
+  "start": {
+   "say": "आप पत्रकारिता पढ़ने दिल्ली आए हैं।",
+   "go": "आसपास देखें"
+  },
+  "moments": [
+   {
+    "say": "आप मोटे कुत्तों की फ़ोटो डालते हैं। और चाहिए।",
+    "ask": "आप और कैसे ढूँढेंगे?",
+    "choices": [
+     "अनजान लोग भेजेंगे",
+     "हर पार्क में जाकर"
+    ],
+    "other": "आप हर पार्क गए। कुत्ते चाय की दुकान पर थे।",
+    "reply": "अनजान लोगों ने कुत्तों के नाम और पते भेजे।"
+   },
+   {
+    "say": "अब आपके पास 64 मोटे कुत्ते हैं।",
+    "ask": "आप विजेता कैसे चुनेंगे?",
+    "choices": [
+     "सबका वज़न करेंगे",
+     "इंस्टाग्राम पर वोट"
+    ],
+    "other": "कुत्ते ने मशीन देखी। उसे अचानक ज़रूरी काम याद आ गया।",
+    "reply": "उसने जोड़ियाँ बनाईं, और इंस्टाग्राम ने वोट दिए।"
+   },
+   {
+    "say": "पूरा शहर अपने कुत्ते के साथ है।",
+    "ask": "अब फ़ैन क्या करेंगे?",
+    "choices": [
+     "पोस्टर बनाते हैं",
+     "और खाना खिलाते हैं"
+    ],
+    "other": "दादी ने मोटे कुत्ते को देखा। “कितना दुबला हो गया! खा ले।”",
+    "reply": "लोगों ने अपने कुत्ते के लिए पोस्टर बनाए।"
+   },
+   {
+    "say": "गूगू फ़ाइनल में है। वज़न 46 किलो।",
+    "ask": "गूगू किस काम में लगा है?",
+    "choices": [
+     "दो का खाना खाने में",
+     "वज़न घटाने में"
+    ],
+    "other": "गूगू दो का खाना खाता है। दूसरा भी गूगू ही है।",
+    "reply": "गूगू का वज़न घटाने का प्रोग्राम चल रहा था।"
+   },
+   {
+    "say": "दूसरा फ़ाइनलिस्ट, गोला, फ़ाइनल से पहले चल बसा।",
+    "ask": "लोग किसे वोट देंगे?",
+    "choices": [
+     "गोला को ही वोट",
+     "गूगू को जिताते हैं"
+    ],
+    "other": "गूगू जीत गया। डाइट सोमवार से करेगा।",
+    "reply": "और जीत गया गोला! 39,904 वोट से।"
+   }
+  ],
+  "end": [
+   "कुत्तों को दोबारा गिनती चाहिए।",
+   "आप अपनी गली के कुत्ते जानते हैं।",
+   "आप पक्का कुत्तों का पेज चलाते हैं।"
+  ],
+  "recall": {
+   "ask": "दिल्ली के सबसे मोटे कुत्ते के मुक़ाबले में गूगू किस काम में लगा था?",
+   "line": "गूगू वज़न घटा रहा था, और फ़ाइनल में गोला से हार गया।"
+  },
+  "told": [
+   "पत्रकारिता का एक छात्र दिल्ली आया और *मोटे कुत्तों की फ़ोटो* लेने लगा।",
+   "इंस्टाग्राम पर अनजान लोगों ने और कुत्ते भेजे, *नाम और पते* के साथ।",
+   "सितंबर 2026 में *64 कुत्तों* की जोड़ियाँ बनीं, और इंस्टाग्राम ने वोट दिए।",
+   "लोगों ने *पोस्टर* बनाए। कोलकाता और केरल के लोग भी जुड़े।",
+   "46 किलो का गूगू *वज़न घटाते हुए* फ़ाइनल तक पहुँचा।",
+   "हौज़ ख़ास का *गोला* 39,904 वोट से जीता। वह फ़ाइनल से पहले चल बसा था।"
+  ],
+  "lines": {}
+ }
+}

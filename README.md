@@ -1,18 +1,33 @@
 # Under the Rock
 
-A daily Indian news game. Three true stories, each broken into six events. Put them in order, then dig. About five minutes, and **every story links to its source**.
+A daily Indian news game where **you are the person in the news**. Two true stories a day, about five minutes, and **every story links to its source**.
 
-One round is one real story, such as "How did thieves steal a 60-foot iron bridge in daylight?" You get 120 seconds. Each event in its right place digs 10 metres. All six dig 100. If you're stuck, one knock shows which cards are right, and then a perfect story digs 80. After the dig you read what really happened. The stories mix fresh news, important issues such as new laws and court rulings, and odd stories from any year. Important issues are told plainly: a party or leader is named only when the story needs it, both sides are given, and there are no jokes about them.
+It's 1904 and you are running the Olympic marathon. After nine miles your legs give up. Do you walk the rest, or get into a car? You get 45 seconds. Pick what the real runner did and the story goes on. Pick the other one and you see where your version would have gone, then what really happened. After five choices you read the full news on one screen.
 
-**[Play it here](https://undertherock-production.up.railway.app)**. The first story needs no sign-in. After it, you sign in with Google to play the rest and keep your streak.
+**[Play it here](https://undertherock-production.up.railway.app)**. The first story needs no sign-in. After it, you sign in with Google to play the next one and keep your streak. The game is in English and Hindi, and it can read itself aloud.
 
-**Where it stands:** this is an early version, and every story in it so far was written by hand with Claude, not by the automatic story maker described below. That maker has not finished a story yet. Of the 198 events in the 33 stories, 93 have a saved quote that a program can look up in the source again. The other 105 have only a link. The rule that every event needs an exact quote applies to stories the maker writes.
+**Where it stands:** an early version. This form starts on 31 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The automatic maker described below makes the older ordering game, which still plays on any day without picture stories. The maker for picture stories isn't built yet.
 
-<img src="docs/images/play.jpg" width="780" alt="Six cards to put in order, the stone digger breaking them, the result, and the true story with its source">
+<img src="docs/images/story.jpg" width="780" alt="Four screens of one story: a choice with two pictures, the player's own version, what really happened, and the full news with its source">
 
 [![checks](../../actions/workflows/checks.yml/badge.svg)](../../actions/workflows/checks.yml)
 
+## Why the game changed
+
+The first version asked players to put six events in order. Friends left early, because it was too much reading. So the reading became scenes, and the question became "what would you do?"
+
+An older player then tried it. The pictures helped, but the English didn't, and a wrong choice was confusing. That led to four changes:
+
+- **Hindi as people speak it**, not a word-for-word translation.
+- **A voice that reads every line** and lights up each word as it's said. It's off until the player asks for it.
+- **A wrong choice is a scene, not a red cross.** It has a blue frame and says "If it were up to you", so nobody takes it for the news.
+- **A narrator who notices how you play.** It teases a little and praises only what you earned, and it never says the same line twice in a story.
+
+This is a handful of friends and family, not a study. Whether people come back the next day is still unknown.
+
 ## The hard part: AI that isn't allowed to make things up
+
+*This maker writes the ordering stories. The picture-story maker will reuse its checks.*
 
 A news game needs new stories, and nobody has time to write them every day. So I built a maker that should do it alone. AI models draft them from Wikipedia articles about real events. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
 
@@ -78,9 +93,11 @@ Every attack tried, what it found and what is still unchecked is in [`SECURITY-C
 
 ## Other parts worth a look
 
+- **A scene is a list, not code.** A picture story says who walks in, from where, in which pose, with which sound. The game draws it from a library of pixel people, places and things, so an AI can write a scene later without ever writing code ([`stage.ts`](src/story/stage.ts), [`check.ts`](src/story/check.ts)).
+- **The voice costs nothing.** Every line is recorded once with Gemini's free speech model and saved as a small file. When a line has no recording yet, its words are on the screen and nothing is read.
 - **The ground is drawn by code.** Soil, holes, lava, finds and the digger are pixels painted once on small canvases, with no image files ([`src/dig`](src/dig)). Holes darken the soil around them, and light changes with depth: daylight down the shaft, then the digger's lamp, mist and glowing gems.
 - **Weight.** A hit stops time for a moment, cracks the card, and pushes the stack below it like springs ([`world.ts`](src/dig/world.ts)).
-- **Sound with no audio files.** Every effect is made in the browser ([`sound.ts`](src/sound/sound.ts)). A quiet evening tune plays on the first page only, so the stories stay calm to read.
+- **Sound effects and music with no audio files.** The browser makes them ([`sound.ts`](src/sound/sound.ts), [`tune.ts`](src/story/tune.ts)). Only the voice is recorded.
 - **It can't be reloaded for more time.** The end of the clock is saved as a moment, so closing the page gains nothing ([`rules.ts`](src/game/rules.ts)).
 - **The game can stay quiet for a day.** One small file, [`pauses.json`](public/pauses.json), replaces the game with a few plain words on days when playing would feel wrong. Streaks carry over ([`pauses.ts`](src/day/pauses.ts)).
 - **Reduced motion is respected**, and the whole game works with a keyboard.
@@ -112,13 +129,15 @@ uv run pytest
 
 | Folder | Job |
 |---|---|
-| `src/dig` | The ground, the digger and one round of play |
+| `src/story` | Picture stories: scenes, people, voice, narrator |
+| `src/dig` | The ordering game: the ground, the digger and one round of play |
 | `src/game` | Rules, points, streak and saved progress |
 | `src/ui` | The pages around the game |
 | `src/sound` | Effects and music |
 | `src/day` | Loads a day and checks its shape |
 | `maker` | Finds stories, writes, tests and checks them |
-| `public/days` | One JSON file per day |
+| `public/stories`, `public/tales` | The picture stories, their voices, and which two play on which day |
+| `public/days` | One JSON file per day of the ordering game |
 | `server` | The API, the login, the database code and the backup |
 
 Everyone gets the same stories, so a day is one static file. The GitHub Pages copy has no sign-in, so progress there stays in the player's browser.
@@ -127,6 +146,9 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 ## What isn't done
 
+- Picture stories are ready up to 3 January 2027. After that the ordering game plays until the new maker works.
+- Some lines have no recorded voice yet.
+- It hasn't been tested on an iPhone.
 - The first three days and the eight backup days were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
 - **The new story maker has not finished a story yet.** In its first real tries on 29 December 2026, the checks dropped every draft and then the free AI limits ran out. Until it can, days are made from older stories, so there is no fresh news in them.
 - It hasn't been tested with a big group of real players.
@@ -137,7 +159,8 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 - Built by Parth with Claude Code. The idea and the decisions are mine. Most of the code was written with AI help.
 - Fonts: Jersey 15 and Mukta, under the SIL Open Font License.
-- Ideas, not code or art: going deeper with each right answer comes from Krillion, and ordering answers from the quiz show Akal Ke Ghode.
+- Ideas, not code or art: a narrator who reacts to how you play comes from the game Bastion, going deeper with each right answer from Krillion, and ordering answers from the quiz show Akal Ke Ghode.
+- Voices: made with Google's Gemini speech model. They are not real people.
 - Story facts made by the daily run come from [Wikipedia](https://en.wikipedia.org), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each story links its article.
 - Quotes from news pages belong to their publishers. They are kept short, as proof, with a link.
 

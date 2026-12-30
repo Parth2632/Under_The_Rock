@@ -125,3 +125,16 @@ All 184 server tests pass. Twelve of them failed before the change.
 
 **Does not apply:** 1 (players type nothing that others see), 7 and 8 (no payments), 14 (no uploads), 21 (the server opens no address a player sends).
 **Not checked this time:** 5 (the story maker reads web pages, has no tools, and code checks what it writes), 15 (reading the online database directly, refused in an earlier check), Gitleaks and Semgrep, and a crowd on the live copy.
+
+## The picture stories, 30 December 2026
+
+Quick size. The server, its packages and the sign-in did not change. New in the browser: story files, recorded voices, and choices saved on the device.
+
+- **Scripts in a story:** words are drawn as plain text by React and the canvas. No raw HTML is used anywhere, and no story file can hold code: only names from a fixed list, checked by a program.
+- **Outside addresses:** stories and voices come from the game's own address. The content rules did not need to be opened further, and a built copy showed no blocked requests.
+- **Changed choices on the device:** broken or made-up choices are ignored. Someone can fake their own result, as before. It isn't sent to the server: only the day played is.
+- **Keys:** the voice key is used on a laptop only. The built files, the changes and the voice list were searched for keys, and none were found. No source maps are published.
+- **Packages:** `npm audit` found no known problems.
+- **Tests:** 186 server tests and all game tests passed.
+
+Not checked: real Google sign-in with the new pages, and an iPhone.

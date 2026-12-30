@@ -3,7 +3,7 @@ import type { Beat, StoryFile } from './types'
 /* Every word on screen that isn't part of a story, in both languages. */
 export type Lang = 'en' | 'hi'
 const en = {
-  true: 'True story. What would you do?', yours: 'If it were up to you', real: 'What really happened', same: 'You got it! This really happened', you: 'You',
+  true: 'True story.', yours: 'If it were up to you', real: 'What really happened', same: 'You got it! This really happened', you: 'You',
   slow: 'Too slow! The story goes on without you.', step: (n: number, of: number) => `Step ${n} of ${of}`, timer: 'Timer', music: 'Music', sound: 'Sound', on: 'on', off: 'off',
   full: 'The full story', matched: (who: string, n: number) => `You matched ${who} ${n} out of 5 times.`, sources: 'Sources', next: 'Next story', day: 'See your day',
   was: 'That was your day', sum: (n: number, of: number) => `You did what really happened ${n} out of ${of} times.`, of5: (n: number) => `${n} of 5`, again: 'Play all again', back: 'Back to your day', reread: 'Read the stories again', yourDay: 'Your day',
@@ -12,7 +12,7 @@ const en = {
 }
 export type Words = typeof en
 const hi: Words = {
-  true: 'सच्ची कहानी। आप क्या करेंगे?', yours: 'अगर आपकी चलती', real: 'असल में यह हुआ', same: 'सही! असल में यही हुआ', you: 'आप',
+  true: 'सच्ची कहानी।', yours: 'अगर आपकी चलती', real: 'असल में यह हुआ', same: 'सही! असल में यही हुआ', you: 'आप',
   slow: 'देर हो गई! कहानी आपके बिना आगे बढ़ गई।', step: (n, of) => `${of} में से ${n}`, timer: 'टाइमर', music: 'संगीत', sound: 'आवाज़', on: 'चालू', off: 'बंद',
   full: 'पूरी कहानी', matched: (who, n) => `आपने 5 में से ${n} बार वही किया जो ${who} ने किया।`, sources: 'ख़बर कहाँ से', next: 'अगली कहानी', day: 'आज का नतीजा',
   was: 'आज का दिन पूरा', sum: (n, of) => `आपने ${of} में से ${n} बार वही चुना जो असल में हुआ।`, of5: (n) => `5 में से ${n}`, again: 'फिर से खेलें', back: 'वापस', reread: 'कहानियाँ फिर पढ़ें', yourDay: 'आज का नतीजा',

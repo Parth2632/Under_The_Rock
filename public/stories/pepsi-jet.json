@@ -1,0 +1,1047 @@
+{
+ "id": "pepsi-jet",
+ "match": "the real student",
+ "about": "a student who wanted a fighter jet",
+ "start": {
+  "say": "A Pepsi advert offers a fighter jet for 70 lakh points.",
+  "go": "I want that jet",
+  "music": "village",
+  "snap": {
+   "place": "home",
+   "people": [
+    {
+     "id": "hero",
+     "look": "student",
+     "x": -24
+    }
+   ],
+   "things": [
+    {
+     "id": "television",
+     "art": "television",
+     "x": 20,
+     "y": 0
+    }
+   ]
+  },
+  "scene": [
+   {
+    "do": "pose",
+    "who": "hero",
+    "pose": "point"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   },
+   {
+    "do": "put",
+    "id": "plane",
+    "art": "plane",
+    "x": -2,
+    "y": -62,
+    "on": false
+   },
+   {
+    "do": "sound",
+    "name": "pop"
+   },
+   {
+    "do": "rest",
+    "ms": 400
+   },
+   {
+    "do": "sound",
+    "name": "lights"
+   },
+   {
+    "do": "hop",
+    "who": "hero"
+   },
+   {
+    "do": "take",
+    "what": "plane"
+   },
+   {
+    "do": "sound",
+    "name": "pop"
+   },
+   {
+    "do": "rest",
+    "ms": 300
+   }
+  ]
+ },
+ "moments": [
+  {
+   "say": "Pepsi labels carry points. You need 70 lakh of them.",
+   "ask": "How will you get them?",
+   "choices": [
+    "Drink a lot of Pepsi",
+    "Buy the points"
+   ],
+   "real": 1,
+   "other": "You drink Pepsi for a week. You have not slept since.",
+   "reply": "Pepsi also sold the points, for 10 cents each.",
+   "music": "sneaky",
+   "cards": [
+    {
+     "back": "home",
+     "people": [
+      {
+       "who": "student",
+       "pose": "hold",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "cup",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "home",
+     "people": [
+      {
+       "who": "student",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "money",
+       "x": 82,
+       "y": 29
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "television"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "put",
+     "id": "laptop",
+     "art": "laptop",
+     "x": -2,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "laptop",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "money",
+     "ms": 1500
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "cup",
+     "art": "cup",
+     "x": -2,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "cup",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 1,
+     "ms": 600
+    },
+    {
+     "do": "put",
+     "id": "clock",
+     "art": "clock",
+     "x": 20,
+     "y": -44,
+     "on": false
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 400
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    }
+   ]
+  },
+  {
+   "say": "The points cost $700,000. You are a student.",
+   "ask": "Who will give you money?",
+   "choices": [
+    "Five investors",
+    "A bank"
+   ],
+   "real": 0,
+   "other": "A loan for a jet? The bank wants your father’s signature.",
+   "reply": "Five investors lent him the $700,000.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "boss",
+       "pose": "talk",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "money",
+       "x": 82,
+       "y": 29
+      }
+     ]
+    },
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "office-woman",
+       "pose": "stand",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "desk",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "laptop"
+    },
+    {
+     "do": "place",
+     "to": "office"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "enter",
+     "who": "boss",
+     "look": "boss",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "talk",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "enter",
+     "who": "office-woman",
+     "look": "office-woman",
+     "from": "right",
+     "x": 20,
+     "ms": 950,
+     "pose": "talk",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "plane",
+     "ms": 1500
+    },
+    {
+     "do": "put",
+     "id": "money",
+     "art": "money",
+     "x": 42,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "money",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    }
+   ],
+   "wrong": [
+    {
+     "do": "enter",
+     "who": "office",
+     "look": "office",
+     "from": "right",
+     "x": 20,
+     "ms": 950,
+     "pose": "talk",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "plane",
+     "ms": 1500
+    },
+    {
+     "do": "pose",
+     "who": "office",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "You send the cheque, with the delivery charge.",
+   "ask": "What will Pepsi say to you?",
+   "choices": [
+    "The jet is sold out",
+    "It was only a joke"
+   ],
+   "real": 1,
+   "other": "No jets left. They send you a cap. It is too small.",
+   "reply": "Pepsi said it was a joke and refused the cheque.",
+   "music": "trouble",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "office",
+       "pose": "talk",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "box",
+       "x": 82,
+       "y": 31
+      }
+     ]
+    },
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "boss",
+       "pose": "cheer",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "leave",
+     "who": "office-woman",
+     "to": "right",
+     "ms": 850
+    },
+    {
+     "do": "take",
+     "what": "money"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "pose",
+     "who": "boss",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "chatter"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "leave",
+     "who": "boss",
+     "to": "left",
+     "ms": 850
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "boss",
+     "pose": "sorry"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "put",
+     "id": "box",
+     "art": "box",
+     "x": -46,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "box",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "You are not laughing.",
+   "ask": "What will you do now?",
+   "choices": [
+    "Go to court",
+    "Ask for a T-shirt"
+   ],
+   "real": 0,
+   "other": "You get the T-shirt. After one wash, it fits the dog.",
+   "reply": "John Leonard took Pepsi to court for the jet.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "court",
+     "people": [
+      {
+       "who": "lawyer",
+       "pose": "talk",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "hammer",
+       "x": 82,
+       "y": 29
+      }
+     ]
+    },
+    {
+     "back": "school",
+     "people": [
+      {
+       "who": "student",
+       "pose": "stand",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "place",
+     "to": "court"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "enter",
+     "who": "lawyer",
+     "look": "lawyer",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "talk",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "enter",
+     "who": "lawyer-woman",
+     "look": "lawyer-woman",
+     "from": "right",
+     "x": 42,
+     "ms": 950,
+     "pose": "point",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "sound",
+     "name": "chatter"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "point"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "dog",
+     "art": "dog",
+     "x": "off-right",
+     "y": 0,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "dog",
+     "x": 20,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "In the ad, a boy flies the jet to school.",
+   "ask": "What bothers the judge?",
+   "choices": [
+    "He has no licence",
+    "Where would it land?"
+   ],
+   "real": 1,
+   "other": "No licence. “I will only fly it to school and back,” you say.",
+   "reply": "No school would give a jet space to land, said the judge.",
+   "music": "trouble",
+   "cards": [
+    {
+     "back": "court",
+     "people": [
+      {
+       "who": "driver",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "book",
+       "x": 82,
+       "y": 29
+      }
+     ]
+    },
+    {
+     "back": "school",
+     "things": [
+      {
+       "art": "plane",
+       "x": 60,
+       "y": 28
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "plane",
+     "ms": 1500
+    },
+    {
+     "do": "pose",
+     "who": "lawyer",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "knock"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "pose",
+     "who": "lawyer-woman",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "plane",
+     "art": "plane",
+     "x": "off-left",
+     "y": -62,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "plane",
+     "x": -2,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "lawyer",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    },
+    {
+     "do": "glide",
+     "what": "plane",
+     "x": "off-left+0",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "plane"
+    }
+   ]
+  }
+ ],
+ "end": [
+  [
+   1,
+   "You would have taken the T-shirt."
+  ],
+  [
+   3,
+   "You read the small print."
+  ],
+  [
+   5,
+   "Please keep away from adverts."
+  ]
+ ],
+ "recall": {
+  "ask": "A student asked Pepsi for a fighter jet. What bothered the judge?",
+  "line": "No school would give a fighter jet space to land, the judge said in 1999.",
+  "of": 4
+ },
+ "told": [
+  {
+   "text": "In 1996, a Pepsi TV ad offered a *fighter jet for 70 lakh points*.",
+   "pic": {
+    "place": "home",
+    "things": [
+     {
+      "id": "it",
+      "art": "television",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  },
+  {
+   "text": "Student John Leonard found that Pepsi also *sold the points*, for 10 cents each.",
+   "pic": {
+    "place": "home",
+    "people": [
+     {
+      "id": "one",
+      "look": "student",
+      "pose": "point",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "*Five investors* lent him $700,000. He sent Pepsi a cheque.",
+   "pic": {
+    "place": "office",
+    "people": [
+     {
+      "id": "one",
+      "look": "boss",
+      "pose": "talk",
+      "face": 1,
+      "x": -12
+     }
+    ],
+    "things": [
+     {
+      "id": "it",
+      "art": "money",
+      "x": 13,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Pepsi said the jet was *a joke* and refused the cheque.",
+   "pic": {
+    "place": "office",
+    "people": [
+     {
+      "id": "one",
+      "look": "boss",
+      "pose": "cheer",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Leonard went to court, and lost in 1999. *No school* would give a jet space to land, said the judge.",
+   "pic": {
+    "place": "court",
+    "people": [
+     {
+      "id": "one",
+      "look": "lawyer",
+      "pose": "talk",
+      "face": 1,
+      "x": -12
+     }
+    ],
+    "things": [
+     {
+      "id": "it",
+      "art": "hammer",
+      "x": 13,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Pepsi changed the ad to *70 crore points*, and added “Just Kidding”.",
+   "pic": {
+    "place": "home",
+    "things": [
+     {
+      "id": "it",
+      "art": "plane",
+      "x": 0,
+      "y": -20
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Leonard_v._Pepsico,_Inc."
+  }
+ ],
+ "hi": {
+  "match": "असली छात्र",
+  "about": "लड़ाकू विमान माँगने वाला छात्र",
+  "start": {
+   "say": "पेप्सी के विज्ञापन में 70 लाख पॉइंट पर लड़ाकू विमान है।",
+   "go": "मुझे विमान चाहिए"
+  },
+  "moments": [
+   {
+    "say": "पेप्सी के लेबल पर पॉइंट हैं। आपको 70 लाख चाहिए।",
+    "ask": "आप कैसे लाएँगे?",
+    "choices": [
+     "ख़ूब पेप्सी पिएँगे",
+     "पॉइंट ख़रीदेंगे"
+    ],
+    "other": "आपने एक हफ़्ता पेप्सी पी। तब से नींद नहीं आई।",
+    "reply": "पेप्सी पॉइंट बेचती भी थी, 10 सेंट में एक।"
+   },
+   {
+    "say": "पॉइंट के 700,000 डॉलर लगेंगे। आप छात्र हैं।",
+    "ask": "आपको पैसे कौन देगा?",
+    "choices": [
+     "पाँच निवेशक",
+     "एक बैंक"
+    ],
+    "other": "विमान के लिए लोन? बैंक बोला, पापा के साइन लाओ।",
+    "reply": "पाँच निवेशकों ने उसे 700,000 डॉलर दिए।"
+   },
+   {
+    "say": "आपने चेक भेजा, डिलीवरी के पैसे भी।",
+    "ask": "पेप्सी आपसे क्या कहेगी?",
+    "choices": [
+     "विमान बिक चुका है",
+     "वह तो मज़ाक था"
+    ],
+    "other": "विमान ख़त्म। उन्होंने टोपी भेजी। वह भी छोटी निकली।",
+    "reply": "पेप्सी ने कहा, मज़ाक था। चेक नहीं लिया।"
+   },
+   {
+    "say": "आपको हँसी नहीं आई।",
+    "ask": "अब आप क्या करेंगे?",
+    "choices": [
+     "अदालत जाएँगे",
+     "टी-शर्ट माँग लेंगे"
+    ],
+    "other": "टी-शर्ट एक धुलाई में सिकुड़ गई। अब कुत्ता पहनता है।",
+    "reply": "जॉन लेनर्ड विमान के लिए पेप्सी को अदालत ले गया।"
+   },
+   {
+    "say": "विज्ञापन में एक लड़का विमान से स्कूल जाता है।",
+    "ask": "जज को क्या खटका?",
+    "choices": [
+     "उसके पास लाइसेंस नहीं",
+     "विमान उतरेगा कहाँ?"
+    ],
+    "other": "लाइसेंस नहीं है। आपने कहा, बस स्कूल तक ही उड़ाऊँगा।",
+    "reply": "जज ने कहा, कोई स्कूल विमान उतरने की जगह नहीं देगा।"
+   }
+  ],
+  "end": [
+   "आप टी-शर्ट लेकर मान जाते।",
+   "आप नियम ध्यान से पढ़ते हैं।",
+   "आप विज्ञापनों से दूर रहिए।"
+  ],
+  "recall": {
+   "ask": "एक छात्र ने पेप्सी से लड़ाकू विमान माँगा। जज को क्या खटका?",
+   "line": "1999 में जज ने कहा कि कोई स्कूल विमान उतरने की जगह नहीं देगा।"
+  },
+  "told": [
+   "1996 में पेप्सी के एक विज्ञापन में *70 लाख पॉइंट पर लड़ाकू विमान* था।",
+   "छात्र जॉन लेनर्ड ने देखा कि पेप्सी 10 सेंट में एक *पॉइंट बेचती भी है*।",
+   "*पाँच निवेशकों* ने उसे 700,000 डॉलर दिए। उसने पेप्सी को चेक भेजा।",
+   "पेप्सी ने कहा कि विमान *एक मज़ाक* था, और चेक नहीं लिया।",
+   "लेनर्ड अदालत गया और 1999 में हार गया। जज ने कहा, *कोई स्कूल* विमान को उतरने की जगह नहीं देगा।",
+   "पेप्सी ने विज्ञापन में *70 करोड़ पॉइंट* कर दिए, और लिखा, “मज़ाक है”।"
+  ],
+  "lines": {}
+ }
+}

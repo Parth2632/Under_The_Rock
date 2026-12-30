@@ -13,6 +13,6 @@ import StoryApp from './StoryApp'
 const ALL = ['lake', 'ipl', 'apple'], ask = new URLSearchParams(location.search), only = ask.get('story'), next = ask.has('next')
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <StoryApp names={next ? ['lake', 'apple'] : only && ALL.includes(only) ? [only] : ALL} old={next ? 'ipl' : undefined} sound={storySound(makeSound({ level: 0.55 }))} />
+    <StoryApp names={next ? ['lake', 'apple'] : only && /^[a-z][a-z0-9-]{0,23}$/.test(only) ? [only] : ALL} old={next ? 'ipl' : undefined} sound={storySound(makeSound({ level: 0.55 }))} />
   </StrictMode>,
 )

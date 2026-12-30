@@ -785,7 +785,7 @@ Later: show how many players chose the same, once there are real players to coun
 |---|---|---|---|---|---|
 | Local language, pictures and a voice together | B | Medhi and others, ACM TOCHI 2011 (read a summary) | Studies with people who read little, in four countries: text alone was unusable for first-time users | Not older people who read Hindi well | Used |
 | Voice added to text | C | A CHI 2009 study in Karnataka (read a summary) | Helped people who read a little | Some may only have copied the sound | Used, the player decides |
-| A voice recorded once for each line | our own test | Sarvam's price page, 30 December 2026: ₹20 for 10,000 letters, ₹100 free at sign-up | About 4,600 letters for three stories in one language | The free credit runs out. Whether sign-up needs a card was not found | Used |
+| A voice recorded once for each line | our own test | Sarvam's price page, 30 December 2026: ₹20 for 10,000 letters, ₹100 free at sign-up | About 4,600 letters for three stories in one language | The free credit runs out. Whether sign-up needs a card was not found | The idea is used, with Gemini's free speech model. Sarvam rejected: no money is spent on this project |
 | The voice already in the phone | rejected | Our own test | Free | It sounded like a machine | Removed |
 | Hinglish in English letters | not used | Looked for a study on older readers and found none | | | Hindi with everyday English words instead |
 | Google Translate | not used | Google's price page: 500,000 letters a month free | Whether it needs a billing account was not confirmed | Word for word, jokes suffer | A writer model, with numbers checked by code |
@@ -804,3 +804,21 @@ Later: show how many players chose the same, once there are real players to coun
 | Word-by-word captions raise watch time by 34% | D | [A caption tool's own blog](https://dev.to/clamper_ai/how-ai-caption-styles-affect-watch-time-and-engagement-409i) | | They sell the tool | Not counted as proof |
 
 **Strongest evidence against us:** a [2023 paper](https://ar5iv.labs.arxiv.org/html/2307.05870) calls lit-up captions "useful but distracting" in its title. So it happens only when the player turns the voice on.
+
+## Does a narrator who talks to the player help, and how do we stop it from annoying?
+30 December 2026, quick size: summaries only, no paper read in full.
+
+**Answer:** let it react to what the player did, praise only what was earned, and never repeat a line inside a story.
+
+| Technique | Grade | Source | What it says | Limits | Here |
+|---|---|---|---|---|---|
+| A narrator who reacts to play | C | Bastion's makers, [GameSpot](https://www.gamespot.com/articles/kasavin-expounds-on-exposition/1100-6280807), [Supergiant](https://supergiantgames.com/blog/in-depth-writing-bastion) | Short lines about what you just did make the world feel like it notices you | The makers talk about their own game | Used |
+| Remember yesterday | C | [Ligthart 2022](https://repository.tudelft.nl/file/File_b5a68672-4d06-4580-960e-2a3e1f20208f), 46 children, five sessions; [Lee 2012](https://minlee.ischool.utexas.edu/materials/Publication/2012-HRI-personalization.pdf), a snack robot over four months | Remembering someone kept them interested | Robots, not games | Used: one line about yesterday's result |
+| Say what comes tomorrow | C, mixed | [Hahn 2023](https://www.buffalo.edu/news/releases/2023/06/hahn-cliffhangers.html), about 500 people | People wanted the next part more after an open ending | [Wirz, 133 people](https://sonar.ch/documents/319990/files/2022_Wirz_Role.pdf), found no gain | Used: one line, easy to remove |
+| Guess before the answer | B | [Shanks](https://discovery-pp.ucl.ac.uk/10052994/1/Shanks_Errorful%20generation%20FINAL.pdf), [a second study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9722848) | A wrong guess followed by the answer can help memory | Lab tasks | This is how every choice works |
+| Jokes about the thing being taught | C, mixed | [Edutopia's summary](https://www.edutopia.org/blog/laughter-learning-humor-boosts-retention-sarah-henderson) | Related jokes help memory, unrelated ones don't | A [2025 review](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11814177/) says it isn't certain | The joke must come from the option picked. If it feels forced, a plain line is better |
+| Warn once when time is short | no study found | [Melbourne](https://pursuit.unimelb.edu.au/articles/stressed-and-rushed-your-decisions-might-suffer): stress with time pressure lowers accuracy | | About decisions in general, not a game | One calm line at ten seconds, once a story. The timer can be turned off |
+
+**Strongest evidence against us:** a [2015 paper](https://www.um.edu.mt/library/oar/bitstream/123456789/23661/1/2015%20FDG%20-%20The%20Negative%20Effects%20of%20Praise%20and%20Flattery%20in%20Games.pdf) on praise and flattery in games found harm from it, and repeated lines are what players [complain about](https://kotaku.com/why-video-game-characters-say-such-ridiculous-things-5921878). So the exclamations stop at two a story.
+
+**How we will know:** turn the narrator off for one person and ask both what they remember the next day.

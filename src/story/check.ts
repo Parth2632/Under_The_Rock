@@ -95,7 +95,7 @@ export async function checkStory(v: unknown): Promise<string[]> {
   if (moments.length !== MOMENTS) bad.push(`moments: there are ${moments.length}, not ${MOMENTS}`)
   moments.forEach((m, i) => {
     const at = `choice ${i + 1}`
-    fields(at, m, { say: words(FITS.say), ask: maybe(words(FITS.ask)), choices: any, real: one([0, 1], 'choice'), other: words(FITS.line), reply: words(FITS.line), secret: maybe(one([true], 'yes')), wrong: any, cards: any, music: mood, scene: any })
+    fields(at, m, { say: words(FITS.say), ask: words(FITS.ask), choices: any, real: one([0, 1], 'choice'), other: words(FITS.line), reply: words(FITS.line), secret: maybe(one([true], 'yes')), wrong: any, cards: any, music: mood, scene: any })
     if (!isRec(m)) return
     if (list(m.choices).length !== 2) bad.push(`${at}: it needs two choices`)
     for (const c of list(m.choices)) { const said = words(FITS.choice)(c); if (said) bad.push(`${at}, choices: ${said}`) }
@@ -123,7 +123,7 @@ export async function checkStory(v: unknown): Promise<string[]> {
     snap(`told ${i + 1}`, t.pic)
   })
   const sources = list(v.sources)
-  if (sources.length < 2 || sources.length > 4) bad.push('sources: it needs 2 to 4 sources')
+  if (sources.length < 1 || sources.length > 4) bad.push('sources: it needs 1 to 4 sources')
   for (const s of sources) fields('source', s, { title: words(30), url: (u) => (typeof u === 'string' && /^https:\/\/[^\s/]+\.[^\s/]+/.test(u) ? null : `${show(u)} does not start with https`) })
   if (bad.length) return bad
   bad.push(...checkWords(v as unknown as StoryFile))

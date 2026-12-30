@@ -1,16 +1,18 @@
 import { Mp3Encoder } from '@breezystack/lamejs'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { hostLines } from '../src/story/host'
 import { clipName, linesOf } from '../src/story/voice'
 import type { StoryFile } from '../src/story/types'
 import { inLang, WORDS, type Lang } from '../src/story/words'
 
 /* Records the lines of a story with Gemini's free voice: one request for a whole story, because only a few are free each day.
    The recording is cut into one small file for each line, and another model listens to every piece before it is kept. */
-const DIR = 'public/stories/voice', VOICE = 'Sulafat', RATE = 24000, STEP = RATE / 100
+const DIR = 'public/stories/voice', RATE = 24000, STEP = RATE / 100
 const MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'] // each has its own free limit
+const VOICE: Record<Lang, string> = { hi: 'Sulafat', en: 'en-in-storyteller-9' } // a new voice needs every old recording of that language gone, or one story has two people
 const STYLE: Record<Lang, string> = {
   hi: 'a warm, friendly Indian woman telling a story to her family in natural everyday Hindi, clear and unhurried',
-  en: 'a warm, friendly Indian woman with an Indian English accent telling a story to her family, clear and unhurried',
+  en: 'a warm Indian woman with dry humour telling a story to her family, amused, lively when something surprising happens, clear and unhurried',
 }
 export interface Keys { gemini: string; groq: string }
 export type Piece = [from: number, to: number]
@@ -63,7 +65,7 @@ export function mp3(x: Int16Array): Buffer {
 
 async function ask(lines: string[], lang: Lang, key: string, model: string): Promise<Buffer> {
   const content = lines.map((text) => ({ type: 'text', text: `${text} <long pause>`, annotations: [{ type: 'speech_metadata', style: STYLE[lang] }] }))
-  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ model, input: [{ type: 'user_input', content }], response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: VOICE }] } }), signal: AbortSignal.timeout(170_000) })
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ model, input: [{ type: 'user_input', content }], response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: VOICE[lang] }] } }), signal: AbortSignal.timeout(170_000) })
   if (!res.ok) throw new Error(`${model} said ${res.status}`)
   const { steps } = await res.json() as { steps?: { content?: { data?: string }[] }[] }
   return Buffer.from(steps?.flatMap((s) => s.content ?? []).find((c) => c.data)?.data ?? '', 'base64')
@@ -77,10 +79,10 @@ async function listen(wav: Buffer, lang: Lang, key: string): Promise<{ word: str
   return (await res.json() as { words?: { word: string; start: number; end: number }[] }).words ?? []
 }
 export interface Report { story: string; lang: Lang; kept: number; bad: string[] }
-/** Records what is missing. A line that doesn't sound right is left out, and the game then simply doesn't read it. `saved` is a recording made earlier. */
+/** Records what is missing. A line that doesn't sound right is left out, and the game then simply doesn't read it. The name `host` means the narrator's own lines, which every story uses; names joined with + share one request. `saved` is a recording made earlier. */
 export async function speakStory(name: string, lang: Lang, keys: Keys, saved?: Buffer): Promise<Report> {
   mkdirSync(DIR, { recursive: true })
-  const all = linesOf(inLang(JSON.parse(readFileSync(`public/stories/${name}.json`, 'utf8')) as StoryFile, lang), WORDS[lang])
+  const all = [...new Set(name.split('+').flatMap((one) => (one === 'host' ? hostLines(lang) : linesOf(inLang(JSON.parse(readFileSync(`public/stories/${one}.json`, 'utf8')) as StoryFile, lang), WORDS[lang]))))]
   const lines = saved ? all : all.filter((l) => !existsSync(`${DIR}/${clipName(l, lang)}.mp3`)), report: Report = { story: name, lang, kept: 0, bad: [] }
   if (!lines.length) return report
   let wav = saved

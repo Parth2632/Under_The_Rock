@@ -1,253 +1,1650 @@
 {
-  "id": "ipl",
-  "match": "the real plan",
-  "about": "a cricket league you could bet on",
-  "start": {
-    "say": "You come home to Gujarat with a plan from Russia.",
-    "go": "Rent a farm",
-    "music": "village",
-    "then": "match",
-    "snap": {"place":"ground","dials":{"crops":1},"people":[{"id":"host","x":-20}]},
-    "scene": [
-      {"do":"pose","who":"host","pose":"point"},
-      {"do":"sound","name":"rustle"},
-      {"do":"set","dial":"crops","to":0,"ms":900},
-      {"do":"set","dial":"stumps","to":1},
-      {"do":"sound","name":"knock"},
-      {"together":[{"do":"set","dial":"lamps","to":1,"ms":900},{"do":"set","dial":"night","to":1,"ms":1500},{"do":"walk","who":"host","x":-38,"ms":700,"pose":"stand","face":1}]},
-      {"do":"sound","name":"thud"},
-      {"do":"rest","ms":150},
-      {"do":"set","dial":"power","to":1},
-      {"do":"sound","name":"lights"},
-      {"do":"rest","ms":130},
-      {"do":"set","dial":"power","to":0},
-      {"do":"rest","ms":90},
-      {"do":"set","dial":"power","to":1},
-      {"do":"sound","name":"lights"},
-      {"do":"rest","ms":580}
+ "id": "ipl",
+ "match": "the real plan",
+ "about": "A cricket league on a farm",
+ "start": {
+  "say": "You come home to Gujarat with a plan from Russia.",
+  "go": "Rent a farm",
+  "music": "village",
+  "then": "match",
+  "snap": {
+   "place": "ground",
+   "dials": {
+    "crops": 1
+   },
+   "people": [
+    {
+     "id": "host",
+     "x": -20
+    }
+   ]
+  },
+  "scene": [
+   {
+    "do": "pose",
+    "who": "host",
+    "pose": "point"
+   },
+   {
+    "do": "sound",
+    "name": "rustle"
+   },
+   {
+    "do": "set",
+    "dial": "crops",
+    "to": 0,
+    "ms": 900
+   },
+   {
+    "do": "set",
+    "dial": "stumps",
+    "to": 1
+   },
+   {
+    "do": "sound",
+    "name": "knock"
+   },
+   {
+    "together": [
+     {
+      "do": "set",
+      "dial": "lamps",
+      "to": 1,
+      "ms": 900
+     },
+     {
+      "do": "set",
+      "dial": "night",
+      "to": 1,
+      "ms": 1500
+     },
+     {
+      "do": "walk",
+      "who": "host",
+      "x": -38,
+      "ms": 700,
+      "pose": "stand",
+      "face": 1
+     }
     ]
+   },
+   {
+    "do": "sound",
+    "name": "thud"
+   },
+   {
+    "do": "rest",
+    "ms": 150
+   },
+   {
+    "do": "set",
+    "dial": "power",
+    "to": 1
+   },
+   {
+    "do": "sound",
+    "name": "lights"
+   },
+   {
+    "do": "rest",
+    "ms": 130
+   },
+   {
+    "do": "set",
+    "dial": "power",
+    "to": 0
+   },
+   {
+    "do": "rest",
+    "ms": 90
+   },
+   {
+    "do": "set",
+    "dial": "power",
+    "to": 1
+   },
+   {
+    "do": "sound",
+    "name": "lights"
+   },
+   {
+    "do": "rest",
+    "ms": 580
+   }
+  ]
+ },
+ "moments": [
+  {
+   "say": "The farm is a cricket ground now.",
+   "ask": "Who will play in your league?",
+   "choices": [
+    "Real cricketers",
+    "Farm workers"
+   ],
+   "real": 1,
+   "other": "Real cricketers come. Their fee is bigger than your farm.",
+   "reply": "About 20 villagers played, for ₹400 a match.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "night-lamps",
+     "people": [
+      {
+       "who": "p2",
+       "pose": "bat",
+       "face": -1,
+       "x": 60
+      }
+     ]
+    },
+    {
+     "back": "wheat",
+     "people": [
+      {
+       "who": "v3",
+       "pose": "stand",
+       "face": 1,
+       "x": 42
+      },
+      {
+       "who": "v1",
+       "pose": "stand",
+       "face": -1,
+       "x": 60
+      },
+      {
+       "who": "v4",
+       "pose": "stand",
+       "face": -1,
+       "x": 77
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "appear",
+     "id": "p1",
+     "look": "v1",
+     "x": "off-right"
+    },
+    {
+     "do": "appear",
+     "id": "p2",
+     "look": "v2",
+     "x": "off-right+17"
+    },
+    {
+     "do": "appear",
+     "id": "p3",
+     "look": "v3",
+     "x": "off-right+34"
+    },
+    {
+     "do": "appear",
+     "id": "p4",
+     "look": "v4",
+     "x": "off-right+51"
+    },
+    {
+     "together": [
+      {
+       "do": "walk",
+       "who": "p1",
+       "x": -13,
+       "ms": 1500,
+       "pose": "stand",
+       "face": -1
+      },
+      {
+       "do": "walk",
+       "who": "p2",
+       "x": 3,
+       "ms": 1500,
+       "pose": "stand",
+       "face": -1
+      },
+      {
+       "do": "walk",
+       "who": "p3",
+       "x": 19,
+       "ms": 1500,
+       "pose": "stand",
+       "face": -1
+      },
+      {
+       "do": "walk",
+       "who": "p4",
+       "x": 35,
+       "ms": 1500,
+       "pose": "stand",
+       "face": -1
+      }
+     ]
+    },
+    {
+     "do": "rest",
+     "ms": 550
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "pose",
+     "who": "p1",
+     "look": "p1"
+    },
+    {
+     "do": "pose",
+     "who": "p2",
+     "look": "p2"
+    },
+    {
+     "do": "pose",
+     "who": "p3",
+     "look": "p3"
+    },
+    {
+     "do": "pose",
+     "who": "p4",
+     "look": "p4"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 220
+    },
+    {
+     "together": [
+      {
+       "inTurn": [
+        {
+         "do": "hop",
+         "who": "p1"
+        }
+       ]
+      },
+      {
+       "inTurn": [
+        {
+         "do": "rest",
+         "ms": 80
+        },
+        {
+         "do": "hop",
+         "who": "p2"
+        }
+       ]
+      },
+      {
+       "inTurn": [
+        {
+         "do": "rest",
+         "ms": 160
+        },
+        {
+         "do": "hop",
+         "who": "p3"
+        }
+       ]
+      },
+      {
+       "inTurn": [
+        {
+         "do": "rest",
+         "ms": 240
+        },
+        {
+         "do": "hop",
+         "who": "p4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "put",
+     "id": "camera",
+     "art": "camera",
+     "x": 52,
+     "y": -60,
+     "on": true
+    },
+    {
+     "do": "glide",
+     "what": "camera",
+     "ms": 420,
+     "y": 0,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "thud"
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    }
+   ],
+   "wrong": [
+    {
+     "do": "enter",
+     "who": "s1",
+     "look": "p1",
+     "from": "right",
+     "x": 16,
+     "ms": 1100,
+     "pose": "talk",
+     "face": -1
+    },
+    {
+     "do": "sound",
+     "name": "chatter"
+    },
+    {
+     "do": "think",
+     "who": "s1",
+     "art": "money",
+     "ms": 1500
+    },
+    {
+     "do": "leave",
+     "who": "s1",
+     "to": "right",
+     "ms": 900
+    }
+   ]
+  },
+  {
+   "say": "You are live on YouTube. But nobody is cheering.",
+   "ask": "How will you get some noise?",
+   "choices": [
+    "Pay people to shout",
+    "Play a sound effect"
+   ],
+   "real": 1,
+   "other": "You pay people to shout. They ask when lunch is.",
+   "reply": "The cheering was a sound effect.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "v4",
+       "pose": "cheer",
+       "face": -1,
+       "x": 26,
+       "y": 54
+      },
+      {
+       "who": "v3",
+       "pose": "cheer",
+       "face": 1,
+       "x": 43,
+       "y": 54
+      },
+      {
+       "who": "press1",
+       "pose": "cheer",
+       "face": -1,
+       "x": 60,
+       "y": 54
+      },
+      {
+       "who": "v1",
+       "pose": "cheer",
+       "face": 1,
+       "x": 77,
+       "y": 54
+      },
+      {
+       "who": "v2",
+       "pose": "cheer",
+       "face": -1,
+       "x": 94,
+       "y": 54
+      }
+     ]
+    },
+    {
+     "back": "loud",
+     "things": [
+      {
+       "art": "speaker",
+       "x": 60,
+       "y": 34
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "pose",
+     "who": "host",
+     "face": -1
+    },
+    {
+     "do": "put",
+     "id": "speaker",
+     "art": "speaker",
+     "x": -53,
+     "y": -70
+    },
+    {
+     "do": "glide",
+     "what": "speaker",
+     "ms": 420,
+     "y": 0,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "thud"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "pose",
+     "who": "host",
+     "pose": "point"
+    },
+    {
+     "do": "sound",
+     "name": "click"
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "switch",
+     "what": "speaker",
+     "on": true
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    },
+    {
+     "do": "pose",
+     "who": "host",
+     "pose": "stand",
+     "face": 1
+    },
+    {
+     "do": "pose",
+     "who": "p1",
+     "pose": "cheer"
+    },
+    {
+     "do": "pose",
+     "who": "p2",
+     "pose": "cheer"
+    },
+    {
+     "do": "pose",
+     "who": "p3",
+     "pose": "cheer"
+    },
+    {
+     "do": "pose",
+     "who": "p4",
+     "pose": "cheer"
+    },
+    {
+     "times": 3,
+     "beats": [
+      {
+       "together": [
+        {
+         "inTurn": [
+          {
+           "do": "hop",
+           "who": "p1",
+           "high": 6,
+           "ms": 360
+          }
+         ]
+        },
+        {
+         "inTurn": [
+          {
+           "do": "rest",
+           "ms": 60
+          },
+          {
+           "do": "hop",
+           "who": "p2",
+           "high": 6,
+           "ms": 360
+          }
+         ]
+        },
+        {
+         "inTurn": [
+          {
+           "do": "rest",
+           "ms": 120
+          },
+          {
+           "do": "hop",
+           "who": "p3",
+           "high": 6,
+           "ms": 360
+          }
+         ]
+        },
+        {
+         "inTurn": [
+          {
+           "do": "rest",
+           "ms": 180
+          },
+          {
+           "do": "hop",
+           "who": "p4",
+           "high": 6,
+           "ms": 360
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "switch",
+     "what": "speaker",
+     "on": false
+    },
+    {
+     "do": "pose",
+     "who": "p1",
+     "pose": "stand"
+    },
+    {
+     "do": "pose",
+     "who": "p2",
+     "pose": "stand"
+    },
+    {
+     "do": "pose",
+     "who": "p3",
+     "pose": "stand"
+    },
+    {
+     "do": "pose",
+     "who": "p4",
+     "pose": "stand"
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    }
+   ],
+   "wrong": [
+    {
+     "together": [
+      {
+       "do": "pose",
+       "who": "p1",
+       "pose": "cheer"
+      },
+      {
+       "do": "pose",
+       "who": "p2",
+       "pose": "cheer"
+      },
+      {
+       "do": "pose",
+       "who": "p3",
+       "pose": "cheer"
+      },
+      {
+       "do": "pose",
+       "who": "p4",
+       "pose": "cheer"
+      }
+     ]
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    },
+    {
+     "do": "rest",
+     "ms": 1000
+    },
+    {
+     "together": [
+      {
+       "do": "pose",
+       "who": "p1",
+       "pose": "stand"
+      },
+      {
+       "do": "pose",
+       "who": "p2",
+       "pose": "stand"
+      },
+      {
+       "do": "pose",
+       "who": "p3",
+       "pose": "stand"
+      },
+      {
+       "do": "pose",
+       "who": "p4",
+       "pose": "stand"
+      }
+     ]
+    },
+    {
+     "do": "think",
+     "who": "p2",
+     "art": "samosa",
+     "ms": 1700
+    }
+   ]
+  },
+  {
+   "say": "Now you need a famous commentator.",
+   "ask": "How will you get his voice?",
+   "choices": [
+    "Hire a copycat",
+    "Play an old recording"
+   ],
+   "real": 0,
+   "other": "You play an old recording. It says India won the toss.",
+   "reply": "A man was hired to sound like Harsha Bhogle.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "night-lamp-right",
+     "people": [
+      {
+       "who": "voice",
+       "pose": "announce",
+       "face": 1,
+       "x": 55
+      }
+     ]
+    },
+    {
+     "back": "loud",
+     "things": [
+      {
+       "art": "speaker",
+       "x": 60,
+       "y": 34
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "together": [
+      {
+       "do": "walk",
+       "who": "p1",
+       "x": 4,
+       "ms": 700,
+       "pose": "stand",
+       "face": 1
+      },
+      {
+       "do": "walk",
+       "who": "p2",
+       "x": 29,
+       "ms": 700,
+       "pose": "bat",
+       "face": -1
+      },
+      {
+       "do": "walk",
+       "who": "p3",
+       "x": "wide-right-4",
+       "ms": 900,
+       "pose": "stand",
+       "face": -1
+      },
+      {
+       "do": "walk",
+       "who": "p4",
+       "x": "wide-right+18",
+       "ms": 1100,
+       "pose": "stand",
+       "face": -1
+      }
+     ]
+    },
+    {
+     "do": "enter",
+     "who": "voice",
+     "from": "right",
+     "x": -13,
+     "ms": 1300,
+     "pose": "announce",
+     "face": 1
+    },
+    {
+     "do": "switch",
+     "what": "speaker",
+     "on": true
+    },
+    {
+     "times": 4,
+     "beats": [
+      {
+       "do": "sound",
+       "name": "chatter"
+      },
+      {
+       "do": "rest",
+       "ms": 560
+      }
+     ]
+    },
+    {
+     "do": "switch",
+     "what": "speaker",
+     "on": false
+    },
+    {
+     "together": [
+      {
+       "do": "walk",
+       "who": "voice",
+       "x": "wide-left",
+       "ms": 1100,
+       "pose": "mic",
+       "face": 1
+      },
+      {
+       "do": "enter",
+       "who": "ump",
+       "from": "right",
+       "x": -17,
+       "ms": 1300,
+       "pose": "stand",
+       "face": 1
+      }
+     ]
+    },
+    {
+     "do": "rest",
+     "ms": 200
+    }
+   ],
+   "wrong": [
+    {
+     "do": "switch",
+     "what": "speaker",
+     "on": true
+    },
+    {
+     "do": "sound",
+     "name": "chatter"
+    },
+    {
+     "do": "rest",
+     "ms": 1100
+    },
+    {
+     "do": "sound",
+     "name": "chatter"
+    },
+    {
+     "together": [
+      {
+       "do": "pose",
+       "who": "p1",
+       "pose": "sad"
+      },
+      {
+       "do": "pose",
+       "who": "p2",
+       "pose": "sad"
+      },
+      {
+       "do": "pose",
+       "who": "p3",
+       "pose": "sad"
+      },
+      {
+       "do": "pose",
+       "who": "p4",
+       "pose": "sad"
+      }
+     ]
+    },
+    {
+     "do": "pose",
+     "who": "host",
+     "face": -1
+    },
+    {
+     "do": "rest",
+     "ms": 900
+    },
+    {
+     "do": "switch",
+     "what": "speaker",
+     "on": false
+    }
+   ]
+  },
+  {
+   "say": "People in Russia are betting. You want a six.",
+   "ask": "How will you tell the umpire?",
+   "choices": [
+    "A secret hand sign",
+    "A walkie-talkie"
+   ],
+   "real": 1,
+   "other": "You wave at the umpire. He waves back.",
+   "reply": "The umpire was told by walkie-talkie. And there goes the six!",
+   "music": "match",
+   "cards": [
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "ump",
+       "pose": "cheer",
+       "face": -1,
+       "x": 60
+      }
+     ]
+    },
+    {
+     "back": "radio",
+     "people": [
+      {
+       "who": "host",
+       "pose": "radio",
+       "face": 1,
+       "x": 54
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "pose",
+     "who": "host",
+     "pose": "radio"
+    },
+    {
+     "do": "sound",
+     "name": "radio"
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "together": [
+      {
+       "do": "signal",
+       "from": "host",
+       "to": "ump",
+       "ms": 600,
+       "hold": 700
+      },
+      {
+       "inTurn": [
+        {
+         "do": "rest",
+         "ms": 600
+        },
+        {
+         "do": "pose",
+         "who": "ump",
+         "pose": "listen"
+        },
+        {
+         "do": "sound",
+         "name": "radio"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "pose",
+     "who": "host",
+     "pose": "stand"
+    },
+    {
+     "do": "pose",
+     "who": "ump",
+     "pose": "point"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "pose",
+     "who": "ump",
+     "pose": "stand"
+    },
+    {
+     "do": "pose",
+     "who": "p1",
+     "pose": "bowl"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 320
+    },
+    {
+     "do": "put",
+     "id": "ball",
+     "art": "ball",
+     "x": 11,
+     "y": -44
+    },
+    {
+     "do": "glide",
+     "what": "ball",
+     "ms": 850,
+     "x": 17,
+     "y": 0,
+     "high": 9
+    },
+    {
+     "do": "glide",
+     "what": "ball",
+     "ms": 500,
+     "x": 22,
+     "y": -17,
+     "even": true
+    },
+    {
+     "do": "pose",
+     "who": "p2",
+     "pose": "swing"
+    },
+    {
+     "do": "sound",
+     "name": "crack"
+    },
+    {
+     "do": "pose",
+     "who": "p1",
+     "pose": "stand"
+    },
+    {
+     "together": [
+      {
+       "do": "flash",
+       "much": 0.35,
+       "ms": 220
+      },
+      {
+       "do": "glide",
+       "what": "ball",
+       "ms": 900,
+       "x": -52,
+       "y": -159,
+       "even": true
+      }
+     ]
+    },
+    {
+     "do": "take",
+     "what": "ball"
+    },
+    {
+     "do": "switch",
+     "what": "speaker",
+     "on": true
+    },
+    {
+     "do": "pose",
+     "who": "ump",
+     "pose": "six"
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    },
+    {
+     "do": "pose",
+     "who": "p2",
+     "pose": "cheer"
+    },
+    {
+     "times": 3,
+     "beats": [
+      {
+       "do": "hop",
+       "who": "p2",
+       "high": 6,
+       "ms": 400
+      }
+     ]
+    },
+    {
+     "do": "switch",
+     "what": "speaker",
+     "on": false
+    },
+    {
+     "do": "pose",
+     "who": "p2",
+     "pose": "stand"
+    },
+    {
+     "do": "pose",
+     "who": "ump",
+     "pose": "stand"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "host",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 700
+    },
+    {
+     "do": "pose",
+     "who": "ump",
+     "pose": "cheer",
+     "face": -1
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "times": 2,
+     "beats": [
+      {
+       "together": [
+        {
+         "do": "hop",
+         "who": "host",
+         "high": 3
+        },
+        {
+         "do": "hop",
+         "who": "ump",
+         "high": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "rest",
+     "ms": 700
+    }
+   ]
+  },
+  {
+   "say": "The police have got a tip about your fake IPL.",
+   "ask": "How far did your league get?",
+   "choices": [
+    "The quarter-finals",
+    "The second match"
+   ],
+   "real": 0,
+   "other": "It ends after two matches. The cows get the farm back.",
+   "reply": "It was in the quarter-finals when the police came.",
+   "music": "trouble",
+   "cards": [
+    {
+     "back": "trophy"
+    },
+    {
+     "back": "ball-coming",
+     "people": [
+      {
+       "who": "p2",
+       "pose": "bat",
+       "face": -1,
+       "x": 68
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "set",
+     "dial": "siren",
+     "to": 1
+    },
+    {
+     "do": "sound",
+     "name": "whistle"
+    },
+    {
+     "do": "rest",
+     "ms": 500
+    },
+    {
+     "do": "pose",
+     "who": "host",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "ump",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "p1",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "p2",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "p3",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "p4",
+     "face": -1
+    },
+    {
+     "do": "take",
+     "what": "voice"
+    },
+    {
+     "do": "appear",
+     "id": "pol1",
+     "x": "off-left"
+    },
+    {
+     "do": "appear",
+     "id": "pol2",
+     "x": "off-left-18"
+    },
+    {
+     "together": [
+      {
+       "do": "walk",
+       "who": "pol1",
+       "x": -36,
+       "ms": 1300,
+       "pose": "point"
+      },
+      {
+       "do": "walk",
+       "who": "pol2",
+       "x": -50,
+       "ms": 1300
+      },
+      {
+       "do": "walk",
+       "who": "ump",
+       "x": 0,
+       "ms": 900,
+       "pose": "stand",
+       "face": -1
+      },
+      {
+       "do": "walk",
+       "who": "p1",
+       "x": 15,
+       "ms": 700,
+       "pose": "stand",
+       "face": -1
+      },
+      {
+       "do": "walk",
+       "who": "p2",
+       "x": 30,
+       "ms": 400,
+       "pose": "stand",
+       "face": -1
+      },
+      {
+       "inTurn": [
+        {
+         "do": "rest",
+         "ms": 500
+        },
+        {
+         "do": "walk",
+         "who": "host",
+         "x": -18,
+         "ms": 500,
+         "pose": "sorry",
+         "face": -1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "sound",
+     "name": "knock"
+    },
+    {
+     "do": "say",
+     "line": "Four people were arrested."
+    },
+    {
+     "do": "rest",
+     "ms": 900
+    },
+    {
+     "do": "set",
+     "dial": "power",
+     "to": 0
+    },
+    {
+     "do": "sound",
+     "name": "lights"
+    },
+    {
+     "do": "rest",
+     "ms": 120
+    },
+    {
+     "do": "set",
+     "dial": "power",
+     "to": 1
+    },
+    {
+     "do": "sound",
+     "name": "lights"
+    },
+    {
+     "do": "rest",
+     "ms": 120
+    },
+    {
+     "do": "set",
+     "dial": "power",
+     "to": 0
+    },
+    {
+     "do": "sound",
+     "name": "lights"
+    },
+    {
+     "do": "rest",
+     "ms": 120
+    },
+    {
+     "do": "pose",
+     "who": "host",
+     "pose": "sad"
+    },
+    {
+     "do": "set",
+     "dial": "siren",
+     "to": 0
+    },
+    {
+     "do": "sound",
+     "name": "none"
+    },
+    {
+     "do": "rest",
+     "ms": 1700
+    }
+   ],
+   "wrong": [
+    {
+     "do": "set",
+     "dial": "power",
+     "to": 0,
+     "ms": 300
+    },
+    {
+     "together": [
+      {
+       "do": "leave",
+       "who": "p1",
+       "to": "right",
+       "ms": 900
+      },
+      {
+       "do": "leave",
+       "who": "p2",
+       "to": "right",
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "do": "put",
+     "id": "cow",
+     "art": "cow",
+     "x": "off-right",
+     "y": 0,
+     "front": true
+    },
+    {
+     "do": "glide",
+     "what": "cow",
+     "x": 20,
+     "ms": 1500,
+     "even": true
+    },
+    {
+     "do": "sound",
+     "name": "knock"
+    },
+    {
+     "do": "rest",
+     "ms": 900
+    }
+   ]
+  }
+ ],
+ "end": [
+  [
+   1,
+   "Your league would be legal. And boring."
+  ],
+  [
+   3,
+   "Maybe stick to gully cricket."
+  ],
+  [
+   5,
+   "The police would like a word."
+  ]
+ ],
+ "recall": {
+  "ask": "In the fake IPL, how did the umpire get his orders?",
+  "of": 3,
+  "line": "He got them on a walkie-talkie. Then the bowler sent a slow ball to be hit."
+ },
+ "told": [
+  {
+   "text": "Police say a man from *Molipur in Gujarat* worked at a pub in Russia for eight months, and learnt about cricket betting there.",
+   "x": -46,
+   "y": -42,
+   "pic": {
+    "place": "ground",
+    "dials": {
+     "crops": 1
+    },
+    "people": [
+     {
+      "id": "host",
+      "x": -20
+     }
+    ]
+   }
+  },
+  {
+   "text": "Back home, he rented a farm and put up *big lights*. About *20 villagers* played, for ₹400 a match.",
+   "x": -18,
+   "y": -42,
+   "pic": {
+    "place": "ground",
+    "dials": {
+     "lamps": 1,
+     "power": 1,
+     "night": 1,
+     "stumps": 1
+    },
+    "people": [
+     {
+      "id": "p1",
+      "x": -8,
+      "pose": "stand",
+      "face": -1
+     },
+     {
+      "id": "p2",
+      "x": 9,
+      "pose": "stand",
+      "face": -1
+     },
+     {
+      "id": "p3",
+      "x": 26,
+      "pose": "stand",
+      "face": -1
+     }
+    ]
+   }
+  },
+  {
+   "text": "The matches were live on YouTube, with *fake crowd sounds* and a man copying Harsha Bhogle’s voice.",
+   "x": -60,
+   "y": -42,
+   "pic": {
+    "place": "ground",
+    "dials": {
+     "lamps": 1,
+     "power": 1,
+     "night": 1,
+     "stumps": 1
+    },
+    "people": [
+     {
+      "id": "voice",
+      "x": -26,
+      "pose": "announce",
+      "face": 1
+     }
+    ],
+    "things": [
+     {
+      "id": "speaker",
+      "art": "speaker",
+      "x": -53,
+      "on": true
+     }
+    ]
+   }
+  },
+  {
+   "text": "*People in Russia* bet on the matches through Telegram.",
+   "x": 6,
+   "y": -42,
+   "pic": {
+    "place": "ground",
+    "dials": {
+     "lamps": 1,
+     "power": 1,
+     "night": 1,
+     "stumps": 1
+    },
+    "people": [
+     {
+      "id": "p2",
+      "x": 27,
+      "pose": "bat",
+      "face": -1
+     }
+    ],
+    "things": [
+     {
+      "id": "camera",
+      "art": "camera",
+      "x": 52,
+      "on": true
+     }
+    ]
+   }
+  },
+  {
+   "text": "The umpire got orders *on a walkie-talkie*. He told the players, and the bowler sent a slow ball to be hit.",
+   "x": -42,
+   "y": -43,
+   "pic": {
+    "place": "ground",
+    "dials": {
+     "lamps": 1,
+     "power": 1,
+     "night": 1,
+     "stumps": 1
+    },
+    "people": [
+     {
+      "id": "host",
+      "x": -30,
+      "pose": "radio",
+      "face": 1
+     },
+     {
+      "id": "ump",
+      "x": 0,
+      "pose": "listen",
+      "face": -1
+     }
+    ]
+   }
+  },
+  {
+   "text": "Police came in July 2022, after a tip. The league was in its *quarter-finals*. *Four people were arrested.*",
+   "x": -40,
+   "y": -42,
+   "pic": {
+    "place": "ground",
+    "dials": {
+     "lamps": 1,
+     "power": 0,
+     "night": 1,
+     "stumps": 1
+    },
+    "people": [
+     {
+      "id": "pol1",
+      "x": -26,
+      "pose": "point",
+      "face": 1
+     },
+     {
+      "id": "host",
+      "x": 0,
+      "pose": "sad",
+      "face": -1
+     }
+    ]
+   }
+  }
+ ],
+ "sources": [
+  {
+   "title": "The National",
+   "url": "https://thenationalnews.com/world/2022/07/11/indian-conmen-hire-labourers-to-play-sham-ipl-matches-for-russian-betters"
+  },
+  {
+   "title": "The Tribune",
+   "url": "https://www.tribuneindia.com/news/nation/fake-ipl-gang-in-gujarat-stages-t20-league-to-dupe-russian-punters-411454"
+  },
+  {
+   "title": "DT Next",
+   "url": "https://www.dtnext.in/news/national/fake-ipl-held-in-gujarat-to-cheat-russian-gamblers-4-arrested"
+  }
+ ],
+ "hi": {
+  "match": "असली टोली",
+  "about": "खेत में एक क्रिकेट लीग",
+  "start": {
+   "say": "आप गुजरात में हैं। रूस से सीखा एक प्लान आपके पास है।",
+   "go": "खेत किराए पर लें"
   },
   "moments": [
-    {
-      "say": "The farm is a cricket ground now. Who will play?",
-      "choices": ["Real cricketers","Farm workers"],
-      "real": 1,
-      "other": "You call real cricketers. They want more money.",
-      "reply": "About 20 villagers played, for ₹400 a match.",
-      "music": "match",
-      "cards": [{"back":"night-lamps","people":[{"who":"p2","pose":"bat","face":-1,"x":60}]},{"back":"wheat","people":[{"who":"v3","pose":"stand","face":1,"x":42},{"who":"v1","pose":"stand","face":-1,"x":60},{"who":"v4","pose":"stand","face":-1,"x":77}]}],
-      "scene": [
-        {"do":"appear","id":"p1","look":"v1","x":"off-right"},
-        {"do":"appear","id":"p2","look":"v2","x":"off-right+17"},
-        {"do":"appear","id":"p3","look":"v3","x":"off-right+34"},
-        {"do":"appear","id":"p4","look":"v4","x":"off-right+51"},
-        {"together":[{"do":"walk","who":"p1","x":-13,"ms":1500,"pose":"stand","face":-1},{"do":"walk","who":"p2","x":3,"ms":1500,"pose":"stand","face":-1},{"do":"walk","who":"p3","x":19,"ms":1500,"pose":"stand","face":-1},{"do":"walk","who":"p4","x":35,"ms":1500,"pose":"stand","face":-1}]},
-        {"do":"rest","ms":550},
-        {"do":"sound","name":"shutter"},
-        {"do":"pose","who":"p1","look":"p1"},
-        {"do":"pose","who":"p2","look":"p2"},
-        {"do":"pose","who":"p3","look":"p3"},
-        {"do":"pose","who":"p4","look":"p4"},
-        {"do":"flash","much":0.6,"ms":220},
-        {"together":[{"inTurn":[{"do":"hop","who":"p1"}]},{"inTurn":[{"do":"rest","ms":80},{"do":"hop","who":"p2"}]},{"inTurn":[{"do":"rest","ms":160},{"do":"hop","who":"p3"}]},{"inTurn":[{"do":"rest","ms":240},{"do":"hop","who":"p4"}]}]},
-        {"do":"rest","ms":300},
-        {"do":"put","id":"camera","art":"camera","x":52,"y":-60,"on":true},
-        {"do":"glide","what":"camera","ms":420,"y":0,"high":1},
-        {"do":"sound","name":"thud"},
-        {"do":"rest","ms":250}
-      ],
-      "wrong": [
-        {"do":"enter","who":"s1","look":"p1","from":"right","x":16,"ms":1100,"pose":"talk","face":-1},
-        {"do":"sound","name":"chatter"},
-        {"do":"think","who":"s1","art":"money","ms":1500},
-        {"do":"leave","who":"s1","to":"right","ms":900}
-      ]
-    },
-    {
-      "say": "You are live on YouTube. But nobody is cheering.",
-      "ask": "Where do you get the noise?",
-      "choices": ["Pay people to shout","Play a sound effect"],
-      "real": 1,
-      "other": "You pay people to shout. They ask when lunch is.",
-      "reply": "The cheering was a sound effect.",
-      "music": "match",
-      "cards": [{"back":"dusk","people":[{"who":"v4","pose":"cheer","face":-1,"x":26,"y":54},{"who":"v3","pose":"cheer","face":1,"x":43,"y":54},{"who":"press1","pose":"cheer","face":-1,"x":60,"y":54},{"who":"v1","pose":"cheer","face":1,"x":77,"y":54},{"who":"v2","pose":"cheer","face":-1,"x":94,"y":54}]},{"back":"loud","things":[{"art":"speaker","x":60,"y":34}]}],
-      "scene": [
-        {"do":"pose","who":"host","face":-1},
-        {"do":"put","id":"speaker","art":"speaker","x":-53,"y":-70},
-        {"do":"glide","what":"speaker","ms":420,"y":0,"high":1},
-        {"do":"sound","name":"thud"},
-        {"do":"rest","ms":300},
-        {"do":"pose","who":"host","pose":"point"},
-        {"do":"sound","name":"click"},
-        {"do":"rest","ms":250},
-        {"do":"switch","what":"speaker","on":true},
-        {"do":"sound","name":"crowd"},
-        {"do":"pose","who":"host","pose":"stand","face":1},
-        {"do":"pose","who":"p1","pose":"cheer"},
-        {"do":"pose","who":"p2","pose":"cheer"},
-        {"do":"pose","who":"p3","pose":"cheer"},
-        {"do":"pose","who":"p4","pose":"cheer"},
-        {"times":3,"beats":[{"together":[{"inTurn":[{"do":"hop","who":"p1","high":6,"ms":360}]},{"inTurn":[{"do":"rest","ms":60},{"do":"hop","who":"p2","high":6,"ms":360}]},{"inTurn":[{"do":"rest","ms":120},{"do":"hop","who":"p3","high":6,"ms":360}]},{"inTurn":[{"do":"rest","ms":180},{"do":"hop","who":"p4","high":6,"ms":360}]}]}]},
-        {"do":"switch","what":"speaker","on":false},
-        {"do":"pose","who":"p1","pose":"stand"},
-        {"do":"pose","who":"p2","pose":"stand"},
-        {"do":"pose","who":"p3","pose":"stand"},
-        {"do":"pose","who":"p4","pose":"stand"},
-        {"do":"rest","ms":250}
-      ],
-      "wrong": [
-        {"together":[{"do":"pose","who":"p1","pose":"cheer"},{"do":"pose","who":"p2","pose":"cheer"},{"do":"pose","who":"p3","pose":"cheer"},{"do":"pose","who":"p4","pose":"cheer"}]},
-        {"do":"sound","name":"crowd"},
-        {"do":"rest","ms":1000},
-        {"together":[{"do":"pose","who":"p1","pose":"stand"},{"do":"pose","who":"p2","pose":"stand"},{"do":"pose","who":"p3","pose":"stand"},{"do":"pose","who":"p4","pose":"stand"}]},
-        {"do":"think","who":"p2","art":"samosa","ms":1700}
-      ]
-    },
-    {
-      "say": "Now you need a famous commentator.",
-      "choices": ["Hire a copycat","Play an old recording"],
-      "real": 0,
-      "other": "You play an old recording. It says India won the toss.",
-      "reply": "A man was hired to sound like Harsha Bhogle.",
-      "music": "match",
-      "cards": [{"back":"night-lamp-right","people":[{"who":"voice","pose":"announce","face":1,"x":55}]},{"back":"loud","things":[{"art":"speaker","x":60,"y":34}]}],
-      "scene": [
-        {"together":[{"do":"walk","who":"p1","x":4,"ms":700,"pose":"stand","face":1},{"do":"walk","who":"p2","x":29,"ms":700,"pose":"bat","face":-1},{"do":"walk","who":"p3","x":"wide-right-4","ms":900,"pose":"stand","face":-1},{"do":"walk","who":"p4","x":"wide-right+18","ms":1100,"pose":"stand","face":-1}]},
-        {"do":"enter","who":"voice","from":"right","x":-13,"ms":1300,"pose":"announce","face":1},
-        {"do":"switch","what":"speaker","on":true},
-        {"times":4,"beats":[{"do":"sound","name":"chatter"},{"do":"rest","ms":560}]},
-        {"do":"switch","what":"speaker","on":false},
-        {"together":[{"do":"walk","who":"voice","x":"wide-left","ms":1100,"pose":"mic","face":1},{"do":"enter","who":"ump","from":"right","x":-17,"ms":1300,"pose":"stand","face":1}]},
-        {"do":"rest","ms":200}
-      ],
-      "wrong": [
-        {"do":"switch","what":"speaker","on":true},
-        {"do":"sound","name":"chatter"},
-        {"do":"rest","ms":1100},
-        {"do":"sound","name":"chatter"},
-        {"together":[{"do":"pose","who":"p1","pose":"sad"},{"do":"pose","who":"p2","pose":"sad"},{"do":"pose","who":"p3","pose":"sad"},{"do":"pose","who":"p4","pose":"sad"}]},
-        {"do":"pose","who":"host","face":-1},
-        {"do":"rest","ms":900},
-        {"do":"switch","what":"speaker","on":false}
-      ]
-    },
-    {
-      "say": "People in Russia are betting. You want a six.",
-      "ask": "How do you tell the umpire?",
-      "choices": ["A secret hand sign","A walkie-talkie"],
-      "real": 1,
-      "other": "You wave at the umpire. He waves back.",
-      "reply": "The umpire got the order on a walkie-talkie.",
-      "music": "match",
-      "cards": [{"back":"dusk","people":[{"who":"ump","pose":"cheer","face":-1,"x":60}]},{"back":"radio","people":[{"who":"host","pose":"radio","face":1,"x":54}]}],
-      "scene": [
-        {"do":"pose","who":"host","pose":"radio"},
-        {"do":"sound","name":"radio"},
-        {"do":"rest","ms":250},
-        {"together":[{"do":"signal","from":"host","to":"ump","ms":600,"hold":700},{"inTurn":[{"do":"rest","ms":600},{"do":"pose","who":"ump","pose":"listen"},{"do":"sound","name":"radio"}]}]},
-        {"do":"pose","who":"host","pose":"stand"},
-        {"do":"pose","who":"ump","pose":"point"},
-        {"do":"rest","ms":450},
-        {"do":"pose","who":"ump","pose":"stand"},
-        {"do":"pose","who":"p1","pose":"bowl"},
-        {"do":"sound","name":"slide"},
-        {"do":"rest","ms":320},
-        {"do":"put","id":"ball","art":"ball","x":11,"y":-44},
-        {"do":"glide","what":"ball","ms":850,"x":17,"y":0,"high":9},
-        {"do":"glide","what":"ball","ms":500,"x":22,"y":-17,"even":true},
-        {"do":"pose","who":"p2","pose":"swing"},
-        {"do":"sound","name":"crack"},
-        {"do":"pose","who":"p1","pose":"stand"},
-        {"together":[{"do":"flash","much":0.35,"ms":220},{"do":"glide","what":"ball","ms":900,"x":-52,"y":-159,"even":true}]},
-        {"do":"take","what":"ball"},
-        {"do":"switch","what":"speaker","on":true},
-        {"do":"pose","who":"ump","pose":"six"},
-        {"do":"sound","name":"crowd"},
-        {"do":"pose","who":"p2","pose":"cheer"},
-        {"times":3,"beats":[{"do":"hop","who":"p2","high":6,"ms":400}]},
-        {"do":"switch","what":"speaker","on":false},
-        {"do":"pose","who":"p2","pose":"stand"},
-        {"do":"pose","who":"ump","pose":"stand"},
-        {"do":"rest","ms":300}
-      ],
-      "wrong": [
-        {"do":"pose","who":"host","pose":"cheer"},
-        {"do":"rest","ms":700},
-        {"do":"pose","who":"ump","pose":"cheer","face":-1},
-        {"do":"sound","name":"pop"},
-        {"times":2,"beats":[{"together":[{"do":"hop","who":"host","high":3},{"do":"hop","who":"ump","high":3}]}]},
-        {"do":"rest","ms":700}
-      ]
-    },
-    {
-      "say": "The police have got a tip about your fake IPL.",
-      "ask": "How far does it get?",
-      "choices": ["The quarter-finals","The second match"],
-      "real": 0,
-      "other": "It ends after two matches. The cows get the farm back.",
-      "reply": "It was in the quarter-finals when the police came.",
-      "music": "trouble",
-      "cards": [{"back":"trophy"},{"back":"ball-coming","people":[{"who":"p2","pose":"bat","face":-1,"x":68}]}],
-      "scene": [
-        {"do":"set","dial":"siren","to":1},
-        {"do":"sound","name":"whistle"},
-        {"do":"rest","ms":500},
-        {"do":"pose","who":"host","face":-1},
-        {"do":"pose","who":"ump","face":-1},
-        {"do":"pose","who":"p1","face":-1},
-        {"do":"pose","who":"p2","face":-1},
-        {"do":"pose","who":"p3","face":-1},
-        {"do":"pose","who":"p4","face":-1},
-        {"do":"take","what":"voice"},
-        {"do":"appear","id":"pol1","x":"off-left"},
-        {"do":"appear","id":"pol2","x":"off-left-18"},
-        {"together":[{"do":"walk","who":"pol1","x":-36,"ms":1300,"pose":"point"},{"do":"walk","who":"pol2","x":-50,"ms":1300},{"do":"walk","who":"ump","x":0,"ms":900,"pose":"stand","face":-1},{"do":"walk","who":"p1","x":15,"ms":700,"pose":"stand","face":-1},{"do":"walk","who":"p2","x":30,"ms":400,"pose":"stand","face":-1},{"inTurn":[{"do":"rest","ms":500},{"do":"walk","who":"host","x":-18,"ms":500,"pose":"sorry","face":-1}]}]},
-        {"do":"sound","name":"knock"},
-        {"do":"say","line":"Four people were arrested."},
-        {"do":"rest","ms":900},
-        {"do":"set","dial":"power","to":0},
-        {"do":"sound","name":"lights"},
-        {"do":"rest","ms":120},
-        {"do":"set","dial":"power","to":1},
-        {"do":"sound","name":"lights"},
-        {"do":"rest","ms":120},
-        {"do":"set","dial":"power","to":0},
-        {"do":"sound","name":"lights"},
-        {"do":"rest","ms":120},
-        {"do":"pose","who":"host","pose":"sad"},
-        {"do":"set","dial":"siren","to":0},
-        {"do":"sound","name":"none"},
-        {"do":"rest","ms":1700}
-      ],
-      "wrong": [
-        {"do":"set","dial":"power","to":0,"ms":300},
-        {"together":[{"do":"leave","who":"p1","to":"right","ms":900},{"do":"leave","who":"p2","to":"right","ms":900}]},
-        {"do":"put","id":"cow","art":"cow","x":"off-right","y":0,"front":true},
-        {"do":"glide","what":"cow","x":20,"ms":1500,"even":true},
-        {"do":"sound","name":"knock"},
-        {"do":"rest","ms":900}
-      ]
-    }
+   {
+    "say": "खेत अब क्रिकेट का मैदान है।",
+    "choices": [
+     "असली खिलाड़ी",
+     "खेत के मज़दूर"
+    ],
+    "other": "असली खिलाड़ी आए। उनकी फ़ीस में पूरा खेत बिक जाएगा।",
+    "reply": "क़रीब 20 गाँव वाले खेले। एक मैच के ₹400 मिलते थे।",
+    "ask": "आपकी लीग में कौन खेलेगा?"
+   },
+   {
+    "say": "आप यूट्यूब पर लाइव हैं। पर कोई शोर नहीं कर रहा।",
+    "ask": "आप शोर कहाँ से लाएँगे?",
+    "choices": [
+     "पैसे देकर शोर करवाएँ",
+     "साउंड इफ़ेक्ट चलाएँ"
+    ],
+    "other": "आपने पैसे देकर शोर करवाया। अब सब पूछ रहे हैं, खाना कब मिलेगा?",
+    "reply": "भीड़ का शोर बस एक साउंड इफ़ेक्ट था।"
+   },
+   {
+    "say": "अब एक मशहूर कमेंटेटर चाहिए।",
+    "choices": [
+     "नक़ल करने वाला लाएँ",
+     "पुरानी रिकॉर्डिंग चलाएँ"
+    ],
+    "other": "आपने पुरानी रिकॉर्डिंग चलाई। उसमें भारत टॉस जीत गया।",
+    "reply": "एक आदमी ने हर्षा भोगले की आवाज़ की नक़ल की।",
+    "ask": "उसकी आवाज़ कहाँ से लाएँगे?"
+   },
+   {
+    "say": "रूस में लोग पैसा लगा रहे हैं। आपको छक्का चाहिए।",
+    "ask": "आप अंपायर को कैसे बताएँगे?",
+    "choices": [
+     "हाथ के इशारे से",
+     "वॉकी-टॉकी पर"
+    ],
+    "other": "आपने अंपायर को हाथ हिलाया। उसने भी हाथ हिला दिया।",
+    "reply": "अंपायर को वॉकी-टॉकी पर बताया गया। और यह लगा छक्का!"
+   },
+   {
+    "say": "पुलिस को आपके नक़ली आईपीएल की ख़बर मिल गई।",
+    "ask": "आपकी लीग कहाँ तक पहुँची?",
+    "choices": [
+     "क्वार्टर-फ़ाइनल तक",
+     "दूसरे मैच तक"
+    ],
+    "other": "लीग दो मैच में ख़त्म। गायों को खेत वापस मिल गया।",
+    "reply": "पुलिस आई, तब क्वार्टर-फ़ाइनल चल रहे थे।"
+   }
   ],
   "end": [
-    [1,"Your league would be legal. And boring."],
-    [3,"Maybe stick to gully cricket."],
-    [5,"The police would like a word."]
+   "आपकी लीग क़ानूनी होती। और बोरिंग।",
+   "आप गली क्रिकेट ही खेलिए।",
+   "पुलिस आपसे बात करना चाहती है।"
   ],
-  "recall": {"ask":"In the fake IPL, how did the umpire get his orders?","of":3,"line":"He got them on a walkie-talkie. Then the bowler sent a slow ball to be hit."},
+  "lines": {
+   "Four people were arrested.": "चार लोग गिरफ़्तार हुए।"
+  },
+  "recall": {
+   "ask": "नक़ली आईपीएल में अंपायर को कैसे बताया जाता था कि क्या करना है?",
+   "line": "वॉकी-टॉकी पर। फिर गेंदबाज़ धीमी गेंद डालता था, ताकि शॉट लगे।"
+  },
   "told": [
-    {"text":"Police say a man from *Molipur in Gujarat* worked at a pub in Russia for eight months, and learnt about cricket betting there.","x":-46,"y":-42,"pic":{"place":"ground","dials":{"crops":1},"people":[{"id":"host","x":-20}]}},
-    {"text":"Back home, he rented a farm and put up *big lights*. About *20 villagers* played, for ₹400 a match.","x":-18,"y":-42,"pic":{"place":"ground","dials":{"lamps":1,"power":1,"night":1,"stumps":1},"people":[{"id":"p1","x":-8,"pose":"stand","face":-1},{"id":"p2","x":9,"pose":"stand","face":-1},{"id":"p3","x":26,"pose":"stand","face":-1}]}},
-    {"text":"The matches were live on YouTube, with *fake crowd sounds* and a man copying Harsha Bhogle’s voice.","x":-60,"y":-42,"pic":{"place":"ground","dials":{"lamps":1,"power":1,"night":1,"stumps":1},"people":[{"id":"voice","x":-26,"pose":"announce","face":1}],"things":[{"id":"speaker","art":"speaker","x":-53,"on":true}]}},
-    {"text":"*People in Russia* bet on the matches through Telegram.","x":6,"y":-42,"pic":{"place":"ground","dials":{"lamps":1,"power":1,"night":1,"stumps":1},"people":[{"id":"p2","x":27,"pose":"bat","face":-1}],"things":[{"id":"camera","art":"camera","x":52,"on":true}]}},
-    {"text":"The umpire got orders *on a walkie-talkie*. He told the players, and the bowler sent a slow ball to be hit.","x":-42,"y":-43,"pic":{"place":"ground","dials":{"lamps":1,"power":1,"night":1,"stumps":1},"people":[{"id":"host","x":-30,"pose":"radio","face":1},{"id":"ump","x":0,"pose":"listen","face":-1}]}},
-    {"text":"Police came in July 2022, after a tip. The league was in its *quarter-finals*. *Four people were arrested.*","x":-40,"y":-42,"pic":{"place":"ground","dials":{"lamps":1,"power":0,"night":1,"stumps":1},"people":[{"id":"pol1","x":-26,"pose":"point","face":1},{"id":"host","x":0,"pose":"sad","face":-1}]}}
-  ],
-  "sources": [
-    {"title":"The National","url":"https://thenationalnews.com/world/2022/07/11/indian-conmen-hire-labourers-to-play-sham-ipl-matches-for-russian-betters"},
-    {"title":"The Tribune","url":"https://www.tribuneindia.com/news/nation/fake-ipl-gang-in-gujarat-stages-t20-league-to-dupe-russian-punters-411454"},
-    {"title":"DT Next","url":"https://www.dtnext.in/news/national/fake-ipl-held-in-gujarat-to-cheat-russian-gamblers-4-arrested"}
-  ],
-  "hi": {"match":"असली टोली","about":"सट्टे वाली एक क्रिकेट लीग","start":{"say":"आप गुजरात में हैं। रूस से सीखा एक प्लान आपके पास है।","go":"खेत किराए पर लें"},"moments":[{"say":"खेत अब क्रिकेट का मैदान है। खेलेगा कौन?","choices":["असली खिलाड़ी","खेत के मज़दूर"],"other":"आपने असली खिलाड़ी बुलाए। उन्हें और पैसे चाहिए।","reply":"क़रीब 20 गाँव वाले खेले। एक मैच के ₹400 मिलते थे।"},{"say":"आप यूट्यूब पर लाइव हैं। पर कोई शोर नहीं कर रहा।","ask":"शोर कहाँ से आएगा?","choices":["पैसे देकर शोर करवाएँ","साउंड इफ़ेक्ट चलाएँ"],"other":"आपने पैसे देकर शोर करवाया। अब सब पूछ रहे हैं, खाना कब मिलेगा?","reply":"भीड़ का शोर बस एक साउंड इफ़ेक्ट था।"},{"say":"अब एक मशहूर कमेंटेटर चाहिए।","choices":["नक़ल करने वाला लाएँ","पुरानी रिकॉर्डिंग चलाएँ"],"other":"आपने पुरानी रिकॉर्डिंग चलाई। उसमें भारत टॉस जीत गया।","reply":"एक आदमी ने हर्षा भोगले की आवाज़ की नक़ल की।"},{"say":"रूस में लोग पैसा लगा रहे हैं। आपको छक्का चाहिए।","ask":"अंपायर को कैसे बताएँगे?","choices":["हाथ के इशारे से","वॉकी-टॉकी पर"],"other":"आपने अंपायर को हाथ हिलाया। उसने भी हाथ हिला दिया।","reply":"अंपायर को वॉकी-टॉकी पर बताया गया।"},{"say":"पुलिस को आपके नक़ली आईपीएल की ख़बर मिल गई।","ask":"लीग कहाँ तक पहुँची?","choices":["क्वार्टर-फ़ाइनल तक","दूसरे मैच तक"],"other":"लीग दो मैच में ख़त्म। गायों को खेत वापस मिल गया।","reply":"पुलिस आई, तब क्वार्टर-फ़ाइनल चल रहे थे।"}],"end":["आपकी लीग क़ानूनी होती। और बोरिंग।","आप गली क्रिकेट ही खेलिए।","पुलिस आपसे बात करना चाहती है।"],"lines":{"Four people were arrested.":"चार लोग गिरफ़्तार हुए।"},"recall":{"ask":"नक़ली आईपीएल में अंपायर को कैसे बताया जाता था कि क्या करना है?","line":"वॉकी-टॉकी पर। फिर गेंदबाज़ धीमी गेंद डालता था, ताकि शॉट लगे।"},"told":["पुलिस के मुताबिक़ गुजरात के *मोलीपुर* के एक आदमी ने रूस के एक पब में आठ महीने काम किया, और वहीं क्रिकेट का सट्टा सीखा।","घर लौटकर उसने खेत किराए पर लिया और *बड़ी लाइटें* लगवाईं। क़रीब *20 गाँव वाले* खेले, एक मैच के ₹400 पर।","मैच यूट्यूब पर लाइव थे। *भीड़ का शोर नक़ली* था, और एक आदमी हर्षा भोगले की आवाज़ की नक़ल करता था।","*रूस के लोग* टेलीग्राम पर इन मैचों पर पैसा लगाते थे।","अंपायर को *वॉकी-टॉकी पर* बताया जाता था। वह खिलाड़ियों को बताता, और गेंदबाज़ धीमी गेंद डालता, ताकि शॉट लगे।","जुलाई 2022 में ख़बर मिलने पर पुलिस पहुँची। लीग *क्वार्टर-फ़ाइनल* में थी। *चार लोग गिरफ़्तार हुए।*"]}
+   "पुलिस के मुताबिक़ गुजरात के *मोलीपुर* के एक आदमी ने रूस के एक पब में आठ महीने काम किया, और वहीं क्रिकेट का सट्टा सीखा।",
+   "घर लौटकर उसने खेत किराए पर लिया और *बड़ी लाइटें* लगवाईं। क़रीब *20 गाँव वाले* खेले, एक मैच के ₹400 पर।",
+   "मैच यूट्यूब पर लाइव थे। *भीड़ का शोर नक़ली* था, और एक आदमी हर्षा भोगले की आवाज़ की नक़ल करता था।",
+   "*रूस के लोग* टेलीग्राम पर इन मैचों पर पैसा लगाते थे।",
+   "अंपायर को *वॉकी-टॉकी पर* बताया जाता था। वह खिलाड़ियों को बताता, और गेंदबाज़ धीमी गेंद डालता, ताकि शॉट लगे।",
+   "जुलाई 2022 में ख़बर मिलने पर पुलिस पहुँची। लीग *क्वार्टर-फ़ाइनल* में थी। *चार लोग गिरफ़्तार हुए।*"
+  ]
+ }
 }

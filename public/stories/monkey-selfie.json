@@ -1,0 +1,1016 @@
+{
+ "id": "monkey-selfie",
+ "match": "the real story",
+ "about": "a monkey who took its own photo",
+ "start": {
+  "say": "You photograph wild monkeys in Indonesia.",
+  "go": "Set up the camera",
+  "music": "village",
+  "snap": {
+   "place": "ground",
+   "people": [
+    {
+     "id": "hero",
+     "look": "press2",
+     "x": -24
+    }
+   ]
+  },
+  "scene": [
+   {
+    "do": "pose",
+    "who": "hero",
+    "pose": "point"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   },
+   {
+    "do": "put",
+    "id": "camera",
+    "art": "camera",
+    "x": -2,
+    "y": -70,
+    "on": true
+   },
+   {
+    "do": "glide",
+    "what": "camera",
+    "y": 0,
+    "ms": 380,
+    "high": 1
+   },
+   {
+    "do": "sound",
+    "name": "drop"
+   },
+   {
+    "do": "rest",
+    "ms": 280
+   },
+   {
+    "do": "put",
+    "id": "monkey",
+    "art": "monkey",
+    "x": "off-right",
+    "y": 0,
+    "on": false
+   },
+   {
+    "do": "glide",
+    "what": "monkey",
+    "x": 20,
+    "ms": 1000
+   },
+   {
+    "do": "rest",
+    "ms": 250
+   },
+   {
+    "do": "pose",
+    "who": "hero",
+    "pose": "stand"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   }
+  ]
+ },
+ "moments": [
+  {
+   "say": "A monkey comes close to your camera.",
+   "ask": "What will the monkey do?",
+   "choices": [
+    "Steals the camera",
+    "Presses the button"
+   ],
+   "real": 1,
+   "other": "It steals the camera. Now it is the photographer.",
+   "reply": "Click! The monkey took its own photo.",
+   "music": "sneaky",
+   "cards": [
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "press2",
+       "pose": "grab",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "monkey",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "dusk",
+     "things": [
+      {
+       "art": "monkey",
+       "x": 60,
+       "y": 33
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "sound",
+     "name": "click"
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 260
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 260
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "take",
+     "what": "camera"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "glide",
+     "what": "monkey",
+     "x": "off-right+20",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "monkey"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "grab"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 260
+    },
+    {
+     "do": "rest",
+     "ms": 400
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 260
+    }
+   ]
+  },
+  {
+   "say": "A website gives your photo away for free.",
+   "ask": "Why does it say that is OK?",
+   "choices": [
+    "A monkey took it",
+    "It is too funny"
+   ],
+   "real": 0,
+   "other": "“It made us laugh,” they say. Nobody pays you.",
+   "reply": "No human took it, they said, so no human owns it.",
+   "music": "trouble",
+   "cards": [
+    {
+     "back": "home",
+     "things": [
+      {
+       "art": "monkey",
+       "x": 60,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "home",
+     "people": [
+      {
+       "who": "boy",
+       "pose": "cheer",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "laptop",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "camera"
+    },
+    {
+     "do": "take",
+     "what": "monkey"
+    },
+    {
+     "do": "place",
+     "to": "home"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "put",
+     "id": "laptop",
+     "art": "laptop",
+     "x": -2,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "laptop",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "grab"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "monkey",
+     "ms": 1500
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "call"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "chatter"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "You ask Wikipedia’s team to remove it.",
+   "ask": "What will they tell you?",
+   "choices": [
+    "Prove it is yours",
+    "No, it stays"
+   ],
+   "real": 1,
+   "other": "You show your passport. The monkey shows the photo.",
+   "reply": "They said no. He said it cost him at least £10,000.",
+   "music": "trouble",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "press2",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "book",
+       "x": 82,
+       "y": 29
+      }
+     ]
+    },
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "office-woman",
+       "pose": "point",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "call"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "press"
+    },
+    {
+     "do": "rest",
+     "ms": 400
+    },
+    {
+     "do": "sound",
+     "name": "wrong"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "money",
+     "ms": 1500
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "book",
+     "art": "book",
+     "x": 20,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "book",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "put",
+     "id": "monkey",
+     "art": "monkey",
+     "x": "off-right",
+     "y": 0,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "monkey",
+     "x": 42,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "Now you are taken to court over the photo.",
+   "ask": "Who should own it, they say?",
+   "choices": [
+    "The monkey",
+    "The whole world"
+   ],
+   "real": 0,
+   "other": "The whole world owns it. Your uncle sends it every morning.",
+   "reply": "PETA, an animal group, said the monkey should own it.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "court",
+     "things": [
+      {
+       "art": "monkey",
+       "x": 60,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "court",
+     "people": [
+      {
+       "who": "lawyer",
+       "pose": "cheer",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "laptop"
+    },
+    {
+     "do": "place",
+     "to": "court"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "enter",
+     "who": "lawyer-woman",
+     "look": "lawyer-woman",
+     "from": "right",
+     "x": 42,
+     "ms": 950,
+     "pose": "point",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "put",
+     "id": "monkey",
+     "art": "monkey",
+     "x": "off-right",
+     "y": 0,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "monkey",
+     "x": 20,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "grab"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "pose",
+     "who": "lawyer-woman",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "grab"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "enter",
+     "who": "boy",
+     "look": "boy",
+     "from": "right",
+     "x": 20,
+     "ms": 950,
+     "pose": "selfie",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 260
+    },
+    {
+     "do": "enter",
+     "who": "girl",
+     "look": "girl",
+     "from": "right",
+     "x": 42,
+     "ms": 950,
+     "pose": "selfie",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 260
+    }
+   ]
+  },
+  {
+   "say": "The US court gives its answer.",
+   "ask": "Can an animal own a photo?",
+   "choices": [
+    "No, it cannot",
+    "Yes, if it took it"
+   ],
+   "real": 0,
+   "other": "Yes, it can. The monkey now has to pay tax.",
+   "reply": "The court said animals cannot own the rights to photos.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "court",
+     "people": [
+      {
+       "who": "lawyer",
+       "pose": "talk",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "hammer",
+       "x": 82,
+       "y": 29
+      }
+     ]
+    },
+    {
+     "back": "court",
+     "people": [
+      {
+       "who": "lawyer-woman",
+       "pose": "cheer",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "monkey",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "sound",
+     "name": "knock"
+    },
+    {
+     "do": "sound",
+     "name": "knock"
+    },
+    {
+     "do": "pose",
+     "who": "lawyer-woman",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "glide",
+     "what": "monkey",
+     "x": "off-right+20",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "monkey"
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "money",
+     "art": "money",
+     "x": -2,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "money",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "take",
+     "what": "money"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  }
+ ],
+ "end": [
+  [
+   1,
+   "The monkey thanks you."
+  ],
+  [
+   3,
+   "You could be its lawyer."
+  ],
+  [
+   5,
+   "The monkey will see you in court."
+  ]
+ ],
+ "recall": {
+  "ask": "A monkey took its own photo. Who did an animal group say should own it?",
+  "line": "PETA said the monkey. In 2018 a US court said animals cannot own photo rights.",
+  "of": 3
+ },
+ "told": [
+  {
+   "text": "Photographer David Slater set up a camera in Indonesia, and a *wild monkey pressed the button*.",
+   "pic": {
+    "place": "ground",
+    "things": [
+     {
+      "id": "it",
+      "art": "monkey",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  },
+  {
+   "text": "Newspapers printed the photo in *July 2011*.",
+   "pic": {
+    "place": "ground",
+    "people": [
+     {
+      "id": "one",
+      "look": "press2",
+      "pose": "camera",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "A volunteer put it on a Wikipedia site as free, because *no human took it*.",
+   "pic": {
+    "place": "home",
+    "things": [
+     {
+      "id": "it",
+      "art": "laptop",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  },
+  {
+   "text": "Slater asked them to remove it, and *they said no*. He said it cost him at least £10,000.",
+   "pic": {
+    "place": "home",
+    "people": [
+     {
+      "id": "one",
+      "look": "press2",
+      "pose": "sad",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "In 2015 *PETA, an animal group*, went to court to make the monkey the owner.",
+   "pic": {
+    "place": "court",
+    "people": [
+     {
+      "id": "one",
+      "look": "lawyer-woman",
+      "pose": "point",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "In 2018 a US appeals court said *animals cannot own* the rights to photos.",
+   "pic": {
+    "place": "court",
+    "things": [
+     {
+      "id": "it",
+      "art": "hammer",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Monkey_selfie_copyright_dispute"
+  }
+ ],
+ "hi": {
+  "match": "असली कहानी",
+  "about": "अपनी फ़ोटो लेने वाला बंदर",
+  "start": {
+   "say": "आप इंडोनेशिया में जंगली बंदरों की फ़ोटो लेते हैं।",
+   "go": "कैमरा लगाएँ"
+  },
+  "moments": [
+   {
+    "say": "एक बंदर आपके कैमरे के पास आया।",
+    "ask": "बंदर क्या करेगा?",
+    "choices": [
+     "कैमरा चुरा लेता है",
+     "बटन दबा देता है"
+    ],
+    "other": "वह कैमरा ले गया। अब फ़ोटोग्राफ़र वही है।",
+    "reply": "क्लिक! बंदर ने अपनी फ़ोटो ख़ुद ले ली।"
+   },
+   {
+    "say": "एक वेबसाइट आपकी फ़ोटो मुफ़्त बाँट रही है।",
+    "ask": "वह इसे ठीक क्यों मानती है?",
+    "choices": [
+     "फ़ोटो बंदर ने ली है",
+     "फ़ोटो बहुत मज़ेदार है"
+    ],
+    "other": "वे बोले, मज़ा आ गया। पैसे किसी ने नहीं दिए।",
+    "reply": "उन्होंने कहा, इंसान ने नहीं ली, तो मालिक भी नहीं।"
+   },
+   {
+    "say": "आपने विकिपीडिया की टीम से हटाने को कहा।",
+    "ask": "वे आपसे क्या कहेंगे?",
+    "choices": [
+     "साबित करो, आपकी है",
+     "नहीं, यहीं रहेगी"
+    ],
+    "other": "आपने पासपोर्ट दिखाया। बंदर ने फ़ोटो दिखा दी।",
+    "reply": "वे नहीं माने। उसने कहा, कम से कम £10,000 का नुक़सान हुआ।"
+   },
+   {
+    "say": "अब इस फ़ोटो पर आपके ख़िलाफ़ मुक़दमा हुआ।",
+    "ask": "वे किसे मालिक बनाना चाहते हैं?",
+    "choices": [
+     "बंदर को",
+     "पूरी दुनिया को"
+    ],
+    "other": "अब यह सबकी है। फूफाजी रोज़ गुड मॉर्निंग में भेजते हैं।",
+    "reply": "पशुओं की संस्था PETA बोली, मालिक बंदर है।"
+   },
+   {
+    "say": "अमेरिकी अदालत ने फ़ैसला सुनाया।",
+    "ask": "क्या जानवर फ़ोटो का मालिक है?",
+    "choices": [
+     "नहीं",
+     "हाँ, अगर उसने ली हो"
+    ],
+    "other": "हाँ। अब बंदर को टैक्स भी भरना होगा।",
+    "reply": "अदालत ने कहा, जानवर फ़ोटो के मालिक नहीं हो सकते।"
+   }
+  ],
+  "end": [
+   "बंदर आपको धन्यवाद देता है।",
+   "आप उसके वकील बन सकते हैं।",
+   "बंदर अब आपसे अदालत में मिलेगा।"
+  ],
+  "recall": {
+   "ask": "एक बंदर ने अपनी फ़ोटो ली। पशुओं की संस्था ने किसे मालिक बताया?",
+   "line": "PETA ने बंदर को। 2018 में अमेरिकी अदालत ने कहा, जानवर मालिक नहीं हो सकते।"
+  },
+  "told": [
+   "फ़ोटोग्राफ़र डेविड स्लेटर ने इंडोनेशिया में कैमरा लगाया, और *जंगली बंदर ने बटन दबा दिया*।",
+   "अख़बारों ने *जुलाई 2011* में वह फ़ोटो छापी।",
+   "एक वॉलंटियर ने उसे विकिपीडिया की साइट पर मुफ़्त डाला, क्योंकि *इंसान ने नहीं ली थी*।",
+   "स्लेटर ने हटाने को कहा, पर *वे नहीं माने*। उसने कहा, कम से कम £10,000 का नुक़सान हुआ।",
+   "2015 में *पशुओं की संस्था PETA* बंदर को मालिक बनाने अदालत गई।",
+   "2018 में अमेरिकी अदालत ने कहा कि *जानवर फ़ोटो के मालिक नहीं* हो सकते।"
+  ],
+  "lines": {}
+ }
+}

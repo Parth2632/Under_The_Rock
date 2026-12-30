@@ -1,0 +1,1184 @@
+{
+ "id": "toy-story-deleted",
+ "match": "the real Pixar team",
+ "about": "a film that almost vanished",
+ "start": {
+  "say": "It is 1998. You are making Toy Story 2 at Pixar.",
+  "go": "Start work",
+  "music": "village",
+  "snap": {
+   "place": "office",
+   "people": [
+    {
+     "id": "hero",
+     "look": "office",
+     "x": -24
+    }
+   ],
+   "things": [
+    {
+     "id": "laptop",
+     "art": "laptop",
+     "x": -2,
+     "y": 0
+    }
+   ]
+  },
+  "scene": [
+   {
+    "do": "pose",
+    "who": "hero",
+    "pose": "talk"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   },
+   {
+    "do": "enter",
+    "who": "scientist",
+    "look": "scientist",
+    "from": "right",
+    "x": 20,
+    "ms": 950,
+    "pose": "talk",
+    "face": -1
+   },
+   {
+    "do": "pose",
+    "who": "hero",
+    "face": 1
+   },
+   {
+    "do": "rest",
+    "ms": 250
+   },
+   {
+    "do": "sound",
+    "name": "crack"
+   },
+   {
+    "do": "pose",
+    "who": "scientist",
+    "pose": "grab"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   },
+   {
+    "do": "pose",
+    "who": "hero",
+    "pose": "sad"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   }
+  ]
+ },
+ "moments": [
+  {
+   "say": "A wrong command is deleting the film!",
+   "ask": "What will you do first?",
+   "choices": [
+    "Shut down the servers",
+    "Look for “undo”"
+   ],
+   "real": 0,
+   "other": "You find “undo”. It brings back last week’s lunch order.",
+   "reply": "They shut the servers down. 90% was already gone.",
+   "music": "trouble",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "office",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "desk",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "office",
+       "pose": "grab",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "laptop",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "point"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 1,
+     "ms": 600
+    },
+    {
+     "do": "sound",
+     "name": "late"
+    },
+    {
+     "do": "pose",
+     "who": "scientist",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 0,
+     "ms": 600
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "samosa",
+     "ms": 1500
+    },
+    {
+     "do": "put",
+     "id": "samosa",
+     "art": "samosa",
+     "x": 42,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "samosa",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    }
+   ]
+  },
+  {
+   "say": "Never mind. There are safety copies.",
+   "ask": "What is wrong with them?",
+   "choices": [
+    "Nobody can find them",
+    "They stopped working"
+   ],
+   "real": 1,
+   "other": "You search every drawer. You find 14 chargers. None fit.",
+   "reply": "The copies had not worked for about a month.",
+   "music": "trouble",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "scientist",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "box",
+       "x": 82,
+       "y": 31
+      }
+     ]
+    },
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "office-woman",
+       "pose": "sad",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "laptop",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "put",
+     "id": "box",
+     "art": "box",
+     "x": 42,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "box",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "scientist",
+     "pose": "point"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "wrong"
+    },
+    {
+     "do": "pose",
+     "who": "scientist",
+     "pose": "sorry"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "clock",
+     "ms": 1500
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "grab"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "put",
+     "id": "slipper",
+     "art": "slipper",
+     "x": 42,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "slipper",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "put",
+     "id": "tyre",
+     "art": "tyre",
+     "x": -46,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "tyre",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "scientist",
+     "pose": "sorry"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "Somebody remembers one more copy.",
+   "ask": "Where will you find it?",
+   "choices": [
+    "In a bank locker",
+    "On a home computer"
+   ],
+   "real": 1,
+   "other": "The locker has gold, and a key to another locker.",
+   "reply": "Galyn Susman had a copy on her home computer.",
+   "music": "sneaky",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "boss",
+       "pose": "stand",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "gold",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "back": "home",
+     "people": [
+      {
+       "who": "office-woman",
+       "pose": "stand",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "laptop",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "scientist"
+    },
+    {
+     "do": "take",
+     "what": "laptop"
+    },
+    {
+     "do": "take",
+     "what": "box"
+    },
+    {
+     "do": "place",
+     "to": "home"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "enter",
+     "who": "office-woman",
+     "look": "office-woman",
+     "from": "right",
+     "x": 20,
+     "ms": 950,
+     "pose": "point",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "put",
+     "id": "laptop",
+     "art": "laptop",
+     "x": -2,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "laptop",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "sound",
+     "name": "right"
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    },
+    {
+     "do": "hop",
+     "who": "office-woman"
+    }
+   ],
+   "wrong": [
+    {
+     "do": "leave",
+     "who": "scientist",
+     "to": "right",
+     "ms": 850
+    },
+    {
+     "do": "put",
+     "id": "gold",
+     "art": "gold",
+     "x": 20,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "gold",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "The film is saved! The team watches it.",
+   "ask": "What will your team do?",
+   "choices": [
+    "Make it again",
+    "Send it to cinemas"
+   ],
+   "real": 0,
+   "other": "It goes to cinemas. The popcorn gets better reviews.",
+   "reply": "It was not good enough, so they made it again.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "boss",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "laptop",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "back": "stage",
+     "people": [
+      {
+       "who": "actor",
+       "pose": "cheer",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "office-woman"
+    },
+    {
+     "do": "take",
+     "what": "laptop"
+    },
+    {
+     "do": "place",
+     "to": "office"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "put",
+     "id": "television",
+     "art": "television",
+     "x": 20,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "television",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "thud"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "enter",
+     "who": "boss",
+     "look": "boss",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "stand",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "rest",
+     "ms": 500
+    },
+    {
+     "do": "pose",
+     "who": "boss",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "late"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "grab"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "take",
+     "what": "laptop"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "pose",
+     "who": "office-woman",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "put",
+     "id": "box",
+     "art": "box",
+     "x": -2,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "box",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "You must make the whole film again.",
+   "ask": "How long will you get?",
+   "choices": [
+    "Two years",
+    "Nine months"
+   ],
+   "real": 1,
+   "other": "You get two years. You start in the last week.",
+   "reply": "They had nine months. The release date did not move.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "office",
+       "pose": "talk",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "chair",
+       "x": 82,
+       "y": 34
+      }
+     ]
+    },
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "office",
+       "pose": "grab",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "clock",
+       "x": 82,
+       "y": 28
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "television"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "put",
+     "id": "clock",
+     "art": "clock",
+     "x": 20,
+     "y": -44,
+     "on": false
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 400
+    },
+    {
+     "do": "enter",
+     "who": "scientist",
+     "look": "scientist",
+     "from": "right",
+     "x": 42,
+     "ms": 950,
+     "pose": "grab",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "sound",
+     "name": "press"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "put",
+     "id": "laptop",
+     "art": "laptop",
+     "x": 20,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "laptop",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    }
+   ],
+   "wrong": [
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "zzz",
+     "ms": 1500
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 1,
+     "ms": 600
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 0,
+     "ms": 600
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 1,
+     "ms": 600
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 0,
+     "ms": 600
+    },
+    {
+     "do": "put",
+     "id": "clock",
+     "art": "clock",
+     "x": 20,
+     "y": -44,
+     "on": false
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 400
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "grab"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  }
+ ],
+ "end": [
+  [
+   1,
+   "Woody would like another team."
+  ],
+  [
+   3,
+   "Go and back up your phone."
+  ],
+  [
+   5,
+   "Pixar should have called you."
+  ]
+ ],
+ "recall": {
+  "ask": "Pixar deleted Toy Story 2 by mistake. Where was the copy that saved it?",
+  "line": "On Galyn Susman’s home computer. She had been working from home with a new baby.",
+  "of": 2
+ },
+ "told": [
+  {
+   "text": "In 1998, Pixar was making *Toy Story 2* for cinemas, with Disney.",
+   "pic": {
+    "place": "office",
+    "people": [
+     {
+      "id": "one",
+      "look": "office",
+      "pose": "talk",
+      "face": 1,
+      "x": -12
+     }
+    ],
+    "things": [
+     {
+      "id": "it",
+      "art": "laptop",
+      "x": 13,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "A *wrong command* wiped out 90% of it. They shut down the servers too late.",
+   "pic": {
+    "place": "office",
+    "people": [
+     {
+      "id": "one",
+      "look": "scientist",
+      "pose": "sad",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "The *safety copies* had not worked for about a month.",
+   "pic": {
+    "place": "office",
+    "things": [
+     {
+      "id": "it",
+      "art": "box",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  },
+  {
+   "text": "Galyn Susman had a copy at home. She had been *working there with a new baby*.",
+   "pic": {
+    "place": "home",
+    "people": [
+     {
+      "id": "one",
+      "look": "office-woman",
+      "pose": "point",
+      "face": 1,
+      "x": -12
+     }
+    ],
+    "things": [
+     {
+      "id": "it",
+      "art": "laptop",
+      "x": 13,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Then Pixar decided the film was *not good enough*.",
+   "pic": {
+    "place": "office",
+    "people": [
+     {
+      "id": "one",
+      "look": "boss",
+      "pose": "sad",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "They made it again in *nine months*. The release date did not move.",
+   "pic": {
+    "place": "office",
+    "things": [
+     {
+      "id": "it",
+      "art": "clock",
+      "x": 0,
+      "y": -20
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Toy_Story_2"
+  },
+  {
+   "title": "The Next Web",
+   "url": "https://thenextweb.com/news/how-pixars-toy-story-2-was-deleted-twice-once-by-technology-and-again-for-its-own-good"
+  }
+ ],
+ "hi": {
+  "match": "असली पिक्सार टीम",
+  "about": "एक फ़िल्म जो मिटने वाली थी",
+  "start": {
+   "say": "साल 1998 है। आप पिक्सार में टॉय स्टोरी 2 बना रहे हैं।",
+   "go": "काम शुरू करें"
+  },
+  "moments": [
+   {
+    "say": "एक ग़लत कमांड से फ़िल्म मिट रही है!",
+    "ask": "आप पहले क्या करेंगे?",
+    "choices": [
+     "सर्वर बंद करेंगे",
+     "“अनडू” ढूँढेंगे"
+    ],
+    "other": "“अनडू” मिला। उससे पिछले हफ़्ते का लंच लौट आया।",
+    "reply": "सर्वर बंद किए, पर 90% फ़िल्म मिट चुकी थी।"
+   },
+   {
+    "say": "कोई बात नहीं। फ़िल्म की कॉपी रखी है।",
+    "ask": "उनमें क्या गड़बड़ है?",
+    "choices": [
+     "वे मिल नहीं रहीं",
+     "वे काम नहीं कर रही थीं"
+    ],
+    "other": "हर दराज़ देखी। 14 चार्जर मिले। काम का एक भी नहीं।",
+    "reply": "कॉपी बनना क़रीब एक महीने से बंद था।"
+   },
+   {
+    "say": "किसी को एक और कॉपी याद आई।",
+    "ask": "वह आपको कहाँ मिलेगी?",
+    "choices": [
+     "बैंक के लॉकर में",
+     "घर के कंप्यूटर में"
+    ],
+    "other": "लॉकर में सोना मिला, और एक दूसरे लॉकर की चाबी।",
+    "reply": "गैलिन सुसमैन के घर के कंप्यूटर में एक कॉपी थी।"
+   },
+   {
+    "say": "फ़िल्म बच गई! टीम उसे देखती है।",
+    "ask": "आपकी टीम क्या करेगी?",
+    "choices": [
+     "फिर से बनाएँगे",
+     "सिनेमा में भेजेंगे"
+    ],
+    "other": "फ़िल्म लगी। लोगों ने पॉपकॉर्न की तारीफ़ की।",
+    "reply": "फ़िल्म उतनी अच्छी नहीं थी। उसे फिर से बनाया।"
+   },
+   {
+    "say": "अब पूरी फ़िल्म फिर से बनानी है।",
+    "ask": "आपको कितना समय मिलेगा?",
+    "choices": [
+     "दो साल",
+     "नौ महीने"
+    ],
+    "other": "दो साल मिले। आपने आख़िरी हफ़्ते में शुरू किया।",
+    "reply": "नौ महीने मिले। रिलीज़ की तारीख़ नहीं बदली।"
+   }
+  ],
+  "end": [
+   "वुडी को दूसरी टीम चाहिए।",
+   "जाइए, फ़ोन का बैकअप लीजिए।",
+   "पिक्सार को आपको बुलाना चाहिए था।"
+  ],
+  "recall": {
+   "ask": "पिक्सार से टॉय स्टोरी 2 मिट गई थी। बचाने वाली कॉपी कहाँ थी?",
+   "line": "गैलिन सुसमैन के घर के कंप्यूटर में। वह छोटे बच्चे के साथ घर से काम कर रही थीं।"
+  },
+  "told": [
+   "1998 में पिक्सार, डिज़्नी के साथ सिनेमा के लिए *टॉय स्टोरी 2* बना रहा था।",
+   "एक *ग़लत कमांड* से 90% फ़िल्म मिट गई। सर्वर बंद करने में देर हो गई।",
+   "*कॉपी बनना* क़रीब एक महीने से बंद था।",
+   "गैलिन सुसमैन के घर पर एक कॉपी थी। वह *छोटे बच्चे के साथ घर से काम* कर रही थीं।",
+   "फिर पिक्सार को लगा कि फ़िल्म *उतनी अच्छी नहीं* है।",
+   "उसे *नौ महीने* में फिर से बनाया गया। रिलीज़ की तारीख़ नहीं बदली।"
+  ],
+  "lines": {}
+ }
+}

@@ -1,0 +1,1031 @@
+{
+ "id": "marathon-by-car",
+ "match": "the real runner",
+ "about": "a very fast Olympic runner",
+ "start": {
+  "say": "It is 1904. You are running the Olympic marathon.",
+  "go": "Run",
+  "music": "match",
+  "snap": {
+   "place": "ground",
+   "people": [
+    {
+     "id": "hero",
+     "look": "athlete-man",
+     "x": -24
+    }
+   ]
+  },
+  "scene": [
+   {
+    "do": "sound",
+    "name": "whistle"
+   },
+   {
+    "do": "enter",
+    "who": "engineer",
+    "look": "engineer",
+    "from": "left",
+    "x": -2,
+    "ms": 950,
+    "pose": "stand",
+    "face": -1
+   },
+   {
+    "do": "pose",
+    "who": "hero",
+    "face": 1
+   },
+   {
+    "do": "rest",
+    "ms": 250
+   },
+   {
+    "do": "walk",
+    "who": "hero",
+    "x": 20,
+    "ms": 800,
+    "pose": "stand"
+   },
+   {
+    "do": "pose",
+    "who": "engineer",
+    "pose": "stand"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   },
+   {
+    "do": "pose",
+    "who": "hero",
+    "pose": "sad"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   }
+  ]
+ },
+ "moments": [
+  {
+   "say": "It is 32°C. After nine miles, your legs give up.",
+   "ask": "How will you go on?",
+   "choices": [
+    "Walk the rest",
+    "Get into a car"
+   ],
+   "real": 1,
+   "other": "You walk. When you arrive, they are folding the chairs.",
+   "reply": "Fred Lorz had cramps, stopped, and got into a car.",
+   "music": "sneaky",
+   "cards": [
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "athlete-man",
+       "pose": "sad",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    },
+    {
+     "back": "dusk",
+     "things": [
+      {
+       "art": "car",
+       "x": 60,
+       "y": 33
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "leave",
+     "who": "engineer",
+     "to": "left",
+     "ms": 850
+    },
+    {
+     "do": "put",
+     "id": "car",
+     "art": "car",
+     "x": "off-left",
+     "y": 0,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "car",
+     "x": -2,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "sound",
+     "name": "press"
+    },
+    {
+     "do": "walk",
+     "who": "hero",
+     "x": -24,
+     "ms": 800,
+     "pose": "stand"
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "walk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "put",
+     "id": "goat",
+     "art": "goat",
+     "x": "off-left",
+     "y": 0,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "goat",
+     "x": -24,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "glide",
+     "what": "goat",
+     "x": "off-right+20",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "goat"
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 1,
+     "ms": 600
+    },
+    {
+     "do": "put",
+     "id": "chair",
+     "art": "chair",
+     "x": 42,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "chair",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "take",
+     "what": "chair"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "The car passes the other runners.",
+   "ask": "What will you do?",
+   "choices": [
+    "Wave at them",
+    "Hide your face"
+   ],
+   "real": 0,
+   "other": "You hide your face. Your number is still on your shirt.",
+   "reply": "He waved at the runners and at the crowd.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "athlete-man",
+       "pose": "cheer",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "car",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "athlete-man",
+       "pose": "sorry",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "enter",
+     "who": "engineer",
+     "look": "engineer",
+     "from": "right",
+     "x": 20,
+     "ms": 950,
+     "pose": "stand",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    },
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "leave",
+     "who": "engineer",
+     "to": "right",
+     "ms": 850
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sorry"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "enter",
+     "who": "boy",
+     "look": "boy",
+     "from": "right",
+     "x": 20,
+     "ms": 950,
+     "pose": "point",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "hop",
+     "who": "boy"
+    }
+   ]
+  },
+  {
+   "say": "At mile 19, the car breaks down.",
+   "ask": "What will you do now?",
+   "choices": [
+    "Repair the car",
+    "Start running again"
+   ],
+   "real": 1,
+   "other": "You look at the engine. Ten people come to give advice.",
+   "reply": "He got out, ran, and look who is first at the finish line!",
+   "music": "match",
+   "cards": [
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "driver",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "tyre",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "dusk",
+     "people": [
+      {
+       "who": "athlete-man",
+       "pose": "walk",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "sound",
+     "name": "crack"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "rest",
+     "ms": 400
+    },
+    {
+     "do": "glide",
+     "what": "car",
+     "x": "off-left+0",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "car"
+    },
+    {
+     "do": "walk",
+     "who": "hero",
+     "x": -2,
+     "ms": 800,
+     "pose": "stand"
+    },
+    {
+     "do": "walk",
+     "who": "hero",
+     "x": 20,
+     "ms": 800,
+     "pose": "cheer"
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    }
+   ],
+   "wrong": [
+    {
+     "do": "sound",
+     "name": "knock"
+    },
+    {
+     "do": "enter",
+     "who": "engineer",
+     "look": "engineer",
+     "from": "right",
+     "x": 20,
+     "ms": 950,
+     "pose": "point",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "enter",
+     "who": "boy",
+     "look": "boy",
+     "from": "right",
+     "x": 42,
+     "ms": 950,
+     "pose": "point",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "put",
+     "id": "goat",
+     "art": "goat",
+     "x": "off-left",
+     "y": 0,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "goat",
+     "x": -46,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "The crowd thinks you won!",
+   "ask": "What will they give you?",
+   "choices": [
+    "A wreath of leaves",
+    "The gold medal"
+   ],
+   "real": 0,
+   "other": "You bite the gold medal. It is chocolate.",
+   "reply": "The US President’s daughter put a wreath on his head.",
+   "music": "village",
+   "cards": [
+    {
+     "back": "stage",
+     "people": [
+      {
+       "who": "actress",
+       "pose": "point",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    },
+    {
+     "back": "stage",
+     "things": [
+      {
+       "art": "gold",
+       "x": 60,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "place",
+     "to": "stage"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "enter",
+     "who": "actress",
+     "look": "actress",
+     "from": "left",
+     "x": -2,
+     "ms": 950,
+     "pose": "talk",
+     "face": 1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": -1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "actress",
+     "pose": "point"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "shutter"
+    },
+    {
+     "do": "flash",
+     "much": 0.6,
+     "ms": 260
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "gold",
+     "art": "gold",
+     "x": -2,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "gold",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "crack"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "Someone says you came by car.",
+   "ask": "What will you say?",
+   "choices": [
+    "The car was slow",
+    "It was a joke"
+   ],
+   "real": 1,
+   "other": "The car was slow, you say. Nobody laughs.",
+   "reply": "He called it a joke, and was banned for life.",
+   "music": "trouble",
+   "cards": [
+    {
+     "back": "stage",
+     "people": [
+      {
+       "who": "athlete-man",
+       "pose": "talk",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "car",
+       "x": 82,
+       "y": 33
+      }
+     ]
+    },
+    {
+     "back": "stage",
+     "people": [
+      {
+       "who": "athlete-man",
+       "pose": "cheer",
+       "face": 1,
+       "x": 58
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "enter",
+     "who": "boss",
+     "look": "boss",
+     "from": "right",
+     "x": 42,
+     "ms": 950,
+     "pose": "point",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "pose",
+     "who": "actress",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "whistle"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "put",
+     "id": "car",
+     "art": "car",
+     "x": "off-right",
+     "y": 0,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "car",
+     "x": 42,
+     "ms": 1000
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "glide",
+     "what": "car",
+     "x": "off-right+20",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "car"
+    }
+   ]
+  }
+ ],
+ "end": [
+  [
+   1,
+   "You would have really run it. Wow."
+  ],
+  [
+   3,
+   "You know when to take an auto."
+  ],
+  [
+   5,
+   "Please show us your legs."
+  ]
+ ],
+ "recall": {
+  "ask": "A runner took a car in the 1904 Olympic marathon. What was his excuse?",
+  "line": "He said it was a joke. The life ban ended, and he won in Boston in 1905.",
+  "of": 4
+ },
+ "told": [
+  {
+   "text": "At the *1904 Olympics* in the US, the marathon was run in 32°C on dusty roads.",
+   "pic": {
+    "place": "ground",
+    "people": [
+     {
+      "id": "one",
+      "look": "athlete-man",
+      "pose": "walk",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Fred Lorz got cramps, stopped after nine miles, and *took a car*. He waved at the others.",
+   "pic": {
+    "place": "ground",
+    "people": [
+     {
+      "id": "one",
+      "look": "athlete-man",
+      "pose": "cheer",
+      "face": 1,
+      "x": -12
+     }
+    ],
+    "things": [
+     {
+      "id": "it",
+      "art": "car",
+      "x": 13,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "The car *broke down at mile 19*. He ran to the finish line.",
+   "pic": {
+    "place": "ground",
+    "things": [
+     {
+      "id": "it",
+      "art": "car",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  },
+  {
+   "text": "The US President’s daughter put a wreath on him. Then *the crowd spoke up*.",
+   "pic": {
+    "place": "stage",
+    "people": [
+     {
+      "id": "one",
+      "look": "actress",
+      "pose": "point",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "He said it was a joke, and was *banned for life*. Thomas Hicks got the gold.",
+   "pic": {
+    "place": "stage",
+    "people": [
+     {
+      "id": "one",
+      "look": "athlete-man",
+      "pose": "sad",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "The ban was lifted. In 1905 he *won the Boston Marathon*.",
+   "pic": {
+    "place": "stage",
+    "people": [
+     {
+      "id": "one",
+      "look": "athlete-man",
+      "pose": "cheer",
+      "face": 1,
+      "x": -12
+     }
+    ],
+    "things": [
+     {
+      "id": "it",
+      "art": "trophy",
+      "x": 13,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  }
+ ],
+ "sources": [
+  {
+   "title": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Athletics_at_the_1904_Summer_Olympics_%E2%80%93_Men%27s_marathon"
+  }
+ ],
+ "hi": {
+  "match": "असली धावक",
+  "about": "ओलंपिक का एक बहुत तेज़ धावक",
+  "start": {
+   "say": "साल 1904 है। आप ओलंपिक मैराथन दौड़ रहे हैं।",
+   "go": "दौड़ें"
+  },
+  "moments": [
+   {
+    "say": "गर्मी 32°C है। नौ मील बाद पैर जवाब दे गए।",
+    "ask": "आप आगे कैसे जाएँगे?",
+    "choices": [
+     "बाकी पैदल चलेंगे",
+     "गाड़ी में बैठेंगे"
+    ],
+    "other": "आप पैदल पहुँचे। तब तक कुर्सियाँ समेटी जा रही थीं।",
+    "reply": "फ़्रेड लॉर्ज़ के पैर अकड़ गए। वह गाड़ी में बैठ गया।"
+   },
+   {
+    "say": "गाड़ी दूसरे धावकों के पास से गुज़रती है।",
+    "ask": "आप क्या करेंगे?",
+    "choices": [
+     "हाथ हिलाते हैं",
+     "मुँह छिपाते हैं"
+    ],
+    "other": "आपने मुँह छिपाया। पर शर्ट पर आपका नंबर लिखा है।",
+    "reply": "उसने धावकों और भीड़, दोनों को हाथ हिलाया।"
+   },
+   {
+    "say": "19वें मील पर गाड़ी ख़राब हो गई।",
+    "ask": "अब आप क्या करेंगे?",
+    "choices": [
+     "गाड़ी ठीक करेंगे",
+     "फिर दौड़ेंगे"
+    ],
+    "other": "आपने बोनट खोला। अब दस लोग सलाह दे रहे हैं।",
+    "reply": "वह उतरा, दौड़ा, और फ़िनिश लाइन पर सबसे पहले!"
+   },
+   {
+    "say": "भीड़ को लगा कि आप जीत गए!",
+    "ask": "वे आपको क्या देंगे?",
+    "choices": [
+     "पत्तों का ताज",
+     "सोने का मेडल"
+    ],
+    "other": "आपने मेडल को दाँत से काटा। वह चॉकलेट निकला।",
+    "reply": "अमेरिकी राष्ट्रपति की बेटी ने उसे ताज पहनाया।"
+   },
+   {
+    "say": "किसी ने कहा, आप गाड़ी से आए।",
+    "ask": "आप क्या कहेंगे?",
+    "choices": [
+     "गाड़ी धीमी थी",
+     "वह मज़ाक था"
+    ],
+    "other": "आपने कहा, गाड़ी धीमी थी। कोई नहीं हँसा।",
+    "reply": "उसने कहा, मज़ाक था। उम्र भर की रोक लग गई।"
+   }
+  ],
+  "end": [
+   "आप सच में पूरा दौड़ जाते। वाह।",
+   "आप जानते हैं कि ऑटो कब लेना है।",
+   "ज़रा अपने पैर दिखाइए।"
+  ],
+  "recall": {
+   "ask": "1904 की ओलंपिक मैराथन में एक धावक गाड़ी से आया। उसका बहाना क्या था?",
+   "line": "उसने कहा, मज़ाक था। रोक हटी, और 1905 में वह बॉस्टन में जीता।"
+  },
+  "told": [
+   "अमेरिका में *1904 के ओलंपिक* की मैराथन 32°C में, धूल भरी सड़कों पर हुई।",
+   "फ़्रेड लॉर्ज़ के पैर अकड़े। नौ मील बाद वह रुका और *गाड़ी में बैठा*। उसने सबको हाथ हिलाया।",
+   "गाड़ी *19वें मील पर ख़राब* हुई। वह दौड़कर फ़िनिश लाइन तक गया।",
+   "अमेरिकी राष्ट्रपति की बेटी ने उसे ताज पहनाया। तभी *भीड़ ने सच बता दिया*।",
+   "उसने कहा, मज़ाक था। उस पर *उम्र भर की रोक* लगी। सोना थॉमस हिक्स को मिला।",
+   "रोक हट गई। 1905 में उसने *बॉस्टन मैराथन जीती*।"
+  ],
+  "lines": {}
+ }
+}

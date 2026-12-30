@@ -15,7 +15,7 @@ export const choiceLine = (m: Pick<Moment, 'choices'>, t: Pick<Words, 'or'>): st
 /** Everything the game may read from a story that is already in this language. */
 export function linesOf(s: StoryFile, t: Words): string[] {
   const asked = s.moments[s.recall.of]
-  return [...new Set([t.true, t.slow, t.remembered, t.other, s.start.say, ...s.moments.flatMap((m) => [m.say, ...(m.ask ? [m.ask] : []), choiceLine(m, t), m.other, m.reply]), ...s.told.map((x) => x.text), s.recall.ask, s.recall.line, choiceLine(asked, t)].map(plain))]
+  return [...new Set([t.true, t.slow, t.remembered, t.other, s.start.say, ...s.moments.flatMap((m) => [m.say, ...(m.ask ? [m.ask] : []), choiceLine(m, t), m.other, m.reply]), ...s.end.map(([, line]) => line), ...s.told.map((x) => x.text), s.recall.ask, s.recall.line, choiceLine(asked, t)].map(plain))]
 }
 
 let clips = new Set<string>()

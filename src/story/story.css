@@ -105,3 +105,13 @@ html, body, .two.wait button { cursor: image-set(url("./arrow.png") 1x, url("./a
 .two button:not([aria-disabled='true']), .skip, .reread button { cursor: image-set(url("./hand.png") 1x, url("./hand@2.png") 2x) 9 1, pointer; }
 @media (min-width: 700px) and (min-height: 481px) { .recall .head { text-align: center; } }
 @media (min-width: 700px) and (min-height: 761px) { .words { max-width: 520px; } .words h1 { font-size: 42px; } .words p { font-size: 32px; } .words h1 + p { font-size: 28px; margin-top: 8px; } :lang(hi) .words h1 { font-size: 38px; } :lang(hi) .words p { font-size: 31px; } :lang(hi) .words h1 + p { font-size: 26px; } }
+
+/* The narrator's line sits above the news, on one row even on a small phone. */
+@media (max-width: 699px) { .say small { font-size: 20px; padding-inline: 10px; } } @media (max-width: 385px) { .say small { font-size: 18.5px; padding-inline: 8px; } :lang(hi) .say small { font-size: 18px; } } @media (max-width: 345px) { .say small, :lang(hi) .say small { font-size: 17px; padding-inline: 7px; } }
+/* The streak and the account on the last page of a day. */
+.mine-days { display: grid; gap: 8px; } .mine-days :is(.streak h3, .streak-start, .small-print, .keep p) { margin: 0; } .mine-days .streak { display: grid; gap: 7px; } .mine-days .streak h3 { font-weight: 400; font-size: 25px; } .mine-days .week i { height: 20px; } .mine-days .week li { gap: 2px; }
+.mine-days .account { justify-self: start; min-height: 44px; padding: 4px 0 8px; border: 0; background: none; color: #ffd27a; font: inherit; font-size: 21px; text-decoration: underline; text-underline-offset: 4px; } .mine-days .account:focus-visible { outline: 3px solid var(--sun); }
+:lang(hi) :is(.mine-days .streak h3, .streak-start, .week span, .choices button, .account, .gate p, .gate .btn) { font-family: "Hindi", "Mukta", sans-serif; }
+@media (max-height: 620px) { .mine-days .streak .small-print { display: none; } .mine-days .week i { height: 14px; } }
+.mine-days .soon { margin: 0; font-size: 25px; line-height: 1; color: #fff4d8; } :lang(hi) .soon { font-family: "Hindi", "Mukta", sans-serif; font-size: 22px; }
+@media (max-height: 480px) { .dayend .head { padding-right: 120px; } }

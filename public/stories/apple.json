@@ -1,393 +1,1519 @@
 {
-  "id": "apple",
-  "match": "the real team",
-  "about": "a satellite built in a shed",
-  "drawings": [
+ "id": "apple",
+ "match": "the real team",
+ "about": "a satellite built in a shed",
+ "drawings": [
+  {
+   "id": "satellite",
+   "tall": 28,
+   "works": "waves",
+   "shapes": [
+    "rect 20 29 8 4 #5e5a52",
+    "tri 19 35 29 35 24 30 #47433d",
+    "rect 22 10 4 5 #5e5a52",
+    "oval 24 8 10 3 #a39d92",
+    "oval 24 7 9 2 #cfc9bd",
+    "line 24 7 24 2 1 #5e5a52",
+    "oval 24 2 1 1 #c45a38",
+    "rect 16 14 16 16 #a88238",
+    "rect 17 14 14 15 #c9a252",
+    "rect 18 15 4 13 #e0be6f",
+    "rect 16 17 16 2 #7d786f",
+    "rect 16 25 16 2 #7d786f",
+    "oval 24 14 8 2 #b5b0a5",
+    "oval 24 29 8 2 #7d786f",
+    "oval 24 22 2 2 #3d3833",
+    "rect 13 16 3 12 #2b3742",
+    "rect 14 17 1 10 #526475",
+    "rect 32 16 3 12 #2b3742",
+    "rect 33 17 1 10 #526475"
+   ]
+  },
+  {
+   "id": "satellite-up",
+   "tall": 34,
+   "works": "waves",
+   "shapes": [
+    "rect 22 10 4 5 #5e5a52",
+    "oval 24 8 10 3 #a39d92",
+    "oval 24 7 9 2 #cfc9bd",
+    "line 24 7 24 2 1 #5e5a52",
+    "oval 24 2 1 1 #c45a38",
+    "rect 16 14 16 16 #a88238",
+    "rect 17 14 14 15 #c9a252",
+    "rect 18 15 4 13 #e0be6f",
+    "rect 16 17 16 2 #7d786f",
+    "rect 16 25 16 2 #7d786f",
+    "oval 24 14 8 2 #b5b0a5",
+    "oval 24 29 8 2 #7d786f",
+    "oval 24 22 2 2 #3d3833",
+    "rect 13 16 3 12 #2b3742",
+    "rect 14 17 1 10 #526475",
+    "rect 32 19 3 3 #a39d92",
+    "rect 34 15 14 12 #5e5a52",
+    "rect 35 16 12 10 #3b5a78",
+    "line 39 16 39 26 1 #7fa3bd",
+    "line 43 16 43 26 1 #7fa3bd",
+    "line 35 21 47 21 1 #7fa3bd"
+   ]
+  },
+  {
+   "id": "cart",
+   "tall": 24,
+   "shapes": [
+    "line 24 22 44 16 2 #6b4122",
+    "rect 4 18 24 6 #6b4122",
+    "rect 4 18 24 1 #a87143",
+    "rect 4 21 24 1 #8c5a32",
+    "rect 6 14 2 5 #a87143",
+    "rect 25 14 2 5 #a87143",
+    "oval 16 26 9 9 #6b4122",
+    "oval 16 26 7 7 #3b2212",
+    "line 16 18 16 34 2 #a87143",
+    "line 8 26 24 26 2 #a87143",
+    "line 10 20 22 32 1 #8c5a32",
+    "line 22 20 10 32 1 #8c5a32",
+    "oval 16 26 2 2 #c28e5c"
+   ]
+  },
+  {
+   "id": "bullock",
+   "tall": 30,
+   "shapes": [
+    "line 10 17 7 26 2 #d6cbb8",
+    "oval 7 28 2 2 #7a5c44",
+    "rect 12 24 3 10 #c4b9a6",
+    "rect 27 24 3 10 #c4b9a6",
+    "rect 12 33 3 2 #4f4138",
+    "rect 27 33 3 2 #4f4138",
+    "oval 22 19 12 7 #f0e9db",
+    "oval 29 13 5 4 #f0e9db",
+    "rect 15 24 3 10 #f0e9db",
+    "rect 30 24 3 10 #f0e9db",
+    "rect 15 33 4 2 #4f4138",
+    "rect 30 33 4 2 #4f4138",
+    "line 30 16 37 15 7 #f0e9db",
+    "oval 39 15 4 4 #f0e9db",
+    "oval 43 17 3 2 #6b584d",
+    "line 38 11 36 5 2 #9c8264",
+    "line 41 11 43 5 2 #9c8264",
+    "oval 36 15 2 1 #d6cbb8",
+    "oval 40 14 1 1 #2e1d12",
+    "line 31 8 28 18 2 #6b4122"
+   ]
+  },
+  {
+   "id": "rocket",
+   "tall": 64,
+   "works": "fire",
+   "shapes": [
+    "rect 21 9 6 21 #efe8da",
+    "rect 21 9 2 21 #fffaf0",
+    "rect 26 9 1 21 #c9c0ae",
+    "tri 21 9 27 9 24 2 #efe8da",
+    "rect 21 13 6 1 #59534c",
+    "rect 21 21 6 1 #59534c",
+    "rect 22 16 4 1 #3b5a78",
+    "tri 18 30 21 24 21 30 #c9c0ae",
+    "tri 30 30 27 24 27 30 #a59b89",
+    "rect 22 30 4 2 #3d3833"
+   ]
+  },
+  {
+   "id": "television",
+   "tall": 30,
+   "works": "light",
+   "shapes": [
+    "line 14 30 11 35 2 #4f311b",
+    "line 34 30 37 35 2 #4f311b",
+    "line 23 7 15 1 1 #a59b89",
+    "line 25 7 33 1 1 #a59b89",
+    "rect 8 8 32 22 #8c5a32",
+    "rect 8 8 32 2 #a87143",
+    "rect 8 28 32 2 #6b4122",
+    "rect 10 11 22 15 #2e2e2c",
+    "rect 11 12 20 13 #c9dccf",
+    "rect 12 13 6 3 #f6fff4",
+    "oval 21 17 2 2 #4d5a52",
+    "rect 18 20 7 5 #4d5a52",
+    "rect 34 11 4 15 #6b4122",
+    "oval 36 14 1 1 #e8dcc0",
+    "oval 36 19 1 1 #e8dcc0"
+   ]
+  },
+  {
+   "id": "truck",
+   "tall": 26,
+   "shapes": [
+    "rect 4 12 26 15 #8a5a34",
+    "rect 4 12 26 2 #a87143",
+    "rect 4 18 26 1 #6b4122",
+    "rect 4 23 26 1 #6b4122",
+    "rect 31 14 12 13 #b4552f",
+    "rect 31 14 12 2 #d9773f",
+    "rect 34 17 7 5 #8fc7cc",
+    "rect 3 27 41 3 #3d3833",
+    "oval 11 31 4 4 #1f1a18",
+    "oval 11 31 1 1 #8d938c",
+    "oval 36 31 4 4 #1f1a18",
+    "oval 36 31 1 1 #8d938c"
+   ]
+  }
+ ],
+ "start": {
+  "say": "You build satellites for India. Your office is a shed.",
+  "go": "Switch it on",
+  "music": "village",
+  "snap": {
+   "place": "field",
+   "people": [
     {
-      "id": "satellite",
-      "tall": 28,
-      "works": "waves",
-      "shapes": [
-        "rect 20 29 8 4 #5e5a52",
-        "tri 19 35 29 35 24 30 #47433d",
-        "rect 22 10 4 5 #5e5a52",
-        "oval 24 8 10 3 #a39d92",
-        "oval 24 7 9 2 #cfc9bd",
-        "line 24 7 24 2 1 #5e5a52",
-        "oval 24 2 1 1 #c45a38",
-        "rect 16 14 16 16 #a88238",
-        "rect 17 14 14 15 #c9a252",
-        "rect 18 15 4 13 #e0be6f",
-        "rect 16 17 16 2 #7d786f",
-        "rect 16 25 16 2 #7d786f",
-        "oval 24 14 8 2 #b5b0a5",
-        "oval 24 29 8 2 #7d786f",
-        "oval 24 22 2 2 #3d3833",
-        "rect 13 16 3 12 #2b3742",
-        "rect 14 17 1 10 #526475",
-        "rect 32 16 3 12 #2b3742",
-        "rect 33 17 1 10 #526475"
-      ]
-    },
-    {
-      "id": "satellite-up",
-      "tall": 34,
-      "works": "waves",
-      "shapes": [
-        "rect 22 10 4 5 #5e5a52",
-        "oval 24 8 10 3 #a39d92",
-        "oval 24 7 9 2 #cfc9bd",
-        "line 24 7 24 2 1 #5e5a52",
-        "oval 24 2 1 1 #c45a38",
-        "rect 16 14 16 16 #a88238",
-        "rect 17 14 14 15 #c9a252",
-        "rect 18 15 4 13 #e0be6f",
-        "rect 16 17 16 2 #7d786f",
-        "rect 16 25 16 2 #7d786f",
-        "oval 24 14 8 2 #b5b0a5",
-        "oval 24 29 8 2 #7d786f",
-        "oval 24 22 2 2 #3d3833",
-        "rect 13 16 3 12 #2b3742",
-        "rect 14 17 1 10 #526475",
-        "rect 32 19 3 3 #a39d92",
-        "rect 34 15 14 12 #5e5a52",
-        "rect 35 16 12 10 #3b5a78",
-        "line 39 16 39 26 1 #7fa3bd",
-        "line 43 16 43 26 1 #7fa3bd",
-        "line 35 21 47 21 1 #7fa3bd"
-      ]
-    },
-    {
-      "id": "cart",
-      "tall": 24,
-      "shapes": [
-        "line 24 22 44 16 2 #6b4122",
-        "rect 4 18 24 6 #6b4122",
-        "rect 4 18 24 1 #a87143",
-        "rect 4 21 24 1 #8c5a32",
-        "rect 6 14 2 5 #a87143",
-        "rect 25 14 2 5 #a87143",
-        "oval 16 26 9 9 #6b4122",
-        "oval 16 26 7 7 #3b2212",
-        "line 16 18 16 34 2 #a87143",
-        "line 8 26 24 26 2 #a87143",
-        "line 10 20 22 32 1 #8c5a32",
-        "line 22 20 10 32 1 #8c5a32",
-        "oval 16 26 2 2 #c28e5c"
-      ]
-    },
-    {
-      "id": "bullock",
-      "tall": 30,
-      "shapes": [
-        "line 10 17 7 26 2 #d6cbb8",
-        "oval 7 28 2 2 #7a5c44",
-        "rect 12 24 3 10 #c4b9a6",
-        "rect 27 24 3 10 #c4b9a6",
-        "rect 12 33 3 2 #4f4138",
-        "rect 27 33 3 2 #4f4138",
-        "oval 22 19 12 7 #f0e9db",
-        "oval 29 13 5 4 #f0e9db",
-        "rect 15 24 3 10 #f0e9db",
-        "rect 30 24 3 10 #f0e9db",
-        "rect 15 33 4 2 #4f4138",
-        "rect 30 33 4 2 #4f4138",
-        "line 30 16 37 15 7 #f0e9db",
-        "oval 39 15 4 4 #f0e9db",
-        "oval 43 17 3 2 #6b584d",
-        "line 38 11 36 5 2 #9c8264",
-        "line 41 11 43 5 2 #9c8264",
-        "oval 36 15 2 1 #d6cbb8",
-        "oval 40 14 1 1 #2e1d12",
-        "line 31 8 28 18 2 #6b4122"
-      ]
-    },
-    {
-      "id": "rocket",
-      "tall": 64,
-      "works": "fire",
-      "shapes": [
-        "rect 21 9 6 21 #efe8da",
-        "rect 21 9 2 21 #fffaf0",
-        "rect 26 9 1 21 #c9c0ae",
-        "tri 21 9 27 9 24 2 #efe8da",
-        "rect 21 13 6 1 #59534c",
-        "rect 21 21 6 1 #59534c",
-        "rect 22 16 4 1 #3b5a78",
-        "tri 18 30 21 24 21 30 #c9c0ae",
-        "tri 30 30 27 24 27 30 #a59b89",
-        "rect 22 30 4 2 #3d3833"
-      ]
-    },
-    {
-      "id": "television",
-      "tall": 30,
-      "works": "light",
-      "shapes": [
-        "line 14 30 11 35 2 #4f311b",
-        "line 34 30 37 35 2 #4f311b",
-        "line 23 7 15 1 1 #a59b89",
-        "line 25 7 33 1 1 #a59b89",
-        "rect 8 8 32 22 #8c5a32",
-        "rect 8 8 32 2 #a87143",
-        "rect 8 28 32 2 #6b4122",
-        "rect 10 11 22 15 #2e2e2c",
-        "rect 11 12 20 13 #c9dccf",
-        "rect 12 13 6 3 #f6fff4",
-        "oval 21 17 2 2 #4d5a52",
-        "rect 18 20 7 5 #4d5a52",
-        "rect 34 11 4 15 #6b4122",
-        "oval 36 14 1 1 #e8dcc0",
-        "oval 36 19 1 1 #e8dcc0"
-      ]
-    },
-    {
-      "id": "truck",
-      "tall": 26,
-      "shapes": [
-        "rect 4 12 26 15 #8a5a34",
-        "rect 4 12 26 2 #a87143",
-        "rect 4 18 26 1 #6b4122",
-        "rect 4 23 26 1 #6b4122",
-        "rect 31 14 12 13 #b4552f",
-        "rect 31 14 12 2 #d9773f",
-        "rect 34 17 7 5 #8fc7cc",
-        "rect 3 27 41 3 #3d3833",
-        "oval 11 31 4 4 #1f1a18",
-        "oval 11 31 1 1 #8d938c",
-        "oval 36 31 4 4 #1f1a18",
-        "oval 36 31 1 1 #8d938c"
-      ]
+     "id": "engineer",
+     "x": -38,
+     "pose": "stand",
+     "face": 1
     }
+   ],
+   "things": [
+    {
+     "id": "shed",
+     "art": "shed",
+     "x": 14
+    },
+    {
+     "id": "apple",
+     "art": "satellite",
+     "x": 14,
+     "front": true
+    }
+   ]
+  },
+  "scene": [
+   {
+    "do": "walk",
+    "who": "engineer",
+    "x": -10,
+    "ms": 700,
+    "pose": "point",
+    "face": 1
+   },
+   {
+    "do": "sound",
+    "name": "click"
+   },
+   {
+    "do": "switch",
+    "what": "apple",
+    "on": true
+   },
+   {
+    "do": "sound",
+    "name": "radio"
+   },
+   {
+    "do": "rest",
+    "ms": 900
+   },
+   {
+    "do": "switch",
+    "what": "apple",
+    "on": false
+   },
+   {
+    "do": "sound",
+    "name": "none"
+   },
+   {
+    "do": "rest",
+    "ms": 250
+   },
+   {
+    "do": "switch",
+    "what": "apple",
+    "on": true
+   },
+   {
+    "do": "sound",
+    "name": "radio"
+   },
+   {
+    "do": "rest",
+    "ms": 300
+   },
+   {
+    "do": "switch",
+    "what": "apple",
+    "on": false
+   },
+   {
+    "do": "sound",
+    "name": "late"
+   },
+   {
+    "do": "pose",
+    "who": "engineer",
+    "pose": "sad"
+   },
+   {
+    "do": "rest",
+    "ms": 500
+   },
+   {
+    "do": "enter",
+    "who": "engineer2",
+    "from": "left",
+    "x": -36,
+    "ms": 900,
+    "pose": "talk",
+    "face": 1
+   },
+   {
+    "do": "rest",
+    "ms": 300
+   }
+  ]
+ },
+ "moments": [
+  {
+   "say": "The radio link has a fault.",
+   "ask": "Where will you test it?",
+   "choices": [
+    "In an open field",
+    "In the shed"
+   ],
+   "real": 0,
+   "other": "You stay in the shed. A pigeon joins the team.",
+   "reply": "The team took it to an open field.",
+   "music": "village",
+   "cards": [
+    {
+     "back": "dusk",
+     "things": [
+      {
+       "art": "satellite",
+       "x": 74,
+       "y": 35,
+       "on": true
+      }
+     ],
+     "people": [
+      {
+       "who": "engineer",
+       "pose": "point",
+       "face": 1,
+       "x": 44
+      }
+     ]
+    },
+    {
+     "back": "dusk",
+     "things": [
+      {
+       "art": "shed",
+       "x": 60,
+       "y": 44
+      }
+     ],
+     "people": [
+      {
+       "who": "engineer",
+       "pose": "stand",
+       "face": 1,
+       "x": 60,
+       "y": 52
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "stand",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 200
+    },
+    {
+     "together": [
+      {
+       "do": "walk",
+       "who": "engineer",
+       "x": "off-right",
+       "ms": 1300
+      },
+      {
+       "do": "walk",
+       "who": "engineer2",
+       "x": "off-right+18",
+       "ms": 1500
+      },
+      {
+       "inTurn": [
+        {
+         "do": "rest",
+         "ms": 500
+        },
+        {
+         "together": [
+          {
+           "do": "glide",
+           "what": "shed",
+           "ms": 1000,
+           "x": "off-left-40"
+          },
+          {
+           "do": "glide",
+           "what": "apple",
+           "ms": 1000,
+           "x": "off-left-40"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "take",
+     "what": "engineer"
+    },
+    {
+     "do": "take",
+     "what": "engineer2"
+    },
+    {
+     "do": "take",
+     "what": "shed"
+    },
+    {
+     "do": "take",
+     "what": "apple"
+    },
+    {
+     "do": "appear",
+     "id": "engineer",
+     "x": "off-left"
+    },
+    {
+     "do": "appear",
+     "id": "engineer2",
+     "x": "off-left-18"
+    },
+    {
+     "together": [
+      {
+       "do": "walk",
+       "who": "engineer",
+       "x": -8,
+       "ms": 1300,
+       "pose": "point",
+       "face": 1
+      },
+      {
+       "do": "walk",
+       "who": "engineer2",
+       "x": -34,
+       "ms": 1300,
+       "pose": "stand",
+       "face": 1
+      }
+     ]
+    },
+    {
+     "do": "rest",
+     "ms": 400
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "pigeon",
+     "art": "pigeon",
+     "x": "off-right",
+     "y": -46
+    },
+    {
+     "do": "glide",
+     "what": "pigeon",
+     "x": 40,
+     "y": 0,
+     "ms": 1300
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "point",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 1100
+    }
+   ]
+  },
+  {
+   "say": "The test needs a stand that is not magnetic.",
+   "ask": "What will you put it on?",
+   "choices": [
+    "A wooden boat",
+    "A bullock cart"
+   ],
+   "real": 1,
+   "other": "You bring a boat. There is no water in the field.",
+   "reply": "The satellite sat on a bullock cart.",
+   "music": "sneaky",
+   "cards": [
+    {
+     "back": "dusk",
+     "things": [
+      {
+       "art": "boat",
+       "x": 60,
+       "y": 35
+      }
+     ]
+    },
+    {
+     "back": "dusk",
+     "things": [
+      {
+       "art": "cart",
+       "x": 45,
+       "y": 36
+      },
+      {
+       "art": "bullock",
+       "x": 84,
+       "y": 36
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "together": [
+      {
+       "do": "walk",
+       "who": "engineer",
+       "x": 55,
+       "ms": 1000,
+       "pose": "stand",
+       "face": -1
+      },
+      {
+       "do": "leave",
+       "who": "engineer2",
+       "to": "left",
+       "ms": 600
+      }
+     ]
+    },
+    {
+     "do": "put",
+     "id": "bullock",
+     "art": "bullock",
+     "x": "off-left"
+    },
+    {
+     "do": "put",
+     "id": "cart",
+     "art": "cart",
+     "x": "off-left-43"
+    },
+    {
+     "do": "put",
+     "id": "apple",
+     "art": "satellite",
+     "x": "off-left-50",
+     "y": -18
+    },
+    {
+     "do": "sound",
+     "name": "jump"
+    },
+    {
+     "together": [
+      {
+       "do": "glide",
+       "what": "bullock",
+       "ms": 2600,
+       "x": 22,
+       "even": true
+      },
+      {
+       "do": "glide",
+       "what": "cart",
+       "ms": 2600,
+       "x": -21,
+       "even": true
+      },
+      {
+       "do": "glide",
+       "what": "apple",
+       "ms": 2600,
+       "x": -28,
+       "even": true
+      }
+     ]
+    },
+    {
+     "do": "sound",
+     "name": "knock"
+    },
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "point"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "switch",
+     "what": "apple",
+     "on": true
+    },
+    {
+     "do": "sound",
+     "name": "radio"
+    },
+    {
+     "do": "rest",
+     "ms": 700
+    },
+    {
+     "do": "sound",
+     "name": "radio"
+    },
+    {
+     "do": "rest",
+     "ms": 700
+    },
+    {
+     "do": "switch",
+     "what": "apple",
+     "on": false
+    },
+    {
+     "do": "sound",
+     "name": "done"
+    },
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "cheer"
+    },
+    {
+     "times": 2,
+     "beats": [
+      {
+       "do": "hop",
+       "who": "engineer"
+      }
+     ]
+    },
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "stand"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "boat",
+     "art": "boat",
+     "x": "off-right"
+    },
+    {
+     "do": "glide",
+     "what": "boat",
+     "x": 30,
+     "ms": 1200,
+     "even": true
+    },
+    {
+     "do": "sound",
+     "name": "thud"
+    },
+    {
+     "together": [
+      {
+       "do": "pose",
+       "who": "engineer",
+       "pose": "sad"
+      },
+      {
+       "do": "pose",
+       "who": "engineer2",
+       "pose": "sad"
+      }
+     ]
+    },
+    {
+     "do": "rest",
+     "ms": 1000
+    }
+   ]
+  },
+  {
+   "say": "Now it has to go to space.",
+   "ask": "Whose rocket will you use?",
+   "choices": [
+    "Europe’s",
+    "India’s"
+   ],
+   "real": 0,
+   "other": "You wait for an Indian one. The bullock falls asleep.",
+   "reply": "It went on a test flight of Europe’s Ariane rocket.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "dusk",
+     "things": [
+      {
+       "art": "rocket",
+       "x": 60,
+       "y": 60
+      }
+     ]
+    },
+    {
+     "back": "night",
+     "things": [
+      {
+       "art": "shed",
+       "x": 60,
+       "y": 44
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "together": [
+      {
+       "do": "walk",
+       "who": "engineer",
+       "x": "off-right",
+       "ms": 700
+      },
+      {
+       "inTurn": [
+        {
+         "do": "rest",
+         "ms": 200
+        },
+        {
+         "together": [
+          {
+           "do": "glide",
+           "what": "bullock",
+           "ms": 1700,
+           "x": "off-right+43",
+           "even": true
+          },
+          {
+           "do": "glide",
+           "what": "cart",
+           "ms": 1700,
+           "x": "off-right",
+           "even": true
+          },
+          {
+           "do": "glide",
+           "what": "apple",
+           "ms": 1700,
+           "x": "off-right-7",
+           "even": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "take",
+     "what": "engineer"
+    },
+    {
+     "do": "take",
+     "what": "bullock"
+    },
+    {
+     "do": "take",
+     "what": "cart"
+    },
+    {
+     "do": "take",
+     "what": "apple"
+    },
+    {
+     "do": "put",
+     "id": "rocket",
+     "art": "rocket",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "do": "flash",
+     "much": 0.8,
+     "ms": 300
+    },
+    {
+     "do": "rest",
+     "ms": 500
+    },
+    {
+     "times": 3,
+     "beats": [
+      {
+       "do": "sound",
+       "name": "tick"
+      },
+      {
+       "do": "rest",
+       "ms": 500
+      }
+     ]
+    },
+    {
+     "do": "switch",
+     "what": "rocket",
+     "on": true
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    },
+    {
+     "do": "rest",
+     "ms": 500
+    },
+    {
+     "do": "glide",
+     "what": "rocket",
+     "ms": 2200,
+     "y": -260,
+     "high": 1
+    },
+    {
+     "do": "take",
+     "what": "rocket"
+    },
+    {
+     "do": "place",
+     "to": "space"
+    },
+    {
+     "do": "put",
+     "id": "apple",
+     "art": "satellite-up",
+     "x": -46,
+     "y": -26
+    },
+    {
+     "do": "glide",
+     "what": "apple",
+     "ms": 1300,
+     "x": 0,
+     "y": -34
+    },
+    {
+     "do": "sound",
+     "name": "lock"
+    },
+    {
+     "do": "rest",
+     "ms": 200
+    },
+    {
+     "do": "sound",
+     "name": "none"
+    },
+    {
+     "do": "rest",
+     "ms": 700
+    }
+   ],
+   "wrong": [
+    {
+     "times": 2,
+     "beats": [
+      {
+       "do": "set",
+       "dial": "night",
+       "to": 0.9,
+       "ms": 450
+      },
+      {
+       "do": "set",
+       "dial": "night",
+       "to": 0,
+       "ms": 450
+      }
+     ]
+    },
+    {
+     "do": "put",
+     "id": "sleep",
+     "art": "zzz",
+     "x": 40,
+     "y": -26
+    },
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 1200
+    }
+   ]
+  },
+  {
+   "say": "You are in space. But one solar panel is stuck.",
+   "ask": "What can your satellite do?",
+   "choices": [
+    "Only beep",
+    "Send TV programmes"
+   ],
+   "real": 1,
+   "other": "It only beeps. India watches a beep for an hour.",
+   "reply": "One panel stayed shut, and it still sent TV programmes!",
+   "music": "match",
+   "cards": [
+    {
+     "back": "space",
+     "things": [
+      {
+       "art": "satellite-up",
+       "x": 60,
+       "y": 37,
+       "on": true
+      }
+     ]
+    },
+    {
+     "back": "night",
+     "things": [
+      {
+       "art": "television",
+       "x": 60,
+       "y": 36
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "switch",
+     "what": "apple",
+     "on": true
+    },
+    {
+     "do": "sound",
+     "name": "radio"
+    },
+    {
+     "do": "rest",
+     "ms": 1100
+    },
+    {
+     "do": "sound",
+     "name": "radio"
+    },
+    {
+     "do": "rest",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "apple"
+    },
+    {
+     "do": "place",
+     "to": "field"
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 0.8
+    },
+    {
+     "do": "put",
+     "id": "tv",
+     "art": "television",
+     "x": 24,
+     "y": 0
+    },
+    {
+     "do": "enter",
+     "who": "engineer",
+     "from": "left",
+     "x": -10,
+     "ms": 900,
+     "pose": "point",
+     "face": 1
+    },
+    {
+     "do": "sound",
+     "name": "click"
+    },
+    {
+     "do": "switch",
+     "what": "tv",
+     "on": true
+    },
+    {
+     "do": "sound",
+     "name": "crowd"
+    },
+    {
+     "do": "enter",
+     "who": "engineer2",
+     "from": "left",
+     "x": -34,
+     "ms": 700,
+     "pose": "cheer",
+     "face": 1
+    },
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "cheer"
+    },
+    {
+     "times": 2,
+     "beats": [
+      {
+       "together": [
+        {
+         "do": "hop",
+         "who": "engineer"
+        },
+        {
+         "inTurn": [
+          {
+           "do": "rest",
+           "ms": 80
+          },
+          {
+           "do": "hop",
+           "who": "engineer2"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    }
+   ],
+   "wrong": [
+    {
+     "do": "switch",
+     "what": "apple",
+     "on": true
+    },
+    {
+     "do": "sound",
+     "name": "radio"
+    },
+    {
+     "do": "rest",
+     "ms": 700
+    },
+    {
+     "do": "take",
+     "what": "apple"
+    },
+    {
+     "do": "place",
+     "to": "home"
+    },
+    {
+     "do": "put",
+     "id": "set9",
+     "art": "television",
+     "x": 34,
+     "on": true
+    },
+    {
+     "do": "appear",
+     "id": "g1",
+     "look": "grandfather",
+     "x": -22,
+     "face": 1
+    },
+    {
+     "do": "appear",
+     "id": "g2",
+     "look": "grandmother",
+     "x": 0,
+     "face": 1
+    },
+    {
+     "do": "sound",
+     "name": "radio"
+    },
+    {
+     "do": "rest",
+     "ms": 900
+    },
+    {
+     "do": "sound",
+     "name": "radio"
+    },
+    {
+     "do": "rest",
+     "ms": 700
+    }
+   ]
+  },
+  {
+   "say": "Your satellite is sending TV programmes.",
+   "ask": "How long will it work?",
+   "choices": [
+    "Two weeks",
+    "Two years"
+   ],
+   "real": 1,
+   "other": "You say two weeks. The satellite is hurt.",
+   "reply": "It worked for more than two years.",
+   "music": "village",
+   "cards": [
+    {
+     "back": "night",
+     "things": [
+      {
+       "art": "television",
+       "x": 60,
+       "y": 36
+      }
+     ]
+    },
+    {
+     "back": "space",
+     "things": [
+      {
+       "art": "satellite-up",
+       "x": 60,
+       "y": 37,
+       "on": true
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "stand"
+    },
+    {
+     "do": "pose",
+     "who": "engineer2",
+     "pose": "stand"
+    },
+    {
+     "times": 3,
+     "beats": [
+      {
+       "do": "set",
+       "dial": "night",
+       "to": 0,
+       "ms": 450
+      },
+      {
+       "do": "rest",
+       "ms": 150
+      },
+      {
+       "do": "set",
+       "dial": "night",
+       "to": 0.8,
+       "ms": 450
+      },
+      {
+       "do": "sound",
+       "name": "tick"
+      }
+     ]
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "say",
+     "line": "Not bad for something from a shed."
+    },
+    {
+     "do": "pose",
+     "who": "engineer",
+     "pose": "cheer"
+    },
+    {
+     "do": "pose",
+     "who": "engineer2",
+     "pose": "cheer"
+    },
+    {
+     "do": "sound",
+     "name": "done"
+    },
+    {
+     "times": 2,
+     "beats": [
+      {
+       "together": [
+        {
+         "do": "hop",
+         "who": "engineer"
+        },
+        {
+         "inTurn": [
+          {
+           "do": "rest",
+           "ms": 80
+          },
+          {
+           "do": "hop",
+           "who": "engineer2"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "rest",
+     "ms": 1500
+    }
+   ],
+   "wrong": [
+    {
+     "do": "take",
+     "what": "tv"
+    },
+    {
+     "do": "take",
+     "what": "engineer"
+    },
+    {
+     "do": "take",
+     "what": "engineer2"
+    },
+    {
+     "do": "place",
+     "to": "space"
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 0
+    },
+    {
+     "do": "put",
+     "id": "sat9",
+     "art": "satellite-up",
+     "x": 0,
+     "y": -34,
+     "on": true
+    },
+    {
+     "do": "rest",
+     "ms": 500
+    },
+    {
+     "do": "switch",
+     "what": "sat9",
+     "on": false
+    },
+    {
+     "do": "sound",
+     "name": "late"
+    },
+    {
+     "do": "glide",
+     "what": "sat9",
+     "y": -22,
+     "turn": 2,
+     "ms": 1200
+    },
+    {
+     "do": "rest",
+     "ms": 700
+    }
+   ]
+  }
+ ],
+ "end": [
+  [
+   1,
+   "Your satellite is still in the shed."
   ],
-  "start": {
-    "say": "You build satellites for India. Your office is a shed.",
-    "go": "Switch it on",
-    "music": "village",
-    "snap": {"place":"field","people":[{"id":"engineer","x":-38,"pose":"stand","face":1}],"things":[{"id":"shed","art":"shed","x":14},{"id":"apple","art":"satellite","x":14,"front":true}]},
-    "scene": [
-      {"do":"walk","who":"engineer","x":-10,"ms":700,"pose":"point","face":1},
-      {"do":"sound","name":"click"},
-      {"do":"switch","what":"apple","on":true},
-      {"do":"sound","name":"radio"},
-      {"do":"rest","ms":900},
-      {"do":"switch","what":"apple","on":false},
-      {"do":"sound","name":"none"},
-      {"do":"rest","ms":250},
-      {"do":"switch","what":"apple","on":true},
-      {"do":"sound","name":"radio"},
-      {"do":"rest","ms":300},
-      {"do":"switch","what":"apple","on":false},
-      {"do":"sound","name":"late"},
-      {"do":"pose","who":"engineer","pose":"sad"},
-      {"do":"rest","ms":500},
-      {"do":"enter","who":"engineer2","from":"left","x":-36,"ms":900,"pose":"talk","face":1},
-      {"do":"rest","ms":300}
+  [
+   3,
+   "The bullock would hire you."
+  ],
+  [
+   5,
+   "You would fit in at ISRO."
+  ]
+ ],
+ "recall": {
+  "ask": "India’s APPLE satellite needed a stand that was not magnetic. What was it?",
+  "of": 1,
+  "line": "APPLE stood on a bullock cart, in an open field."
+ },
+ "told": [
+  {
+   "text": "ISRO built a satellite named *APPLE* in just two years. The work was done in *industrial sheds*.",
+   "x": -13,
+   "y": -42,
+   "pic": {
+    "place": "field",
+    "people": [
+     {
+      "id": "engineer",
+      "x": 0,
+      "pose": "stand",
+      "face": 1
+     }
+    ],
+    "things": [
+     {
+      "id": "a",
+      "art": "shed",
+      "x": 14
+     },
+     {
+      "id": "b",
+      "art": "satellite",
+      "x": 20,
+      "front": true
+     }
     ]
+   }
+  },
+  {
+   "text": "There was *a fault in the radio link* that engineers use to track and control it.",
+   "x": -27,
+   "y": -42,
+   "pic": {
+    "place": "field",
+    "people": [
+     {
+      "id": "engineer",
+      "x": -16,
+      "pose": "sad",
+      "face": 1
+     }
+    ],
+    "things": [
+     {
+      "id": "b",
+      "art": "satellite",
+      "x": 10
+     }
+    ]
+   }
+  },
+  {
+   "text": "The antenna test needed a stand that was not magnetic. So APPLE stood on *a bullock cart in an open field*.",
+   "x": -32,
+   "y": -42,
+   "pic": {
+    "place": "field",
+    "things": [
+     {
+      "id": "c",
+      "art": "bullock",
+      "x": 31
+     },
+     {
+      "id": "a",
+      "art": "cart",
+      "x": -12
+     },
+     {
+      "id": "b",
+      "art": "satellite",
+      "x": -19,
+      "y": -18
+     }
+    ]
+   }
+  },
+  {
+   "text": "On *19 June 1981*, Europe’s Ariane rocket took it up from French Guiana, on a test flight. A weather satellite shared the ride.",
+   "x": -27,
+   "y": -76,
+   "pic": {
+    "place": "field",
+    "things": [
+     {
+      "id": "r",
+      "art": "rocket",
+      "x": 0,
+      "y": -34,
+      "on": true
+     }
+    ]
+   }
+  },
+  {
+   "text": "In space, *one solar panel did not open*.",
+   "x": -27,
+   "y": -70,
+   "pic": {
+    "place": "space",
+    "things": [
+     {
+      "id": "b",
+      "art": "satellite-up",
+      "x": 0,
+      "y": -34
+     }
+    ]
+   }
+  },
+  {
+   "text": "APPLE still *relayed TV programmes*, and stayed in service until September 1983.",
+   "x": -18,
+   "y": -42,
+   "pic": {
+    "place": "field",
+    "dials": {
+     "night": 0.6
+    },
+    "people": [
+     {
+      "id": "engineer2",
+      "x": -6,
+      "pose": "cheer",
+      "face": 1
+     }
+    ],
+    "things": [
+     {
+      "id": "t",
+      "art": "television",
+      "x": 18,
+      "on": true
+     }
+    ]
+   }
+  }
+ ],
+ "sources": [
+  {
+   "title": "ISRO",
+   "url": "https://www.isro.gov.in/APPLE.html"
+  },
+  {
+   "title": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ariane_Passenger_Payload_Experiment"
+  }
+ ],
+ "hi": {
+  "match": "असली टीम",
+  "about": "शेड में बना एक सैटेलाइट",
+  "start": {
+   "say": "आप भारत के लिए सैटेलाइट बनाते हैं। आपका दफ़्तर एक शेड है।",
+   "go": "इसे चालू करें"
   },
   "moments": [
-    {
-      "say": "The radio link has a fault. Where will you test it?",
-      "choices": ["In an open field","In the shed"],
-      "real": 0,
-      "other": "You stay in the shed. A pigeon joins the team.",
-      "reply": "The team took it to an open field.",
-      "music": "village",
-      "cards": [{"back":"dusk","things":[{"art":"satellite","x":74,"y":35,"on":true}],"people":[{"who":"engineer","pose":"point","face":1,"x":44}]},{"back":"dusk","things":[{"art":"shed","x":60,"y":44}],"people":[{"who":"engineer","pose":"stand","face":1,"x":60,"y":52}]}],
-      "scene": [
-        {"do":"pose","who":"engineer","pose":"stand","face":1},
-        {"do":"rest","ms":200},
-        {"together":[{"do":"walk","who":"engineer","x":"off-right","ms":1300},{"do":"walk","who":"engineer2","x":"off-right+18","ms":1500},{"inTurn":[{"do":"rest","ms":500},{"together":[{"do":"glide","what":"shed","ms":1000,"x":"off-left-40"},{"do":"glide","what":"apple","ms":1000,"x":"off-left-40"}]}]}]},
-        {"do":"take","what":"engineer"},
-        {"do":"take","what":"engineer2"},
-        {"do":"take","what":"shed"},
-        {"do":"take","what":"apple"},
-        {"do":"appear","id":"engineer","x":"off-left"},
-        {"do":"appear","id":"engineer2","x":"off-left-18"},
-        {"together":[{"do":"walk","who":"engineer","x":-8,"ms":1300,"pose":"point","face":1},{"do":"walk","who":"engineer2","x":-34,"ms":1300,"pose":"stand","face":1}]},
-        {"do":"rest","ms":400}
-      ],
-      "wrong": [
-        {"do":"put","id":"pigeon","art":"pigeon","x":"off-right","y":-46},
-        {"do":"glide","what":"pigeon","x":40,"y":0,"ms":1300},
-        {"do":"sound","name":"pop"},
-        {"do":"pose","who":"engineer","pose":"point","face":1},
-        {"do":"rest","ms":1100}
-      ]
-    },
-    {
-      "say": "The test needs a stand that is not magnetic.",
-      "ask": "What do you use?",
-      "choices": ["A wooden boat","A bullock cart"],
-      "real": 1,
-      "other": "You bring a boat. There is no water in the field.",
-      "reply": "The satellite sat on a bullock cart.",
-      "music": "sneaky",
-      "cards": [{"back":"dusk","things":[{"art":"boat","x":60,"y":35}]},{"back":"dusk","things":[{"art":"cart","x":45,"y":36},{"art":"bullock","x":84,"y":36}]}],
-      "scene": [
-        {"together":[{"do":"walk","who":"engineer","x":55,"ms":1000,"pose":"stand","face":-1},{"do":"leave","who":"engineer2","to":"left","ms":600}]},
-        {"do":"put","id":"bullock","art":"bullock","x":"off-left"},
-        {"do":"put","id":"cart","art":"cart","x":"off-left-43"},
-        {"do":"put","id":"apple","art":"satellite","x":"off-left-50","y":-18},
-        {"do":"sound","name":"jump"},
-        {"together":[{"do":"glide","what":"bullock","ms":2600,"x":22,"even":true},{"do":"glide","what":"cart","ms":2600,"x":-21,"even":true},{"do":"glide","what":"apple","ms":2600,"x":-28,"even":true}]},
-        {"do":"sound","name":"knock"},
-        {"do":"pose","who":"engineer","pose":"point"},
-        {"do":"rest","ms":300},
-        {"do":"switch","what":"apple","on":true},
-        {"do":"sound","name":"radio"},
-        {"do":"rest","ms":700},
-        {"do":"sound","name":"radio"},
-        {"do":"rest","ms":700},
-        {"do":"switch","what":"apple","on":false},
-        {"do":"sound","name":"done"},
-        {"do":"pose","who":"engineer","pose":"cheer"},
-        {"times":2,"beats":[{"do":"hop","who":"engineer"}]},
-        {"do":"pose","who":"engineer","pose":"stand"},
-        {"do":"rest","ms":300}
-      ],
-      "wrong": [
-        {"do":"put","id":"boat","art":"boat","x":"off-right"},
-        {"do":"glide","what":"boat","x":30,"ms":1200,"even":true},
-        {"do":"sound","name":"thud"},
-        {"together":[{"do":"pose","who":"engineer","pose":"sad"},{"do":"pose","who":"engineer2","pose":"sad"}]},
-        {"do":"rest","ms":1000}
-      ]
-    },
-    {
-      "say": "Now it has to go to space. Whose rocket?",
-      "choices": ["Europe’s","India’s"],
-      "real": 0,
-      "other": "You wait for an Indian one. The bullock falls asleep.",
-      "reply": "It went on a test flight of Europe’s Ariane rocket.",
-      "music": "match",
-      "cards": [{"back":"dusk","things":[{"art":"rocket","x":60,"y":60}]},{"back":"night","things":[{"art":"shed","x":60,"y":44}]}],
-      "scene": [
-        {"together":[{"do":"walk","who":"engineer","x":"off-right","ms":700},{"inTurn":[{"do":"rest","ms":200},{"together":[{"do":"glide","what":"bullock","ms":1700,"x":"off-right+43","even":true},{"do":"glide","what":"cart","ms":1700,"x":"off-right","even":true},{"do":"glide","what":"apple","ms":1700,"x":"off-right-7","even":true}]}]}]},
-        {"do":"take","what":"engineer"},
-        {"do":"take","what":"bullock"},
-        {"do":"take","what":"cart"},
-        {"do":"take","what":"apple"},
-        {"do":"put","id":"rocket","art":"rocket","x":0,"y":0},
-        {"do":"flash","much":0.8,"ms":300},
-        {"do":"rest","ms":500},
-        {"times":3,"beats":[{"do":"sound","name":"tick"},{"do":"rest","ms":500}]},
-        {"do":"switch","what":"rocket","on":true},
-        {"do":"sound","name":"crowd"},
-        {"do":"rest","ms":500},
-        {"do":"glide","what":"rocket","ms":2200,"y":-260,"high":1},
-        {"do":"take","what":"rocket"},
-        {"do":"place","to":"space"},
-        {"do":"put","id":"apple","art":"satellite-up","x":-46,"y":-26},
-        {"do":"glide","what":"apple","ms":1300,"x":0,"y":-34},
-        {"do":"sound","name":"lock"},
-        {"do":"rest","ms":200},
-        {"do":"sound","name":"none"},
-        {"do":"rest","ms":700}
-      ],
-      "wrong": [
-        {"times":2,"beats":[{"do":"set","dial":"night","to":0.9,"ms":450},{"do":"set","dial":"night","to":0,"ms":450}]},
-        {"do":"put","id":"sleep","art":"zzz","x":40,"y":-26},
-        {"do":"pose","who":"engineer","pose":"sad"},
-        {"do":"rest","ms":1200}
-      ]
-    },
-    {
-      "say": "You are in space. But one solar panel is stuck.",
-      "ask": "What can your satellite do?",
-      "choices": ["Only beep","Send TV programmes"],
-      "real": 1,
-      "other": "It only beeps. India watches a beep for an hour.",
-      "reply": "It sent TV programmes with one panel shut.",
-      "music": "match",
-      "cards": [{"back":"space","things":[{"art":"satellite-up","x":60,"y":37,"on":true}]},{"back":"night","things":[{"art":"television","x":60,"y":36}]}],
-      "scene": [
-        {"do":"switch","what":"apple","on":true},
-        {"do":"sound","name":"radio"},
-        {"do":"rest","ms":1100},
-        {"do":"sound","name":"radio"},
-        {"do":"rest","ms":1000},
-        {"do":"take","what":"apple"},
-        {"do":"place","to":"field"},
-        {"do":"set","dial":"night","to":0.8},
-        {"do":"put","id":"tv","art":"television","x":24,"y":0},
-        {"do":"enter","who":"engineer","from":"left","x":-10,"ms":900,"pose":"point","face":1},
-        {"do":"sound","name":"click"},
-        {"do":"switch","what":"tv","on":true},
-        {"do":"sound","name":"crowd"},
-        {"do":"enter","who":"engineer2","from":"left","x":-34,"ms":700,"pose":"cheer","face":1},
-        {"do":"pose","who":"engineer","pose":"cheer"},
-        {"times":2,"beats":[{"together":[{"do":"hop","who":"engineer"},{"inTurn":[{"do":"rest","ms":80},{"do":"hop","who":"engineer2"}]}]}]},
-        {"do":"rest","ms":300}
-      ],
-      "wrong": [
-        {"do":"switch","what":"apple","on":true},
-        {"do":"sound","name":"radio"},
-        {"do":"rest","ms":700},
-        {"do":"take","what":"apple"},
-        {"do":"place","to":"home"},
-        {"do":"put","id":"set9","art":"television","x":34,"on":true},
-        {"do":"appear","id":"g1","look":"grandfather","x":-22,"face":1},
-        {"do":"appear","id":"g2","look":"grandmother","x":0,"face":1},
-        {"do":"sound","name":"radio"},
-        {"do":"rest","ms":900},
-        {"do":"sound","name":"radio"},
-        {"do":"rest","ms":700}
-      ]
-    },
-    {
-      "say": "Your satellite is sending TV programmes.",
-      "ask": "How long will it last?",
-      "choices": ["Two weeks","Two years"],
-      "real": 1,
-      "other": "You say two weeks. The satellite is hurt.",
-      "reply": "It worked for more than two years.",
-      "music": "village",
-      "cards": [{"back":"night","things":[{"art":"television","x":60,"y":36}]},{"back":"space","things":[{"art":"satellite-up","x":60,"y":37,"on":true}]}],
-      "scene": [
-        {"do":"pose","who":"engineer","pose":"stand"},
-        {"do":"pose","who":"engineer2","pose":"stand"},
-        {"times":3,"beats":[{"do":"set","dial":"night","to":0,"ms":450},{"do":"rest","ms":150},{"do":"set","dial":"night","to":0.8,"ms":450},{"do":"sound","name":"tick"}]},
-        {"do":"rest","ms":300},
-        {"do":"say","line":"Not bad for something from a shed."},
-        {"do":"pose","who":"engineer","pose":"cheer"},
-        {"do":"pose","who":"engineer2","pose":"cheer"},
-        {"do":"sound","name":"done"},
-        {"times":2,"beats":[{"together":[{"do":"hop","who":"engineer"},{"inTurn":[{"do":"rest","ms":80},{"do":"hop","who":"engineer2"}]}]}]},
-        {"do":"rest","ms":1500}
-      ],
-      "wrong": [
-        {"do":"take","what":"tv"},
-        {"do":"take","what":"engineer"},
-        {"do":"take","what":"engineer2"},
-        {"do":"place","to":"space"},
-        {"do":"set","dial":"night","to":0},
-        {"do":"put","id":"sat9","art":"satellite-up","x":0,"y":-34,"on":true},
-        {"do":"rest","ms":500},
-        {"do":"switch","what":"sat9","on":false},
-        {"do":"sound","name":"late"},
-        {"do":"glide","what":"sat9","y":-22,"turn":2,"ms":1200},
-        {"do":"rest","ms":700}
-      ]
-    }
+   {
+    "say": "रेडियो लिंक में ख़राबी है।",
+    "choices": [
+     "खुले मैदान में",
+     "शेड के अंदर"
+    ],
+    "other": "आपने शेड में जाँच की। एक कबूतर भी टीम में आ गया।",
+    "reply": "टीम उसे खुले मैदान में ले गई।",
+    "ask": "आप जाँच कहाँ करेंगे?"
+   },
+   {
+    "say": "जाँच के लिए ऐसा स्टैंड चाहिए जिस पर चुंबक न चिपके।",
+    "ask": "आप सैटेलाइट किस पर रखेंगे?",
+    "choices": [
+     "लकड़ी की नाव",
+     "बैलगाड़ी"
+    ],
+    "other": "आपने नाव मँगवाई। मैदान में पानी ही नहीं है।",
+    "reply": "सैटेलाइट को बैलगाड़ी पर रखा गया।"
+   },
+   {
+    "say": "अब इसे अंतरिक्ष में भेजना है।",
+    "choices": [
+     "यूरोप का",
+     "भारत का"
+    ],
+    "other": "आपने भारत के रॉकेट का इंतज़ार किया। बैल सो गया।",
+    "reply": "यह यूरोप के एरियान रॉकेट की टेस्ट उड़ान में गया।",
+    "ask": "आप किसका रॉकेट लेंगे?"
+   },
+   {
+    "say": "आप अंतरिक्ष में हैं। पर एक सोलर पैनल अटक गया।",
+    "ask": "आपका सैटेलाइट क्या कर पाएगा?",
+    "choices": [
+     "सिर्फ़ बीप-बीप",
+     "टीवी प्रोग्राम भेजेगा"
+    ],
+    "other": "सिर्फ़ बीप। पूरा भारत एक घंटे तक बीप देखता रहा।",
+    "reply": "एक पैनल बंद था, फिर भी इसने टीवी प्रोग्राम भेजे!"
+   },
+   {
+    "say": "आपका सैटेलाइट टीवी प्रोग्राम भेज रहा है।",
+    "ask": "यह कितने दिन चलेगा?",
+    "choices": [
+     "दो हफ़्ते",
+     "दो साल"
+    ],
+    "other": "आपने कहा, दो हफ़्ते। सैटेलाइट बुरा मान गया।",
+    "reply": "यह दो साल से ज़्यादा चला।"
+   }
   ],
   "end": [
-    [1,"Your satellite is still in the shed."],
-    [3,"The bullock would hire you."],
-    [5,"You would fit in at ISRO."]
+   "आपका सैटेलाइट अब भी शेड में है।",
+   "बैल आपको नौकरी पर रख लेता।",
+   "इसरो में आपकी जगह पक्की है।"
   ],
-  "recall": {"ask":"India’s APPLE satellite needed a stand that was not magnetic. What was it?","of":1,"line":"APPLE stood on a bullock cart, in an open field."},
+  "lines": {
+   "Not bad for something from a shed.": "शेड में बनी चीज़ के लिए बुरा नहीं।"
+  },
+  "recall": {
+   "ask": "एप्पल सैटेलाइट को ऐसा स्टैंड चाहिए था जिस पर चुंबक न चिपके। वह क्या था?",
+   "line": "एप्पल को खुले मैदान में बैलगाड़ी पर रखा गया था।"
+  },
   "told": [
-    {"text":"ISRO built a satellite named *APPLE* in just two years. The work was done in *industrial sheds*.","x":-13,"y":-42,"pic":{"place":"field","people":[{"id":"engineer","x":0,"pose":"stand","face":1}],"things":[{"id":"a","art":"shed","x":14},{"id":"b","art":"satellite","x":20,"front":true}]}},
-    {"text":"There was *a fault in the radio link* that engineers use to track and control it.","x":-27,"y":-42,"pic":{"place":"field","people":[{"id":"engineer","x":-16,"pose":"sad","face":1}],"things":[{"id":"b","art":"satellite","x":10}]}},
-    {"text":"The antenna test needed a stand that was not magnetic. So APPLE stood on *a bullock cart in an open field*.","x":-32,"y":-42,"pic":{"place":"field","things":[{"id":"c","art":"bullock","x":31},{"id":"a","art":"cart","x":-12},{"id":"b","art":"satellite","x":-19,"y":-18}]}},
-    {"text":"On *19 June 1981*, Europe’s Ariane rocket took it up from French Guiana, on a test flight. A weather satellite shared the ride.","x":-27,"y":-76,"pic":{"place":"field","things":[{"id":"r","art":"rocket","x":0,"y":-34,"on":true}]}},
-    {"text":"In space, *one solar panel did not open*.","x":-27,"y":-70,"pic":{"place":"space","things":[{"id":"b","art":"satellite-up","x":0,"y":-34}]}},
-    {"text":"APPLE still *relayed TV programmes*, and stayed in service until September 1983.","x":-18,"y":-42,"pic":{"place":"field","dials":{"night":0.6},"people":[{"id":"engineer2","x":-6,"pose":"cheer","face":1}],"things":[{"id":"t","art":"television","x":18,"on":true}]}}
-  ],
-  "sources": [
-    {"title":"ISRO","url":"https://www.isro.gov.in/APPLE.html"},
-    {"title":"Wikipedia","url":"https://en.wikipedia.org/wiki/Ariane_Passenger_Payload_Experiment"}
-  ],
-  "hi": {"match":"असली टीम","about":"शेड में बना एक सैटेलाइट","start":{"say":"आप भारत के लिए सैटेलाइट बनाते हैं। आपका दफ़्तर एक शेड है।","go":"इसे चालू करें"},"moments":[{"say":"रेडियो लिंक में ख़राबी है। जाँच कहाँ करेंगे?","choices":["खुले मैदान में","शेड के अंदर"],"other":"आपने शेड में जाँच की। एक कबूतर भी टीम में आ गया।","reply":"टीम उसे खुले मैदान में ले गई।"},{"say":"जाँच के लिए ऐसा स्टैंड चाहिए जिस पर चुंबक न चिपके।","ask":"क्या इस्तेमाल करेंगे?","choices":["लकड़ी की नाव","बैलगाड़ी"],"other":"आपने नाव मँगवाई। मैदान में पानी ही नहीं है।","reply":"सैटेलाइट को बैलगाड़ी पर रखा गया।"},{"say":"अब इसे अंतरिक्ष में भेजना है। रॉकेट किसका?","choices":["यूरोप का","भारत का"],"other":"आपने भारत के रॉकेट का इंतज़ार किया। बैल सो गया।","reply":"यह यूरोप के एरियान रॉकेट की टेस्ट उड़ान में गया।"},{"say":"आप अंतरिक्ष में हैं। पर एक सोलर पैनल अटक गया।","ask":"अब सैटेलाइट क्या कर पाएगा?","choices":["सिर्फ़ बीप-बीप","टीवी प्रोग्राम भेजेगा"],"other":"सिर्फ़ बीप। पूरा भारत एक घंटे तक बीप देखता रहा।","reply":"एक पैनल बंद था, फिर भी इसने टीवी प्रोग्राम भेजे।"},{"say":"आपका सैटेलाइट टीवी प्रोग्राम भेज रहा है।","ask":"यह कितना चलेगा?","choices":["दो हफ़्ते","दो साल"],"other":"आपने कहा, दो हफ़्ते। सैटेलाइट बुरा मान गया।","reply":"यह दो साल से ज़्यादा चला।"}],"end":["आपका सैटेलाइट अब भी शेड में है।","बैल आपको नौकरी पर रख लेता।","इसरो में आपकी जगह पक्की है।"],"lines":{"Not bad for something from a shed.":"शेड में बनी चीज़ के लिए बुरा नहीं।"},"recall":{"ask":"एप्पल सैटेलाइट को ऐसा स्टैंड चाहिए था जिस पर चुंबक न चिपके। वह क्या था?","line":"एप्पल को खुले मैदान में बैलगाड़ी पर रखा गया था।"},"told":["इसरो ने सिर्फ़ दो साल में *एप्पल* नाम का सैटेलाइट बनाया। काम *फ़ैक्टरी वाले शेड* में हुआ।","जिस रेडियो लिंक से इंजीनियर सैटेलाइट पर नज़र रखते और उसे चलाते हैं, *उसमें ख़राबी थी*।","एंटीना की जाँच के लिए ऐसा स्टैंड चाहिए था जिस पर चुंबक न चिपके। इसलिए एप्पल को *खुले मैदान में बैलगाड़ी* पर रखा गया।","*19 जून 1981* को यूरोप का एरियान रॉकेट इसे फ़्रेंच गयाना से ले गया। वह एक टेस्ट उड़ान थी। साथ में मौसम का एक सैटेलाइट भी था।","अंतरिक्ष में *एक सोलर पैनल नहीं खुला*।","फिर भी एप्पल ने *टीवी प्रोग्राम भेजे*, और सितंबर 1983 तक काम करता रहा।"]}
+   "इसरो ने सिर्फ़ दो साल में *एप्पल* नाम का सैटेलाइट बनाया। काम *फ़ैक्टरी वाले शेड* में हुआ।",
+   "जिस रेडियो लिंक से इंजीनियर सैटेलाइट पर नज़र रखते और उसे चलाते हैं, *उसमें ख़राबी थी*।",
+   "एंटीना की जाँच के लिए ऐसा स्टैंड चाहिए था जिस पर चुंबक न चिपके। इसलिए एप्पल को *खुले मैदान में बैलगाड़ी* पर रखा गया।",
+   "*19 जून 1981* को यूरोप का एरियान रॉकेट इसे फ़्रेंच गयाना से ले गया। वह एक टेस्ट उड़ान थी। साथ में मौसम का एक सैटेलाइट भी था।",
+   "अंतरिक्ष में *एक सोलर पैनल नहीं खुला*।",
+   "फिर भी एप्पल ने *टीवी प्रोग्राम भेजे*, और सितंबर 1983 तक काम करता रहा।"
+  ]
+ }
 }

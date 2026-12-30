@@ -4,7 +4,7 @@
 
 **Current step:** Step 7 of 7, Ship. The game is public on GitHub Pages, and with the crowd curve and sign-in on Railway.
 
-**Next, 30 December 2026:** a new form of the game, two picture stories a day. The design is in `docs/superpowers/specs/2026-12-30-picture-stories.md` and waits for a yes. The live game stays until then. Step 1 (the player) is built on the branch `picture-stories`: open `/stories.html` on the dev server. It waits for Parth to play the three stories.
+**Changed on 30 December 2026:** the game is now two picture stories a day, from 31 December. The design is in `docs/superpowers/specs/2026-12-30-picture-stories.md`. A day without a file in `public/tales` plays the ordering game, so nothing breaks when stories run out. Ready up to 3 January. Next is the daily maker for picture stories.
 
 **Older parts of this file describe the question game with typed answers in a paper cave.** Parth replaced it on 29 December 2026: decisions 85 to 94 win over everything before them. The old code is in Git, up to commit `4959cdc`.
 

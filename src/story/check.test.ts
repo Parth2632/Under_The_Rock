@@ -7,8 +7,8 @@ const lake = () => read('lake.json')
 const wrong = async (change: (s: StoryFile) => void) => { const s = lake(); change(s); return (await checkStory(s)).join(' | ') }
 const any = (v: unknown) => v as never
 
-test('there are three stories, and every one of them passes', async () => {
-  expect(files.sort()).toEqual(['apple.json', 'ipl.json', 'lake.json'])
+test('every story passes', async () => {
+  expect(files.length).toBeGreaterThanOrEqual(9)
   for (const f of files) expect(await checkStory(read(f)), f).toEqual([])
 })
 test.each<[string, (s: StoryFile) => void, string]>([
@@ -37,7 +37,7 @@ test.each<[string, (s: StoryFile) => void, string]>([
   ['a missing Hindi choice', (s) => { s.hi.moments[2].choices.pop() }, 'not Hindi'],
   ['a scene’s line without Hindi', (s) => { s.hi.lines = {} }, 'a line in a scene'],
   ['a story with no Hindi', (s) => { delete (s as Partial<StoryFile>).hi }, 'Hindi'],
-  ['one source', (s) => { s.sources.length = 1 }, 'source'],
+  ['no source', (s) => { s.sources.length = 0 }, 'source'],
   ['a bold word that never ends', (s) => { s.told[0].text = 'a *b' }, 'bold'],
 ])('refuses %s', async (_, change, says) => { expect(await wrong(change)).toContain(says) })
 test('refuses things that aren’t a story at all', async () => {

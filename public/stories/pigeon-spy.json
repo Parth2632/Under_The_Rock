@@ -1,0 +1,1048 @@
+{
+ "id": "pigeon-spy",
+ "match": "the real case",
+ "about": "a pigeon under arrest",
+ "start": {
+  "say": "You are a police officer in Mumbai, near the port.",
+  "go": "Go on patrol",
+  "music": "village",
+  "snap": {
+   "place": "sea",
+   "people": [
+    {
+     "id": "hero",
+     "look": "pol1",
+     "x": -24
+    }
+   ]
+  },
+  "scene": [
+   {
+    "do": "walk",
+    "who": "hero",
+    "x": -2,
+    "ms": 800,
+    "pose": "stand"
+   },
+   {
+    "do": "put",
+    "id": "pigeon",
+    "art": "pigeon",
+    "x": 20,
+    "y": -70,
+    "on": false
+   },
+   {
+    "do": "glide",
+    "what": "pigeon",
+    "y": 0,
+    "ms": 380,
+    "high": 1
+   },
+   {
+    "do": "sound",
+    "name": "drop"
+   },
+   {
+    "do": "rest",
+    "ms": 280
+   },
+   {
+    "do": "pose",
+    "who": "hero",
+    "pose": "point"
+   },
+   {
+    "do": "rest",
+    "ms": 480
+   }
+  ]
+ },
+ "moments": [
+  {
+   "say": "This pigeon has odd words on its leg rings.",
+   "ask": "What will you think it is?",
+   "choices": [
+    "It is a spy",
+    "It is a lost pet"
+   ],
+   "real": 0,
+   "other": "You take the pet home. It gets the bed. You get the floor.",
+   "reply": "The words looked Chinese. Police thought it was a spy.",
+   "music": "sneaky",
+   "cards": [
+    {
+     "back": "sea",
+     "people": [
+      {
+       "who": "pol1",
+       "pose": "radio",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "pigeon",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "back": "home",
+     "people": [
+      {
+       "who": "girl",
+       "pose": "stand",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "pigeon",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "radio"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "radio"
+    },
+    {
+     "do": "set",
+     "dial": "siren",
+     "to": 1,
+     "ms": 600
+    },
+    {
+     "do": "enter",
+     "who": "police-woman",
+     "look": "police-woman",
+     "from": "right",
+     "x": 42,
+     "ms": 950,
+     "pose": "point",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "set",
+     "dial": "siren",
+     "to": 0,
+     "ms": 600
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "bed",
+     "art": "bed",
+     "x": 42,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "bed",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "set",
+     "dial": "night",
+     "to": 1,
+     "ms": 600
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "A suspect cannot just fly away.",
+   "ask": "Where will you keep it?",
+   "choices": [
+    "In a police cell",
+    "In an animal hospital"
+   ],
+   "real": 1,
+   "other": "You put it in a cell. It walks out between the bars.",
+   "reply": "Police sent the pigeon to an animal hospital.",
+   "music": "sneaky",
+   "cards": [
+    {
+     "back": "police-lights",
+     "things": [
+      {
+       "art": "pigeon",
+       "x": 60,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "doctor",
+       "pose": "stand",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "pigeon",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "police-woman"
+    },
+    {
+     "do": "take",
+     "what": "pigeon"
+    },
+    {
+     "do": "place",
+     "to": "office"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "enter",
+     "who": "doctor",
+     "look": "doctor",
+     "from": "right",
+     "x": 20,
+     "ms": 950,
+     "pose": "talk",
+     "face": -1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": 1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "put",
+     "id": "pigeon",
+     "art": "pigeon",
+     "x": 42,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "pigeon",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "point"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "glide",
+     "what": "pigeon",
+     "x": "off-right+20",
+     "ms": 1000
+    },
+    {
+     "do": "take",
+     "what": "pigeon"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "grab"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "Months later, the hospital writes to you.",
+   "ask": "What will it ask you for?",
+   "choices": [
+    "The food bill",
+    "The cage"
+   ],
+   "real": 1,
+   "other": "You pay the food bill. The pigeon had ordered cake.",
+   "reply": "It asked police to free the pigeon and return the cage.",
+   "music": "village",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "doctor",
+       "pose": "talk",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "money",
+       "x": 82,
+       "y": 29
+      }
+     ]
+    },
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "doctor",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "box",
+       "x": 82,
+       "y": 31
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "pose",
+     "who": "doctor",
+     "pose": "call"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "press"
+    },
+    {
+     "do": "put",
+     "id": "box",
+     "art": "box",
+     "x": -24,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "box",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "doctor",
+     "pose": "point"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "think",
+     "who": "doctor",
+     "art": "cake",
+     "ms": 1500
+    },
+    {
+     "do": "put",
+     "id": "cake",
+     "art": "cake",
+     "x": -24,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "cake",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "There is still no clear answer for the pigeon.",
+   "ask": "Who will speak up for it?",
+   "choices": [
+    "An animal group",
+    "A bird scientist"
+   ],
+   "real": 0,
+   "other": "The scientist looks at it for an hour. “Pigeon,” she says.",
+   "reply": "PETA, an animal group, spoke up for the pigeon.",
+   "music": "match",
+   "cards": [
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "office-woman",
+       "pose": "point",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "pigeon",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "back": "office",
+     "people": [
+      {
+       "who": "scientist",
+       "pose": "stand",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "book",
+       "x": 82,
+       "y": 29
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "box"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "enter",
+     "who": "office-woman",
+     "look": "office-woman",
+     "from": "left",
+     "x": -24,
+     "ms": 950,
+     "pose": "point",
+     "face": 1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": -1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "pose",
+     "who": "office-woman",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "sound",
+     "name": "chatter"
+    },
+    {
+     "do": "pose",
+     "who": "doctor",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sorry"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ],
+   "wrong": [
+    {
+     "do": "take",
+     "what": "box"
+    },
+    {
+     "do": "sound",
+     "name": "pop"
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "enter",
+     "who": "scientist",
+     "look": "scientist",
+     "from": "left",
+     "x": -24,
+     "ms": 950,
+     "pose": "grab",
+     "face": 1
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "face": -1
+    },
+    {
+     "do": "rest",
+     "ms": 250
+    },
+    {
+     "do": "rest",
+     "ms": 900
+    },
+    {
+     "do": "pose",
+     "who": "scientist",
+     "pose": "talk"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  },
+  {
+   "say": "At last, you find out who the pigeon is.",
+   "ask": "Who will it turn out to be?",
+   "choices": [
+    "A sailor’s pet",
+    "A lost racer"
+   ],
+   "real": 1,
+   "other": "A sailor’s pet. It asks when the ship leaves.",
+   "reply": "A racing pigeon! From Taiwan, and badly lost.",
+   "music": "village",
+   "cards": [
+    {
+     "back": "sea",
+     "people": [
+      {
+       "who": "driver",
+       "pose": "stand",
+       "face": 1,
+       "x": 40
+      }
+     ],
+     "things": [
+      {
+       "art": "pigeon",
+       "x": 82,
+       "y": 30
+      }
+     ]
+    },
+    {
+     "back": "sea",
+     "things": [
+      {
+       "art": "pigeon",
+       "x": 60,
+       "y": 30
+      }
+     ]
+    }
+   ],
+   "scene": [
+    {
+     "do": "take",
+     "what": "doctor"
+    },
+    {
+     "do": "take",
+     "what": "office-woman"
+    },
+    {
+     "do": "take",
+     "what": "pigeon"
+    },
+    {
+     "do": "place",
+     "to": "sea"
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "stand"
+    },
+    {
+     "do": "sound",
+     "name": "slide"
+    },
+    {
+     "do": "rest",
+     "ms": 450
+    },
+    {
+     "do": "put",
+     "id": "pigeon",
+     "art": "pigeon",
+     "x": -24,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "pigeon",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "cheer"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    },
+    {
+     "do": "rest",
+     "ms": 300
+    },
+    {
+     "do": "glide",
+     "what": "pigeon",
+     "y": -230,
+     "ms": 1200
+    },
+    {
+     "do": "take",
+     "what": "pigeon"
+    },
+    {
+     "do": "sound",
+     "name": "rustle"
+    },
+    {
+     "do": "hop",
+     "who": "hero"
+    }
+   ],
+   "wrong": [
+    {
+     "do": "put",
+     "id": "suitcase",
+     "art": "suitcase",
+     "x": -46,
+     "y": -70,
+     "on": false
+    },
+    {
+     "do": "glide",
+     "what": "suitcase",
+     "y": 0,
+     "ms": 380,
+     "high": 1
+    },
+    {
+     "do": "sound",
+     "name": "drop"
+    },
+    {
+     "do": "rest",
+     "ms": 280
+    },
+    {
+     "do": "think",
+     "who": "hero",
+     "art": "ship",
+     "ms": 1500
+    },
+    {
+     "do": "pose",
+     "who": "hero",
+     "pose": "sad"
+    },
+    {
+     "do": "rest",
+     "ms": 480
+    }
+   ]
+  }
+ ],
+ "end": [
+  [
+   1,
+   "The pigeon trusts you completely."
+  ],
+  [
+   3,
+   "You ask birds good questions."
+  ],
+  [
+   5,
+   "Pigeons cross the road when they see you."
+  ]
+ ],
+ "recall": {
+  "ask": "Mumbai police held a pigeon for eight months. Who was it really?",
+  "line": "A racing pigeon from Taiwan. Police cleared it on 30 January 2024.",
+  "of": 4
+ },
+ "told": [
+  {
+   "text": "A *racing pigeon from Taiwan* flew off and did not come home.",
+   "pic": {
+    "place": "sea",
+    "things": [
+     {
+      "id": "it",
+      "art": "pigeon",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -34
+  },
+  {
+   "text": "In May 2023 it was caught *near a port in Mumbai*, with odd words on its rings.",
+   "pic": {
+    "place": "sea",
+    "people": [
+     {
+      "id": "one",
+      "look": "pol1",
+      "pose": "point",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Police thought it might be a *Chinese spy*, and sent it to an animal hospital.",
+   "pic": {
+    "place": "office",
+    "people": [
+     {
+      "id": "one",
+      "look": "doctor",
+      "pose": "stand",
+      "face": 1,
+      "x": -12
+     }
+    ],
+    "things": [
+     {
+      "id": "it",
+      "art": "pigeon",
+      "x": 13,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "Months later, the hospital asked police to free it and *return the cage*.",
+   "pic": {
+    "place": "office",
+    "people": [
+     {
+      "id": "one",
+      "look": "doctor",
+      "pose": "point",
+      "face": 1,
+      "x": -12
+     }
+    ],
+    "things": [
+     {
+      "id": "it",
+      "art": "box",
+      "x": 13,
+      "y": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "No clear answer came, so *PETA* spoke up for the pigeon.",
+   "pic": {
+    "place": "office",
+    "people": [
+     {
+      "id": "one",
+      "look": "office-woman",
+      "pose": "talk",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  },
+  {
+   "text": "On *30 January 2024*, after eight months, doctors let it fly away.",
+   "pic": {
+    "place": "sea",
+    "people": [
+     {
+      "id": "one",
+      "look": "doctor",
+      "pose": "cheer",
+      "face": 1,
+      "x": 0
+     }
+    ]
+   },
+   "x": -27,
+   "y": -42
+  }
+ ],
+ "sources": [
+  {
+   "title": "NBC News",
+   "url": "https://www.nbcnews.com/news/world/indian-police-clear-suspected-chinese-spy-pigeon-rcna136711"
+  },
+  {
+   "title": "CBS News",
+   "url": "https://www.cbsnews.com/amp/news/pigeon-detained-on-suspicion-of-spying-india-released-after-eight-months-peta"
+  }
+ ],
+ "hi": {
+  "match": "असली मामले",
+  "about": "एक गिरफ़्तार कबूतर",
+  "start": {
+   "say": "आप मुंबई में बंदरगाह के पास पुलिस अफ़सर हैं।",
+   "go": "गश्त पर जाएँ"
+  },
+  "moments": [
+   {
+    "say": "इस कबूतर के पैर के छल्लों पर अजीब शब्द हैं।",
+    "ask": "आप इसे क्या समझेंगे?",
+    "choices": [
+     "यह जासूस है",
+     "यह किसी का पालतू है"
+    ],
+    "other": "आप उसे घर ले गए। बिस्तर पर वह सोया, ज़मीन पर आप।",
+    "reply": "शब्द चीनी जैसे थे। पुलिस को लगा, यह जासूस है।"
+   },
+   {
+    "say": "शक है, तो उड़ने नहीं दे सकते।",
+    "ask": "आप उसे कहाँ रखेंगे?",
+    "choices": [
+     "हवालात में",
+     "पशु अस्पताल में"
+    ],
+    "other": "हवालात में रखा। वह सलाख़ों के बीच से निकल गया।",
+    "reply": "पुलिस ने कबूतर को पशु अस्पताल भेजा।"
+   },
+   {
+    "say": "महीनों बाद अस्पताल ने आपको चिट्ठी लिखी।",
+    "ask": "वह आपसे क्या माँगेगा?",
+    "choices": [
+     "खाने के पैसे",
+     "पिंजरा"
+    ],
+    "other": "आपने खाने के पैसे दिए। कबूतर ने केक मँगाया था।",
+    "reply": "उसने कहा, कबूतर को छोड़ो और पिंजरा लौटाओ।"
+   },
+   {
+    "say": "कबूतर का अब तक कोई फ़ैसला नहीं हुआ।",
+    "ask": "उसके लिए कौन बोलेगा?",
+    "choices": [
+     "पशुओं की संस्था",
+     "पक्षियों का वैज्ञानिक"
+    ],
+    "other": "वैज्ञानिक ने एक घंटा देखा। फिर बोली, “कबूतर है।”",
+    "reply": "पशुओं की संस्था PETA कबूतर के लिए बोली।"
+   },
+   {
+    "say": "आख़िर पता चला कि कबूतर कौन है।",
+    "ask": "वह कौन निकलेगा?",
+    "choices": [
+     "एक नाविक का पालतू",
+     "रास्ता भूला रेसर"
+    ],
+    "other": "नाविक का पालतू। पूछ रहा है, जहाज़ कब जाएगा।",
+    "reply": "रेसिंग कबूतर! ताइवान का, और रास्ता भूला हुआ।"
+   }
+  ],
+  "end": [
+   "कबूतर को आप पर पूरा भरोसा है।",
+   "आप पक्षियों से अच्छे सवाल पूछते हैं।",
+   "कबूतर आपको देखकर रास्ता बदल लेते हैं।"
+  ],
+  "recall": {
+   "ask": "मुंबई पुलिस ने एक कबूतर को आठ महीने रखा। वह असल में कौन था?",
+   "line": "ताइवान का एक रेसिंग कबूतर। 30 जनवरी 2024 को पुलिस ने उसे छोड़ा।"
+  },
+  "told": [
+   "*ताइवान का एक रेसिंग कबूतर* उड़ा और घर नहीं लौटा।",
+   "मई 2023 में वह *मुंबई के एक बंदरगाह के पास* मिला। छल्लों पर अजीब शब्द थे।",
+   "पुलिस को लगा, यह *चीनी जासूस* हो सकता है। उसे पशु अस्पताल भेजा गया।",
+   "महीनों बाद अस्पताल ने कहा, उसे छोड़ो और *पिंजरा लौटाओ*।",
+   "साफ़ जवाब नहीं आया, तो *PETA* कबूतर के लिए बोली।",
+   "*30 जनवरी 2024* को, आठ महीने बाद, डॉक्टरों ने उसे उड़ने दिया।"
+  ],
+  "lines": {}
+ }
+}
