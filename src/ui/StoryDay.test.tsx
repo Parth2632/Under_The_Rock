@@ -54,12 +54,11 @@ test('the last page sends a challenge, and says how a friend did', async () => {
   expect(share.mock.calls[0][0].text).toMatch(/beat=5&day=2026-12-30$/)
   Reflect.deleteProperty(navigator, 'share')
 })
-test('the second page has the stories and the streak, and playing again starts from the first story', () => {
-  const save = vi.fn(); render(<StoryDay stories={[lake]} sound={sound} saved={done} save={save} foot={<p>My streak</p>} graph={(n) => <p>graph {n}</p>} fresh />)
-  expect(screen.getByText('graph 5')).toBeInTheDocument(); expect(screen.queryByText('My streak')).toBeNull()
+test('the second page has the stories and the streak, and a finished day cannot be played again', () => {
+  const save = vi.fn(); render(<StoryDay stories={[lake]} sound={sound} saved={done} save={save} foot={<p>My streak</p>} graph={<p>the graph</p>} fresh />)
+  expect(screen.getByText('the graph')).toBeInTheDocument(); expect(screen.queryByText('My streak')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Next' }))
   expect(screen.getByText('My streak')).toBeInTheDocument(); expect(screen.getByText('5 of 5')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Back to your score' })); expect(screen.getByText('graph 5')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Next' })); fireEvent.click(screen.getByRole('button', { name: 'Play all again' }))
-  expect(save).toHaveBeenLastCalledWith({}); expect(screen.queryByRole('button', { name: 'Play all again' })).toBeNull()
+  expect(screen.queryByRole('button', { name: /again/i })).toBeNull(); expect(save).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Back to your score' })); expect(screen.getByText('the graph')).toBeInTheDocument()
 })

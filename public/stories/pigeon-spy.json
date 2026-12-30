@@ -3,7 +3,7 @@
  "match": "the real case",
  "about": "a pigeon under arrest",
  "start": {
-  "from": "News from May 2023.",
+  "from": "In May 2023, a bird was caught near a port in Mumbai. The police took the case, and it went on for eight months.",
   "say": "You are a police officer in Mumbai, near the port.",
   "go": "Go on patrol",
   "music": "village",
@@ -493,7 +493,7 @@
    ]
   },
   {
-   "say": "There is still no clear answer for the pigeon.",
+   "say": "The hospital gets no clear answer. The pigeon waits.",
    "ask": "Who will speak up for it?",
    "choices": [
     "An animal group",
@@ -972,7 +972,7 @@
   "match": "असली मामले",
   "about": "एक गिरफ़्तार कबूतर",
   "start": {
-   "from": "मई 2023 की ख़बर है।",
+   "from": "मई 2023 में मुंबई के बंदरगाह के पास एक पक्षी पकड़ा गया। मामला पुलिस के पास गया, और आठ महीने चला।",
    "say": "आप मुंबई में बंदरगाह के पास पुलिस अफ़सर हैं।",
    "go": "गश्त पर जाएँ"
   },
@@ -1008,7 +1008,7 @@
     "reply": "उसने कहा, कबूतर को छोड़ो और पिंजरा लौटाओ।"
    },
    {
-    "say": "कबूतर का अब तक कोई फ़ैसला नहीं हुआ।",
+    "say": "अस्पताल को साफ़ जवाब नहीं मिला। कबूतर इंतज़ार में है।",
     "ask": "उसके लिए कौन बोलेगा?",
     "choices": [
      "पशुओं की संस्था",

@@ -1,4 +1,4 @@
-import { begin, isSpot, perform, atOnce, where, type Clock } from './act'
+import { begin, isSpot, lengthOf, perform, atOnce, where, type Clock } from './act'
 import { readShape, squares } from './shapes'
 import type { Beat, Snap } from './types'
 
@@ -21,7 +21,7 @@ describe('moves', () => {
   })
   test('things together both happen, and repeats repeat', async () => {
     const said: string[] = [], s = begin(snap, phone)
-    await perform(s, [{ times: 2, beats: [{ together: [{ do: 'say', line: 'a' }, { inTurn: [{ do: 'say', line: 'b' }] }] }] }], { ...atOnce(() => phone), say: (l) => said.push(l) })
+    await perform(s, [{ times: 2, beats: [{ together: [{ do: 'say', line: 'a' }, { inTurn: [{ do: 'say', line: 'b' }] }] }] }], { ...atOnce(() => phone), say: (l) => void said.push(l) })
     expect(said).toEqual(['a', 'b', 'a', 'b'])
   })
   test('a thing flies in an arc and lands where it should', async () => {
@@ -36,6 +36,18 @@ describe('moves', () => {
   })
 })
 
+test('the length of a scene is known before it plays: together takes as long as its longest part', async () => {
+  const s = begin(snap, phone), long = (b: Beat[], cut = 0) => lengthOf(s, b, () => phone, cut)
+  expect(await long([{ do: 'rest', ms: 500 }, { together: [{ do: 'rest', ms: 300 }, { inTurn: [{ do: 'rest', ms: 200 }, { do: 'rest', ms: 400 }] }] }])).toBe(1100)
+  expect(await long([{ times: 3, beats: [{ do: 'walk', who: 'me', x: 20, ms: 100 }] }])).toBe(300); expect(s.people[0].x).toBe(0)
+  expect(await long([{ do: 'place', to: 'home' }, { do: 'rest', ms: 100 }], 160)).toBe(260)
+})
+test('what changes together with the place changes in one cut, and a scene waits for the voice at its own line', async () => {
+  const s = begin(snap, phone), seen: string[] = []; let go!: () => void
+  const over = perform(s, [{ do: 'put', id: 'p', art: 'phone', x: 0 }, { do: 'place', to: 'home' }, { do: 'take', what: 'me' }, { do: 'say', line: 'a' }, { do: 'put', id: 'q', art: 'phone', x: 9 }], { ...atOnce(() => phone), cut: async (change) => { seen.push(`${s.things.length} ${s.place}`); change(); seen.push(`${s.things.length} ${s.place} ${s.people.length}`) }, say: () => new Promise<void>((r) => { go = r }) })
+  await new Promise((r) => setTimeout(r)); expect(seen).toEqual(['0 field', '1 home 0']); expect(s.things).toHaveLength(1)
+  go(); await over; expect(s.things).toHaveLength(2)
+})
 test('places have names, and wide ones leave a narrow screen', () => {
   expect(where('left+6', phone)).toBe(-24)
   expect(where('wide-right', phone)).toBe(82)

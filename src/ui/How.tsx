@@ -27,7 +27,11 @@ export function How({ button, onDone, waits, first }: { button: string; onDone: 
     </section>
   )
 }
-/** The first screen for someone who has never played. */
+const SEEN = 'utr:how'
+/** Has this device been shown how the game works? */
+export const sawHow = (): boolean => { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
+export const markHow = (): void => { try { localStorage.setItem(SEEN, '1') } catch { /* blocked: it is shown again next time */ } }
+/** The first screen, once for everybody. */
 export function Hello({ sound, onDone }: { sound: StorySound; onDone: () => void }) {
   const { w, aloud } = useLang(), [asleep, setAsleep] = useState(() => !sound.awake())
   useEffect(() => {

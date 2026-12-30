@@ -3,7 +3,7 @@
  "match": "the real student",
  "about": "a student who wanted a fighter jet",
  "start": {
-  "from": "This began in 1996.",
+  "from": "In 1996, Pepsi showed a new ad on TV in America. One student took it very seriously. Today, that student is you.",
   "say": "A Pepsi advert offers a fighter jet for 70 lakh points.",
   "go": "Ask for the jet",
   "music": "village",
@@ -700,7 +700,7 @@
    ]
   },
   {
-   "say": "In the ad, a boy flies the jet to school.",
+   "say": "The judge talks about the ad. A boy flies the jet to school.",
    "ask": "What bothers the judge?",
    "choices": [
     "He has no licence",
@@ -971,7 +971,7 @@
   "match": "असली छात्र",
   "about": "लड़ाकू विमान माँगने वाला छात्र",
   "start": {
-   "from": "बात 1996 में शुरू हुई।",
+   "from": "1996 में पेप्सी ने अमेरिका के टीवी पर नया विज्ञापन दिखाया। एक छात्र ने उसे सच मान लिया। आज वह छात्र आप हैं।",
    "say": "पेप्सी के विज्ञापन में 70 लाख पॉइंट पर लड़ाकू विमान है।",
    "go": "विमान माँगें"
   },
@@ -1017,7 +1017,7 @@
     "reply": "जॉन लेनर्ड विमान के लिए पेप्सी को अदालत ले गया।"
    },
    {
-    "say": "विज्ञापन में एक लड़का विमान से स्कूल जाता है।",
+    "say": "जज ने विज्ञापन की बात की। उसमें लड़का विमान से स्कूल जाता है।",
     "ask": "जज को क्या खटका?",
     "choices": [
      "उसके पास लाइसेंस नहीं",

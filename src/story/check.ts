@@ -12,7 +12,7 @@ import { DIALS, PLACES, type Beat, type StoryFile } from './types'
 type Rec = Record<string, unknown>
 type Test = (v: unknown) => string | null
 /** The longest lines that still fit on a small phone. */
-const FITS = { from: 44, say: 64, ask: 30, choice: 22, line: 66, told: 180, go: 20, about: 48, match: 24, end: 46, recall: 84, recalled: 96 }
+const FITS = { from: 140, say: 64, ask: 30, choice: 22, line: 66, told: 180, go: 20, about: 48, match: 24, end: 46, recall: 84, recalled: 96 }
 const SCENE_MS = 12000, SIDE_MS = 6500, MOMENTS = 5, TOLD = 6, NARROW: Reach = { left: 60, right: 60 }, WIDE: Reach = { left: 200, right: 200 }
 
 const show = (v: unknown) => { const s = JSON.stringify(v) ?? 'nothing'; return s.length > 40 ? `${s.slice(0, 40)}…` : s }
@@ -21,6 +21,8 @@ const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const one = (of: readonly unknown[], what: string): Test => (v) => (of.includes(v) ? null : `${show(v)} is not a ${what}`)
 const num = (from: number, to: number): Test => (v) => (typeof v === 'number' && v >= from && v <= to ? null : `${show(v)} is not a number from ${from} to ${to}`)
 const words = (most: number): Test => (v) => (typeof v !== 'string' || !v.trim() ? `${show(v)} is not a line of words` : v.length > most ? `${show(v)} is too long: ${v.length} letters, and ${most} fit` : null)
+/** Long enough to say what happened, where, and who the player is. */
+const opening: Test = (v) => words(FITS.from)(v) ?? ((v as string).length < 60 ? `${show(v)} is too short to tell the player what this story is about` : null)
 const yes: Test = (v) => (typeof v === 'boolean' ? null : `${show(v)} is not true or false`)
 const name: Test = (v) => (typeof v === 'string' && /^[a-z][a-z0-9-]{0,23}$/.test(v) ? null : `${show(v)} is not a short name`)
 const spot: Test = (v) => (isSpot(v) ? null : `${show(v)} is not a spot`)
@@ -90,7 +92,7 @@ export async function checkStory(v: unknown): Promise<string[]> {
     if (!shapes.length || shapes.length > 60) bad.push('drawing: it needs 1 to 60 shapes')
     for (const s of shapes) if (typeof s !== 'string' || !readShape(s)) bad.push(`drawing: ${show(s)} is not a shape`)
   }
-  fields('start', v.start, { from: maybe(words(FITS.from)), say: words(FITS.say), go: words(FITS.go), music: mood, then: maybe(mood), snap: any, scene: any })
+  fields('start', v.start, { from: opening, say: words(FITS.say), go: words(FITS.go), music: mood, then: maybe(mood), snap: any, scene: any })
   const start = isRec(v.start) ? v.start : {}, moments = list(v.moments)
   snap('start', start.snap); scene('start', start.scene)
   if (moments.length !== MOMENTS) bad.push(`moments: there are ${moments.length}, not ${MOMENTS}`)

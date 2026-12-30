@@ -144,7 +144,7 @@ html, body, .two.wait button { cursor: image-set(url("./arrow.png") 1x, url("./a
 /* The room beside the title for those buttons. */
 .top ~ .full .head { padding-right: 188px; } .top ~ .full:is(.recall, .how) .head { padding-right: 0; } .top ~ .how { padding-top: 72px; }
 /* When the news is from, above the first line. */
-.words .from { display: block; margin-bottom: 5px; color: #ffd27a; font-size: 0.62em; font-weight: 400; line-height: 1; }
+.words p.from { font-size: 27px; line-height: 1.04; }
 /* Under the first choice of a new player. */
 .words .guide { margin: 9px auto 0; background: var(--sun); color: var(--ink); }
 /* How to play. */
@@ -180,3 +180,4 @@ html, body, .two.wait button { cursor: image-set(url("./arrow.png") 1x, url("./a
 @media (max-width: 480px) { .ends { flex-direction: column; align-items: stretch; } .ends .skip { align-self: center; } }
 @media (max-height: 660px) { .dayend { gap: 12px; } .dayend .count, .mine-days .streak .small-print { display: none; } .graph .plot { height: 58px; margin-top: 12px; } .graph figcaption { font-size: 22px; } .dayend .others { font-size: 20px; } .dayend .head h2 { font-size: 34px; } .dayend .head p { font-size: 22px; } .dayend .ends { gap: 2px 14px; } .mine-days { gap: 5px; } .mine-days:has(.keep) :is(.streak, .streak-start, .until) { display: none; } }
 @media (max-height: 580px) and (max-width: 480px) { .dayend { gap: 9px; } .graph .plot { height: 46px; } .dayend .head h2 { font-size: 30px; } .dayend .head p, .graph figcaption { font-size: 20px; } .dayend .others { font-size: 18px; } }
+.told img { transition: box-shadow 0.18s; } .told li.on img { box-shadow: 0 0 0 3px var(--sun); }

@@ -159,6 +159,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 - **No AI-made story has passed every check yet.** Until one does, there is no fresh news in the game.
 - It hasn't been tested with a big group of real players.
 - Choices are checked in the browser, so scores can be faked. There's no leaderboard.
+- Each story opens with a short page about the news behind it, and each day can be played once.
 - The end shows a graph of everybody's scores that day with yours marked. It draws only real signed-in players: a hill from 20 others, one block for each before that, and your own last seven days when nobody else has played. The server keeps only totals, never who picked what.
 - A challenge link carries only a score and a day. Anyone can edit it, so it's a dare between friends, not a record.
 

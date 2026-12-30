@@ -11,7 +11,7 @@ const en = {
   true: 'True story.', yours: 'If it were up to you', real: 'What really happened', same: 'You got it! This really happened', you: 'You',
   slow: 'Too slow! The story goes on without you.', step: (n: number, of: number) => `Step ${n} of ${of}`, timer: 'Timer', music: 'Music', sound: 'Sound', on: 'on', off: 'off',
   full: 'The full story', matched: (who: string, n: number) => `You matched ${who} ${n} out of 5 times.`, sources: 'Sources', next: 'Next story', day: 'See your day',
-  sum: (n: number, of: number) => `You did what really happened ${n} out of ${of} times.`, of5: (n: number) => `${n} of 5`, again: 'Play all again', back: 'Back to your day', reread: 'Read the stories again', more: 'Next', seeYou: 'See you tomorrow', result: 'Back to your score', yourDay: 'Your day',
+  sum: (n: number, of: number) => `You did what really happened ${n} out of ${of} times.`, of5: (n: number) => `${n} of 5`, once: 'You have played today', back: 'Back to your day', reread: 'Read the stories again', more: 'Next', seeYou: 'See you tomorrow', result: 'Back to your score', yourDay: 'Your day',
   yesterday: 'From yesterday', skip: 'Skip', remembered: 'You remembered!', other: 'It was the other one.', wait: 'One moment…', failed: 'Today’s stories didn’t load.', retry: 'Try again',
   aloud: 'Read to me', tap: 'Tap anywhere to hear it', dare: 'Challenge a friend', copied: 'Copied, now paste it', byHand: 'Copy this and send it', or: 'or', language: 'Language',
   voice: 'Voice', settings: 'Settings', narrator: 'Voice that reads to you', effects: 'All sound', limit: '45 seconds for each choice', how: 'How to play', begin: 'Let’s start', close: 'Done', press: (go: string) => `Press the button below and ${go[0].toLowerCase()}${go.slice(1)}.`,
@@ -21,7 +21,7 @@ const hi: Words = {
   true: 'सच्ची कहानी।', yours: 'अगर आपकी चलती', real: 'असल में यह हुआ', same: 'सही! असल में यही हुआ', you: 'आप',
   slow: 'देर हो गई! कहानी आपके बिना आगे बढ़ गई।', step: (n, of) => `${of} में से ${n}`, timer: 'टाइमर', music: 'संगीत', sound: 'आवाज़', on: 'चालू', off: 'बंद',
   full: 'पूरी कहानी', matched: (who, n) => (who === 'असली कहानी' ? `आपने 5 में से ${n} बार वही चुना जो असल में हुआ।` : `आपने 5 में से ${n} बार वही किया जो ${who} ने किया।`), sources: 'ख़बर कहाँ से', next: 'अगली कहानी', day: 'आज का नतीजा',
-  sum: (n, of) => `आपने ${of} में से ${n} बार वही चुना जो असल में हुआ।`, of5: (n) => `5 में से ${n}`, again: 'फिर से खेलें', back: 'वापस', reread: 'कहानियाँ फिर पढ़ें', more: 'आगे', seeYou: 'कल मिलते हैं', result: 'वापस नतीजे पर', yourDay: 'आज का नतीजा',
+  sum: (n, of) => `आपने ${of} में से ${n} बार वही चुना जो असल में हुआ।`, of5: (n) => `5 में से ${n}`, once: 'आज आप खेल चुके हैं', back: 'वापस', reread: 'कहानियाँ फिर पढ़ें', more: 'आगे', seeYou: 'कल मिलते हैं', result: 'वापस नतीजे पर', yourDay: 'आज का नतीजा',
   yesterday: 'कल की कहानी से', skip: 'रहने दें', remembered: 'आपको याद है!', other: 'सही जवाब दूसरा था।', wait: 'एक पल…', failed: 'आज की कहानियाँ नहीं खुलीं।', retry: 'फिर कोशिश करें',
   aloud: 'पढ़कर सुनाएँ', tap: 'सुनने के लिए कहीं भी छुएँ', dare: 'दोस्त को चुनौती दें', copied: 'कॉपी हो गया, अब भेजें', byHand: 'इसे कॉपी करके भेजें', or: 'या', language: 'भाषा',
   voice: 'सुनाएँ', settings: 'सेटिंग', narrator: 'कहानी पढ़कर सुनाएँ', effects: 'सारी आवाज़ें', limit: 'हर सवाल पर 45 सेकंड', how: 'कैसे खेलें', begin: 'चलिए, शुरू करें', close: 'हो गया', press: (go) => `नीचे दिया बटन दबाएँ और ${go}।`,
@@ -33,13 +33,13 @@ export const romanAll = <T extends object>(words: T): T => Object.fromEntries(Ob
 export const SHOWN: Record<Look, Words> = { en, hi, roman: { ...romanAll(hi), on: 'On', off: 'Off' } }
 /** The graph at the end of the day. */
 const graphEn = {
-  week: 'Your last seven days', counting: 'Counting today’s players…', first: 'You are the first to finish today. These are your own days.', you: (n: number) => `You: ${n}`, firstTry: (n: number) => `Your first try: ${n}`,
+  week: 'Your last seven days', counting: 'Counting today’s players…', first: 'You are the first to finish today. These are your own days.', you: (n: number) => `You: ${n}`,
   share: (p: number) => `You did better than ${p}% of players today.`, usual: (n: number, of: number) => `Most common score today: ${n} of ${of}. Come back and beat it tomorrow.`,
   count: (beat: number, others: number) => (others === 1 ? 'One more person played today, and you didn’t beat them.' : beat ? `${others} others played today. You beat ${beat} of them.` : `${others} others played today. You haven’t passed anyone yet.`),
   best: (others: number) => (others === 1 ? 'One more person played today, and you beat them.' : `${others} others played today. You beat them all.`),
 }
 const graphHi: typeof graphEn = {
-  week: 'आपके पिछले सात दिन', counting: 'आज के खिलाड़ी गिन रहे हैं…', first: 'आज सबसे पहले आपने खेल पूरा किया। ये आपके अपने दिन हैं।', you: (n) => `आप: ${n}`, firstTry: (n) => `आपकी पहली बारी: ${n}`,
+  week: 'आपके पिछले सात दिन', counting: 'आज के खिलाड़ी गिन रहे हैं…', first: 'आज सबसे पहले आपने खेल पूरा किया। ये आपके अपने दिन हैं।', you: (n) => `आप: ${n}`,
   share: (p) => `आपने आज ${p}% लोगों से बेहतर खेला।`, usual: (n, of) => `आज सबसे ज़्यादा लोगों के ${of} में से ${n} सही हुए। कल इससे आगे निकलिए।`,
   count: (beat, others) => (others === 1 ? 'आज एक और इंसान खेला, और आप उससे आगे नहीं निकले।' : beat ? `आज ${others} और लोग खेले। आप ${beat} से आगे हैं।` : `आज ${others} और लोग खेले। अभी आप किसी से आगे नहीं हैं।`),
   best: (others) => (others === 1 ? 'आज एक और इंसान खेला, और आप उससे आगे हैं।' : `आज ${others} और लोग खेले। आप सबसे आगे हैं।`),

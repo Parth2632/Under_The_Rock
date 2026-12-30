@@ -1,21 +1,24 @@
 import { FX, type Fx, type StorySound } from './tune'
-import { atOnce, begin, perform, type Clock, type Reach, type State } from './act'
+import { atOnce, begin, lengthOf, perform, type Clock, type Reach, type State } from './act'
 import { makePlace, type Place } from './places'
 import { artBox } from './things'
 import type { Beat, PlaceName, StoryFile } from './types'
 import { draw } from './world'
 
 export interface Show {
-  /** Plays a scene: 0 is the one after the first page, then one for each choice. */
-  run: (i: number) => Promise<void>
-  /** Shows the picture as it is after this many scenes, without playing them. */
-  jump: (scenes: number) => Promise<void>
+  /** Plays a scene: 0 is the one after the first page, then one for each choice. `seconds` is how long the voice takes, so both end close together. */
+  run: (i: number, seconds?: number) => Promise<void>
+  /** Shows the picture as it is after this many scenes, without playing them. `soft` changes it in the dark. */
+  jump: (scenes: number, soft?: boolean) => Promise<void>
   /** Plays a few beats that belong to no scene. Use `jump` afterwards to put everything back. */
-  play: (beats: Beat[]) => Promise<void>
+  play: (beats: Beat[], seconds?: number) => Promise<void>
   wait: (ms: number) => Promise<void>
   hurry: () => void
   destroy: () => void
 }
+const DIM = 160, SLOW = 0.7, FAST = 1.25
+/** A scene with its own lines waits for the voice at each of them, so it keeps its own speed. */
+const talks = (bs: Beat[]): boolean => bs.some((b) => ('together' in b ? talks(b.together) : 'inTurn' in b ? talks(b.inTurn) : 'times' in b ? talks(b.beats) : b.do === 'say'))
 const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2)
 const isFx = (n: string): n is Fx => (FX as readonly string[]).includes(n)
 /** Every place this story goes to, so none has to be painted in the middle of a scene. */
@@ -27,15 +30,16 @@ export const placesOf = (story: StoryFile): PlaceName[] => {
 }
 
 /** Runs any story's pictures. A tap makes a scene faster, and nothing is ever cut off half done. */
-export function stage(view: HTMLCanvasElement, story: StoryFile, sound: StorySound, say: (line: string) => void): Show {
+export function stage(view: HTMLCanvasElement, story: StoryFile, sound: StorySound, say: (line: string) => void | Promise<void>): Show {
   const g = view.getContext('2d', { alpha: false })!, root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const art = artBox(story.drawings), names = placesOf(story), scenes = [story.start.scene, ...story.moments.map((m) => m.scene)], jobs = new Set<(dt: number) => void>()
-  let places = new Map<PlaceName, Place>(), k = 3, id = 0, last = 0, speed = 1, dead = false, sky = '', s: State
+  let places = new Map<PlaceName, Place>(), k = 3, id = 0, last = 0, speed = 1, dark = 0, dead = false, sky = '', s: State
   const here = () => places.get(s.place)!, reach = (): Reach => { const p = here(); return { left: p.X, right: p.W - p.X } }
   const paint = () => {
     const p = here(), up = `${(p.G - p.head) * k}px`
     if (up !== sky) { sky = up; root.style.setProperty('--sky', up) } // the words stay over the scene
     draw(g, p, s, art)
+    if (dark) { g.save(); g.globalAlpha = dark; g.fillStyle = '#1b0f0a'; g.fillRect(0, 0, view.width, view.height); g.restore() }
   }
   function fit() {
     const w = innerWidth, h = innerHeight
@@ -59,18 +63,24 @@ export function stage(view: HTMLCanvasElement, story: StoryFile, sound: StorySou
     const job = (dt: number) => { at += dt; const u = Math.min(1, at / ms); how(even ? u : ease(u)); if (u >= 1) { jobs.delete(job); done() } }
     jobs.add(job)
   })
-  const clock: Clock = { move, calm, reach, say, sound: (n) => (isFx(n) ? sound.fx(n) : sound.play(n)) }
+  const cut = async (change: () => void) => { await move(DIM, (u) => { dark = u }, true); change(); void move(DIM * 1.4, (u) => { dark = 1 - u }, true) }
+  /** Near enough to the voice's length. More than this would look like slow motion, or a rush. */
+  const pace = async (beats: Beat[], seconds = 0) => { if (!seconds || talks(beats)) return 1; const long = await lengthOf(s, beats, reach, DIM); return long ? Math.min(FAST, Math.max(SLOW, long / (seconds * 1000))) : 1 }
+  const go = async (beats: Beat[], seconds?: number) => { speed = await pace(beats, seconds); await perform(s, beats, clock); speed = 1 }
+  const clock: Clock = { move, cut, calm, reach, say: async (line) => { await say(line); speed = 1 }, sound: (n) => (isFx(n) ? sound.fx(n) : sound.play(n)) }
   fit(); id = requestAnimationFrame((n) => { last = n; frame(n) })
   addEventListener('resize', fit)
   return {
-    run: async (i) => { speed = 1; await perform(s, scenes[i], clock); speed = 1 },
-    play: async (beats) => { speed = 1; await perform(s, beats, clock); speed = 1 },
-    jump: async (n) => {
+    run: (i, seconds) => go(scenes[i], seconds),
+    play: go,
+    jump: async (n, soft) => {
+      if (soft) await move(DIM, (u) => { dark = u }, true)
       jobs.clear()
       const { t } = s
       s = begin(story.start.snap, { left: places.get(story.start.snap.place)!.X, right: places.get(story.start.snap.place)!.W - places.get(story.start.snap.place)!.X }); s.t = t
       for (const beats of scenes.slice(0, n)) await perform(s, beats, atOnce(reach))
       s.splashes = []
+      if (soft) void move(DIM * 1.4, (u) => { dark = 1 - u }, true); else dark = 0
     },
     wait: async (ms) => { speed = 1; await move(ms, () => {}) },
     hurry: () => { speed = 5 },

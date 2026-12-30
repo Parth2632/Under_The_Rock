@@ -161,7 +161,7 @@
   }
  ],
  "start": {
-  "from": "News from India’s space agency, in 1981.",
+  "from": "In 1981, India’s space agency, ISRO, sent up a satellite named APPLE. Its team had to use what was around. Today, you are on that team.",
   "say": "You build satellites for India. Your office is a shed.",
   "go": "Switch it on",
   "music": "village",
@@ -276,7 +276,7 @@
  },
  "moments": [
   {
-   "say": "The radio link has a fault.",
+   "say": "Your satellite has a fault in its radio link.",
    "ask": "Where will you test it?",
    "choices": [
     "In an open field",
@@ -670,7 +670,7 @@
    ]
   },
   {
-   "say": "Now it has to go to space.",
+   "say": "The test is done. Now your satellite has to go to space.",
    "ask": "Whose rocket will you use?",
    "choices": [
     "Europe’s",
@@ -1441,13 +1441,13 @@
   "match": "असली टीम",
   "about": "शेड में बना एक सैटेलाइट",
   "start": {
-   "from": "1981 की ख़बर है, भारत की अंतरिक्ष संस्था से।",
+   "from": "1981 में भारत की अंतरिक्ष संस्था इसरो ने एप्पल नाम का सैटेलाइट भेजा। टीम को जो मिला, उसी से काम चलाया। आज आप उस टीम में हैं।",
    "say": "आप भारत के लिए सैटेलाइट बनाते हैं। आपका दफ़्तर एक शेड है।",
    "go": "इसे चालू करें"
   },
   "moments": [
    {
-    "say": "रेडियो लिंक में ख़राबी है।",
+    "say": "सैटेलाइट के रेडियो लिंक में ख़राबी है।",
     "choices": [
      "खुले मैदान में",
      "शेड के अंदर"
@@ -1467,7 +1467,7 @@
     "reply": "सैटेलाइट को बैलगाड़ी पर रखा गया।"
    },
    {
-    "say": "अब इसे अंतरिक्ष में भेजना है।",
+    "say": "जाँच हो गई। अब सैटेलाइट को अंतरिक्ष में भेजना है।",
     "choices": [
      "यूरोप का",
      "भारत का"

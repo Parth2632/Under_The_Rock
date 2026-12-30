@@ -3,7 +3,7 @@
  "match": "the real contest",
  "about": "a vote for the fattest dog",
  "start": {
-  "from": "News from Delhi, September 2026.",
+  "from": "In September 2026, Delhi had a contest for its fattest street dog. A student had started it. Today, that student is you.",
   "say": "You move to Delhi to study journalism.",
   "go": "Look around",
   "music": "village",
@@ -62,7 +62,7 @@
  },
  "moments": [
   {
-   "say": "You post photos of fat street dogs. You need more.",
+   "say": "Delhi has fat street dogs. You post their photos.",
    "ask": "How will you find more?",
    "choices": [
     "Strangers send them",
@@ -619,7 +619,7 @@
    ]
   },
   {
-   "say": "Googoo is in the final, at 46 kg.",
+   "say": "A dog named Googoo is in the final. He weighs 46 kg.",
    "ask": "What is Googoo busy with?",
    "choices": [
     "Eating for two",
@@ -1069,13 +1069,13 @@
   "match": "असली मुक़ाबले",
   "about": "सबसे मोटे कुत्ते का चुनाव",
   "start": {
-   "from": "सितंबर 2026 की ख़बर है, दिल्ली से।",
+   "from": "सितंबर 2026 में दिल्ली में सबसे मोटे गली के कुत्ते का मुक़ाबला हुआ। इसे एक छात्र ने शुरू किया था। आज वह छात्र आप हैं।",
    "say": "आप पत्रकारिता पढ़ने दिल्ली आए हैं।",
    "go": "आसपास देखें"
   },
   "moments": [
    {
-    "say": "आप मोटे कुत्तों की फ़ोटो डालते हैं। और चाहिए।",
+    "say": "दिल्ली की गलियों में मोटे कुत्ते हैं। आप उनकी फ़ोटो डालते हैं।",
     "ask": "आप और कैसे ढूँढेंगे?",
     "choices": [
      "अनजान लोग भेजेंगे",
@@ -1105,7 +1105,7 @@
     "reply": "लोगों ने अपने कुत्ते के लिए पोस्टर बनाए।"
    },
    {
-    "say": "गूगू फ़ाइनल में है। वज़न 46 किलो।",
+    "say": "गूगू नाम का कुत्ता फ़ाइनल में है। वज़न 46 किलो।",
     "ask": "गूगू किस काम में लगा है?",
     "choices": [
      "दो का खाना खाने में",

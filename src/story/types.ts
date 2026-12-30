@@ -77,7 +77,7 @@ export interface StoryFile {
   about: string
   drawings?: Drawing[]
   /** `then` is the song for the first scene, when it is another one. */
-  /** `from` says when or where the news is from, so the player isn't dropped into the middle of something. */
+  /** `from` is its own page before the story: what was in the news, where and when, and who the player is in it. */
   start: { say: string; go: string; from?: string; music: Mood; then?: Mood; snap: Snap; scene: Beat[] }
   moments: Moment[]
   /** What the last page says, by how many choices matched. */

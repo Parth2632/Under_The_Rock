@@ -3,7 +3,7 @@
  "match": "the real story",
  "about": "a monkey who took its own photo",
  "start": {
-  "from": "News from July 2011.",
+  "from": "In July 2011, newspapers printed a photo from Indonesia. The fight over it went on for seven years. Today, you are the photographer.",
   "say": "You photograph wild monkeys in Indonesia.",
   "go": "Set up the camera",
   "music": "village",
@@ -940,7 +940,7 @@
   "match": "असली कहानी",
   "about": "अपनी फ़ोटो लेने वाला बंदर",
   "start": {
-   "from": "जुलाई 2011 की ख़बर है।",
+   "from": "जुलाई 2011 में इंडोनेशिया की एक फ़ोटो अख़बारों में छपी। उस पर सात साल झगड़ा चला। आज वह फ़ोटोग्राफ़र आप हैं।",
    "say": "आप इंडोनेशिया में जंगली बंदरों की फ़ोटो लेते हैं।",
    "go": "कैमरा लगाएँ"
   },

@@ -4,8 +4,8 @@ You get `facts`: numbered, already proven. They are the only facts you may use. 
 
 # The story
 - `who`: the real person the player is, written exactly as the facts name them: "Ale García". Every "you" in the story is this person.
-- `look`: which drawn person the player is. `from`: when or where this news is from, in one short sentence, so nobody is dropped into the middle of it: "News from Chhattisgarh, May 2023." It gives nothing else away, and `sayProof` proves it too. `say`: one line that puts the player in it: "You are a student. You love Pepsi." `go`: the start button, one to three words, something to do. A narrator reads it aloud to the player, so write "Take a selfie", never "I want a selfie".
-- Five `moments`, in the order it happened. Each happens because of the one before it.
+- `look`: which drawn person the player is. `from`: a page of its own before the story, for someone who has never heard of it. Two or three short sentences: when and where it was in the news, what it was about, and who the player is: "In May 2023, an officer in Chhattisgarh took a selfie by the water. It cost him a lot. Today, that officer is you." It makes people curious, gives none of the five answers away, and `sayProof` proves it too. `say`: one line that puts the player in it: "You are a student. You love Pepsi." `go`: the start button, one to three words, something to do. A narrator reads it aloud to the player, so write "Take a selfie", never "I want a selfie".
+- Five `moments`, in the order it happened. Each happens because of the one before it, and the player must hear that. Start `say` with something they already know from the line before, then add the new thing: "The test is done. Now your satellite has to go to space." When a new person, animal or thing comes in, say who or what it is: "A dog named Googoo is in the final."
   - `say`: what just happened, to "you", now. It must not give the next step away.
   - `ask`: a short question with "you" or "your" where it fits: "What will you do now?"
   - `first` and `second`: two answers of two to four words. Both must be things a sensible person could believe. The true one should be the surprising one at least three times out of five. Never a silly answer next to a serious one.
@@ -21,7 +21,7 @@ You get `facts`: numbered, already proven. They are the only facts you may use. 
 
 # Words
 Simple English for an Indian family. Short sentences. Name the thing, never "it" when two things could be meant. No idioms. No made-up scene told as a fact: add no weather, place, feeling or length of time that the facts don't give. No politics, party, religion, caste, death or crime against a person.
-Longest lines, in letters: from 44, say 64, ask 30, first and second 22, other and reply 66, go 20, about 48, match 24, ends 46, recallAsk 84, recallLine 96, told 170.
+Longest lines, in letters: from 60 to 140, say 64, ask 30, first and second 22, other and reply 66, go 20, about 48, match 24, ends 46, recallAsk 84, recallLine 96, told 170.
 
 # Pictures
 Only names from the lists below. The player is always `hero`. The five spots are far-left, left, middle, right, far-right, and `hero` starts at left. At most five people and things on the ground at once.

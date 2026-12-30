@@ -21,7 +21,8 @@ export interface Clock {
   /** Calls `how` with 0 to 1 over this many milliseconds. */
   move: (ms: number, how: (u: number) => void, even?: boolean) => Promise<void>
   sound: (name: Fx | SoundName) => void
-  say: (line: string) => void
+  /** Shows and reads a line. The scene goes on when the line before it is over and this one begins. */ say: (line: string) => void | Promise<void>
+  /** The picture goes dark for a moment, `change` happens, and it comes back. */ cut?: (change: () => void) => Promise<void>
   reach: () => Reach
   /** The player asked for less motion, so nothing flashes. */
   calm: boolean
@@ -42,7 +43,16 @@ const thing = (a: ThingAt, r: Reach): Thing => ({ id: a.id, art: a.art, x: where
 export const begin = (s: Snap, r: Reach): State => ({ t: 0, place: s.place, dials: { ...NONE, ...s.dials }, people: (s.people ?? []).map((p) => body(p, r)), things: (s.things ?? []).map((a) => thing(a, r)), flash: 0, splashes: [], signal: null, think: null, close: null })
 
 /** Plays a list of beats, one after the other. */
-export async function perform(s: State, beats: Beat[], clock: Clock): Promise<void> { for (const b of beats) await play(s, b, clock) }
+export async function perform(s: State, beats: Beat[], clock: Clock): Promise<void> { 
+  for (let i = 0; i < beats.length; i++) {
+    // Everything that changes together with the place changes in the dark, so nothing pops in or out.
+    let to = i; while (to < beats.length && atOnceBeat(beats[to])) to++
+    const now = beats.slice(i, to)
+    if (clock.cut && now.some((b) => 'do' in b && b.do === 'place')) { let done: Promise<void>[] = []; await clock.cut(() => { done = now.map((b) => act(s, b as Act, clock)) }); await Promise.all(done); i = to - 1; continue }
+    await play(s, beats[i], clock)
+  }
+}
+const atOnceBeat = (b: Beat): boolean => 'do' in b && (['place', 'put', 'take', 'appear', 'pose', 'switch', 'sound'].includes(b.do) || (b.do === 'set' && !b.ms))
 async function play(s: State, b: Beat, c: Clock): Promise<void> {
   if ('together' in b) { await Promise.all(b.together.map((x) => play(s, x, c))); return }
   if ('inTurn' in b) return perform(s, b.inTurn, c)
@@ -101,9 +111,22 @@ async function act(s: State, a: Act, c: Clock): Promise<void> {
       c.sound('late'); await c.move(700, () => {}); await c.move(260, (u) => { big.u = 1 - u }); s.close = null
       return
     }
-    case 'say': c.say(a.line); return
+    case 'say': await c.say(a.line); return
     case 'rest': await c.move(a.ms, () => {}); return
   }
+}
+/** How long a scene takes, in milliseconds, without playing it. `s` is left as it was. */
+export async function lengthOf(s: State, beats: Beat[], reach: () => Reach, cut = 0): Promise<number> {
+  const copy = structuredClone(s), jobs: { at: number; go: () => void }[] = []
+  let now = 0, over = false
+  const wait = (ms: number, then: () => void) => new Promise<void>((r) => { jobs.push({ at: now + ms, go: () => { then(); r() } }) })
+  void perform(copy, beats, { move: (ms, how) => wait(ms, () => how(1)), cut: cut ? (change) => wait(cut, change) : undefined, sound: () => {}, say: () => {}, reach, calm: false }).then(() => { over = true }, () => { over = true })
+  for (let idle = 0; !over && idle < 60;) {
+    await Promise.resolve()
+    if (++idle < 30 || !jobs.length) continue // everything that can begin now has begun
+    jobs.sort((a, b) => a.at - b.at); const next = jobs.shift()!; now = next.at; idle = 0; next.go()
+  }
+  return now
 }
 /** A clock with no waiting. Playing the earlier scenes with it brings back the picture a player left. */
 export const atOnce = (reach: () => Reach): Clock => ({ move: async (_, how) => { how(1) }, sound: () => {}, say: () => {}, reach, calm: true })

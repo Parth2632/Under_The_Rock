@@ -261,6 +261,10 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 128. Every story says when or where its news is from before it begins: so nobody is dropped into the middle of it.
 129. The end is two pages: the score with a graph, then the stories, tomorrow and the streak. One page with everything didn't fit on phones.
 130. The graph draws only real players. Under 20 others it shows blocks and a head count, and with nobody else the player's own week. The first try of a day is the one that counts. The server keeps how many got each score, never whose it was.
+131. **One play a day** (31 December 2026). Parth's choice. "Play all again" is gone, and a finished day opens on its first result. When the player is signed in, a day finished on one device is over on the others too. Without a sign-in, a cleared browser can still start again.
+132. **Every story starts with its own page of context** (31 December 2026): what was in the news, where and when, and who the player is. One short line, "News from July 2022", was not enough. The checker refuses anything under 60 letters, so the automatic maker has to write it too.
+133. **Everybody sees how the game works once** (31 December 2026), not only new players, because it was added after many had already played. It is also in the settings.
+134. **The voice leads and the picture follows** (31 December 2026). A scene starts when its line can be heard and plays at 0.7 to 1.25 times its speed, so both end close together. Words light up from the recording's own clock and its real pauses.
 
 ## Rejected ideas, each with its reason
 
@@ -278,5 +282,5 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 1. Read the first story the maker finishes alone, before 3 January 2027.
 2. Three people play without help, and we watch where they stop.
-3. Record the lines that have no voice yet.
+3. Record the lines that have no voice yet, the context pages first.
 4. Still open: going back to an older version, a separate test database.

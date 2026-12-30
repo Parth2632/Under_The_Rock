@@ -15,6 +15,8 @@ import { TopButtons } from './SoundButton'
 const LIMIT = 45, SHOWN_MS = 1500
 /** Time to read a line without hurrying. A tap still moves on. */
 const readMs = (line: string) => Math.min(7500, 1500 + line.length * 75)
+/** Rests, in milliseconds: between two of the narrator's lines, after a scene before the next question, and the longest wait for a voice that is still being fetched. */
+const BREATH = 300, SETTLE = 550, LATE = 1500
 /** Sand running out above the choices. It waits while the page is hidden. */
 function Clock({ sound, over, soon, reading }: { /** The choice is still being read aloud, so the time hasn't begun. */ reading: () => boolean; sound: StorySound; over: () => void; /** Ten seconds are left. */ soon: () => void }) {
   const bar = useRef<HTMLElement>(null), end = useRef(over), near = useRef(soon), read = useRef(reading)
@@ -34,6 +36,8 @@ function Clock({ sound, over, soon, reading }: { /** The choice is still being r
   }, [sound])
   return <div className="clock" aria-hidden="true"><i ref={bar} /></div>
 }
+/** One part of the full story. Its picture is marked while it is read. */
+function Part({ line, pic }: { line: string; pic: string }) { return <li className={useSaidChoice(line, line) === 0 ? 'on' : undefined}><img src={pic} alt="" /><span><Said line={line} /></span></li> }
 /** What really happened, on one screen: a picture and a line for each part, then the sources. */
 export function Told({ story, picks, button, onNext }: { story: StoryFile; picks: number[]; button: { says: string; small?: string }; onNext: () => void }) {
   const pics = useMemo(() => { const art = artBox(story.drawings); return story.told.map((t) => still(t.pic, t.x, t.y, art)) }, [story])
@@ -43,7 +47,7 @@ export function Told({ story, picks, button, onNext }: { story: StoryFile; picks
   return (
     <section className="full" aria-label={w.full}>
       <div className="head"><h2><Said line={head} /></h2><p>{w.matched(story.match, n)}</p></div>
-      <ol className="told">{story.told.map((t, i) => <li key={t.text}><img src={pics[i]} alt="" /><span><Said line={t.text} /></span></li>)}</ol>
+      <ol className="told">{story.told.map((t, i) => <Part key={t.text} line={t.text} pic={pics[i]} />)}</ol>
       <p className="src">{w.sources}: {story.sources.map(({ title, url }, i) => <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noopener noreferrer">{title}</a></span>)}</p>
       <button type="button" className={`btn${press ? ' said' : ''}`} onClick={onNext}>{show(button.says)}{button.small && <small>{show(button.small)}</small>}</button>
     </section>
@@ -55,17 +59,17 @@ interface Props { story: StoryFile; sound: StorySound; picks: number[]; onPick: 
 export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, later, before, fresh }: Props) {
   const { start, moments } = story, last = moments.length
   const view = useRef<HTMLCanvasElement>(null), show = useRef<Show | null>(null), from = useRef(picks)
-  const [at, setAt] = useState(picks.length || -1), [busy, setBusy] = useState(false), [note, setNote] = useState(''), [mine, setMine] = useState<number | null>(null), [host, setHost] = useState('')
+  const [at, setAt] = useState(picks.length || -1), [busy, setBusy] = useState(false), [note, setNote] = useState(''), /** The page before the story: what was in the news, and who the player is. */ [intro, setIntro] = useState(!!start.from && !picks.length), [mine, setMine] = useState<number | null>(null), [host, setHost] = useState('')
   /** Whose way the scene shows: the player's, or the real one. */
   const [way, setWay] = useState<'' | 'yours' | 'real'>('')
-  const { t, w, show: shown, tell, prepare, lang, aloud, timed, sheet } = useLang(), open = hello ?? opener(!later, lang, before, aloud ? (l) => canRead([l], lang) : undefined)
+  const { t, w, show: shown, tell, speak, prepare, lang, aloud, timed, sheet } = useLang(), open = hello ?? opener(!later, lang, before, aloud ? (l) => canRead([l], lang) : undefined)
   const pics = useMemo(() => cardPics(moments, artBox(story.drawings)), [story, moments])
   /** A line in the middle of a scene waits until the line before it has been said. */
-  const talk = useRef(Promise.resolve()), between = useRef<(line: string) => void>(setNote), reading = useRef(false), asked = useRef(0), paced = useRef(false)
-  useEffect(() => { between.current = (line) => { talk.current = talk.current.then(() => { setNote(line); return tell(line) }) } })
+  const talk = useRef(Promise.resolve()), between = useRef<(line: string) => void | Promise<void>>(setNote), reading = useRef(false), asked = useRef(0), paced = useRef(false)
+  useEffect(() => { between.current = async (line) => { await talk.current; await show.current?.wait(BREATH); setNote(line); const now = aside(line); talk.current = now.over; await now.begun } })
   const done = at === last, step = moments[at], guide = fresh && at === 0 ? HOST[lang].guide[0] : undefined
   // The first story of a day says where to press. After that the player knows, so only the button's own words are read.
-  const full = t.press(start.go), how = !later && canRead([full], lang) ? full : start.go, press = useSaidChoice(how, how) === 0
+  const full = t.press(start.go), how = !later && canRead([full], lang) ? full : start.go, press = useSaidChoice(intro ? t.more : how, intro ? t.more : how) === 0
   const said = useSaidChoice(step ? choiceLine(step, t) : '', step?.choices[0] ?? '')
   useEffect(() => {
     const s = stage(view.current!, story, sound, (line) => between.current(line))
@@ -83,7 +87,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
   useEffect(() => {
     if (busy || done || sheet) return
     if (at < 0) {
-      const begin = () => { setWaits(false); void tell(canRead([open], lang) ? open : t.true, start.from, start.say, how) }
+      const begin = () => { setWaits(false); if (intro) void tell(canRead([open], lang) ? open : t.true, start.from, t.more); else void tell(...(start.from ? [] : [open]), start.say, how) }
       if (sound.awake()) { begin(); return }
       // A browser plays nothing before the first tap, so the first tap anywhere starts the narrator.
       const first = (e: Event) => { if (!(e.target instanceof Element && e.target.closest('.btn'))) begin() }
@@ -95,46 +99,57 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     reading.current = true; asked.current = Infinity
     void tell(say, ask, choiceLine(moments[at], t), guide).then(() => { if (mine) { reading.current = false; asked.current = performance.now() } })
     return () => { mine = false }
-  }, [at, busy, done, start, moments, tell, t, open, how, lang, sound, sheet, guide]) // no hush here: by the time it ran, the next line would have begun
+  }, [at, busy, done, intro, start, moments, tell, t, open, how, lang, sound, sheet, guide]) // no hush here: by the time it ran, the next line would have begun
   useEffect(() => hush, [])
   // What may be said next is fetched early, so a voice begins together with its picture.
   useEffect(() => {
     if (done) return
     const ask = (m: Moment | undefined) => (m ? [m.say, m.ask ?? '', choiceLine(m, t)] : [])
-    if (at < 0) { prepare([open, t.true, start.from ?? '', start.say, how, guide ?? '', ...ask(moments[0])]); return }
+    if (at < 0) { prepare([open, t.true, start.from ?? '', t.more, start.say, how, guide ?? '', ...ask(moments[0])]); return }
     const reals = moments.map((m) => m.real), can = (l: string) => canRead([l], lang), m = moments[at]
     prepare([...ask(m), m.other, m.reply, t.slow, ...[0, 1].flatMap((i) => { const p = [...picks.slice(0, at), i]; return [lead(p, reals, story.id, lang, can) ?? '', react(p, reals, story.id, lang, can), pace(0, p, reals, story.id, lang, can) ?? '', pace(1e6, p, reals, story.id, lang, can) ?? ''] }), ...ask(moments[at + 1])])
   }, [at, done, guide, how, moments, open, picks, prepare, start, story, t, lang])
 
+  /** Can this line be heard right now? */
+  const heard = (l: string) => !!l && aloud && sound.awake() && canRead([l], lang)
+  /** One line: `begun` comes when it can be heard, with its length in seconds. Without a voice it gives the player time to read instead, and the length is 0. */
+  const aside = (line: string, time = readMs(line)): { begun: Promise<number>; over: Promise<void> } => {
+    if (!heard(line)) return { begun: Promise.resolve(0), over: line ? show.current!.wait(time) : Promise.resolve() }
+    let start!: (seconds: number) => void
+    const begun = new Promise<number>((r) => { start = r }), over = speak(line, start).then(() => start(0))
+    setTimeout(() => start(0), LATE)
+    return { begun, over }
+  }
   /** Plays a scene. `first` is a line to show before it, with the silly scene of a choice that never happened. */
   async function go(scene: number, line: string, first = '', wrong?: Beat[], hidden = false, answer = '', before = '') {
     const s = show.current!, gone = () => show.current !== s // the player has left this story
     hush(); setBusy(true); setHost(answer)
-    const spoken = (l: string) => !!l && aloud && sound.awake() && canRead([l], lang)
     if (first) {
-      if (spoken(before)) { // "If it were up to you" comes first, over a still picture
+      if (heard(before)) { // "If it were up to you" comes first, over a still picture
         setNote(before); setWay('')
-        await Promise.all([tell(before), s.wait(700)])
+        await tell(before); await s.wait(BREATH)
         if (gone()) return
       }
       setNote(first); setWay(wrong ? 'yours' : '')
-      await Promise.all([wrong && s.play(wrong), s.wait(readMs(first)), tell(first)])
+      const now = aside(first), long = await now.begun; talk.current = now.over
+      await Promise.all([wrong && s.play(wrong, long), now.over])
+      await talk.current; await s.wait(BREATH)
       if (gone()) return
-      await s.jump(scene) // back to where it was
+      await s.jump(scene, !!wrong) // back to where it was
     }
-    const speaks = spoken(answer)
+    const speaks = heard(answer)
     if (speaks) { // the narrator answers first, over a still picture. Then the scene and its line begin together
       setHost(''); setWay(''); setNote(answer)
-      await Promise.all([tell(answer), s.wait(700)])
+      await tell(answer); await s.wait(BREATH)
       if (gone()) return
     }
-    talk.current = Promise.resolve()
     setNote(line); setWay(line && !hidden ? 'real' : ''); sound.mood(song(scene)); setNow(scene)
-    if (line) talk.current = tell(line)
-    await Promise.all([s.run(scene), line && s.wait(readMs(speaks ? line : answer + line))])
+    const now = aside(line, readMs(speaks ? line : answer + line)), long = await now.begun; talk.current = now.over
+    await s.run(scene, long)
     await talk.current
     if (gone()) return
     if (hidden) { setWay('real'); await s.wait(SHOWN_MS); if (gone()) return }
+    else if (long) { await s.wait(SETTLE); if (gone()) return } // the last word is not cut off by the next question
     setAt(scene); setMine(null); setWay(''); setBusy(false)
   }
   const pick = (i: number) => { setMine(i); onPick([...picks, i]) }
@@ -160,10 +175,10 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
           <i />
           <TopButtons sound={sound} />
         </div>
-        {!done && <main className="say" aria-live="polite" key={busy ? `n${note}` : `s${at}`}>
-          {busy ? note && <div className="words">{way && <small className={way}>{way === 'yours' ? w.yours : host ? <Said line={host} /> : mine === step?.real ? w.same : w.real}</small>}<p><Said line={note} /></p></div> : at < 0 ? <div className="words"><small className="real"><Said line={open} /></small><h1>{start.from && <span className="from"><Said line={start.from} /></span>}<Said line={start.say} /></h1></div> : <div className="words"><h1><Said line={step.say} /></h1>{step.ask && <p><Said line={step.ask} /></p>}{guide && <small className="guide"><Said line={guide} /></small>}</div>}
+        {!done && <main className="say" aria-live="polite" key={busy ? `n${note}` : `s${at}${intro}`}>
+          {busy ? note && <div className="words">{way && <small className={way}>{way === 'yours' ? w.yours : host ? <Said line={host} /> : mine === step?.real ? w.same : w.real}</small>}<p><Said line={note} /></p></div> : at < 0 ? <div className="words">{(intro || !start.from) && <small className="real"><Said line={open} /></small>}{intro ? <p className="from"><Said line={start.from!} /></p> : <h1><Said line={start.say} /></h1>}</div> : <div className="words"><h1><Said line={step.say} /></h1>{step.ask && <p><Said line={step.ask} /></p>}{guide && <small className="guide"><Said line={guide} /></small>}</div>}
         </main>}
-        {!busy && at < 0 && <div className="foot">{!later && <LangButtons waits={waits && aloud} />}<button type="button" className={`btn${press ? ' said' : ''}`} onClick={() => { hush(); void go(0, '') }}>{shown(start.go)}</button></div>}
+        {!busy && at < 0 && <div className="foot">{!later && (intro || !start.from) && <LangButtons waits={waits && aloud} />}<button type="button" className={`btn${press ? ' said' : ''}`} onClick={() => { hush(); if (intro) setIntro(false); else void go(0, '') }}>{intro ? w.more : shown(start.go)}</button></div>}
         {step && <div className={`foot two${busy ? ' wait' : ''}${way === 'real' ? ` to${step.real}` : ''}`} key={`f${at}`}>
           {timed && mine === null && !busy && <Clock sound={sound} over={late} soon={soon} reading={() => reading.current || !!sheet} />}
           {step.choices.map((c, i) => {

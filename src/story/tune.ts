@@ -1,5 +1,5 @@
 import type { Sound } from '../sound/sound'
-import type { Speak } from './voice'
+import { restsIn, type Speak } from './voice'
 
 /* Music and sounds that belong to a story. All made in the browser and written for this game, so nothing to load or license.
    Each song has two layers that always play together: a bed (chords, bass, a light step) and a tune. The tune stops while the player reads, and songs change only on a bar line. */
@@ -175,7 +175,7 @@ export function storySound(sound: Sound): StorySound {
     setMusic: (m) => { sound.setMusic(m); wake(); follow() },
     mood: (m) => { now = m; follow() },
     scene: (on) => { playing = on; band?.scene(on) },
-    talk: (on) => { if (!ctx || !made) return; const t = ctx.currentTime; made.band.gain.setTargetAtTime(BAND_LEVEL * (on ? 0.35 : 1), t, 0.12); made.fx.gain.setTargetAtTime(FX_LEVEL * (on ? 0.6 : 1), t, 0.12) },
+    talk: (on) => { if (!ctx || !made) return; const t = ctx.currentTime; made.band.gain.setTargetAtTime(BAND_LEVEL * (on ? 0.35 : 1), t, on ? 0.12 : 0.4); made.fx.gain.setTargetAtTime(FX_LEVEL * (on ? 0.6 : 1), t, on ? 0.12 : 0.4) },
     awake: () => ctx !== null && sound.mode() === 'on',
     ready: (urls) => { soonest = urls; if (ctx) for (const u of urls) void clip(ctx, u).catch(() => {}) },
     speak: (url, begun) => {
@@ -185,7 +185,10 @@ export function storySound(sound: Sound): StorySound {
       if (!c || sound.mode() === 'off') end(false)
       else void clip(c, url).then((b) => {
         if (done) return
-        node = c.createBufferSource(); node.buffer = b; node.connect(c.destination); node.onended = () => end(true); node.start(); begun(b.duration)
+        node = c.createBufferSource(); node.buffer = b; node.connect(c.destination); node.onended = () => end(true); node.start()
+        // What is heard now left the game a moment ago. Wireless earphones are the slowest.
+        const from = c.currentTime, slow = Math.min(0.5, c.outputLatency || c.baseLatency || 0)
+        begun({ seconds: b.duration, rests: restsIn(b.getChannelData(0), b.sampleRate), heard: () => c.currentTime - from - slow })
         const late = () => { if (document.visibilityState === 'hidden') id = setTimeout(late, 1000); else end(true) } // a stuck sound engine never holds the story up
         id = setTimeout(late, b.duration * 1000 + 2500)
       }, () => end(false))

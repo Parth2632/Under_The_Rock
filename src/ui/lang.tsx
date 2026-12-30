@@ -16,10 +16,11 @@ interface Now {
   /** Whether each choice has a clock. */ timed: boolean; setTimed: (on: boolean) => void
   /** The page over the game. While it is open nothing is read and no time runs. */ sheet: null | 'settings' | 'how'; setSheet: (s: null | 'settings' | 'how') => void
   /** Reads a line, if the player asked for that. */ tell: (...lines: (string | undefined)[]) => Promise<void>
+  /** Reads one line and tells when it can be heard, and how many seconds it takes. */ speak: (line: string, begun: (seconds: number) => void) => Promise<void>
   /** Fetches the recordings that may be needed next. */ prepare: (lines: string[]) => void
 }
 const nothing = () => {}, same = (line: string) => line
-const Context = createContext<Now>({ lang: 'en', look: 'en', t: WORDS.en, w: WORDS.en, show: same, setLook: nothing, aloud: false, setAloud: nothing, timed: true, setTimed: nothing, sheet: null, setSheet: nothing, tell: async () => {}, prepare: nothing })
+const Context = createContext<Now>({ lang: 'en', look: 'en', t: WORDS.en, w: WORDS.en, show: same, setLook: nothing, aloud: false, setAloud: nothing, timed: true, setTimed: nothing, sheet: null, setSheet: nothing, tell: async () => {}, speak: async () => {}, prepare: nothing })
 export const useLang = (): Now => useContext(Context)
 const TAG: Record<Look, string> = { en: 'en', hi: 'hi-Deva', roman: 'hi-Latn' }
 /** What the player chose: language and letters, the narrator, the clock. All of it is remembered on this device. */
@@ -31,17 +32,19 @@ export function LangProvider({ children, sound }: { children: ReactNode; sound: 
   const talks = useRef(0), casual = useRef(look === 'roman')
   useEffect(() => { casual.current = look === 'roman' }, [look])
   // Only the voice's own settings make a new `tell`, so changing the letters from Hindi to Hinglish doesn't start the line again.
-  const voice = useMemo<Pick<Now, 'tell' | 'prepare'>>(() => ({
-    prepare: (lines) => { if (aloud) sound.ready(clipsFor(lines, lang, casual.current)) },
-    tell: async (...lines) => {
-      const say = lines.filter((l) => l !== undefined).map((l) => plain(l))
-      if (!aloud || !say.length || sound.mode() === 'off') return
+  const voice = useMemo<Pick<Now, 'tell' | 'speak' | 'prepare'>>(() => {
+    const aloudNow = async (lines: string[], begun?: (seconds: number) => void) => {
+      if (!aloud || !lines.length || sound.mode() === 'off') return
       const mine = ++talks.current
       sound.talk(true) // the music steps back while someone speaks
-      await read(say, lang, sound.speak, () => casual.current)
-      if (mine === talks.current) sound.talk(false)
-    },
-  }), [lang, aloud, sound])
+      await read(lines, lang, sound.speak, () => casual.current, begun)
+      setTimeout(() => { if (mine === talks.current) sound.talk(false) }, 700) // not in the short rest before the next line
+    }
+    return {
+    prepare: (lines) => { if (aloud) sound.ready(clipsFor(lines, lang, casual.current)) },
+    tell: (...lines) => aloudNow(lines.filter((l) => l !== undefined).map(plain)),
+    speak: (line, begun) => aloudNow([plain(line)], begun),
+  } }, [lang, aloud, sound])
   const now = useMemo<Now>(() => ({
     ...voice, lang, look, t: WORDS[lang], w: SHOWN[look], show: (line) => inLook(line, look), aloud, timed, sheet,
     setLook: (l) => { if (langOf(l) !== lang) hush(); save(LANG, l); setLook(l) },

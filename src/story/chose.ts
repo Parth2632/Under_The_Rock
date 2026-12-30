@@ -17,9 +17,14 @@ export function isChosen(v: unknown, date: string): v is Chosen {
     c.chose.every((s) => Array.isArray(s) && s.length === 5 && s.every((m) => Array.isArray(m) && m.length === 2 && m.every((n) => isCount(n)) && m[0] + m[1] <= c.players!))
 }
 
-/** The first picks of the day are the ones that count, also after playing again. */
+/** The picks this device finished the day with, if it did. */
+export function keptPicks(date: string, box: Box | undefined = browserBox()): number[][] | null {
+  try { const kept = JSON.parse(box?.getItem(KEY) ?? 'null') as { date?: string; picks?: number[][] } | null; return kept?.date === date && Array.isArray(kept.picks) && kept.picks.every((p) => Array.isArray(p) && p.every((n) => n === 0 || n === 1 || n === -1)) ? kept.picks : null } catch { return null }
+}
+/** The first picks of the day are the ones that count. */
 export function firstPicks(date: string, picks: number[][], box: Box | undefined = browserBox()): number[][] {
-  try { const kept = JSON.parse(box?.getItem(KEY) ?? 'null') as { date?: string; picks?: number[][] } | null; if (kept?.date === date && Array.isArray(kept.picks)) return kept.picks; box?.setItem(KEY, JSON.stringify({ date, picks })) } catch { /* blocked: the server still counts a player once */ }
+  const kept = keptPicks(date, box); if (kept) return kept
+  try { box?.setItem(KEY, JSON.stringify({ date, picks })) } catch { /* blocked: the server still counts a player once */ }
   return picks
 }
 /** Sends today's first picks, with how many were right, and brings back everybody's. Null when the server can't be reached. */

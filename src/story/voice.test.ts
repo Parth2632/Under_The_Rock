@@ -1,4 +1,4 @@
-import { canRead, clipName, hush, linesOf, loadClips, read, sayingNow, withEveryday, wordTimes } from './voice'
+import { canRead, clipName, hush, linesOf, loadClips, read, restsIn, sayingNow, withEveryday, wordTimes } from './voice'
 import { readFileSync } from 'node:fs'
 import type { StoryFile } from './types'
 import { inLang, WORDS } from './words'
@@ -10,7 +10,8 @@ const tick = () => new Promise((r) => setTimeout(r))
 test('reads the recorded lines in order, and leaves out one that has no recording', async () => {
   await list([clipName('एक', 'hi'), clipName('तीन', 'hi')])
   const p = player(), over = read(['एक', 'दो', 'तीन'], 'hi', p.speak)
-  p.ends[0](true); await tick(); p.ends[1](true); await over
+  p.ends[0](true); await tick(); expect(p.played).toHaveLength(1) // a breath first
+  await vi.waitFor(() => expect(p.played).toHaveLength(2)); p.ends[1](true); await over
   expect(p.played).toEqual([`${clipName('एक', 'hi')}.mp3`, `${clipName('तीन', 'hi')}.mp3`])
 })
 test('a tap or a new line stops the old one, and nothing after it is read', async () => {
@@ -34,15 +35,25 @@ test('every line of the Hindi story is in the list to record, in Hindi', () => {
   expect(linesOf(s, WORDS.hi).filter((l) => !/[\u0900-\u097f]/.test(l))).toEqual([])
 })
 test('words light up one after another, and go dark when it is stopped', async () => {
-  expect(wordTimes('एक रात, या तीन दिन?').map((t) => t < 1)).toEqual([true, true, true, true, true])
+  expect(wordTimes('एक रात, या तीन दिन?', 2).every((t, i, all) => t < 2 && t >= (all[i - 1] ?? 0))).toBe(true)
   await list([clipName('one two three', 'en')]); vi.useFakeTimers()
-  const over = read(['one two three'], 'en', (_, begun) => { begun(3); let end!: (w: boolean) => void; return { over: new Promise((r) => { end = r }), stop: () => end(false) } })
-  vi.advanceTimersByTime(90); expect(sayingNow()).toEqual({ line: 'one two three', word: 0 })
+  const over = read(['one two three'], 'en', (_, begun) => { begun({ seconds: 3 }); let end!: (w: boolean) => void; return { over: new Promise((r) => { end = r }), stop: () => end(false) } })
+  vi.advanceTimersByTime(130); expect(sayingNow()).toEqual({ line: 'one two three', word: 0 })
   vi.advanceTimersByTime(2000); expect(sayingNow()?.word).toBe(2)
   hush(); vi.useRealTimers(); await over
   expect(sayingNow()).toBeNull()
 })
 
+test('a word after a full stop lights up when the speaker goes on, not before', () => {
+  const line = 'You pay people to shout. They ask when lunch is.', rests: [number, number][] = [[0, 0.1], [1.32, 1.77], [3.25, 3.4]], t = wordTimes(line, 3.4, rests)
+  expect(t).toHaveLength(10); expect(t[0]).toBe(0.1); expect(t[5]).toBe(1.77); expect(t[4]).toBeLessThan(1.32)
+  expect(wordTimes('Real cricketers come. Their fee is bigger.', 3, [[0, 0.1], [0.45, 0.6], [1.4, 1.9], [2.9, 3]])[3]).toBe(1.9) // a short stop inside a word is not the end of a sentence
+  expect(wordTimes('One day only.', 1.5, [])[0]).toBeCloseTo(0.08)
+})
+test('it finds the silences of a recording', () => {
+  const sound = new Float32Array(3000).map((_, i) => ((i > 200 && i < 1000) || (i > 1500 && i < 2800) ? Math.sin(i) : 0))
+  const [a, b, c, ...more] = restsIn(sound, 1000); expect(more).toEqual([]); expect(a[0]).toBe(0); expect(a[1]).toBeCloseTo(0.2, 1); expect(b[0]).toBeCloseTo(1, 1); expect(b[1]).toBeCloseTo(1.5, 1); expect(c[1]).toBeCloseTo(3, 1)
+})
 test('Hinglish plays the everyday recording, and the Hindi one until that exists', async () => {
   const line = 'यह अंतरिक्ष है', said = 'यह स्पेस है', p = player()
   await list([clipName(line, 'hi')]); void read([line], 'hi', p.speak, () => true)

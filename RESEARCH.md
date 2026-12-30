@@ -882,3 +882,19 @@ Answer: everybody's scores as a hill with the player marked, drawn from real pla
 Strongest evidence against us: [a student column](https://observer.case.edu/beyond-the-krillion-points/) says Krillion's curve pushes some players to cheat. Our graph decides no prize, and only the first try counts.
 
 Could not find: a test of showing "how many chose the same", or numbers on whether end graphs bring players back.
+
+## Keeping the voice, the words and the picture together (31 December 2026)
+Quick size. Search summaries only, no paper was read in full.
+
+| Technique | Grade | Source | Main number | Used |
+|---|---|---|---|---|
+| Picture and narration at the same time, not one after the other | B | [A summary of Mayer's principles, University of New Hampshire](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf) | 8 of 8 tests better, median effect 1.31 | Yes |
+| A clear pause between sentences | B | [Frontiers in Psychology, 2022](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.778018/pdf) | Most natural: 0.6 s inside a sentence, 0.6 or 1.2 s between two | Yes, about half a second |
+| Count the delay of the speaker or the wireless earphones | B | [web.dev](https://web.dev/articles/audio-output-latency), [MDN](https://developer.mozilla.org/docs/Web/API/AudioContext/outputLatency) | | Yes |
+
+**Against it:** the gain may be smaller for short pieces like ours.
+
+**Our own test**, before and after:
+- Lit words ran ahead of the voice after a full stop: 0.38 s in the middle case and 1.12 s at worst. Now each of the 79 full stops in 166 recordings is tied to a real pause.
+- The voice went on more than a second after the picture in 10 of 79 scenes. Now it is 1 of 73. The other 6 wait for their own lines.
+- The picture went on more than 1.5 seconds after the voice in 26 scenes, and now in 14.

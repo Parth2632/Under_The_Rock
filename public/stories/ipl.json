@@ -3,7 +3,7 @@
  "match": "the real plan",
  "about": "A cricket league on a farm",
  "start": {
-  "from": "News from July 2022.",
+  "from": "In July 2022, police went to a farm in Gujarat. A man was running his own cricket league there. Today, that man is you.",
   "say": "You come home to Gujarat with a plan from Russia.",
   "go": "Rent a farm",
   "music": "village",
@@ -1572,7 +1572,7 @@
   "match": "असली टोली",
   "about": "खेत में एक क्रिकेट लीग",
   "start": {
-   "from": "जुलाई 2022 की ख़बर है।",
+   "from": "जुलाई 2022 में पुलिस गुजरात के एक खेत पर पहुँची। वहाँ एक आदमी अपनी क्रिकेट लीग चला रहा था। आज वह आदमी आप हैं।",
    "say": "आप गुजरात में हैं। रूस से सीखा एक प्लान आपके पास है।",
    "go": "खेत किराए पर लें"
   },

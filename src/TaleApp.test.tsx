@@ -40,13 +40,13 @@ test('tomorrow is named only when tomorrow is ready', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Next' }))
   expect(await screen.findByText(`Tomorrow: ${file('apple').about}`)).toBeInTheDocument()
 })
-test('the graph shows everybody, or my own week without them, and playing again does not move my mark', async () => {
+test('the graph shows everybody, or my own week without them, and the first result of a day stays', async () => {
   savePicks(today, all)
   const send = vi.fn(async () => ({ date: today, players: 5, chose: [], right: [0, 0, 0, 1, 0, 0, 2, 0, 1, 0, 1] }))
   open({ send }); expect(await screen.findByText('4 others played today. You beat them all.')).toBeInTheDocument()
   expect(send).toHaveBeenCalledWith(today, tale.stories.map((id) => all[id]), 10); expect(document.querySelectorAll('.plot b')).toHaveLength(5); cleanup()
   savePicks(today, { ...all, ipl: all.ipl.map((n) => 1 - n) }); open({ send })
-  expect(await screen.findByText('Your first try: 10')).toBeInTheDocument(); cleanup()
+  expect(await screen.findByText('You: 10')).toBeInTheDocument(); expect(screen.getByText(/10 out of 10/)).toBeInTheDocument(); cleanup()
   open({ send: async () => null }); expect(await screen.findByText('Your last seven days')).toBeInTheDocument(); expect(document.querySelectorAll('.plot.days i')).toHaveLength(7)
 })
 test('the first story is free, and the second asks for a sign-in', async () => {
@@ -56,15 +56,18 @@ test('the first story is free, and the second asks for a sign-in', async () => {
   expect(store.days()).toEqual([])
 })
 test('someone who played yesterday is greeted for it', async () => {
-  keepShare(dayFrom(today, -1), 0.1)
+  localStorage.setItem('utr:how', '1'); keepShare(dayFrom(today, -1), 0.1)
   open()
   await waitFor(() => expect(document.body.textContent).toContain('I tricked you a lot yesterday. Want revenge?'))
 })
-test('a new player first hears how the game works, and nobody else does', async () => {
-  open(); await userEvent.click(await screen.findByRole('button', { name: 'Let’s start' }))
+test('everybody sees how the game works once, also someone who played before', async () => {
+  makeStore(localStorage).finish(dayFrom(today, -3)); open(); await userEvent.click(await screen.findByRole('button', { name: 'Let’s start' }))
   expect(document.querySelector('.foot .btn')).not.toBeNull(); cleanup()
-  localStorage.clear(); makeStore(localStorage).finish(dayFrom(today, -3)); open()
-  await waitFor(() => expect(document.querySelector('.foot .btn')).not.toBeNull()); expect(screen.queryByText(/Hello!/)).toBeNull()
+  open(); await waitFor(() => expect(document.querySelector('.foot .btn')).not.toBeNull()); expect(screen.queryByText(/Hello!/)).toBeNull()
+})
+test('a day finished on another device is over here too', async () => {
+  makeStore(localStorage).finish(today); open()
+  expect(await screen.findByText('You have played today')).toBeInTheDocument(); expect(document.querySelector('canvas, .two')).toBeNull()
 })
 test('when no story opens, the page above hears about it', async () => {
   const { onFail } = open({ load: async () => [] })
