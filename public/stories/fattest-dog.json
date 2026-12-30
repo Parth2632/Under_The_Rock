@@ -3,6 +3,7 @@
  "match": "the real contest",
  "about": "a vote for the fattest dog",
  "start": {
+  "from": "News from Delhi, September 2026.",
   "say": "You move to Delhi to study journalism.",
   "go": "Look around",
   "music": "village",
@@ -1068,6 +1069,7 @@
   "match": "असली मुक़ाबले",
   "about": "सबसे मोटे कुत्ते का चुनाव",
   "start": {
+   "from": "सितंबर 2026 की ख़बर है, दिल्ली से।",
    "say": "आप पत्रकारिता पढ़ने दिल्ली आए हैं।",
    "go": "आसपास देखें"
   },

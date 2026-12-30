@@ -1,12 +1,12 @@
 import { streakOn } from '../game/streak'
-import type { Lang } from '../story/words'
+import { inLook, langOf, type Look } from '../story/words'
 import { DOOR } from './doorWords'
 
-const weekday = (date: string, size: 'short' | 'long', lang: Lang) =>
-  new Intl.DateTimeFormat(`${lang}-IN`, { weekday: size, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
+const weekday = (date: string, size: 'short' | 'long', lang: Look) =>
+  inLook(new Intl.DateTimeFormat(`${langOf(lang)}-IN`, { weekday: size, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`)), lang)
 
 /** Days in a row. It never says a streak was lost: the total above it stays, and a new one simply starts. */
-export function StreakStrip({ today, days, pauses, lang = 'en' }: { today: string; days: string[]; pauses?: string[]; lang?: Lang }) {
+export function StreakStrip({ today, days, pauses, lang = 'en' }: { today: string; days: string[]; pauses?: string[]; lang?: Look }) {
   const t = DOOR[lang]
   const { length, week } = streakOn(today, days, pauses)
   if (length < 2) return <p className="streak-start">{t.starts}</p>

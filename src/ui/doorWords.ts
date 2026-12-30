@@ -1,4 +1,4 @@
-import type { Lang } from '../story/words'
+import { romanAll, type Look } from '../story/words'
 
 /* The words around signing in and the streak, in both languages. */
 const en = {
@@ -28,4 +28,4 @@ const hi: DoorWords = {
   starts: 'आज आपका पहला दिन है। हफ़्ते में एक दिन छूट सकता है।', streak: 'आपके लगातार दिन', days: (n) => `लगातार ${n} दिन`, missed: (day) => `${day} छूट गया। कोई बात नहीं, हफ़्ते में एक दिन माफ़ है।`, canMiss: 'हफ़्ते में एक दिन छूट सकता है।',
   played: 'खेला', forgiven: 'छूटा, पर माफ़', paused: 'खेल नहीं था', away: 'नहीं खेला', account: 'आपका अकाउंट', tomorrow: (what) => `कल: ${what}`,
 }
-export const DOOR: Record<Lang, DoorWords> = { en, hi }
+export const DOOR: Record<Look, DoorWords> = { en, hi, roman: romanAll(hi) }

@@ -1,30 +1,43 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import type { Sound } from '../sound/sound'
-import { SoundButtons } from './SoundButton'
+import type { StorySound } from '../story/tune'
+import { LangProvider } from './lang'
+import { TopButtons } from './SoundButton'
 
-const fake = (mode: 'on' | 'off' = 'on', music = true) => {
-  const s = { mode: () => mode, setMode: (m: 'on' | 'off') => { mode = m }, music: () => music, setMusic: (on: boolean) => { music = on }, play: vi.fn() }
-  return s as unknown as Sound
+vi.mock('../story/world', () => ({ still: () => '' })) // this test has no canvas to draw on
+const fake = (mode: 'on' | 'off' = 'on', awake = true) => {
+  let music = true; const nothing = () => {}
+  return { mode: () => mode, setMode: (m: 'on' | 'off') => { mode = m }, music: () => music, setMusic: (on: boolean) => { music = on }, play: vi.fn(), awake: () => awake, ready: nothing, talk: nothing } as unknown as StorySound
 }
-const button = (name: string) => screen.getByRole('button', { name })
+const show = (sound: StorySound) => render(<LangProvider sound={sound}><TopButtons sound={sound} /></LangProvider>)
+const button = (name: string | RegExp) => screen.getByRole('button', { name }), row = (name: string | RegExp) => screen.getByRole('switch', { name })
+beforeEach(() => localStorage.clear())
 
-test('mute and music are two buttons, and say what they are', () => {
-  const sound = fake(); render(<SoundButtons sound={sound} />)
-  fireEvent.click(button('Music: on'))
-  expect(sound.music()).toBe(false)
-  expect(button('Sound: on')).toBeTruthy() // the effects stay
-  fireEvent.click(button('Sound: on'))
-  expect(sound.mode()).toBe('off')
-  expect(button('Sound: off')).toBeTruthy()
+test('three buttons with their names under them', () => {
+  show(fake())
+  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Voice', 'Sound', 'Settings'])
 })
-test('where no music plays there is only the sound button', () => {
-  render(<SoundButtons sound={fake()} tunes={false} />)
-  expect(screen.getAllByRole('button')).toHaveLength(1)
-  expect(button('Sound: on')).toBeTruthy()
+test('the microphone stops and starts the narrator, and the choice is kept', () => {
+  show(fake())
+  fireEvent.click(button(/reads to you: on/)); expect(localStorage.getItem('utr:aloud')).toBe('off')
+  fireEvent.click(button(/reads to you: off/)); expect(localStorage.getItem('utr:aloud')).toBe('on')
 })
-test('while muted the music button shows off, and pressing it brings the sound back with music', () => {
-  const sound = fake('off', true); render(<SoundButtons sound={sound} />)
-  fireEvent.click(button('Music: off'))
-  expect(sound.mode()).toBe('on'); expect(sound.music()).toBe(true)
-  expect(button('Sound: on')).toBeTruthy(); expect(button('Music: on')).toBeTruthy()
+test('before the first tap nothing can be heard, so a tap on the microphone doesn’t turn it off', () => {
+  show(fake('on', false))
+  fireEvent.click(button(/reads to you/)); expect(button(/reads to you: on/)).toBeTruthy()
+  fireEvent.click(button(/reads to you/)); expect(button(/reads to you: off/)).toBeTruthy()
+})
+test('the microphone also brings back sound that was muted', () => {
+  const sound = fake('off'); show(sound)
+  fireEvent.click(button(/reads to you: off/))
+  expect(sound.mode()).toBe('on'); expect(button(/reads to you: on/)).toBeTruthy()
+})
+test('settings hold the language, music, all sound and the clock', () => {
+  const sound = fake(); show(sound); fireEvent.click(button('Settings'))
+  fireEvent.click(row(/Music/)); expect(sound.music()).toBe(false); expect(sound.mode()).toBe('on')
+  fireEvent.click(row(/All sound/)); expect(sound.mode()).toBe('off')
+  fireEvent.click(row(/Music/)); expect(sound.mode()).toBe('on'); expect(sound.music()).toBe(true) // music asks for sound
+  fireEvent.click(row(/45 seconds/)); expect(localStorage.getItem('utr:story-clock')).toBe('off')
+  fireEvent.click(button('Hinglish')); expect(screen.getByText('Ho gaya')).toBeTruthy(); expect(document.documentElement.lang).toBe('hi-Latn')
+  fireEvent.click(button('Kaise khelein')); expect(screen.getByText(/Namaste/)).toBeTruthy()
+  fireEvent.click(button('Ho gaya')); expect(screen.queryByRole('dialog')).toBeNull()
 })

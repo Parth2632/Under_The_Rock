@@ -1,4 +1,4 @@
-import { canRead, clipName, hush, linesOf, loadClips, read, sayingNow, wordTimes } from './voice'
+import { canRead, clipName, hush, linesOf, loadClips, read, sayingNow, withEveryday, wordTimes } from './voice'
 import { readFileSync } from 'node:fs'
 import type { StoryFile } from './types'
 import { inLang, WORDS } from './words'
@@ -41,4 +41,12 @@ test('words light up one after another, and go dark when it is stopped', async (
   vi.advanceTimersByTime(2000); expect(sayingNow()?.word).toBe(2)
   hush(); vi.useRealTimers(); await over
   expect(sayingNow()).toBeNull()
+})
+
+test('Hinglish plays the everyday recording, and the Hindi one until that exists', async () => {
+  const line = 'यह अंतरिक्ष है', said = 'यह स्पेस है', p = player()
+  await list([clipName(line, 'hi')]); void read([line], 'hi', p.speak, () => true)
+  await list([clipName(line, 'hi'), clipName(said, 'hi')]); void read([line], 'hi', p.speak, () => true); void read([line], 'hi', p.speak)
+  expect(p.played).toEqual([line, said, line].map((l) => `${clipName(l, 'hi')}.mp3`)); hush()
+  expect(withEveryday([line, 'यह है'])).toEqual([line, 'यह है', said])
 })

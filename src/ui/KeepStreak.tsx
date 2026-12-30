@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Account } from '../game/account'
-import type { Lang } from '../story/words'
+import type { Look } from '../story/words'
 import { DOOR } from './doorWords'
 import { drawGoogleButton } from './googleButton'
 import { IN_APP } from './inApp'
@@ -13,7 +13,7 @@ interface KeepStreakProps {
   asks: boolean
   draw?: typeof drawGoogleButton
   agent?: string
-  lang?: Lang
+  lang?: Look
 }
 
 /** The account on the end page: is the streak saved, sign out, delete. It can also sign in again without leaving the page. */

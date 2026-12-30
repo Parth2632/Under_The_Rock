@@ -59,11 +59,13 @@ export interface Moment {
 }
 /** Every word of a story in another language. The pictures and the scenes stay the same. */
 export interface StoryWords {
-  match: string; about: string; start: { say: string; go: string }
+  match: string; about: string; start: { say: string; go: string; from?: string }
   moments: { say: string; ask?: string; choices: [string, string]; other: string; reply: string }[]
   end: string[]; recall: { ask: string; line: string }; told: string[]
   /** Lines said inside a scene: the English one, then this one. */
   lines: Record<string, string>
+  /** How names and English words in this story are typed in English letters, when the game doesn't know them yet. */
+  spell?: Record<string, string>
 }
 /** A thing drawn for one story: simple shapes, and how tall it stands when a person is 40. */
 export interface Drawing { id: string; tall: number; shapes: string[]; /** What it does while it is switched on. */ works?: 'fire' | 'waves' | 'light' }
@@ -75,7 +77,8 @@ export interface StoryFile {
   about: string
   drawings?: Drawing[]
   /** `then` is the song for the first scene, when it is another one. */
-  start: { say: string; go: string; music: Mood; then?: Mood; snap: Snap; scene: Beat[] }
+  /** `from` says when or where the news is from, so the player isn't dropped into the middle of something. */
+  start: { say: string; go: string; from?: string; music: Mood; then?: Mood; snap: Snap; scene: Beat[] }
   moments: Moment[]
   /** What the last page says, by how many choices matched. */
   end: [upTo: number, line: string][]

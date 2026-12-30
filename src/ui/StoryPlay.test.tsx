@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { HOST } from '../story/host'
 import type { StorySound } from '../story/tune'
 import type { StoryFile } from '../story/types'
+import { inLang } from '../story/words'
 import { LangProvider } from './lang'
 import { StoryPlay } from './StoryPlay'
 
@@ -61,4 +62,31 @@ test('the clock waits while the choice is read', async () => {
   expect(hurried()).toBe(false)
   await pass(20)
   expect(hurried()).toBe(true)
+})
+
+test('a wrong choice is announced first: if it were up to you', async () => {
+  aloud([1]); await pass(3); said.length = 0
+  const m = lake.moments[1]
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(m.choices[1], 'i') })); await pass(3)
+  const words = said.filter((l) => l !== 'SCENE')
+  expect(HOST.en.yours).toContain(words[0]); expect(words[1]).toBe(m.other); expect(words[3]).toBe(m.reply)
+})
+test('a new player is told what to tap, once', async () => {
+  const heard = { ...sound, awake: () => true } as StorySound, show = (picks: number[]) => render(<LangProvider sound={heard}><StoryPlay fresh story={lake} sound={heard} picks={picks} onPick={nothing} button={{ says: 'Next' }} onNext={nothing} /></LangProvider>)
+  show([]); await pass(0.1); fireEvent.click(screen.getByRole('button', { name: 'Take a selfie' })); await pass(3)
+  expect(said.at(-1)).toBe(HOST.en.guide[0]); expect(document.querySelector('.guide')).not.toBeNull()
+  cleanup(); said.length = 0; show([1]); await pass(3)
+  expect(said).not.toContain(HOST.en.guide[0])
+})
+test('while the settings are open no time runs, and afterwards the question is read again', async () => {
+  aloud([1]); await pass(3); fireEvent.click(screen.getByRole('button', { name: 'Settings' })); said.length = 0
+  await pass(60); expect(said).toEqual([]); expect(document.querySelector('.two:not(.wait)')).not.toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Done' })); await pass(0.1)
+  expect(said[0]).toBe(lake.moments[1].say)
+})
+test('Hinglish shows English letters and still asks for the Hindi recording', async () => {
+  localStorage.setItem('utr:lang', 'roman'); const hindi = inLang(lake, 'hi'), heard = { ...sound, awake: () => true } as StorySound
+  render(<LangProvider sound={heard}><StoryPlay story={hindi} sound={heard} picks={[]} onPick={nothing} button={{ says: 'Next' }} onNext={nothing} /></LangProvider>); await pass(0.1)
+  expect(document.querySelector('.tale')!.textContent!.replace('हिन्दी', '')).not.toMatch(/[\u0900-\u097f]/)
+  expect(said).toContain(hindi.start.say)
 })

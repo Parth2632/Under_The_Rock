@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
+import { romanWord, unknownWords } from '../src/story/roman'
 import type { Day, Story } from './facts'
 import type { Tools } from './ask'
 import { daysReady, hindiFaults, linesIn, makePicture, NAMES, nextTales, planOf, toTell, type Desk, type Written } from './picture'
@@ -8,21 +9,22 @@ import { jobs, voices } from './voices'
 const example = JSON.parse(readFileSync('.claude/skills/make-tomorrow/picture-example.json', 'utf8')) as Written
 const day = JSON.parse(readFileSync('maker/facts/backup-7.json', 'utf8')) as Day, from = day.stories.find((s) => s.id === 'pepsi-jet')!
 const file = JSON.parse(readFileSync('public/stories/pepsi-jet.json', 'utf8')), h = file.hi
-const hindi = [h.match, h.about, h.start.say, h.start.go, ...h.moments.flatMap((m: { say: string; ask: string; choices: string[]; other: string; reply: string }) => [m.say, m.ask, ...m.choices, m.other, m.reply]), ...h.end, h.recall.ask, h.recall.line, ...h.told] as string[]
+const hindi = [h.match, h.about, h.start.from, h.start.say, h.start.go, ...h.moments.flatMap((m: { say: string; ask: string; choices: string[]; other: string; reply: string }) => [m.say, m.ask, ...m.choices, m.other, m.reply]), ...h.end, h.recall.ask, h.recall.line, ...h.told] as string[]
 const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie', 'too far', 'true'][i % 3], line: `Known line ${i}`, quote: `Known quote ${i}`, right: '' }))
 const planted = /Fat people|great leader|diabetes|was hit|from that state/
 type Item = Record<string, string> & { fix?: string[] }
 
 /** Plays every AI: the writer, the line checker, the last reader, the player and the Hindi teller. */
-function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unkind?: RegExp; guess?: string; muddled?: RegExp; hindi?: (again: boolean) => string[]; wrong?: RegExp } = {}) {
+function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unkind?: RegExp; guess?: string; muddled?: RegExp; hindi?: (again: boolean) => string[]; spell?: { hindi: string; english: string }[]; wrong?: RegExp } = {}) {
   const sent: string[] = [], checked: Item[] = []
   const get = (async (_u: string, init: RequestInit) => {
     const { messages } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content) as Item[], rules = messages[0].content as string
-    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : rules.startsWith('You are a grandmother') ? 'hear' : 'hindi'; sent.push(job); if (job === 'check') checked.push(...items)
+    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : rules.startsWith('You are a grandmother') ? 'hear' : rules.startsWith('You get Hindi words') ? 'spell' : 'hindi'; sent.push(job); if (job === 'check') checked.push(...items)
     const replies = items.map((i) => {
       if (job === 'write') return { ...(set.writer ?? (() => example))('fix' in i), id: i.id }
       if (job === 'kind') return { id: i.id, problem: '', verdict: planted.test(i.line) || set.unkind?.test(i.line) ? 'not fine' : 'fine' }
       if (job === 'play') return { id: i.id, pick: set.guess ?? 'first' }
+      if (job === 'spell') return { id: i.id, words: set.spell ?? [] }
       if (job === 'hear') return { id: i.id, problem: 'whose?', verdict: set.muddled?.test(i.line) ? 'not clear' : 'clear' }
       if (job === 'hindi') return { id: i.id, hindi: (set.hindi ?? (() => hindi))('fix' in i) }
       const k = known.find((x) => x.line === i.line), lie = !k && !JSON.stringify(example).replaceAll('*', '').includes(JSON.stringify(i.line).slice(1, -1))
@@ -40,6 +42,12 @@ test('a good reply becomes the same story we drew by hand, in both languages', a
   expect(story?.moments.map((m) => m.reply)).toEqual(file.moments.map((m: { reply: string }) => m.reply))
   expect(story?.hi?.told).toEqual(h.told)
   expect(story?.sources[0].url).toBe(from.sources[0].url)
+})
+test('names get their English spelling for Hinglish, and a wrong one is left out', async () => {
+  const word = unknownWords(hindi)[0]
+  expect((await desk().make())?.hi?.spell).toBeUndefined()
+  expect((await desk({ spell: [{ hindi: word, english: 'Zq Zq' }, { hindi: 'नकली', english: 'fake' }] }).make())?.hi?.spell).toBeUndefined()
+  expect((await desk({ spell: [{ hindi: word, english: romanWord(word) }] }).make())?.hi?.spell).toEqual({ [word]: romanWord(word) })
 })
 test('a scene with a mistake goes back once, and the corrected one passes', async () => {
   const d = desk({ writer: (again) => (again ? example : { ...example, scene: ['enter dragon left'] }) })

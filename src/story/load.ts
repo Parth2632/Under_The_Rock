@@ -1,4 +1,5 @@
 import { checkStory } from './check'
+import { learn } from './roman'
 import type { StoryFile } from './types'
 
 /** What was picked for each choice: 0, 1, or -1 when the time ran out. Only this is saved; the pictures are made from it again. */
@@ -13,6 +14,7 @@ export async function loadStories(names: string[], get: typeof fetch = fetch): P
       const res = await get(`${import.meta.env.BASE_URL}stories/${n}.json`, { cache: 'no-cache' }), story: unknown = res.ok ? await res.json() : null
       const bad = await checkStory(story)
       if (bad.length) { console.warn(`${n} was left out:`, bad); return null }
+      learn((story as StoryFile).hi?.spell)
       return story as StoryFile
     } catch { return null }
   }))

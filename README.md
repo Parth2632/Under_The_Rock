@@ -4,7 +4,7 @@ A daily Indian news game where **you are the person in the news**. Two true stor
 
 It's 1904 and you are running the Olympic marathon. After nine miles your legs give up. Do you walk the rest, or get into a car? You get 45 seconds. Pick what the real runner did and the story goes on. Pick the other one and you see where your version would have gone, then what really happened. After five choices you read the full news on one screen.
 
-**[Play it here](https://undertherock-production.up.railway.app)**. The first story needs no sign-in. After it, you sign in with Google to play the next one and keep your streak. The game is in English and Hindi, and it can read itself aloud.
+**[Play it here](https://undertherock-production.up.railway.app)**. The first story needs no sign-in. After it, you sign in with Google to play the next one and keep your streak. The game is in English, Hindi and Hinglish, and it can read itself aloud.
 
 **Where it stands:** an early version. This form started on 30 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The maker for new ones is built and has run with the real AIs, but it hasn't finished a story yet. A day without new stories plays a pair from an earlier day again.
 
@@ -19,7 +19,9 @@ The first version asked players to put six events in order. Friends left early, 
 An older player then tried it. The pictures helped, but the English didn't, and a wrong choice was confusing. That led to four changes:
 
 - **Hindi as people speak it**, not a word-for-word translation.
-- **A voice that reads every line** and lights up each word as it's said. One tap turns it off.
+- **Hinglish** for people who understand Hindi but don't read it. Code changes the letters word by word, so no name or number can change, and swaps schoolbook words for the ones people say.
+- **A voice that reads every line** and lights up each word as it's said. A button on top turns it off or on at any moment.
+- **One short screen for new players**, read aloud. How to play stays in the settings.
 - **A wrong choice is a scene, not a red cross.** It has a blue frame and says "If it were up to you", so nobody takes it for the news.
 - **A narrator who notices how you play.** It teases a little and praises only what you earned, and it never says the same line twice in a story.
 

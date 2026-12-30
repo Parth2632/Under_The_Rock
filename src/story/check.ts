@@ -2,6 +2,7 @@ import { SOUND_NAMES } from '../sound/sound'
 import { atOnce, begin, isSpot, perform, type Reach, type State } from './act'
 import { LOOKS, POSES } from './people'
 import { BACK_NAMES } from './pics'
+import { SPELLED } from './roman'
 import { readShape } from './shapes'
 import { ART_NAMES } from './things'
 import { FX, SONGS } from './tune'
@@ -11,7 +12,7 @@ import { DIALS, PLACES, type Beat, type StoryFile } from './types'
 type Rec = Record<string, unknown>
 type Test = (v: unknown) => string | null
 /** The longest lines that still fit on a small phone. */
-const FITS = { say: 64, ask: 30, choice: 22, line: 66, told: 180, go: 20, about: 48, match: 24, end: 46, recall: 84, recalled: 96 }
+const FITS = { from: 44, say: 64, ask: 30, choice: 22, line: 66, told: 180, go: 20, about: 48, match: 24, end: 46, recall: 84, recalled: 96 }
 const SCENE_MS = 12000, SIDE_MS = 6500, MOMENTS = 5, TOLD = 6, NARROW: Reach = { left: 60, right: 60 }, WIDE: Reach = { left: 200, right: 200 }
 
 const show = (v: unknown) => { const s = JSON.stringify(v) ?? 'nothing'; return s.length > 40 ? `${s.slice(0, 40)}…` : s }
@@ -89,7 +90,7 @@ export async function checkStory(v: unknown): Promise<string[]> {
     if (!shapes.length || shapes.length > 60) bad.push('drawing: it needs 1 to 60 shapes')
     for (const s of shapes) if (typeof s !== 'string' || !readShape(s)) bad.push(`drawing: ${show(s)} is not a shape`)
   }
-  fields('start', v.start, { say: words(FITS.say), go: words(FITS.go), music: mood, then: maybe(mood), snap: any, scene: any })
+  fields('start', v.start, { from: maybe(words(FITS.from)), say: words(FITS.say), go: words(FITS.go), music: mood, then: maybe(mood), snap: any, scene: any })
   const start = isRec(v.start) ? v.start : {}, moments = list(v.moments)
   snap('start', start.snap); scene('start', start.scene)
   if (moments.length !== MOMENTS) bad.push(`moments: there are ${moments.length}, not ${MOMENTS}`)
@@ -155,7 +156,7 @@ export function checkWords(s: StoryFile): string[] {
     if (en.split('*').length !== to.split('*').length && to.split('*').length % 2 === 0) bad.push(`Hindi, ${at}: a bold part never ends`)
   }
   if (!isRec(hi) || !isRec(hi.start) || !isRec(hi.recall) || !isRec(hi.lines)) return ['Hindi: it is missing or not whole']
-  same('match', s.match, hi.match, FITS.match); same('about', s.about, hi.about, FITS.about); same('start', s.start.say, hi.start.say, FITS.say); same('button', s.start.go, hi.start.go, FITS.go)
+  same('match', s.match, hi.match, FITS.match); same('about', s.about, hi.about, FITS.about); same('news from', s.start.from, hi.start.from, FITS.from); same('start', s.start.say, hi.start.say, FITS.say); same('button', s.start.go, hi.start.go, FITS.go)
   s.moments.forEach((m, i) => {
     const h = list(hi.moments)[i], at = `choice ${i + 1}`
     if (!isRec(h)) { bad.push(`Hindi, ${at}: it is missing`); return }
@@ -164,6 +165,7 @@ export function checkWords(s: StoryFile): string[] {
   })
   s.end.forEach(([, line], i) => same('end', line, list(hi.end)[i], FITS.end)); s.told.forEach((t, i) => same(`told ${i + 1}`, t.text, list(hi.told)[i], FITS.told))
   same('recall', s.recall.ask, hi.recall.ask, FITS.recall); same('recall', s.recall.line, hi.recall.line, FITS.recalled)
+  if (hi.spell !== undefined && !(isRec(hi.spell) && Object.keys(hi.spell).length <= 80 && Object.entries(hi.spell).every(([w, to]) => /^[\u0900-\u097f]{1,30}$/.test(w) && typeof to === 'string' && SPELLED.test(to)))) bad.push('Hindi: a spelling in English letters is not one word')
   const said = (b: unknown): string[] => (Array.isArray(b) ? b.flatMap(said) : isRec(b) ? (b.do === 'say' ? [String(b.line)] : Object.values(b).flatMap(said)) : [])
   for (const line of said([s.start.scene, ...s.moments.flatMap((m) => [m.scene, m.wrong])])) same('a line in a scene', line, (hi.lines as Rec)[line], FITS.line)
   return bad

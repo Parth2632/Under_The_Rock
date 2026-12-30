@@ -1,3 +1,4 @@
+import { everyday } from './everyday'
 import type { Lang, Words } from './words'
 import type { Beat, Moment, StoryFile } from './types'
 
@@ -17,7 +18,7 @@ const inScene = (beats: Beat[] = []): string[] => beats.flatMap((b) => ('togethe
 /** Everything the game may read from a story that is already in this language. */
 export function linesOf(s: StoryFile, t: Words): string[] {
   const asked = s.moments[s.recall.of]
-  return [...new Set([t.true, t.slow, t.remembered, t.other, t.next, t.day, s.start.say, s.start.go, t.press(s.start.go), ...inScene(s.start.scene), ...s.moments.flatMap((m) => [m.say, ...(m.ask ? [m.ask] : []), choiceLine(m, t), m.other, m.reply, ...inScene(m.scene), ...inScene(m.wrong)]), ...s.end.map(([, line]) => line), ...s.told.map((x) => x.text), s.recall.ask, s.recall.line, choiceLine(asked, t)].map(plain))]
+  return [...new Set([t.true, t.slow, t.remembered, t.other, t.next, t.day, ...(s.start.from ? [s.start.from] : []), s.start.say, s.start.go, t.press(s.start.go), ...inScene(s.start.scene), ...s.moments.flatMap((m) => [m.say, ...(m.ask ? [m.ask] : []), choiceLine(m, t), m.other, m.reply, ...inScene(m.scene), ...inScene(m.wrong)]), ...s.end.map(([, line]) => line), ...s.told.map((x) => x.text), s.recall.ask, s.recall.line, choiceLine(asked, t)].map(plain))]
 }
 
 let clips = new Set<string>()
@@ -28,8 +29,15 @@ export async function loadClips(get: typeof fetch = fetch): Promise<void> {
 }
 export const canRead = (lines: string[], lang: Lang): boolean => lines.length > 0 && lines.every((l) => clips.has(clipName(l, lang)))
 
+/** The recording for a line. In Hinglish the everyday words are said too; until those are recorded, the Hindi line is. */
+function clipOf(line: string, lang: Lang, casual?: boolean): string | undefined {
+  return [...(casual ? [clipName(everyday(line), lang)] : []), clipName(line, lang)].find((c) => clips.has(c))
+}
+/** Hindi lines, and how the ones with a book's word are said in Hinglish. All of them need a recording. */
+export const withEveryday = (lines: string[]): string[] => [...new Set([...lines, ...lines.map(everyday)])]
+
 /** Where these recordings are, so they can be fetched before they are needed and start at once. */
-export const clipsFor = (lines: string[], lang: Lang): string[] => [...new Set(lines.map((l) => clipName(l, lang)))].filter((c) => clips.has(c)).map((c) => `${base}${c}.mp3`)
+export const clipsFor = (lines: string[], lang: Lang, casual?: boolean): string[] => [...new Set(lines.map((l) => clipOf(l, lang, casual)))].filter((c) => c !== undefined).map((c) => `${base}${c}.mp3`)
 
 /** Plays one file. `true` when it reached the end, `false` when it was stopped or could not play. */
 export type Speak = (url: string, begun: (seconds: number) => void) => { over: Promise<boolean>; stop: () => void }
@@ -53,12 +61,12 @@ const BEFORE = 0.08, AFTER = 0.14
 let stop = () => {}, run = 0
 export const hush = (): void => { run++; dark(); stop() }
 /** Reads the lines one after the other. It ends early when the player taps on or something else is read. */
-export async function read(lines: string[], lang: Lang, speak: Speak): Promise<void> {
+export async function read(lines: string[], lang: Lang, speak: Speak, casual?: () => boolean): Promise<void> {
   hush()
   const mine = run
   for (const line of lines) {
-    const name = clipName(line, lang)
-    if (!clips.has(name)) continue
+    const name = clipOf(line, lang, casual?.())
+    if (!name) continue
     const said = plain(line), one = speak(`${base}${name}.mp3`, (seconds) => { if (mine === run) timers = wordTimes(said).map((at, word) => setTimeout(() => light({ line: said, word }), (BEFORE + at * Math.max(0, seconds - BEFORE - AFTER)) * 1000)) })
     stop = one.stop
     const whole = await one.over

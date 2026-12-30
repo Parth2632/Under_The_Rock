@@ -3,6 +3,7 @@
  "match": "the real runner",
  "about": "a very fast Olympic runner",
  "start": {
+  "from": "News from the Olympics in America.",
   "say": "It is 1904. You are running the Olympic marathon.",
   "go": "Run",
   "music": "match",
@@ -954,6 +955,7 @@
   "match": "असली धावक",
   "about": "ओलंपिक का एक बहुत तेज़ धावक",
   "start": {
+   "from": "अमेरिका में हुए ओलंपिक की ख़बर है।",
    "say": "साल 1904 है। आप ओलंपिक मैराथन दौड़ रहे हैं।",
    "go": "दौड़ें"
   },

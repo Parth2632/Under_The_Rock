@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Account } from '../game/account'
-import type { Lang } from '../story/words'
+import type { Look } from '../story/words'
 import { DOOR } from './doorWords'
 import { drawGoogleButton } from './googleButton'
 import { IN_APP } from './inApp'
 
-interface GateProps { account: Account; draw?: typeof drawGoogleButton; agent?: string; lang?: Lang }
+interface GateProps { account: Account; draw?: typeof drawGoogleButton; agent?: string; lang?: Look }
 
 /** The way on, after the free first story. The game goes on by itself when `account` says someone is signed in. */
 export function Gate({ account, draw = drawGoogleButton, agent = navigator.userAgent, lang = 'en' }: GateProps) {

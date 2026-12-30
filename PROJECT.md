@@ -255,6 +255,10 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 - Left out on purpose: random rewards and guilt messages (they pressure people), the live AI judge (nothing is typed any more), rare-answer points, realistic 3D light, a leaderboard (scores can be faked).
 
 **Still open:** whether the friends test uses the real game or Google Forms (decision 7). The real game would need a small way to save typed answers. Decide after Phase 1.
+125. Hinglish is made by code from the Hindi, word for word: the same recordings, word lights and future stories work without another AI. A story may bring its own spellings of names, and code checks that each is the same word.
+126. Hinglish uses everyday English words, Hindi in its own letters doesn't: young readers don't know the schoolbook words, and older ones do. The voice has its own recording for each, and falls back to the Hindi one.
+127. New players see one screen with four pictures, once, and one hint: a new player asked what was going on. Longer tutorials didn't help in simple games.
+128. Every story says when or where its news is from before it begins: so nobody is dropped into the middle of it.
 
 ## Rejected ideas, each with its reason
 

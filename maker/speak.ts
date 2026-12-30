@@ -1,7 +1,7 @@
 import { Mp3Encoder } from '@breezystack/lamejs'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { hostLines } from '../src/story/host'
-import { clipName, linesOf } from '../src/story/voice'
+import { clipName, linesOf, withEveryday } from '../src/story/voice'
 import type { StoryFile } from '../src/story/types'
 import { inLang, WORDS, type Lang } from '../src/story/words'
 
@@ -81,7 +81,7 @@ async function listen(wav: Buffer, lang: Lang, key: string): Promise<{ word: str
 export interface Report { story: string; lang: Lang; kept: number; bad: string[] }
 /** The lines of these stories that have no recording yet. */
 export const missing = (name: string, lang: Lang): string[] => linesFor(name, lang).filter((l) => !existsSync(`${DIR}/${clipName(l, lang)}.mp3`))
-const linesFor = (name: string, lang: Lang) => [...new Set(name.split('+').flatMap((one) => (one === 'host' ? hostLines(lang) : linesOf(inLang(JSON.parse(readFileSync(`public/stories/${one}.json`, 'utf8')) as StoryFile, lang), WORDS[lang]))))]
+const linesFor = (name: string, lang: Lang) => (lang === 'hi' ? withEveryday : (l: string[]) => l)([...new Set(name.split('+').flatMap((one) => (one === 'host' ? hostLines(lang) : linesOf(inLang(JSON.parse(readFileSync(`public/stories/${one}.json`, 'utf8')) as StoryFile, lang), WORDS[lang]))))])
 /** Records what is missing. A line that doesn't sound right is left out, and the game then simply doesn't read it. The name `host` means the narrator's own lines, which every story uses; names joined with + share one request. `saved` is a recording made earlier. */
 export async function speakStory(name: string, lang: Lang, keys: Keys, saved?: Buffer): Promise<Report> {
   mkdirSync(DIR, { recursive: true })

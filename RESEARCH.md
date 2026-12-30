@@ -837,3 +837,30 @@ Later: show how many players chose the same, once there are real players to coun
 **Strongest evidence against us:** the [2015 paper](https://www.um.edu.mt/library/oar/bitstream/123456789/23661/1/2015%20FDG%20-%20The%20Negative%20Effects%20of%20Praise%20and%20Flattery%20in%20Games.pdf) on harm from praise, and [a study of 27 students](https://www.sc.edu/uofsc/posts/2026/02/02-convo-teasing-dawes%20.php) where repeated teasing hurt more, even about small things. So most answers still get a plain line.
 
 **We found no study** of a voice in a game that teases its player. How we will know: which lines people repeat afterwards without being asked.
+
+## What does a new player need before the first story?
+31 December 2026, normal size. One new player liked the idea but asked what was going on.
+
+**Answer:** one short screen that is read aloud and shown once, a hint at the first choice, and a page to look things up later. A long tutorial can make an easy game worse.
+
+| Technique | Grade | Source | What it says | Limits | Here |
+|---|---|---|---|---|---|
+| Teach inside the game, at the moment it is needed | B | [Andersen 2012](https://grail.cs.washington.edu/projects/game-abtesting/chi2012/chi2012.pdf), 45,000+ players, three games | Up to 29% more play time in the most complex game, no clear gain in the two simple ones | Read in parts | Used: a hint under the first choice only |
+| Keep the opening short | B | [Nielsen Norman Group](https://www.nngroup.com/articles/mobile-tutorials/), 70 people | People who read a tutorial did no better, and found the task harder (4.92 against 5.49 out of 7) | Apps, not games | Used: four pictures with one line each, once |
+| Put names under icons | B | [Nielsen Norman Group](https://www.nngroup.com/articles/icon-usability/) | Few icons are understood by everybody | | Used: Voice, Sound, Settings |
+
+**How we will know:** give it to someone new, say nothing, and ask after the first choice what the game is about.
+
+## Hindi for people who understand it but can't read it
+31 December 2026, quick size.
+
+**Answer:** offer Hinglish as a third choice. Change the letters by code, and use the words people say, not the ones in a schoolbook.
+
+| Technique | Grade | Source | What it says | Limits | Here |
+|---|---|---|---|---|---|
+| Hindi in English letters | C | [Google's keyboard team](https://arxiv.org/pdf/1912.01218); [Milestone's survey](https://www.milestoneloc.com/guide-to-hinglish-language), 744 people | Many Indians type Hindi in English letters. In the survey 57.8% preferred them and 25.1% preferred Devanagari | The survey is from a translation company, online and in English | Used, next to Hindi, not instead of it |
+| Everyday words | C | [Google on apps for Indian users](https://www.thinkwithgoogle.com/intl/en-apac/future-of-marketing/creativity/app-website-localization-indian-users) | A 22-year-old hadn't met the word for "liquid" since school | Read a summary only, the page has moved | Used: "space", "court" and "result" in Hinglish, on the screen and in the voice. Hindi in its own letters keeps its words |
+
+**Strongest evidence against us:** the same Google study and a [dissertation](https://digital.lib.washington.edu/researchworks/items/988a7873-f27c-472a-a153-da0953ee301e) say many people dislike Hindi in English letters (summaries only). So nobody gets it without choosing it.
+
+**We found no study** comparing how fast people read the two, and no list of words young people don't know. The word list is our own guess and needs young readers.

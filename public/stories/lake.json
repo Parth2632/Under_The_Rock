@@ -3,6 +3,7 @@
  "match": "the real officer",
  "about": "an officer, a selfie and a lake",
  "start": {
+  "from": "News from Chhattisgarh, May 2023.",
   "say": "You are a government officer at a lake.",
   "go": "Take a selfie",
   "music": "sneaky",
@@ -1045,6 +1046,7 @@
   "match": "असली अफ़सर",
   "about": "एक अफ़सर, एक सेल्फ़ी और एक झील",
   "start": {
+   "from": "मई 2023 की ख़बर है, छत्तीसगढ़ से।",
    "say": "आप एक सरकारी अफ़सर हैं। सामने झील है।",
    "go": "सेल्फ़ी खींचें"
   },

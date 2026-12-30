@@ -11,7 +11,7 @@ import type { Beat, Card, Drawing, PlaceName, Snap, StoryFile, StoryWords } from
 export interface PlanMoment { say: string; ask?: string; choices: [string, string]; real: 0 | 1; other: string; reply: string; music: Mood; cards: [string, string]; scene: string[]; wrong: string[] }
 export interface Plan {
   id: string; match: string; about: string; look: Who
-  start: { say: string; go: string; place: string; pose?: Pose; things?: string[]; music: Mood; scene: string[] }
+  start: { from?: string; say: string; go: string; place: string; pose?: Pose; things?: string[]; music: Mood; scene: string[] }
   moments: PlanMoment[]; end: [string, string, string]
   recall: { ask: string; of: number; line: string }
   told: { text: string; pic: string }[]
@@ -139,5 +139,5 @@ export function build(plan: Plan): { story: StoryFile } | { wrong: string[] } {
   plan.moments.forEach((m, i) => { if (same(m.cards[0]) === same(m.cards[1])) wrong.push(`choice ${i + 1}: both answer pictures are "${m.cards[0]}". Make them different`) })
   if (plan.told.length > 4 && new Set(plan.told.map((t) => same(t.pic))).size < 4) wrong.push('told: most of the pictures are the same. Use at least five different ones')
   if (wrong.length) return { wrong }
-  return { story: { id: plan.id, match: plan.match, about: plan.about, ...(plan.drawings?.length && { drawings: plan.drawings }), start: { say: plan.start.say, go: plan.start.go, music: plan.start.music, snap, scene: first }, moments, end: [[1, plan.end[0]], [3, plan.end[1]], [5, plan.end[2]]], recall: plan.recall, told: pages, sources: plan.sources, hi: { ...plan.hi, lines: {} } } }
+  return { story: { id: plan.id, match: plan.match, about: plan.about, ...(plan.drawings?.length && { drawings: plan.drawings }), start: { ...(plan.start.from && { from: plan.start.from }), say: plan.start.say, go: plan.start.go, music: plan.start.music, snap, scene: first }, moments, end: [[1, plan.end[0]], [3, plan.end[1]], [5, plan.end[2]]], recall: plan.recall, told: pages, sources: plan.sources, hi: { ...plan.hi, lines: {} } } }
 }

@@ -1,0 +1,41 @@
+import { useEffect, useMemo, useState } from 'react'
+import { HOST } from '../story/host'
+import type { StorySound } from '../story/tune'
+import type { Snap } from '../story/types'
+import { hush } from '../story/voice'
+import { still } from '../story/world'
+import { LangButtons, Said, useLang } from './lang'
+import { TopButtons } from './SoundButton'
+
+/** One picture for each line: it was in the news, you choose, you hear the truth, you read it all. */
+const PICS: Snap[] = [
+  { place: 'street', people: [{ id: 'press', look: 'press1', pose: 'mic', face: 1, x: -16 }, { id: 'you', look: 'me', pose: 'talk', face: -1, x: 16 }] },
+  { place: 'home', people: [{ id: 'you', look: 'me', pose: 'point', face: 1, x: -12 }], things: [{ id: 'cake', art: 'cake', x: 12 }] },
+  { place: 'stage', people: [{ id: 'host', look: 'host', pose: 'announce', face: 1, x: 0 }] },
+  { place: 'home', people: [{ id: 'nani', look: 'grandmother', pose: 'cheer', face: 1, x: -14 }], things: [{ id: 'tv', art: 'television', x: 14, on: true }] },
+]
+/** How the game works: four pictures, four lines, all read aloud. */
+export function How({ button, onDone, waits, first }: { button: string; onDone: () => void; waits?: boolean; /** Shown before a new player's first story, where the language is chosen too. */ first?: boolean }) {
+  const { lang, tell, prepare } = useLang(), [title, ...lines] = HOST[lang].how, pics = useMemo(() => PICS.map((p) => still(p, -27, -42)), [])
+  useEffect(() => { const all = HOST[lang].how; prepare(all); if (!waits) void tell(...all); return hush }, [lang, tell, prepare, waits])
+  return (
+    <section className="full how">
+      <div className="head"><h2><Said line={title} /></h2></div>
+      <ol className="told">{lines.map((l, i) => <li key={i}><img src={pics[i]} alt="" /><span><Said line={l} /></span></li>)}</ol>
+      {first && <LangButtons waits={waits} />}
+      <button type="button" className="btn" onClick={onDone}>{button}</button>
+    </section>
+  )
+}
+/** The first screen for someone who has never played. */
+export function Hello({ sound, onDone }: { sound: StorySound; onDone: () => void }) {
+  const { w, aloud } = useLang(), [asleep, setAsleep] = useState(() => !sound.awake())
+  useEffect(() => {
+    sound.mood('village')
+    if (!asleep) return
+    const wake = () => setAsleep(false) // a browser plays nothing before the first tap
+    document.addEventListener('click', wake, { once: true })
+    return () => document.removeEventListener('click', wake)
+  }, [asleep, sound])
+  return <div className="tale"><div className="app"><div className="top"><i /><TopButtons sound={sound} /></div><How first button={w.begin} waits={asleep && aloud} onDone={onDone} /></div></div>
+}

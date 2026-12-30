@@ -161,6 +161,7 @@
   }
  ],
  "start": {
+  "from": "News from India’s space agency, in 1981.",
   "say": "You build satellites for India. Your office is a shed.",
   "go": "Switch it on",
   "music": "village",
@@ -1440,6 +1441,7 @@
   "match": "असली टीम",
   "about": "शेड में बना एक सैटेलाइट",
   "start": {
+   "from": "1981 की ख़बर है, भारत की अंतरिक्ष संस्था से।",
    "say": "आप भारत के लिए सैटेलाइट बनाते हैं। आपका दफ़्तर एक शेड है।",
    "go": "इसे चालू करें"
   },

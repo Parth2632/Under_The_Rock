@@ -11,6 +11,7 @@ import type { StoryFile } from './story/types'
 import TaleApp from './TaleApp'
 
 vi.mock('./story/pics', async (real) => ({ ...await real<typeof import('./story/pics')>(), cardPics: (m: unknown[]) => m.map(() => ['', '']) }))
+vi.mock('./story/world', async (real) => ({ ...await real<typeof import('./story/world')>(), still: () => '' }))
 vi.mock('./story/stage', () => ({ stage: () => new Proxy({}, { get: () => () => Promise.resolve() }) }))
 const file = (n: string) => JSON.parse(readFileSync(`public/stories/${n}.json`, 'utf8')) as StoryFile
 const nothing = () => {}
@@ -47,6 +48,12 @@ test('someone who played yesterday is greeted for it', async () => {
   keepShare(dayFrom(today, -1), 0.1)
   open()
   await waitFor(() => expect(document.body.textContent).toContain('I tricked you a lot yesterday. Want revenge?'))
+})
+test('a new player first hears how the game works, and nobody else does', async () => {
+  open(); await userEvent.click(await screen.findByRole('button', { name: 'Let’s start' }))
+  expect(document.querySelector('.foot .btn')).not.toBeNull(); cleanup()
+  localStorage.clear(); makeStore(localStorage).finish(dayFrom(today, -3)); open()
+  await waitFor(() => expect(document.querySelector('.foot .btn')).not.toBeNull()); expect(screen.queryByText(/Hello!/)).toBeNull()
 })
 test('when no story opens, the page above hears about it', async () => {
   const { onFail } = open({ load: async () => [] })

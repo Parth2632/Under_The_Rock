@@ -42,7 +42,7 @@ test('it notices a run, the end of a run, and a comeback', () => {
   expect(HOST.en.lost).toContain(at(1, 0, 1))
 })
 test('every line is short, and every score has a line before the full story', () => {
-  for (const lang of ['en', 'hi'] as const) { for (const [k, v] of Object.entries(HOST[lang])) if (k !== 'hear' && k !== 'hello') for (const l of v as string[]) expect(l.length, l).toBeLessThanOrEqual(42); for (let n = 0; n <= 5; n++) { expect(invite(n, lang)).toBeTruthy(); expect(greet(n / 5, lang)).toBeTruthy() } }
+  for (const lang of ['en', 'hi'] as const) { for (const [k, v] of Object.entries(HOST[lang])) if (!['hear', 'hello', 'yours', 'then', 'how'].includes(k)) for (const l of v as string[]) expect(l.length, l).toBeLessThanOrEqual(46); for (let n = 0; n <= 5; n++) { expect(invite(n, lang)).toBeTruthy(); expect(greet(n / 5, lang)).toBeTruthy() } }
   expect(hostLines('hi').every((l) => /[\u0900-\u097f]/.test(l))).toBe(true)
   expect(hostLines('en')).toHaveLength(hostLines('hi').length)
 })

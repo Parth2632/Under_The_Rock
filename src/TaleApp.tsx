@@ -26,7 +26,7 @@ const pageSound = () => (oneSound ??= storySound(makeSound({ level: 0.55 })))
 /** A day of picture stories. */
 export default function TaleApp({ sound = pageSound(), ...props }: TaleProps) { return <LangProvider sound={sound}><TaleDay {...props} sound={sound} /></LangProvider> }
 function TaleDay({ tale, pauses, store, account, shut, onOut, onFail, sound, load = loadStories, tales = loadTale, send = null }: TaleProps & { sound: StorySound }) {
-  const [got, setGot] = useState<StoryFile[] | null>(null), [open, setOpen] = useState(false), [next, setNext] = useState<StoryFile | null>(null), [share] = useState(() => yesterday(tale.date)), [others, setOthers] = useState<{ all: Chosen; mine: number[][] } | null>(null), { lang, t } = useLang()
+  const [got, setGot] = useState<StoryFile[] | null>(null), [open, setOpen] = useState(false), [next, setNext] = useState<StoryFile | null>(null), [share] = useState(() => yesterday(tale.date)), [others, setOthers] = useState<{ all: Chosen; mine: number[][] } | null>(null), { lang, look, w, show } = useLang()
   useEffect(() => {
     let current = true
     void Promise.all([load(tale.old ? [...tale.stories, tale.old] : tale.stories), loadClips()]).then(([all]) => { if (!current) return; if (all.some((s) => s.id !== tale.old)) setGot(all); else onFail() })
@@ -41,15 +41,16 @@ function TaleDay({ tale, pauses, store, account, shut, onOut, onFail, sound, loa
     if (!pauses.includes(date)) void tales(date).then((t) => (t && !t.again ? load(t.stories.slice(0, 1)) : [])).then((s) => setNext(s[0] ?? null)) // no list yet: nothing is promised
   }, [store, tale, onOut, account, pauses, tales, load, send])
   const save = useCallback((picks: Parameters<typeof savePicks>[1]) => savePicks(tale.date, picks), [tale])
-  if (!told) return <p className="full-page" role="status">{t.wait}</p>
+  if (!told) return <p className="full-page" role="status">{w.wait}</p>
   const stories = told.filter((s) => s.id !== tale.old)
   const of = stories.reduce((n, s) => n + s.moments.length, 0), beat = readBeat(location.search, tale.date, of)
   const foot = (
     <div className="mine-days">
-      {next && <p className="soon">{DOOR[lang].tomorrow(inLang(next, lang).about)}</p>}
-      <StreakStrip today={tale.date} days={[...new Set([...store.days(), tale.date])]} pauses={pauses} lang={lang} />
-      {account && (open ? <KeepStreak account={account} asks={store.daysPlayed() >= 3} lang={lang} /> : <button type="button" className="account" onClick={() => setOpen(true)}>{DOOR[lang].account}</button>)}
+      {next && <p className="soon">{show(DOOR[lang].tomorrow(inLang(next, lang).about))}</p>}
+      <StreakStrip today={tale.date} days={[...new Set([...store.days(), tale.date])]} pauses={pauses} lang={look} />
+      {account && (open ? <KeepStreak account={account} asks={store.daysPlayed() >= 3} lang={look} /> : <button type="button" className="account" onClick={() => setOpen(true)}>{DOOR[look].account}</button>)}
     </div>
   )
-  return <StoryDay stories={stories} old={told.find((s) => s.id === tale.old)} sound={sound} saved={loadPicks(tale.date)} save={save} date={tale.date} beat={beat} crowd={others && chosenLine(others.all, stories, others.mine, lang)} hello={beat !== null ? dareWords(lang).friend(beat, of) : share === null ? undefined : greet(share, lang)} onDone={done} foot={foot} gate={shut && account ? <Gate account={account} lang={lang} /> : undefined} />
+  const picked = loadPicks(tale.date), fresh = share == null && !store.days().length && !Object.keys(picked).length
+  return <StoryDay fresh={fresh} stories={stories} old={told.find((s) => s.id === tale.old)} sound={sound} saved={picked} save={save} date={tale.date} beat={beat} crowd={others && show(chosenLine(others.all, stories, others.mine, lang) ?? '')} hello={beat !== null ? dareWords(lang).friend(beat, of) : share === null ? undefined : greet(share, lang)} onDone={done} foot={foot} gate={shut && account ? <Gate account={account} lang={look} /> : undefined} />
 }

@@ -3,6 +3,7 @@
  "match": "the real case",
  "about": "a pigeon under arrest",
  "start": {
+  "from": "News from May 2023.",
   "say": "You are a police officer in Mumbai, near the port.",
   "go": "Go on patrol",
   "music": "village",
@@ -971,6 +972,7 @@
   "match": "असली मामले",
   "about": "एक गिरफ़्तार कबूतर",
   "start": {
+   "from": "मई 2023 की ख़बर है।",
    "say": "आप मुंबई में बंदरगाह के पास पुलिस अफ़सर हैं।",
    "go": "गश्त पर जाएँ"
   },
