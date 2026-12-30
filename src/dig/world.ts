@@ -4,7 +4,6 @@ import { AUTO_W, CITY_H, drawAuto, drawCity, drawSun } from './street'
 import { box, canvas, hash, type Ctx } from './pixels'
 
 type Ease = (p: number) => number
-export const outOf: Ease = (p) => 1 - (1 - p) ** 3
 export const fallIn: Ease = (p) => p * p
 const inOut: Ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (2 - 2 * p) ** 3 / 2)
 

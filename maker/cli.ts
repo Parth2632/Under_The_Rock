@@ -8,6 +8,9 @@ import { grade, passes, type Known, type Reply } from './grade'
 import { cutDoubts, readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
 import { plain } from './page'
+import { daysReady, makePicture, NAMES, nextTales, toTell, type TaleFile } from './picture'
+import { voices } from './voices'
+import { todayInIndia } from '../src/day/loadDay'
 import { dayWith, firstTold } from './collection'
 import { chooseDay, fresh, type Kept } from './shelf'
 import { choose, isTech, linksOf, plainStory, write, type Draft, type Earlier } from './story'
@@ -21,6 +24,8 @@ const WANTED = { news: 1, big: 1, fun: 1 } as const, MOST_TRIED = 13
 const FUN_A_DAY = 160
 /** A big story may come back after this many days, when enough new things happened in it. Our guess. */
 const COMES_BACK = 14
+/** Days of picture stories to keep ready. */
+const AHEAD = 5
 const read = <T>(file: string, fallback?: T): T => {
   if (!existsSync(file)) { if (fallback !== undefined) return fallback; throw new Error(`${file} is missing. Do the step that makes it first.`) }
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -68,6 +73,36 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     }
     return
   }
+  /** The first service that passes the test with known answers. Nobody else may check. */
+  const findChecker = async (o: Outside): Promise<Provider[]> => {
+    for (const p of PROVIDERS.filter((x) => o.keys[x.keyName])) {
+      try { if (!isTrusted(p)) await run(['trial', p.name], root, o) } catch (e) { console.log(`${p.name} could not be tested: ${(e as Error).message}`) }
+      if (isTrusted(p)) return [p]
+    }
+    return []
+  }
+  if (command === 'picture') { // npm run day picture: at most one new picture story, then the coming days are filled with what is ready
+    const o = outside ?? real(root), today = todayInIndia(o.now ?? new Date()), files = `${root}/public/stories`, taleDir = `${root}/public/tales`, triedFile = `${root}/work/pictures.json`
+    const tales = () => readdirSync(taleDir).map((f) => read<TaleFile>(`${taleDir}/${f}`)), drawn = () => readdirSync(files).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
+    const fill = () => { for (const t of nextTales(tales(), drawn(), today)) { save(`${taleDir}/${t.date}.json`, t); console.log(`${t.date} has picture stories: ${t.stories.join(' and ')}`) } }
+    mkdirSync(`${root}/work`, { recursive: true }); fill()
+    if (daysReady(tales(), today) >= AHEAD) return console.log(`${AHEAD} days are ready, so nothing new is needed.`)
+    const tried = read<Record<string, number>>(triedFile, {}), [from] = toTell(days(root), drawn(), tried)
+    if (!from) return console.log('No proven story is left to draw.')
+    const checkers = await findChecker(o)
+    if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing new was made.')
+    const rules = `${rule('picture')}${NAMES}\n# An example of a good reply, about another story\n${readFileSync(`${root}/${RULES}/picture-example.json`, 'utf8')}`
+    const made = await withTools(root, o, date === 'last', (t) => makePicture(from, { rules, checker: rule('checker'), kind: rule('kind'), checkers, known: known(), seed: Number(today.replaceAll('-', '')) + (tried[from.id] ?? 0), log: console.log }, t))
+    if (made) save(`${files}/${made.id}.json`, made); else save(triedFile, { ...tried, [from.id]: (tried[from.id] ?? 0) + 1 })
+    console.log(`${made ? 'READY ' : 'no    '} picture story: ${from.id}`); fill()
+    return
+  }
+  if (command === 'voice') { // npm run day voice: records the lines that have no recording yet, today's and the coming days' first
+    const o = outside ?? real(root), today = todayInIndia(o.now ?? new Date())
+    const names = readdirSync(`${root}/public/tales`).filter((f) => f.slice(0, -5) >= today).sort().flatMap((f) => read<TaleFile>(`${root}/public/tales/${f}`).stories)
+    await voices(names, { gemini: o.keys.GEMINI_API_KEY ?? '', groq: o.keys.GROQ_API_KEY ?? '' })
+    return
+  }
   if (command === 'trial') { // npm run day trial <groq|gemini>: how well one provider checks lines with known answers
     const only = PROVIDERS.filter((p) => p.name === date)
     if (!only.length) throw new Error(`Use: npm run day trial <${PROVIDERS.map((p) => p.name).join('|')}>`)
@@ -99,7 +134,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     if (bad) process.exitCode = 1
     return
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <make|publish> 2027-01-01, or usage, quotes, trial <groq|gemini>')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('Use: npm run day <make|publish> 2027-01-01, or picture, voice, usage, quotes, trial <groq|gemini>')
   const dir = `${root}/work/${date}`, at = (name: string) => `${dir}/${name}.json`, out = `${root}/public/days/${date}.json`
   mkdirSync(dir, { recursive: true })
 
@@ -107,11 +142,7 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
     if (existsSync(out)) throw new Error(`${date} is already published.`)
     const o = outside ?? real(root), web = o.web ?? polite(fetch, o.sleep), last = rest[0] === 'last', seed = Number(date.replaceAll('-', ''))
     // Only a service that passes the test with known answers may check a day. Nobody checks their own writing.
-    const checkers: Provider[] = []
-    for (const p of PROVIDERS.filter((x) => o.keys[x.keyName])) {
-      try { if (!isTrusted(p)) await run(['trial', p.name], root, o) } catch (e) { console.log(`${p.name} could not be tested: ${(e as Error).message}`) }
-      if (isTrusted(p)) { checkers.push(p); break }
-    }
+    const checkers = await findChecker(o)
 
     const told = days(root), used = new Set(told.flatMap((d) => [...linksOf(d), ...d.stories.map((s) => s.id)])), shelfFile = `${root}/work/stories.json`
     const shelf = () => fresh(read<Kept[]>(shelfFile, []), date, used)

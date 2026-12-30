@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { StorySound } from '../story/tune'
 import type { StoryFile } from '../story/types'
-import type { Picks } from '../story/trial'
+import type { Picks } from '../story/load'
 import { StoryDay } from './StoryDay'
 
 vi.mock('../story/pics', () => ({ cardPics: (m: unknown[]) => m.map(() => ['', '']) })) // this test has no canvas to draw on

@@ -152,13 +152,6 @@ const EFFECTS: Record<SoundName, (s: Studio, at: number, run: number) => void> =
   none: (s, at) => roll(s, at, [62, 57], 0.16, 0.4, 0.14),
 }
 
-/** Every sound in a row, for listening to them or measuring them outside the game. */
-export function demo(ctx: BaseAudioContext, gap = 1): { name: SoundName; run: number; at: number }[] {
-  const s = build(ctx)
-  const row = [...SOUND_NAMES.map((name) => ({ name, run: 0 })), ...[1, 2, 3, 4, 5].map((run) => ({ name: 'right' as const, run }))]
-  return row.map((one, i) => { const at = 0.1 + i * gap; EFFECTS[one.name](s, at, one.run); return { ...one, at } })
-}
-
 interface Options { Context?: typeof AudioContext; Offline?: typeof OfflineAudioContext; box?: Storage; /** False leaves the music out. */ tunes?: boolean; /** How loud the effects are: 1 is the usual. */ level?: number }
 const browserBox = (): Storage | undefined => { try { return window.localStorage } catch { return undefined } }
 

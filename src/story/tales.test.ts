@@ -30,3 +30,8 @@ test('the narrator remembers yesterday, and nothing older', () => {
   expect(yesterday('2027-01-03', b)).toBeNull()
   expect(dayFrom('2026-12-31', 1)).toBe('2027-01-01')
 })
+test('a damaged save is ignored, not trusted', () => {
+  const kept = (v: string) => ({ getItem: () => v, setItem: () => {} })
+  expect(loadPicks(DAY, kept('{oops'))).toEqual({})
+  expect(loadPicks(DAY, kept(JSON.stringify({ date: DAY, picks: { lake: [1, 7], ipl: [0], apple: 'x' } })))).toEqual({ ipl: [0] })
+})

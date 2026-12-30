@@ -4,7 +4,6 @@ import type { Fx, Mood } from './tune'
 
 /** A true story as plain data. Nothing in it is code, so a story made by an AI can only pick from what the game already knows. */
 export const SPOTS = ['off-left', 'wide-left', 'far-left', 'left', 'middle', 'right', 'far-right', 'wide-right', 'off-right'] as const
-export type SpotName = (typeof SPOTS)[number]
 /** A named place, a named place and some dots ("left+6"), or dots from the middle. */
 export type Spot = number | string
 export const PLACES = ['field', 'ground', 'lake', 'space', 'street', 'home', 'office', 'court', 'school', 'sea', 'stage'] as const

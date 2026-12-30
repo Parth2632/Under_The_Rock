@@ -6,7 +6,7 @@ It's 1904 and you are running the Olympic marathon. After nine miles your legs g
 
 **[Play it here](https://undertherock-production.up.railway.app)**. The first story needs no sign-in. After it, you sign in with Google to play the next one and keep your streak. The game is in English and Hindi, and it can read itself aloud.
 
-**Where it stands:** an early version. This form started on 30 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The automatic maker described below makes the older ordering game, which still plays on any day without picture stories. The maker for picture stories isn't built yet.
+**Where it stands:** an early version. This form started on 30 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The maker for new ones is built and tested with pretend AIs, but it hasn't made a real story yet. The older ordering game still plays on any day without picture stories.
 
 <img src="docs/images/story.jpg" width="780" alt="Four screens of one story: a choice with two pictures, the player's own version, what really happened, and the full news with its source">
 
@@ -26,8 +26,6 @@ An older player then tried it. The pictures helped, but the English didn't, and 
 This is a handful of friends and family, not a study. Whether people come back the next day is still unknown.
 
 ## The hard part: AI that isn't allowed to make things up
-
-*This maker writes the ordering stories. The picture-story maker will reuse its checks.*
 
 A news game needs new stories, and nobody has time to write them every day. So I built a maker that should do it alone. AI models draft them from Wikipedia articles about real events. A made-up fact in a news game is the worst possible bug, so nothing an AI writes is trusted:
 
@@ -55,6 +53,19 @@ flowchart LR
 ```
 
 The blind players are not real people. They catch unclear cards, and their difficulty score is only an estimate.
+
+### From a proven story to a picture story
+
+Pictures come last. Only a story that already passed the checks above, or one from our own collection, is turned into scenes:
+
+1. **An AI writes words and picks names from fixed lists**: who walks in, which pose, which sound. It never writes code.
+2. **Code plays every scene first.** If a goat leaves before it came in, or a line is too long for a small phone, it goes back.
+3. **The same two readers check it**, with planted lies and planted bad jokes. Each factual line has to name the facts that prove it.
+4. **A blind player guesses.** If it gets all five choices right, the story is too easy and goes back once.
+5. **It is told again in Hindi.** Code compares every number in the two languages.
+6. **Then it is recorded**, and the coming day gets its two stories. If anything fails, nothing is saved and the ordering game plays.
+
+The code is in [`picture.ts`](maker/picture.ts) and the writer's rules are in [`picture.md`](.claude/skills/make-tomorrow/picture.md).
 
 ### How well does the checker work?
 
@@ -93,7 +104,7 @@ Every attack tried, what it found and what is still unchecked is in [`SECURITY-C
 
 ## Other parts worth a look
 
-- **A scene is a list, not code.** A picture story says who walks in, from where, in which pose, with which sound. The game draws it from a library of pixel people, places and things, so an AI can write a scene later without ever writing code ([`stage.ts`](src/story/stage.ts), [`check.ts`](src/story/check.ts)).
+- **A scene is a list, not code.** A picture story says who walks in, from where, in which pose, with which sound. The game draws it from a library of pixel people, places and things, so an AI can write a scene without ever writing code ([`stage.ts`](src/story/stage.ts), [`plan.ts`](maker/plan.ts)).
 - **The voice costs nothing.** Every line is recorded once with Gemini's free speech model and saved as a small file. When a line has no recording yet, its words are on the screen and nothing is read.
 - **The ground is drawn by code.** Soil, holes, lava, finds and the digger are pixels painted once on small canvases, with no image files ([`src/dig`](src/dig)). Holes darken the soil around them, and light changes with depth: daylight down the shaft, then the digger's lamp, mist and glowing gems.
 - **Weight.** A hit stops time for a moment, cracks the card, and pushes the stack below it like springs ([`world.ts`](src/dig/world.ts)).
@@ -116,7 +127,9 @@ npm run dev
 | `npm test` | All tests |
 | `npm run build` | Type check and build |
 | `npm run check-quotes` | Opens every source and checks that each saved quote is still there |
-| `npm run day` | The story maker. Needs the keys in `.env.example` |
+| `npm run day picture` | Makes one picture story. Needs the keys in `.env.example` |
+| `npm run day voice` | Records the lines that have no voice yet |
+| `npm run day make <date>` | Makes one day of the ordering game |
 
 The server needs [uv](https://docs.astral.sh/uv/) and Java 25, for Google's local copy of Firestore. It needs no account.
 
@@ -146,11 +159,11 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 ## What isn't done
 
-- Picture stories are ready up to 2 January 2027. After that the ordering game plays until the new maker works.
+- Picture stories are ready up to 2 January 2027. After that it depends on the maker, which has only been tested with pretend AIs.
 - Some lines have no recorded voice yet.
 - It hasn't been tested on an iPhone.
 - The first three days and the eight backup days were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
-- **The new story maker has not finished a story yet.** In its first real tries on 29 December 2026, the checks dropped every draft and then the free AI limits ran out. Until it can, days are made from older stories, so there is no fresh news in them.
+- **No AI-made story has passed every check yet.** In the first real tries on 29 December 2026, the checks dropped every ordering draft and then the free AI limits ran out. Until one passes, there is no fresh news in the game.
 - It hasn't been tested with a big group of real players.
 - Orders are checked in the browser, so scores can be faked. The curve is for fun, and there's no leaderboard.
 - A challenge link carries only a score and a day. Anyone can edit it, so it's a dare between friends, not a record.

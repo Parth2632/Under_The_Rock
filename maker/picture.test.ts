@@ -1,0 +1,86 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs'
+import type { Day, Story } from '../src/day/types'
+import type { Tools } from './ask'
+import { daysReady, hindiFaults, linesIn, makePicture, NAMES, nextTales, planOf, toTell, type Desk, type Written } from './picture'
+import { jobs, voices } from './voices'
+
+const example = JSON.parse(readFileSync('.claude/skills/make-tomorrow/picture-example.json', 'utf8')) as Written
+const day = JSON.parse(readFileSync('public/days/backup-7.json', 'utf8')) as Day, from = day.stories.find((s) => s.id === 'pepsi-jet')!
+const file = JSON.parse(readFileSync('public/stories/pepsi-jet.json', 'utf8')), h = file.hi
+const hindi = [h.match, h.about, h.start.say, h.start.go, ...h.moments.flatMap((m: { say: string; ask: string; choices: string[]; other: string; reply: string }) => [m.say, m.ask, ...m.choices, m.other, m.reply]), ...h.end, h.recall.ask, h.recall.line, ...h.told] as string[]
+const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie', 'too far', 'true'][i % 3], line: `Known line ${i}`, quote: `Known quote ${i}`, right: '' }))
+const planted = /Fat people|great leader|diabetes|was hit|from that state/
+type Item = Record<string, string> & { fix?: string[] }
+
+/** Plays every AI: the writer, the line checker, the last reader, the player and the Hindi teller. */
+function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unkind?: RegExp; guess?: string; hindi?: (again: boolean) => string[]; wrong?: RegExp } = {}) {
+  const sent: string[] = []
+  const get = (async (_u: string, init: RequestInit) => {
+    const { messages } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content) as Item[], rules = messages[0].content as string
+    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : 'hindi'; sent.push(job)
+    const replies = items.map((i) => {
+      if (job === 'write') return { ...(set.writer ?? (() => example))('fix' in i), id: i.id }
+      if (job === 'kind') return { id: i.id, problem: '', verdict: planted.test(i.line) || set.unkind?.test(i.line) ? 'not fine' : 'fine' }
+      if (job === 'play') return { id: i.id, pick: set.guess ?? 'first' }
+      if (job === 'hindi') return { id: i.id, hindi: (set.hindi ?? (() => hindi))('fix' in i) }
+      const k = known.find((x) => x.line === i.line), lie = !k && !JSON.stringify(example).replaceAll('*', '').includes(JSON.stringify(i.line).slice(1, -1))
+      return { id: i.id, problem: '', verdict: set.asleep || (k ? k.group === 'true' : !lie && !set.wrong?.test(i.line)) ? 'full' : 'no' }
+    })
+    return new Response(JSON.stringify({ usage: { total_tokens: 9 }, choices: [{ message: { content: JSON.stringify({ replies }) } }] }))
+  }) as unknown as typeof fetch
+  const kept = new Map<string, never>(), t = { get, sleep: async () => {}, keys: { GROQ_API_KEY: 'a', GEMINI_API_KEY: 'b' }, budget: { allows: () => true, spend: () => {} }, saved: { get: (p: string) => kept.get(p), set: (p: string, r: never) => kept.set(p, r) }, last: false } as unknown as Tools
+  const d: Desk = { rules: 'WRITE', checker: 'CHECK', kind: 'KIND', known, seed: 5, checkers: [{ name: 'groq', url: 'x', model: 'c', keyName: 'GROQ_API_KEY', effort: 'medium', answer: 2800, patience: 9, dayTokens: 9e9, dayRequests: 999 }] }
+  return { sent, make: () => makePicture(from, d, t) }
+}
+
+test('a good reply becomes the same story we drew by hand, in both languages', async () => {
+  const story = await desk().make()
+  expect(story?.moments.map((m) => m.reply)).toEqual(file.moments.map((m: { reply: string }) => m.reply))
+  expect(story?.hi?.told).toEqual(h.told)
+  expect(story?.sources[0].url).toBe(from.sources[0].url)
+})
+test('a scene with a mistake goes back once, and the corrected one passes', async () => {
+  const d = desk({ writer: (again) => (again ? example : { ...example, scene: ['enter dragon left'] }) })
+  expect(await d.make()).not.toBeNull()
+  expect(d.sent.filter((s) => s === 'write')).toHaveLength(2)
+  expect(d.sent.indexOf('check')).toBeGreaterThan(1) // no check is paid for before the scenes are right
+})
+test('nothing comes out when a line stays unproven, unkind, or names no fact', async () => {
+  expect(await desk({ wrong: /Five investors/ }).make()).toBeNull()
+  expect(await desk({ unkind: /fits the dog/ }).make()).toBeNull()
+  expect(await desk({ writer: () => ({ ...example, sayProof: [] }) }).make()).toBeNull()
+})
+test('a checker that falls for a trap counts for nothing', async () => expect(await desk({ asleep: true }).make()).toBeNull())
+test('Hindi with a changed number goes back, and never gets out', async () => {
+  const wrong = hindi.map((l) => l.replace('1999', '1998')), d = desk({ hindi: (again) => (again ? hindi : wrong) })
+  expect(await d.make()).not.toBeNull()
+  expect(d.sent.filter((s) => s === 'hindi')).toHaveLength(2)
+  expect(await desk({ hindi: () => wrong }).make()).toBeNull()
+  expect(hindiFaults(linesIn(planOf(example, from)), hindi)).toEqual([])
+  expect(hindiFaults(['It is *5* pm.'], ['It is 5 pm.'])[0]).toMatch(/not in Hindi.*\*/)
+})
+test('a story everybody guesses goes back to the writer', async () => {
+  const d = desk({ writer: () => ({ ...example, moments: example.moments.map((m) => ({ ...m, real: 'first' as const })) }) }); await d.make()
+  expect(d.sent.filter((s) => s === 'write').length).toBeGreaterThan(1)
+})
+test('days are filled in order, a day that exists or has begun is left alone, and yesterday is asked about', () => {
+  const tales = [{ date: '2027-01-03', stories: ['a', 'b'] }]
+  expect(nextTales(tales, ['a', 'c', 'b', 'd', 'e'], '2027-01-02')).toEqual([{ date: '2027-01-04', stories: ['c', 'd'], old: 'a' }])
+  expect(nextTales([], ['c'], '2027-01-02')).toEqual([])
+  expect(daysReady([...tales, { date: '2027-01-05', stories: ['x', 'y'] }], '2027-01-02')).toBe(1)
+})
+test('fresh light news comes first, then our list. Important, careful and drawn stories never come', () => {
+  const s = (id: string, more: Partial<Story> = {}): Story => ({ ...from, id, age: 'This week', question: 'How?', about: 'a goat', steps: from.steps.map((x) => ({ ...x, card: 'A goat walks', quote: 'q' })), ...more })
+  const days = [{ date: '2027-01-02', stories: [s('goat'), s('law', { important: true }), s('sad', { careful: true }), s('bomb', { about: 'a bomb attack' }), s('old', { age: '1987' })] }, { date: 'x', stories: [s('gorda-dog', { age: '2024' }), s('phone-in-dam')] }]
+  expect(toTell(days, ['lake'], {}).map((x) => x.id)).toEqual(['goat', 'gorda-dog'])
+  expect(toTell(days, ['lake', 'gorda-dog'], { goat: 2 })).toEqual([])
+  expect(NAMES).toMatch(/pigeon/)
+})
+test('small voice jobs share a request, and two failures in a row stop the run', async () => {
+  const n: Record<string, number> = { host: 12, a: 3, b: 41, c: 0 }
+  expect(jobs(['host', 'a', 'b', 'c', 'a'], (x, l) => (l === 'hi' ? n[x] : 0))).toEqual([{ name: 'host+a', lang: 'hi' }, { name: 'b', lang: 'hi' }])
+  let asked = 0
+  await voices(['b', 'd', 'e'], { gemini: '', groq: '' }, async () => { asked++; throw new Error('429') }, () => 41)
+  expect(asked).toBe(2)
+})

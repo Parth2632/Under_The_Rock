@@ -1,4 +1,4 @@
-import type { Picks } from './trial'
+import type { Picks } from './load'
 
 /* Which picture stories a day has. A day without a list, or with a broken one, is an ordering day, as before. */
 export interface Tale { date: string; stories: string[]; /** The story yesterday that today asks one thing about. */ old?: string }

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { matched, type Picks } from '../story/trial'
+import { matched, type Picks } from '../story/load'
 import type { StorySound } from '../story/tune'
 import type { StoryFile } from '../story/types'
 import { SoundButtons } from './SoundButton'

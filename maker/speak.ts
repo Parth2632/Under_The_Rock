@@ -79,11 +79,14 @@ async function listen(wav: Buffer, lang: Lang, key: string): Promise<{ word: str
   return (await res.json() as { words?: { word: string; start: number; end: number }[] }).words ?? []
 }
 export interface Report { story: string; lang: Lang; kept: number; bad: string[] }
+/** The lines of these stories that have no recording yet. */
+export const missing = (name: string, lang: Lang): string[] => linesFor(name, lang).filter((l) => !existsSync(`${DIR}/${clipName(l, lang)}.mp3`))
+const linesFor = (name: string, lang: Lang) => [...new Set(name.split('+').flatMap((one) => (one === 'host' ? hostLines(lang) : linesOf(inLang(JSON.parse(readFileSync(`public/stories/${one}.json`, 'utf8')) as StoryFile, lang), WORDS[lang]))))]
 /** Records what is missing. A line that doesn't sound right is left out, and the game then simply doesn't read it. The name `host` means the narrator's own lines, which every story uses; names joined with + share one request. `saved` is a recording made earlier. */
 export async function speakStory(name: string, lang: Lang, keys: Keys, saved?: Buffer): Promise<Report> {
   mkdirSync(DIR, { recursive: true })
-  const all = [...new Set(name.split('+').flatMap((one) => (one === 'host' ? hostLines(lang) : linesOf(inLang(JSON.parse(readFileSync(`public/stories/${one}.json`, 'utf8')) as StoryFile, lang), WORDS[lang]))))]
-  const lines = saved ? all : all.filter((l) => !existsSync(`${DIR}/${clipName(l, lang)}.mp3`)), report: Report = { story: name, lang, kept: 0, bad: [] }
+  const all = linesFor(name, lang)
+  const lines = saved ? all : missing(name, lang), report: Report = { story: name, lang, kept: 0, bad: [] }
   if (!lines.length) return report
   let wav = saved
   for (const model of MODELS) { if (wav) break; try { wav = await ask(lines, lang, keys.gemini, model) } catch (e) { if (model === MODELS.at(-1)) throw e; console.log((e as Error).message) } }

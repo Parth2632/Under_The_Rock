@@ -1,6 +1,6 @@
 # Picture stories: the new game
 
-Status: approved and built into the game on 30 December 2026, and played from that day. The ordering game stays as the fallback. The daily maker below is not built yet.
+Status: approved and built into the game on 30 December 2026, and played from that day. The ordering game stays as the fallback. The daily maker is built (`maker/picture.ts`) and not yet proven with the real AIs.
 
 ## Why
 Players left the ordering game early, because it was too much reading. Parth liked the test game "you are the person in the news", and one person who saw it liked it too. The live game stays as it is until Parth approves the switch.
