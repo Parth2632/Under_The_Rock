@@ -7,7 +7,7 @@ import { touchy } from './care'
 import { run } from './cli'
 import { biasOf } from './kind'
 import { chooseDay, mixed, type Kept } from './shelf'
-import { checkStory, isAfter, isRecent, newestDay, rung, type Draft } from './story'
+import { isTech, checkStory, isAfter, isRecent, newestDay, rung, type Draft } from './story'
 import { article, isArticle, linkTo, polite, reopen, type Article } from './wiki'
 
 const date = '2026-12-31'
@@ -79,7 +79,7 @@ test('makes three stories, news and fun, and publishes only when told to', async
   await make()
   const about = dayMade().stories.map((s) => s.about)
   expect(about).toHaveLength(3)
-  expect(about.filter((a) => NEWS.some((n) => a.endsWith(n.toLowerCase())))).toHaveLength(2)
+  expect(about.filter((a) => NEWS.some((n) => a.endsWith(n.toLowerCase())))).toHaveLength(1)
   expect(existsSync(out())).toBe(false)
   await run(['publish', date], root)
   expect(JSON.parse(readFileSync(out(), 'utf8'))).toEqual(dayMade())
@@ -228,6 +228,37 @@ test('a card two players ask about goes back, and one curious player is ignored'
   expect(printed()).toContain('Players ask: which drum? / which drum?')
   expect(dayMade().stories).toHaveLength(3)
 })
+test('nobody has to explain the Parliament or the Supreme Court, but an unknown person still needs a word', async () => {
+  let ask = 'What is the Parliament of India?'
+  blind = (right) => ({ order: [...right].reverse(), unclear: [`${right[2]}: ${ask}`] })
+  await make()
+  expect(printed()).not.toContain('Players ask'); expect(dayMade().stories).toHaveLength(3)
+  for (ask of ['Who is Jim Portegies?', 'Which President?', 'Which court?']) {
+    rmSync(join(root, 'work'), { recursive: true }); vi.mocked(console.log).mockClear()
+    await make().catch(() => {})
+    expect(printed()).toContain(`Players ask: ${ask}`)
+  }
+}, 20_000)
+describe('taking turns', () => {
+  const tried = () => [...printed().matchAll(/no {5}(news|big|fun): (.+)/g)].map((m) => [m[1], m[2]])
+  beforeEach(() => { big = BIG; edit = (w) => ({ ...w, usable: 'no' }) }) // no article has a good story
+  test('every kind gets its turn, fun first', async () => {
+    await make()
+    expect(tried().slice(0, 6).map(([kind]) => kind)).toEqual(['fun', 'news', 'big', 'fun', 'news', 'big'])
+  })
+  test('each run has its own tries, and never opens the same article twice', async () => {
+    news = [...NEWS, 'Goose count', 'Lamp swap', 'Soup race', 'Hat vote', 'Drum walk']
+    await make(); expect(tried()).toHaveLength(13)
+    await make(); expect(tried().length).toBeGreaterThan(13)
+    expect(new Set(tried().map(([, title]) => title)).size).toBe(tried().length)
+  })
+  test('one article about AI or technology is enough for a day, also in the next run', async () => {
+    news = ['AI Summit', 'OpenAI papers', 'Goat race', 'Declaration on Artificial Intelligence']
+    await make(); await make()
+    expect(tried().filter(([, title]) => /AI|Artificial/.test(title))).toHaveLength(1); expect(tried().map(([, title]) => title)).toContain('Goat race')
+  })
+})
+test.each<[string, string, boolean]>([['Your AI Slop Bores Me', '', true], ['Anthropic', '', true], ['Signal', 'messaging app', true], ['Air India', 'airline', false], ['Artemis II', 'space mission', false], ['Aishwarya Rai', 'actor', false], ['Unified Payments Interface', 'Indian payment system', false]])('is "%s" (%s) about technology: %s', (title, about, yes) => expect(isTech({ title, about })).toBe(yes))
 test('when the article does not settle the order, the story is dropped', async () => {
   opened = (right) => ['?', ...right.slice(1)]
   await make()

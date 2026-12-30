@@ -10,7 +10,7 @@ import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
 import { plain } from './page'
 import { dayWith, firstTold } from './collection'
 import { chooseDay, fresh, type Kept } from './shelf'
-import { choose, linksOf, plainStory, write, type Draft, type Earlier } from './story'
+import { choose, isTech, linksOf, plainStory, write, type Draft, type Earlier } from './story'
 import { playStory } from './testers'
 import { article, important, inTheNews, isArticle, linkTo, polite, reopen, unusual, type Article, type Idea } from './wiki'
 
@@ -144,14 +144,18 @@ export async function run([command, date, ...rest]: string[], root = '.', outsid
         const found = picks.filter((p) => p.title !== asked?.title), first = found.findIndex((p) => p.kind === asked?.kind)
         save(at('picks'), asked ? found.toSpliced(first + 1, 0, { ...asked, about: '', asked: true }) : found)
       }
-      const queue = read<Idea[]>(at('picks')).filter((i) => !passed.includes(i.title))
+      const picks = read<Idea[]>(at('picks')), queue = picks.filter((i) => !passed.includes(i.title))
+      let tech = picks.some((i) => passed.includes(i.title) && isTech(i)), tried = 0
+      const turns = { fun: 0, news: 0, big: 0 }
       const have = (kind: Idea['kind']) => shelf().filter((k) => k.story.kind === kind).length
-      while (queue.length && passed.length < MOST_TRIED) {
-        // The kind we are shortest of goes first. When one kind runs out, the others fill the day.
-        const short = (['news', 'big', 'fun'] as const).filter((k) => (have(k) < WANTED[k] || shelf().length < PER_DAY) && queue.some((i) => i.kind === k)).sort((a, b) => have(a) - have(b))[0]
+      while (queue.length && tried < MOST_TRIED) {
+        // The kind we are shortest of goes first, then the one with the fewest tries in this run, so every kind gets its turn. When one kind runs out, the others fill the day.
+        const short = (['fun', 'news', 'big'] as const).filter((k) => (have(k) < WANTED[k] || shelf().length < PER_DAY) && queue.some((i) => i.kind === k)).sort((a, b) => have(a) - have(b) || turns[a] - turns[b])[0]
         if (!short) break
         const [idea] = queue.splice(queue.findIndex((i) => i.kind === short), 1)
         if (passed.includes(idea.title)) continue // the same article can be on two lists
+        if (isTech(idea)) { if (tech) continue; tech = true } // one a day is enough
+        tried++; turns[short]++
         const from = await article(idea.title, web, idea.asked ? Infinity : undefined, idea.focus)
         const story = from && free(from.url, idea.kind) ? await makeStory(from, idea.kind, t) : null
         if (story) save(shelfFile, [...read<Kept[]>(shelfFile, []), { story, since: date }])

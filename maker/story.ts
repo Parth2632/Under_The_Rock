@@ -50,13 +50,16 @@ Leave out: rumours, politics, crime with a victim, death, illness, war, religion
 Leave out: anything about religion, caste, a community, gender identity, a border, crime, death or illness, anything with victims of rape, terror or violence, an accused person, the whole life of a politician or a party, and anything that can't be told fairly to people who disagree about it.`,
 }
 const PICK = `You choose true stories for a light daily game in India. A player gets six events of one story, shuffled, and puts them in order.
-The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. Fewer than 10 titles is fine, and so is an empty list. Mix the subjects: two titles in a row are never about the same thing, such as two films, two matches or two animals.\nPut them in this order: what happened this week, then this month, then the major and most talked about stories of the last 12 months, then older ones. Pick one older than 12 months only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
+The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. Fewer than 10 titles is fine, and so is an empty list. Mix the subjects: two titles in a row are never about the same thing, such as two films, two matches or two animals. At most one title is about AI or technology.\nPut them in this order: what happened this week, then this month, then the major and most talked about stories of the last 12 months, then older ones. Pick one older than 12 months only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
 /** What came of it is often at the end of a long article, where the writer would never see it. */
 const afterwards = (text: string) => (text.length > MOST_TEXT ? /\n=+ [^=\n]*(?:legacy|impact|aftermath|influence|popular culture)[^=\n]* =+\n([\s\S]{100,2500})/i.exec(text.slice(MOST_TEXT))?.[1] : undefined)
 /** Letters of an article a writer gets. The rest is rarely about the episode itself. */
 const MOST_TEXT = 12_000
 const NUMBER = /\d[\d,.]*\d|\d/g
 const digits = (s: string) => (s.match(NUMBER) ?? []).map((n) => n.replace(/[,.]/g, ''))
+
+/** AI and technology fill the news lists, so a day tries only one of them. */
+export const isTech = ({ title, about }: Pick<Idea, 'title' | 'about'>): boolean => /\bA\.?I\b|artificial intelligence|machine learning|language model|chatbots?\b|chatgpt|openai|anthropic|deepseek|software|operating system|smartphone|\bapps?\b|tech(?:nology)? company/i.test(`${title} ${about}`)
 
 /** Titles worth reading, best first. */
 export async function choose(ideas: Idea[], used: string[], tools: Tools): Promise<Idea[]> {

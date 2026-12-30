@@ -21,9 +21,15 @@ const L = 'ABCDEF', text = { type: 'string' }, texts = { type: 'array', items: t
 const PLAYED = list({ id: text, order: texts, unclear: texts, tell: { type: 'string', enum: ['yes', 'no'] } }), READ = list({ id: text, order: texts })
 const BLIND = `You play an ordering game as the person in "you are". You know nothing about these stories. Use only the premise and the words on the cards.
 order: the six letters, from what happened first to what happened last. Play honestly, as this person would.
-unclear: every card where this person must ask "what?", "who?" or "which one?" because a needed word is missing or could mean two things. Write "LETTER: the question". Leave out plain curiosity. Empty list if all are clear.
+unclear: every card where this person must ask "what?", "who?" or "which one?" because a needed word is missing or could mean two things. Write "LETTER: the question". Leave out plain curiosity. Everyone in India knows the Parliament, Lok Sabha, Rajya Sabha, Supreme Court, President, Prime Minister, Reserve Bank and the states, so never ask what those are. A person who isn't famous must be explained by the card. Empty list if all are clear.
 tell: "yes" only if this person would really tell a friend this story today. Most stories are "no".`
 const OPEN = `Each item has a question, six shuffled events and the parts of an article they come from. Work out from the article the order in which the events happened. order: the six letters, first to last. If the article doesn't settle the place of an event, or two events could swap, put "?" as the first entry.`
+
+/** A question everyone in India can answer. "Which" is a fair question unless the card says India. */
+const everyoneKnows = (question: string, card: string): boolean => {
+  const m = /^(what|who|which)(?:(?:'s| is| are))?(?: the)?(?: indian)? (?:parliament|lok sabha|rajya sabha|supreme court|president(?: murmu)?|prime minister(?: modi)?|reserve bank|rbi)(?: of india)?\W*$/i.exec(question.trim())
+  return !!m && (m[1].toLowerCase() !== 'which' || /\bindian?\b/i.test(card))
+}
 
 export interface Played { ok: boolean; why: string; /** Cards put in their right place by the four blind players, out of 24. */ easy: number; /** How many of the four would tell a friend. */ tell: number; unclear: string[] }
 type Said = { id: string; order: string[]; unclear?: string[]; tell?: string }
@@ -50,7 +56,7 @@ export async function playStory(s: Draft, from: Article, seed: number, tools: To
     const tell = good.filter((r) => r.tell === 'yes').length
     // A card counts as unclear when two people ask about it. One person alone may only be curious.
     const asked = new Map<number, string[]>()
-    for (const r of good) for (const line of r.unclear ?? []) { const v = hand(r.id)[L.indexOf(line.trim()[0])]; if (v !== undefined) asked.set(v, [...(asked.get(v) ?? []), line.slice(2).trim()]) }
+    for (const r of good) for (const line of r.unclear ?? []) { const v = hand(r.id)[L.indexOf(line.trim()[0])]; const q = line.slice(2).trim(); if (v !== undefined && !everyoneKnows(q, s.steps[v].card)) asked.set(v, [...(asked.get(v) ?? []), q]) }
     const unclear = [...asked].filter(([, q]) => q.length > 1).map(([v, q]) => `step ${v + 1} "${s.steps[v].card}" is not clear on its own. Players ask: ${q.join(' / ')}`)
     if (easy === good.length * PIECES) return { ok: false, why: 'every blind player got all six right, so it is too obvious. Choose steps that make a wrong order tempting', easy, tell, unclear }
     if (unclear.length) return { ok: false, why: 'cards are not clear', easy, tell, unclear }
