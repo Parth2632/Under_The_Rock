@@ -1,16 +1,16 @@
 # Under the Rock
 
-**Goal and who it is for:** a daily Indian news game for people who live under a rock. 3 true stories a day, about 5 minutes. Each is broken into 6 events to put in order.
+**Goal and who it is for:** a daily Indian news game for people who live under a rock. 2 true stories a day, about 5 minutes. The player is the person in the news and picks what that person did.
 
 **Current step:** Step 7 of 7, Ship. The game is public on GitHub Pages, and with the crowd curve and sign-in on Railway.
 
-**Changed on 30 December 2026:** the game is now two picture stories a day, from 30 December. The design is in `docs/superpowers/specs/2026-12-30-picture-stories.md`. A day without a file in `public/tales` plays the pair from 28, 24, … or 4 days earlier again (`earlier` in `src/story/tales.ts`), and the ordering game only if no picture story opens. The last page has a challenge link and, from 20 other players, what others chose (`src/story/chose.ts`, `/api/v1/tales`). Ready up to 2 January. The daily maker for them is `maker/picture.ts`, not yet proven with the real AIs.
+**Changed on 30 December 2026:** the game is now two picture stories a day, from 30 December. The design is in `docs/superpowers/specs/2026-12-30-picture-stories.md`. A day without a file in `public/tales` plays the pair from 28, 24, … or 4 days earlier again (`earlier` in `src/story/tales.ts`). The last page has a challenge link and, from 20 other players, what others chose (`src/story/chose.ts`, `/api/v1/tales`). Ready up to 2 January. The daily maker for them is `maker/picture.ts`, not yet proven with the real AIs.
 
-**Older parts of this file describe the question game with typed answers in a paper cave.** Parth replaced it on 29 December 2026: decisions 85 to 94 win over everything before them. The old code is in Git, up to commit `4959cdc`. The first prototype and the finished plans were removed on 30 December 2026 and are in Git too, up to `f41d70e`.
+**The ordering game was removed on 31 December 2026** (decision 124): its screens, days, backup days, points on the server and its half of the daily maker. Its code is in Git up to commit `dc74c8d`. Older parts of this file still describe it, and the question game with typed answers before it (in Git up to `4959cdc`). The picture stories win over everything written about those two.
 
 **Ship date:** none. Parth sets the pace
 
-**Main mechanic:** the proof gate. Each story is built from exact quotes, played by AI testers, and published only if it passes every check.
+**Main mechanic:** the proof gate. Each story is built from exact quotes and published only if it passes every check.
 
 **Tech stack**
 - Vite, React and TypeScript: Parth's prototype was already a web page, and types catch broken question files. Rejected: a server and database, because everyone gets the same questions.
@@ -241,6 +241,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 117. **An alert when the game is down** (29 December 2026). UptimeRobot's free plan asks `/api/v1/health` every 5 minutes. That address reads the database, but remembers the answer for a moment, so asking often costs little. Tested with a wrong address: the email went out one second after the failure was confirmed. GitHub's timed jobs were rejected for this, because they can start late or be skipped.
 118. **A backup every night, in a separate private repo** (29 December 2026). This repo is public, so players' data can't be kept here. The job runs at about 1:07 at night in India, uses one fixed version of this code, and has a key that can only read. GitHub deletes each copy after 30 days. Up to one day of streaks can be lost. A real copy was restored into a test database on the laptop: all records were identical, and the crowd counts matched the live game. If the database gets a new kind of record, update the backup tool and the version that job uses.
 119. **Four backup days that take turns** (29 December 2026). Parth's choice, in place of one. They hold 15 more stories that don't get old, such as how a film, a brand or an invention came about. The date picks which one plays, so days missing in a row differ. If that file is missing, the first backup plays. The game doesn't tell players that a day is a backup (Parth, the same day). Every event in the new ones has a saved quote, except where the source can't be read by a program.
+124. **The old card game is gone** (31 December 2026). Parth's choice: the new design replaced it, so it should not come back even as a fallback. If a day has no new stories, or its list is broken, an earlier pair plays. If nothing opens at all, the page says so and offers "Try again". The proven facts of the old stories stay in `maker/facts`, because picture stories are made from them, and streaks from old days still count. `npm run day facts` replaced `make` and `publish`: it finds one new true story and proves each line. The AI players, the order check, the shelf and the bias meter only served the card game, so they went too. Important political news has no place in picture stories, so the maker no longer looks for it.
 123. **Fairer turns for the story maker** (30 December 2026). Its first full run on GitHub tried 13 articles, 6 news and 7 important, and finished none. Fun never got a turn. Now fun, news and important take turns, fun first. Each run has its own 13 tries, one article about AI or technology a day is enough, and the AI players no longer ask what the Parliament or the Supreme Court is. The checks on facts, fairness and difficulty did not change.
 122. **3 stories a day again** (30 December 2026, from 31 December). Parth's choice, after playing a full day of five: it was a lot for one sitting. The most is 300 m. The maker aims for one news story, one important one and one funny one. This replaces decision 99, and the numbers in 100 and 121. The game still accepts days of up to five, because 30 December had five. The backup days are now eight days of three. A story in which people were hurt still opens its day, with important news after it.
 120. **One free story before sign-in** (29 December 2026). Parth's choice; it replaces the rule that nobody plays before signing in. People can see what the game is before they give an account, and it also works inside LinkedIn's own browser, where Google's sign-in doesn't. After story 1 the player climbs back to the street and signs in, then goes straight to story 2 with the points kept. A reload gives no second free story.
@@ -269,7 +270,7 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 
 ## Next action
 
-1. Parth and the brother play the new game and say what feels wrong.
-2. Read the first automatic days: does the maker find three good stories inside the free limits?
-3. Test the nine hand-written stories with the AI players when the free limits allow.
-4. Still open: going back to an older version, a separate test database. (The load test, the alert and the nightly backup were done on 29 December 2026.)
+1. Read the first story the maker finishes alone, before 3 January 2027.
+2. Three people play without help, and we watch where they stop.
+3. Record the lines that have no voice yet.
+4. Still open: going back to an older version, a separate test database.

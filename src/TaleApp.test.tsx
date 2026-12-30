@@ -1,11 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
-import App from './App'
-import { makeDay } from './day/fixture'
-import { todayInIndia } from './day/loadDay'
+import userEvent from '@testing-library/user-event'
+import App, { type AppProps } from './App'
+import { todayInIndia } from './day/today'
 import type { Account } from './game/account'
 import { makeStore } from './game/storage'
-import type { Sound } from './sound/sound'
 import { dayFrom, keepShare, savePicks } from './story/tales'
 import type { StorySound } from './story/tune'
 import type { StoryFile } from './story/types'
@@ -49,26 +48,49 @@ test('someone who played yesterday is greeted for it', async () => {
   open()
   await waitFor(() => expect(document.body.textContent).toContain('I tricked you a lot yesterday. Want revenge?'))
 })
-test('when no story opens, the ordering game takes over', async () => {
+test('when no story opens, the page above hears about it', async () => {
   const { onFail } = open({ load: async () => [] })
   await waitFor(() => expect(onFail).toHaveBeenCalledTimes(1))
 })
 
-const game = { load: async () => ({ day: makeDay(today), repeat: false }), sound: { mode: () => 'on', music: () => true, attach: () => nothing, setMode: nothing, setMusic: nothing, musicHere: nothing, play: nothing } as unknown as Sound }
-test('the game opens the picture stories on a day that has them', async () => {
-  render(<App {...game} pauses={async () => []} store={makeStore(localStorage)} tales={async () => tale} />)
-  await waitFor(() => expect(document.querySelector('.tale')).not.toBeNull(), { timeout: 9000 })
+const show = (props: Partial<AppProps> = {}) => render(<App pauses={async () => []} store={makeStore(localStorage)} tales={async () => tale} {...props} />)
+const playing = () => waitFor(() => expect(document.querySelector('.tale')).not.toBeNull(), { timeout: 9000 })
+test('the page opens today\'s stories', async () => { show(); await playing() }, 12000)
+test('stories that do not load can be tried again, whichever part failed', async () => {
+  const tales = vi.fn<NonNullable<AppProps['tales']>>().mockResolvedValueOnce(null).mockResolvedValue(tale)
+  show({ tales })
+  await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+  await playing(); cleanup()
+  vi.mocked(globalThis.fetch).mockImplementation(async () => new Response('', { status: 404 })) // the list is there, its stories are not
+  show()
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible()
 }, 12000)
-test('a half-played ordering game gives way to the picture stories, and a finished one stays', async () => {
-  const store = makeStore(localStorage), g = { index: 0, phase: 'dug', order: [0, 1, 2, 3, 4, 5], solid: [], knocked: false, helped: false, results: [{ right: 0, first: 0, late: false }] } as never
-  const has = vi.spyOn(store, 'load').mockReturnValue(g), asked = vi.fn(async () => tale)
-  const { unmount } = render(<App {...game} pauses={async () => []} store={store} tales={asked} />)
-  await waitFor(() => expect(asked).toHaveBeenCalledWith(today)); unmount(); asked.mockClear()
-  has.mockReturnValue({ ...(g as object), phase: 'out' } as never)
-  await act(async () => { render(<App {...game} load={async () => null as never} pauses={async () => []} store={store} tales={asked} />) })
-  expect(asked).not.toHaveBeenCalled()
-})
-test('a paused day stays paused', async () => {
-  await act(async () => { render(<App {...game} pauses={async () => [{ date: today, words: ['A quiet day.'] } as never]} store={makeStore(localStorage)} tales={async () => tale} />) })
-  expect(document.querySelector('.tale')).toBeNull()
+test('a tab left open overnight brings the new day, but never in the middle of a story', async () => {
+  const reload = vi.fn(), tales = vi.fn(async (date: string) => ({ ...tale, date }))
+  const wake = () => act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+  show({ reload, tales }); await playing()
+  savePicks(today, { lake: [0] })
+  vi.useFakeTimers({ now: Date.now() + 86_400_000, toFake: ['Date'] })
+  try {
+    await wake(); expect(reload).not.toHaveBeenCalled()
+    localStorage.clear(); await wake(); expect(reload).toHaveBeenCalledTimes(1) // the whole page, so an old tab never keeps an old game
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    await wake(); expect(reload).toHaveBeenCalledTimes(1); expect(tales).toHaveBeenLastCalledWith(dayFrom(today, 1))
+  } finally { vi.useRealTimers() }
+}, 12000)
+
+describe('a paused day', () => {
+  const words = ['Something terrible happened today.', 'We do not feel like playing today.'], pauses = async () => [{ date: today, words }]
+  test('shows only the words, even when the stories cannot load, and never counts as a played day', async () => {
+    show({ pauses, tales: async () => null })
+    expect(await screen.findByText(words[0])).toBeVisible(); expect(screen.getByText(words[1])).toBeVisible()
+    expect(screen.queryByRole('button')).toBeNull(); expect(document.querySelector('.tale, canvas, .gate')).toBeNull()
+    expect(document.body).not.toHaveTextContent(/streak|Under the Rock|tomorrow/i)
+    expect(makeStore(localStorage).days()).toEqual([])
+  })
+  test('links its sources when it has some', async () => {
+    show({ pauses: async () => [{ date: today, words, sources: [{ title: 'The Hindu', url: 'https://www.thehindu.com/x' }] }] })
+    expect(await screen.findByRole('link', { name: 'The Hindu' })).toHaveAttribute('href', 'https://www.thehindu.com/x')
+  })
+  test('another day in the list leaves today alone', async () => { show({ pauses: async () => [{ date: '2020-01-01', words }] }); await playing() }, 12000)
 })

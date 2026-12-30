@@ -1,4 +1,4 @@
-import { box, canvas, hash, noise, type Ctx } from '../dig/pixels'
+import { box, canvas, hash, noise, type Ctx } from './pixels'
 import { INK, land, soil, trees } from './kit'
 
 /* Places people built: rooms cut open so we can look inside, a street, a beach and a stage. Each is drawn once for this screen. */

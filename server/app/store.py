@@ -12,9 +12,7 @@ from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 from google.oauth2.service_account import Credentials
 
-STORIES, FEWEST = 5, 3  # in a normal day, and in a short one
-CHOICES, MOST_TALES = 5, 3  # in one picture story, and stories in one day
-PERFECT = 80  # the fewest points for a story with all six events in order
+CHOICES, MOST_TALES = 5, 3  # in one story, and stories in one day
 WAIT = 3  # seconds, for one database call
 TRIES = 8
 REMEMBER = 10  # seconds. Many players looking at once cost one read.
@@ -62,19 +60,14 @@ class Store:
         with self._lock:
             self.writes += many
 
-    def add_play(self, date: str, id: str, scores: list[int]) -> dict:
-        """Saves one play and counts it, together or not at all. The same id again changes nothing."""
-        self._once(lambda: self._save(date, id, scores))
-        return self._read(date)
-
     def add_picks(self, date: str, id: str, picks: list[list[int]]) -> dict:
-        """The same for the picture stories: one more for each answer that was picked."""
+        """Counts one player and each answer they picked, together or not at all. The same id again changes nothing."""
         one = firestore.Increment(1)
         day = {"players": one}
         chose = {f"{s}-{m}-{pick}": one for s, story in enumerate(picks) for m, pick in enumerate(story) if pick >= 0}
         if chose:
             day["chose"] = chose
-        self._once(lambda: self._count(date, id, f"tale-{date}", day))
+        self._once(lambda: self._count(date, id, day))
         return self._read_chosen(date)
 
     def _once(self, save) -> None:
@@ -89,20 +82,12 @@ class Store:
                     raise
                 _wait(turn)
 
-    def _count(self, date: str, id: str, name: str, day: dict) -> None:
+    def _count(self, date: str, id: str, day: dict) -> None:
         both = self.db.batch()
-        both.create(self.db.collection("plays").document(f"{date}_{id}"), {"date": date})  # no scores: with a player's own days, they would show whose play it is
-        both.set(self.db.collection("days").document(name), day, merge=True)
+        both.create(self.db.collection("plays").document(f"{date}_{id}"), {"date": date})  # no picks: nobody can look up what a player chose
+        both.set(self.db.collection("days").document(f"tale-{date}"), day, merge=True)
         both.commit(timeout=WAIT)
         self._wrote(2)
-
-    def _save(self, date: str, id: str, scores: list[int]) -> None:
-        one = firestore.Increment(1)
-        day = {"players": one, "totals": {str(sum(scores)): one}}
-        perfect = {str(i): one for i, points in enumerate(scores) if points >= PERFECT}
-        if perfect:  # an empty map would replace everyone's counts with nothing
-            day["perfect"] = perfect
-        self._count(date, id, date, day)
 
     def chosen(self, date: str) -> dict:
         when, counts = self._seen.get(f"tale-{date}", (0, None))
@@ -114,22 +99,6 @@ class Store:
         stories = max([0, *(int(k.split("-")[0]) + 1 for k in chose)])
         counts = {"date": date, "players": day.get("players", 0), "chose": [[[chose.get(f"{s}-{m}-{i}", 0) for i in (0, 1)] for m in range(CHOICES)] for s in range(stories)]}
         return self._remember(f"tale-{date}", counts)
-
-    def counts(self, date: str) -> dict:
-        when, counts = self._seen.get(date, (0, None))
-        return counts if counts and time.monotonic() - when < REMEMBER else self._read(date)
-
-    def _read(self, date: str) -> dict:
-        day = self.db.collection("days").document(date).get(timeout=WAIT).to_dict() or {}
-        perfect = day.get("perfect", {})
-        counts = {
-            "date": date,
-            "players": day.get("players", 0),
-            "totals": day.get("totals", {}),
-            # As long as the day needs. A page from before 5 stories expects 3, and the days it plays have 3.
-            "perfect": [perfect.get(str(i), 0) for i in range(max([FEWEST, *(int(i) + 1 for i in perfect)]))],
-        }
-        return self._remember(date, counts)
 
     def _remember(self, name: str, counts: dict) -> dict:
         with self._lock:

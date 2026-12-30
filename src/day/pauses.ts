@@ -1,4 +1,4 @@
-import type { Source } from './types'
+export interface Source { title: string; url: string }
 
 /** A day without the game, after something terrible happened. Parth decides each one and approves its words. */
 export interface Pause {

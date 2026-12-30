@@ -1,6 +1,13 @@
-import { makeDay } from './fixture'
-import type { Day, Step } from './types'
-import { validateDay } from './validateDay'
+import type { Day, Step, Story } from './facts'
+import { validateDay } from './validate'
+
+const THINGS = ['kite', 'cooler', 'scooter', 'mango', 'drum', 'ladder']
+/** A made-up story that passes every check. Tests change one part of it. */
+const makeStory = (n = 0): Story => ({
+  id: `story-${n + 1}`, age: 'This week', question: `How did the ${THINGS[n]} get lost?`, about: `A lost ${THINGS[n]}`, sources: [{ title: `Test source ${n + 1}`, url: `https://site${n + 1}.example/page` }],
+  steps: THINGS.map((thing, i) => ({ card: `Story ${n + 1}: Asha drops a ${thing} in the river`, link: i ? 'so' : '', when: `Day ${i + 1}`, note: `Splash number ${i + 1}.`, quote: `the ${thing} fell in the river`, from: 0 })),
+})
+const makeDay = (date = '2026-12-29', stories = 3): Day => ({ date, stories: Array.from({ length: stories }, (_, i) => makeStory(i)) })
 
 const broken = (change: (d: Day) => void) => { const d = makeDay(); change(d); return validateDay(d) }
 const step = (change: Partial<Step>) => broken((d) => { Object.assign(d.stories[1].steps[2], change) })
@@ -9,10 +16,11 @@ test('a good day has no problems', () => expect(validateDay(makeDay())).toEqual(
 test.each([null, 5, 'day', [], {}, { date: '2026-12-29' }, { date: '2026-12-29', stories: 'x' }, { questions: [] }])('refuses something that is not a day: %j', (v) => {
   expect(validateDay(v).length).toBeGreaterThan(0)
 })
-test('needs a real date, three to five stories and six steps', () => {
+test('needs a real date, one to five stories and six steps', () => {
   expect(broken((d) => { d.date = '2026-13-01' })[0]).toMatch(/date/)
-  expect(broken((d) => { d.stories.pop() })[0]).toMatch(/3 to 5 stories/)
-  expect(validateDay(makeDay('2026-12-29', 5))).toEqual([]); expect(validateDay(makeDay('2026-12-29', 6))[0]).toMatch(/3 to 5 stories/)
+  for (const n of [0, 6]) expect(validateDay(makeDay('2026-12-29', n))[0]).toMatch(/1 to 5 stories/)
+  for (const n of [1, 5]) expect(validateDay({ ...makeDay('2026-12-29', n), found: true })).toEqual([])
+  expect(validateDay({ ...makeDay(), found: 'yes' })[0]).toMatch(/found/)
   expect(broken((d) => { d.stories[0].steps.pop() })[0]).toMatch(/6 steps/)
 })
 test('a card must fit on a phone', () => expect(step({ card: 'a'.repeat(82) })[0]).toMatch(/letters/))
@@ -62,10 +70,6 @@ test('a domain is one we know', () => {
 test('a careful story is marked with true, or not at all', () => {
   expect(broken((d) => { d.stories[0].careful = true; d.stories[1].important = true })).toEqual([])
   expect(broken((d) => { d.stories[0].careful = 'yes' as unknown as true })[0]).toMatch(/careful/)
-})
-test('a careful story never stands beside a funny one', () => {
-  expect(broken((d) => { d.stories[0].careful = true })[0]).toMatch(/must come first/)
-  expect(broken((d) => { d.stories[1].careful = true; d.stories[2].important = true })[0]).toMatch(/must come first/)
 })
 test('a premise is short', () => {
   expect(broken((d) => { d.stories[0].premise = 'A kite is a toy that flies in the wind.' })).toEqual([])

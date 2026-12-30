@@ -120,7 +120,7 @@ def test_signing_in_on_another_device_ends_the_first_one(world):
     assert sync(phone).status_code == 200
     laptop = world.signed_in(ip="2")
     assert sync(phone).status_code == 401 and sync(laptop).status_code == 200
-    assert send_play(phone).status_code == 401 and send_play(laptop).status_code == 200
+    assert send_picks(phone).status_code == 401 and send_picks(laptop).status_code == 200
     phone = world.signed_in(ip="1")  # and back again
     assert sync(laptop).status_code == 401 and sync(phone).status_code == 200
 
@@ -145,24 +145,27 @@ def test_a_refused_sign_in_does_not_end_the_real_one(world):
     assert sync(phone).status_code == 200
 
 
-# Scores for the crowd need a login too
+# What the crowd picked needs a login too
 
-def send_play(visitor, id="a" * 32):
-    return visitor.put(f"/api/v1/days/2026-12-28/plays/{id}", json={"scores": [100] * 3})
+PICKS = {"picks": [[1, 0, 1, 1, 0]]}
 
 
-def test_a_score_without_a_login_is_refused_and_not_counted(world, visitor):
-    assert send_play(visitor).status_code == 401
+def send_picks(visitor):
+    return visitor.put("/api/v1/tales/2026-12-28/picks", json=PICKS)
+
+
+def test_picks_without_a_login_is_refused_and_not_counted(world, visitor):
+    assert send_picks(visitor).status_code == 401
     for value in ("", "x", "a" * 43):
-        assert visitor.put(f"/api/v1/days/2026-12-28/plays/{'b' * 32}", json={"scores": [100] * 3}, headers={"cookie": f"__session={value}"}).status_code == 401
-    assert visitor.get("/api/v1/days/2026-12-28").json()["players"] == 0  # looking stays open to all
+        assert visitor.put("/api/v1/tales/2026-12-28/picks", json=PICKS, headers={"cookie": f"__session={value}"}).status_code == 401
+    assert visitor.get("/api/v1/tales/2026-12-28").json()["players"] == 0  # looking stays open to all
 
 
 def test_one_login_cannot_flood_the_crowd(world):
     visitor = world.signed_in()
-    codes = [send_play(visitor, f"{i:032x}").status_code for i in range(31)]
+    codes = [send_picks(visitor).status_code for _ in range(31)]
     assert codes == [200] * 30 + [429]
-    assert world.visitor(ip="9").get("/api/v1/days/2026-12-28").json()["players"] == 1
+    assert world.visitor(ip="9").get("/api/v1/tales/2026-12-28").json()["players"] == 1
 
 
 # Keeping days
@@ -240,13 +243,11 @@ def test_bad_days_are_refused_and_nothing_is_kept(world, body):
     assert sync(visitor).json() == NONE
 
 
-def test_the_stories_match_the_game():
-    from app.main import TOPICS
-    from app.store import FEWEST, STORIES
-    code = (Path(__file__).parents[2] / "src/day/types.ts").read_text(encoding="utf8")
-    assert re.search(r"STORIES = (\d+)", code)[1] == str(STORIES)
-    assert re.search(r"FEWEST = (\d+)", code)[1] == str(FEWEST)
-    assert [t for t in TOPICS if t.startswith("Story ")] == [f"Story {i + 1}" for i in range(STORIES)]
+def test_the_old_points_match_the_game():
+    from app.main import POINTS, TOPICS
+    code = (Path(__file__).parents[2] / "src/game/history.ts").read_text(encoding="utf8")
+    assert tuple(re.findall(r"'([^']+)'", re.search(r"PARTS = \[(.*)\]", code)[1])) == TOPICS
+    assert {int(n) for n in re.search(r"POINTS = \[(.*)\]", code)[1].split(",")} == POINTS
 
 
 # Deleting
@@ -280,15 +281,15 @@ def test_the_database_holds_no_name_email_google_id_or_usable_login(world):
         assert private not in kept
 
 
-def test_scores_in_the_crowd_cannot_be_traced_to_a_player(world):
+def test_picks_in_the_crowd_cannot_be_traced_to_a_player(world):
     visitor = world.signed_in()
-    visitor.put("/api/v1/days/2026-12-28/plays/" + "a" * 32, json={"scores": [100] * 3})
+    send_picks(visitor)
     [play] = world.store.db.collection("plays").stream()
-    # The same three scores in both places would give the player away, so a play keeps only its date.
+    # Picks next to a player would show how they played, so this keeps only the date.
     assert play.to_dict() == {"date": "2026-12-28"}
     [player] = {s.to_dict()["player"] for s in world.store.db.collection("sessions").stream()}
     assert player not in play.id  # without our secret, the record doesn't say whose it is
-    assert visitor.get("/api/v1/days/2026-12-28").json()["totals"] == {"300": 1}
+    assert visitor.get("/api/v1/tales/2026-12-28").json()["players"] == 1
 
 
 def test_nothing_private_is_logged(world, caplog):

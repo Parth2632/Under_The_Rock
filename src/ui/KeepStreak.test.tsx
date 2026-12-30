@@ -28,7 +28,7 @@ test('Google is not contacted until the player asks to sign in', async () => {
   expect(draw).not.toHaveBeenCalled()
   await press('Sign in to keep it')
   expect(draw).toHaveBeenCalledWith(expect.any(HTMLElement), 'id', expect.any(Function))
-  expect(screen.getByText(/We keep the dates you played and your points/)).toBeVisible()
+  expect(screen.getByText(/We keep the dates you played/)).toBeVisible()
   expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', './privacy.html')
 })
 test('before day three it does not ask, but a player with a new phone can still sign in', () => {

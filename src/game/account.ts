@@ -1,4 +1,4 @@
-import { todayInIndia } from '../day/loadDay'
+import { todayInIndia } from '../day/today'
 import { isDayScore, POINTS, type DayScore, type History } from './history'
 import { ask, json, Refused, sleep, WAITS } from './server'
 import type { Store } from './storage'

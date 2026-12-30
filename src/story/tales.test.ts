@@ -8,10 +8,17 @@ test('reads a day of picture stories, and turns away anything odd', () => {
   for (const bad of [null, 'lake', {}, { date: '2026-12-30', stories: ['lake'] }, { date: DAY, stories: [] }, { date: DAY, stories: ['lake', 'lake'] }, { date: DAY, stories: ['../days/x'] }, { date: DAY, stories: ['a', 'b', 'c', 'd'] }]) expect(readTale(bad, DAY)).toBeNull()
   expect(readTale({ date: DAY, stories: ['lake'], old: '../x' }, DAY)).toEqual({ date: DAY, stories: ['lake'] })
 })
-test('a missing file, a broken file or no internet means an ordering day', async () => {
+test('in the first days, or without internet, there is nothing to repeat', async () => {
   expect(await loadTale(DAY, async () => new Response('', { status: 404 }))).toBeNull()
   expect(await loadTale(DAY, async () => new Response('<html>'))).toBeNull()
   expect(await loadTale(DAY, async () => { throw new Error('offline') })).toBeNull()
+})
+test('later, a missing or broken day plays an earlier one, and a server in trouble can be asked again', async () => {
+  const site = (first: Response) => (async (url: string) => (url.endsWith('2027-01-20.json') ? first : /2026-12-31/.test(url) ? new Response(JSON.stringify({ date: DAY, stories: ['ipl'] })) : new Response('', { status: 404 }))) as unknown as typeof fetch
+  const again = { date: '2027-01-20', stories: ['ipl'], again: true }
+  expect(await loadTale('2027-01-20', site(new Response('', { status: 404 })))).toEqual(again)
+  expect(await loadTale('2027-01-20', site(new Response('<html>')))).toEqual(again)
+  expect(await loadTale('2027-01-20', site(new Response('', { status: 503 })))).toBeNull()
 })
 test('picks belong to one day only', () => {
   const b = box()

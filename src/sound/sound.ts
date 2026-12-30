@@ -1,26 +1,19 @@
 /**
- * Sound effects, and the switch for the music (music.ts). All of it is made in the browser, so there are no files to load or license.
+ * Sound effects, and the two switches: sound and music. The songs are in story/tune.ts. All of it is made in the browser, so there are no files to load or license.
  * A hammer hit is built in layers: a sharp click, the crunch of what breaks, a low weight, then falling bits. All of them start at the
  * moment of the hit. Every note fits the music, and small sounds stay small, because the player hears them hundreds of times.
  */
-import { EVENING_LASTS, eveningNext, eveningPerform } from './evening'
-import { makePlayer } from './music'
-
 export const SOUND_MODES = ['on', 'off'] as const
 export type SoundMode = (typeof SOUND_MODES)[number]
 export const SOUND_NAMES = ['click', 'pick', 'slide', 'drop', 'cards', 'jump', 'knock', 'lock', 'tick', 'late', 'land', 'right', 'wrong', 'perfect', 'slam', 'done', 'none'] as const
 export type SoundName = (typeof SOUND_NAMES)[number]
 
 export interface Sound {
-  /** False while the game has no music, so there is no button for it. */
-  readonly hasMusic: boolean
   mode(): SoundMode
   setMode(mode: SoundMode): void
   /** Is the music wanted? Mute also silences it, but this choice stays. */
   music(): boolean
   setMusic(on: boolean): void
-  /** Music plays only while this is true: on the first page. The stories stay quiet. */
-  musicHere(on: boolean): void
   /** `run` is how many right cards came just before. Each one in a row rings a higher note. */
   play(name: SoundName, run?: number): void
   /** Starts listening for the first tap and for button presses. Returns a function that stops everything. */
@@ -28,16 +21,13 @@ export interface Sound {
 }
 
 const KEY = 'utr:sound', MUSIC_KEY = 'utr:music'
-export const MUSIC_LEVEL = 0.4
-/** The music steps back this many seconds for each of these. */
-const BIG: Partial<Record<SoundName, number>> = { late: 0.6, land: 0.5, right: 0.6, wrong: 0.6, perfect: 1.7, slam: 1.4 }
 const SILENT = 0.0001 // a fade can't reach exactly 0
 
 /** One note for each right card in a row, going up. MIDI numbers, C D E G A, so no two clash. */
 export const RUN = [60, 62, 64, 67, 69, 72]
 const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
 
-interface Studio { ctx: BaseAudioContext; fx: GainNode; noise: AudioBuffer; band: GainNode }
+interface Studio { ctx: BaseAudioContext; fx: GainNode; noise: AudioBuffer }
 
 function build(ctx: BaseAudioContext): Studio {
   // The last step stops several sounds at once from ever getting too loud.
@@ -47,11 +37,9 @@ function build(ctx: BaseAudioContext): Studio {
   const soft = ctx.createBiquadFilter()
   soft.type = 'lowpass'; soft.frequency.value = 5200; soft.Q.value = 0.5
   fx.connect(soft); soft.connect(limit); limit.connect(ctx.destination)
-  const band = ctx.createGain()
-  band.gain.value = MUSIC_LEVEL; band.connect(limit)
   const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), data = noise.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-  return { ctx, fx, noise, band }
+  return { ctx, fx, noise }
 }
 
 /** Never quite the same twice, so a sound heard fifty times doesn't grate. */
@@ -152,17 +140,16 @@ const EFFECTS: Record<SoundName, (s: Studio, at: number, run: number) => void> =
   none: (s, at) => roll(s, at, [62, 57], 0.16, 0.4, 0.14),
 }
 
-interface Options { Context?: typeof AudioContext; Offline?: typeof OfflineAudioContext; box?: Storage; /** False leaves the music out. */ tunes?: boolean; /** How loud the effects are: 1 is the usual. */ level?: number }
+interface Options { Context?: typeof AudioContext; box?: Storage; /** How loud the effects are: 1 is the usual. */ level?: number }
 const browserBox = (): Storage | undefined => { try { return window.localStorage } catch { return undefined } }
 
-export function makeSound({ Context = globalThis.AudioContext, Offline = globalThis.OfflineAudioContext, box = browserBox(), tunes = true, level = 1 }: Options = {}): Sound {
+export function makeSound({ Context = globalThis.AudioContext, box = browserBox(), level = 1 }: Options = {}): Sound {
   let mode: SoundMode = 'on'
   // Older versions also saved "all" and "effects". Both mean on now.
   try { if (box?.getItem(KEY) === 'off') mode = 'off' } catch { /* blocked: keep the usual setting */ }
   let musicOn = true
   try { if (box?.getItem(MUSIC_KEY) === 'off') musicOn = false } catch { /* blocked: keep the usual setting */ }
-  let studio: (Studio & { ctx: AudioContext; player: ReturnType<typeof makePlayer> | null }) | null = null
-  let here = false
+  let studio: (Studio & { ctx: AudioContext }) | null = null
   let askedAt = 0 // when a sleeping sound engine was first asked to wake up
 
   const awake = () => studio !== null && mode !== 'off' && document.visibilityState !== 'hidden'
@@ -173,18 +160,17 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
     try {
       // Some iPhones never wake a sound engine after a call or a long pause. A second tap then gets a new one.
       if (studio && studio.ctx.state !== 'running' && askedAt && Date.now() - askedAt > 1000) {
-        studio.player?.stop(); studio.ctx.close().catch(() => {})
+        studio.ctx.close().catch(() => {})
         studio = null
       }
       if (!studio) {
         const ctx = new Context(), made = build(ctx)
         made.fx.gain.value = level
-        studio = { ...made, ctx, player: tunes && Offline ? makePlayer(ctx, made.band, Offline, { next: eveningNext, perform: eveningPerform, lasts: EVENING_LASTS }) : null }
+        studio = { ...made, ctx }
         askedAt = 0
       }
       if (studio.ctx.state === 'running') askedAt = 0
       else { askedAt ||= Date.now(); studio.ctx.resume().then(() => { askedAt = 0 }, () => {}) }
-      if (musicOn && here) studio.player?.start()
     } catch { studio = null }
   }
   const look = () => {
@@ -194,10 +180,9 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
   }
   const play = (name: SoundName, run = 0) => {
     if (!studio || !awake()) return
-    if (BIG[name]) studio.player?.duck(BIG[name])
     EFFECTS[name](studio, studio.ctx.currentTime + 0.005, run)
   }
-  /** One listener for every button. Knock, Dig and the cards make their own sound. */
+  /** One listener for every button. Those marked data-quiet make their own sound. */
   const pressed = (e: Event) => {
     wake()
     if (e.target instanceof Element && e.target.closest('button:not(:disabled, [data-quiet])')) play('click')
@@ -207,21 +192,12 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
     setMode: (next) => {
       mode = next
       try { box?.setItem(KEY, next) } catch { /* blocked: it lasts until the page closes */ }
-      if (next === 'off') studio?.player?.stop()
       wake(); look()
     },
-    hasMusic: tunes,
     music: () => musicOn,
     setMusic: (on) => {
       musicOn = on
       try { box?.setItem(MUSIC_KEY, on ? 'on' : 'off') } catch { /* blocked: it lasts until the page closes */ }
-      if (on) wake()
-      else studio?.player?.stop()
-    },
-    musicHere: (on) => {
-      here = on
-      if (!on) studio?.player?.stop()
-      else if (studio) wake() // before the first tap there is nothing to wake
     },
     play,
     attach: () => {
@@ -233,7 +209,6 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
         taps.forEach((t) => document.removeEventListener(t, wake))
         document.removeEventListener('click', pressed, true)
         document.removeEventListener('visibilitychange', look)
-        studio?.player?.stop()
         studio?.ctx.close().catch(() => {})
         studio = null
       }

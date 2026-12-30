@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
-import type { Day, Story } from '../src/day/types'
+import type { Day, Story } from './facts'
 import type { Tools } from './ask'
 import { daysReady, hindiFaults, linesIn, makePicture, NAMES, nextTales, planOf, toTell, type Desk, type Written } from './picture'
 import { jobs, voices } from './voices'
 
 const example = JSON.parse(readFileSync('.claude/skills/make-tomorrow/picture-example.json', 'utf8')) as Written
-const day = JSON.parse(readFileSync('public/days/backup-7.json', 'utf8')) as Day, from = day.stories.find((s) => s.id === 'pepsi-jet')!
+const day = JSON.parse(readFileSync('maker/facts/backup-7.json', 'utf8')) as Day, from = day.stories.find((s) => s.id === 'pepsi-jet')!
 const file = JSON.parse(readFileSync('public/stories/pepsi-jet.json', 'utf8')), h = file.hi
 const hindi = [h.match, h.about, h.start.say, h.start.go, ...h.moments.flatMap((m: { say: string; ask: string; choices: string[]; other: string; reply: string }) => [m.say, m.ask, ...m.choices, m.other, m.reply]), ...h.end, h.recall.ask, h.recall.line, ...h.told] as string[]
 const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie', 'too far', 'true'][i % 3], line: `Known line ${i}`, quote: `Known quote ${i}`, right: '' }))
@@ -95,11 +95,11 @@ test('days are filled in order, a day that exists or has begun is left alone, an
   expect(nextTales([], ['c'], '2027-01-02')).toEqual([])
   expect(daysReady([...tales, { date: '2027-01-05', stories: ['x', 'y'] }], '2027-01-02')).toBe(1)
 })
-test('fresh light news comes first, then our list. Important, careful and drawn stories never come', () => {
+test('fresh light news comes first, then our list, then older finds. Important, careful and drawn stories never come', () => {
   const s = (id: string, more: Partial<Story> = {}): Story => ({ ...from, id, age: 'This week', question: 'How?', about: 'a goat', steps: from.steps.map((x) => ({ ...x, card: 'A goat walks', quote: 'q' })), ...more })
-  const days = [{ date: '2027-01-02', stories: [s('goat'), s('law', { important: true }), s('sad', { careful: true }), s('bomb', { about: 'a bomb attack' }), s('old', { age: '1987' })] }, { date: 'x', stories: [s('gorda-dog', { age: '2024' }), s('phone-in-dam')] }]
-  expect(toTell(days, ['lake'], {}).map((x) => x.id)).toEqual(['goat', 'gorda-dog'])
-  expect(toTell(days, ['lake', 'gorda-dog'], { goat: 2 })).toEqual([])
+  const days: Day[] = [{ date: '2027-01-02', found: true, stories: [s('goat'), s('law', { important: true }), s('sad', { careful: true }), s('bomb', { about: 'a bomb attack' }), s('old', { age: '1987' })] }, { date: 'x', stories: [s('gorda-dog', { age: '2024' }), s('phone-in-dam')] }]
+  expect(toTell(days, ['lake'], {}).map((x) => x.id)).toEqual(['goat', 'gorda-dog', 'old'])
+  expect(toTell(days, ['lake', 'gorda-dog', 'old'], { goat: 2 })).toEqual([])
   expect(NAMES).toMatch(/pigeon/)
 })
 test('small voice jobs share a request, and two failures in a row stop the run', async () => {

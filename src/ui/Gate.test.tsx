@@ -11,12 +11,12 @@ let google: (credential: string) => void
 const draw = vi.fn(async (box: HTMLElement, _id: string, done: (credential: string) => void) => { google = done; box.append('Google button') })
 const user = userEvent.setup()
 beforeEach(() => { draw.mockClear() })
-const show = (account: Account, agent?: string) => act(async () => { render(<Gate account={account} more={4} draw={draw} agent={agent} />) })
+const show = (account: Account, agent?: string) => act(async () => { render(<Gate account={account} draw={draw} agent={agent} />) })
 
 test("Google's button is there at once, with what we keep beside it", async () => {
   await show(make())
   expect(screen.getByText('Google button')).toBeVisible()
-  expect(screen.getByText(/dig the other 4/)).toBeVisible()
+  expect(screen.getByText(/That was the free story/)).toBeVisible()
   expect(screen.getByText(/We don't keep your name, email or photo/)).toBeVisible()
   expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', './privacy.html')
 })
@@ -46,7 +46,11 @@ test('a device that was signed out says why', async () => {
   await show(make('ended'))
   expect(screen.getByText(/You were signed out on this device/)).toBeVisible()
 })
-test('a challenge is there before signing in', async () => {
-  await act(async () => { render(<Gate account={make()} more={4} draw={draw} dare={220} />) })
-  expect(screen.getByText(/A friend dug 220 m on these same stories/)).toBeVisible()
+test('a friend\'s challenge is still in the link after the move to a real browser', async () => {
+  history.replaceState(null, '', '/?beat=7&day=2026-12-31')
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+  await show(make(), 'Mozilla/5.0 (iPhone) [LinkedInApp]/9.30')
+  await user.click(screen.getByRole('button', { name: 'Copy the link' }))
+  expect(copy).toHaveBeenCalledWith(`${location.origin}/?beat=7&day=2026-12-31`)
+  history.replaceState(null, '', '/')
 })

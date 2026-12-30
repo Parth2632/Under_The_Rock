@@ -1,11 +1,8 @@
-# Makes the next day's 3 stories with Groq and Gemini, lets AI testers play them, checks every line, and publishes them if every check passes.
-# For tomorrow, one fresh story is enough: the longest unplayed stories from our collection fill the rest. In the evening the collection can fill the whole day.
-# Before that, it turns one proven story into a picture story and records the lines that have no voice yet. Those are what players see first:
-# the 3 stories above play only on a day that has no picture stories.
-# If a run fails completely, the game plays a backup day.
+# Each day: draws one proven story as a picture story, records the lines that have no voice yet, then looks for one new true story to draw next.
+# Everything is made with Groq and Gemini and saved only when every check passes. A day without new stories plays an earlier pair again.
 # Needs two repository secrets: GROQ_API_KEY and GEMINI_API_KEY.
 # To stop publishing: set the repository variable DAILY_PUBLISH to off.
-# This repo is public, so the stories on the run's page can be read by anyone.
+# This repo is public, so what a run prints can be read by anyone.
 name: daily stories
 on:
   schedule:
@@ -15,10 +12,10 @@ on:
 permissions:
   contents: read
 jobs:
-  picture:
+  make:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     concurrency:
       group: daily-make
       cancel-in-progress: false
@@ -37,9 +34,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: work
-          key: work-${{ github.run_id }}-${{ github.run_attempt }}-pictures
+          key: work-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: work-
-      - name: Draw one story, then record what is silent
+      - name: Draw one story, record what is silent, find the next one
         env:
           LAST: ${{ github.event.schedule == '47 12 * * *' && 'last' || '' }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -48,35 +45,49 @@ jobs:
           mkdir -p work
           npm run --silent day picture $LAST > work/picture.log 2>&1 || echo "::warning title=No picture story::The picture maker stopped. See the log below."
           npm run --silent day voice >> work/picture.log 2>&1 || echo "::warning title=No recordings::The recorder stopped. See the log below."
+          timeout 45m npm run --silent day facts $LAST >> work/picture.log 2>&1 || echo "::warning title=No new facts::The fact finder stopped. See the log below."
+          # Saved work can be read by anyone, so it must never hold a key.
           for key in "$GROQ_API_KEY" "$GEMINI_API_KEY"; do
-            if [ -n "$key" ] && grep -rqF -- "$key" work public; then rm -rf work; echo "::error::A key was found in the saved work, so all of it was deleted."; exit 1; fi
+            if [ -n "$key" ] && grep -rqF -- "$key" work public maker/facts; then rm -rf work; echo "::error::A key was found in the saved work, so all of it was deleted."; exit 1; fi
           done
-          tail -n 60 work/picture.log
+          tail -n 90 work/picture.log
+          npm run --silent day usage
       - name: Keep only new story files
         id: offer
         run: |
           rm -rf offer && mkdir offer
-          git status --porcelain --untracked-files=all -- public/stories public/tales | cut -c4- | grep -E '^public/(stories/[a-z0-9-]+\.json|tales/[0-9-]+\.json|stories/voice/([a-z0-9]+\.mp3|list\.json))$' > work/files.txt || true
+          # Each quote of a new story is looked for once more on the live page. Without it, the story isn't kept.
+          for file in $(git ls-files --others --exclude-standard maker/facts); do
+            npm run --silent check-quotes "$(basename "$file" .json)" || rm "$file"
+          done
+          git status --porcelain --untracked-files=all -- public/stories public/tales maker/facts | cut -c4- | grep -E '^(public/stories/[a-z0-9-]+\.json|public/tales/[0-9-]+\.json|public/stories/voice/([a-z0-9]+\.mp3|list\.json)|maker/facts/[a-z0-9-]+\.json)$' > work/files.txt || true
           if [ ! -s work/files.txt ]; then echo "Nothing new."; exit 0; fi
           npm test
-          tar -cf offer/pictures.tar -T work/files.txt
+          tar -cf offer/stories.tar -T work/files.txt
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Save the work, also after a stop
         if: ${{ always() && hashFiles('work/**') != '' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: work
-          key: work-${{ github.run_id }}-${{ github.run_attempt }}-pictures
+          key: work-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.offer.outputs.ready == 'true'
         with:
-          name: pictures
-          path: offer/pictures.tar
+          name: stories
+          path: offer/stories.tar
           if-no-files-found: error
 
-  save-pictures:
-    needs: picture
-    if: needs.picture.outputs.ready == 'true' && vars.DAILY_PUBLISH != 'off'
+      # A red run sends the owner an email. The game itself goes on with an earlier pair.
+      - name: Say so when tomorrow has nothing new
+        if: github.event.schedule == '47 12 * * *'
+        run: |
+          day=$(TZ=Asia/Kolkata date -d tomorrow +%F)
+          if [ ! -f "public/tales/$day.json" ]; then echo "::error title=Nothing new::$day will play an earlier pair of stories again."; exit 1; fi
+
+  save:
+    needs: make
+    if: ${{ !cancelled() && needs.make.outputs.ready == 'true' && vars.DAILY_PUBLISH != 'off' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -95,158 +106,23 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: pictures
+          name: stories
           path: offer
-      # Only story files may come in, and a day that has a list never changes.
+      # Only story files may come in, and a day or a proven story that is already saved never changes.
       - run: |
-          if tar -tf offer/pictures.tar | grep -vE '^public/(stories/[a-z0-9-]+\.json|tales/[0-9-]+\.json|stories/voice/([a-z0-9]+\.mp3|list\.json))$'; then exit 1; fi
-          tar -xf offer/pictures.tar && rm -r offer
-          if git diff --name-only -- public/tales | grep .; then exit 1; fi
+          if tar -tf offer/stories.tar | grep -vE '^(public/stories/[a-z0-9-]+\.json|public/tales/[0-9-]+\.json|public/stories/voice/([a-z0-9]+\.mp3|list\.json)|maker/facts/[a-z0-9-]+\.json)$'; then exit 1; fi
+          tar -xf offer/stories.tar && rm -r offer
+          if git diff --name-only -- public/tales maker/facts | grep .; then exit 1; fi
       - run: npm test
       - name: Save it to main
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/stories public/tales
-          git diff --cached --quiet || git commit -m "picture stories and voices"
+          git add public/stories public/tales maker/facts
+          git diff --cached --quiet || git commit -m "new stories and voices"
           for try in 1 2 3; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0
             sleep 5
           done
           exit 1
       - run: gh workflow run publish.yml --ref main
-
-  make:
-    needs: picture
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    concurrency:
-      group: daily-make
-      cancel-in-progress: false
-    outputs:
-      date: ${{ steps.date.outputs.date }}
-      ready: ${{ steps.offer.outputs.ready }}
-      fresh: ${{ steps.offer.outputs.fresh }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Bring back saved work
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: work
-          key: work-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: work-
-      - name: Which day
-        id: date
-        run: |
-          date=$(node scripts/daily.mjs date)
-          echo "date=$date" >> "$GITHUB_OUTPUT"
-          if [ "$date" = "$(TZ=Asia/Kolkata date -d tomorrow +%F)" ]; then echo "tomorrow=true" >> "$GITHUB_OUTPUT"; fi
-          echo "::notice title=Day::${date:-the next two days are ready, nothing to do}"
-      - name: Make the day
-        id: make
-        if: steps.date.outputs.date != ''
-        env:
-          DATE: ${{ steps.date.outputs.date }}
-          LAST: ${{ github.event.schedule == '47 12 * * *' && 'last' || '' }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          mkdir -p work
-          rm -f "work/$DATE/day.json"
-          code=0
-          npm run --silent day make "$DATE" $LAST > work/make.log 2>&1 || code=$?
-          # Saved work can be read by anyone, so it must never hold a key.
-          for key in "$GROQ_API_KEY" "$GEMINI_API_KEY"; do
-            if [ -n "$key" ] && grep -rqF -- "$key" work; then rm -rf work; echo "::error::A key was found in the saved work, so all of it was deleted."; exit 1; fi
-          done
-          tail -n 40 work/make.log
-          npm run --silent day usage
-          exit $code
-      - name: Check the day like a published one
-        id: offer
-        if: steps.date.outputs.date != ''
-        env:
-          DATE: ${{ steps.date.outputs.date }}
-        run: |
-          if [ ! -f "work/$DATE/day.json" ]; then
-            echo "::warning title=Not ready::$DATE doesn't have enough fresh stories yet. The next run goes on from here."
-            exit 0
-          fi
-          npm run --silent day publish "$DATE"
-          npm run --silent check-quotes "$DATE"
-          npm test
-          cat "work/$DATE/review.md" >> "$GITHUB_STEP_SUMMARY"
-          echo "fresh=$(cat "work/$DATE/fresh.json")" >> "$GITHUB_OUTPUT"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-      - name: Save the work, also after a stop
-        if: ${{ always() && steps.date.outputs.date != '' && hashFiles('work/**') != '' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: work
-          key: work-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.offer.outputs.ready == 'true'
-        with:
-          name: day
-          path: work/${{ steps.date.outputs.date }}/day.json
-          if-no-files-found: error
-      # A red run sends the owner an email.
-      - name: Say so when the evening try didn't finish either
-        if: github.event.schedule == '47 12 * * *' && steps.date.outputs.tomorrow == 'true' && steps.offer.outputs.ready != 'true'
-        run: exit 1
-
-  publish:
-    needs: make
-    if: needs.make.outputs.ready == 'true' && vars.DAILY_PUBLISH != 'off'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: write # saves the day
-      actions: write # starts the website build
-    env:
-      DATE: ${{ needs.make.outputs.date }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: day
-          path: work/${{ needs.make.outputs.date }}
-      - name: Make sure the day hasn't begun
-        run: node scripts/daily.mjs may-publish "$DATE"
-      - run: npm run --silent day publish "$DATE"
-      - run: npm test
-      - name: Save it to main
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add "public/days/$DATE.json"
-          git diff --cached --quiet || git commit -m "stories for $DATE"
-          for try in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
-            sleep 5
-          done
-          exit 1
-      # A push made here doesn't start other workflows, so the website build is started by hand.
-      - run: gh workflow run publish.yml --ref main
-      # The day is online, but Parth should know that nothing in it is new. A red run sends an email.
-      - name: Say so when no story is fresh
-        if: needs.make.outputs.fresh == '0'
-        run: |
-          echo "::error title=No fresh story::$DATE was made only from our collection."
-          exit 1

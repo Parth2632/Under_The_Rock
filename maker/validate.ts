@@ -1,18 +1,17 @@
 import { SLOGANS } from './banned'
-import { DOMAINS, FEWEST, PIECES, STORIES } from './types'
+import { DOMAINS, PIECES } from './facts'
 
-/** Three lines on a small phone. */
 export const LONGEST_CARD = 81
-/** The cards are shuffled, so a card can't lean on another one with "he" or "this". */
 /** "Asha finds her drum" is clear: the owner is named earlier on the same card. */
 const OWNED = /(\b(?!The\b|An?\b|Some\b)[A-Z][\w’'-]*\b.*?\b)(?:her|his|their) (?=\w)/g
 const LEANS = /\b(she|her|hers|him|his|them|they|their|theirs|this|these|those)\b|^(he|it|that|then|so|but|and|also|later|after that)\b/i
 
-/** Two lines under the question on a small phone. */
 export const LONGEST_PREMISE = 110
 /** Words that say plainly that something is only claimed. */
 const CLAIMED = /\b(claim(s|ed)?|rumou?rs?|theor(y|ies)|believe(s|d)?)\b/i, RUMOUR = /\b(rumou?rs?|conspiracy|theor(y|ies) (that|says|spreads))\b/i, SOFT = /\b(reportedly|allegedly|supposedly|apparently)\b/i
 
+/** The biggest file has five. */
+const MOST = 5
 type Obj = Record<string, unknown>
 const isObject = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isText = (v: unknown, most: number): v is string => typeof v === 'string' && v.trim() !== '' && v.length <= most
@@ -75,17 +74,15 @@ export function validateStory(v: unknown, where = 'story'): string[] {
   return found
 }
 
-/** Everything wrong with a day file. The game refuses a day with any problem, and shows the backup instead. */
+/** Everything wrong with a file of stories. */
 export function validateDay(v: unknown): string[] {
   if (!isObject(v)) return ['not a day']
   const stories = Array.isArray(v.stories) ? v.stories : [], found: string[] = []
   if (!isDate(v.date)) found.push('date is not a real date')
-  if (extras(v, ['date', 'stories']).length) found.push('unknown field in the day')
-  if (stories.length < FEWEST || stories.length > STORIES) found.push(`needs ${FEWEST} to ${STORIES} stories`)
+  if (extras(v, ['date', 'stories', 'found']).length) found.push('unknown field in the day')
+  if (!stories.length || stories.length > MOST) found.push(`needs 1 to ${MOST} stories`)
+  if (v.found !== undefined && v.found !== true) found.push('found can only be true')
   stories.forEach((s, i) => found.push(...validateStory(s, `story ${i + 1}`)))
-  // A story in which people were hurt never stands beside a joke, so it opens the day and important news follows it.
-  const has = (s: unknown, key: string) => isObject(s) && s[key] === true
-  if (stories.some((s, i) => has(s, 'careful') && (i > 0 || !has(stories[1], 'important')))) found.push('a careful story must come first, with important news after it')
   if (new Set(stories.map((s) => (isObject(s) ? s.id : s))).size !== stories.length) found.push('two stories have the same id')
   return found
 }

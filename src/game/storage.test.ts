@@ -1,59 +1,36 @@
-import { begin, newGame } from './rules'
 import { makeStore } from './storage'
 
-const g = begin(newGame(), 1_800_000_000_000)
 beforeEach(() => localStorage.clear())
 const boxWith = (text: string) => { localStorage.setItem('utr:v1', text); return localStorage }
 const blocked = { getItem() { throw new Error('blocked') }, setItem() { throw new Error('blocked') } } as unknown as Storage
 
-test('progress comes back after a refresh', () => {
-  makeStore(localStorage).save('2026-12-26', g)
-  expect(makeStore(localStorage).load('2026-12-26')).toEqual(g)
-})
-test('a new date starts fresh', () => {
-  const s = makeStore(localStorage)
-  s.save('2026-12-26', g)
-  expect(s.load('2026-12-27')).toBeNull()
-})
 test('a day counts once, and missed days take nothing', () => {
   const s = makeStore(localStorage)
   s.finish('2026-12-26'); s.finish('2026-12-26'); s.finish('2026-12-30')
   expect(makeStore(localStorage).daysPlayed()).toBe(2)
 })
-test('saving a game keeps the days played', () => {
-  const s = makeStore(localStorage)
-  s.finish('2026-12-26'); s.save('2026-12-27', g)
-  expect(s.daysPlayed()).toBe(1)
-})
 test('blocked storage still remembers this visit', () => {
   const s = makeStore(blocked)
-  expect(s.load('x')).toBeNull()
   s.finish('2026-12-26')
   expect(s.daysPlayed()).toBe(1)
 })
-test.each(['{oops', 'null', '[]', '{"days":5,"game":7}', '{"days":[],"key":"x","game":{"phase":"asking"}}'])('damaged storage is ignored: %s', (text) => {
+test.each(['{oops', 'null', '[]', '{"days":5,"scores":7}'])('damaged storage is ignored: %s', (text) => {
   expect(makeStore(boxWith(text)).daysPlayed()).toBe(0)
-  expect(makeStore(boxWith(text)).load('x')).toBeNull()
-})
-
-test('playing the backup keeps the real day saved', () => {
-  const s = makeStore(localStorage)
-  s.save('2026-12-26|2026-12-26', g)
-  s.save('2026-12-26|2000-01-01', newGame())
-  expect(makeStore(localStorage).load('2026-12-26|2026-12-26')).toEqual(g)
-})
-test('games from older days are cleared', () => {
-  const s = makeStore(localStorage)
-  s.save('2026-12-26|2026-12-26', g); s.save('2026-12-27|2026-12-27', g)
-  expect(makeStore(localStorage).load('2026-12-26|2026-12-26')).toBeNull()
+  expect(makeStore(boxWith(text)).history()).toEqual({})
 })
 test('a second tab never loses a played day', () => {
   const a = makeStore(localStorage), b = makeStore(localStorage)
   a.finish('2026-12-26'); b.finish('2026-12-27')
-  expect(makeStore(localStorage).daysPlayed()).toBe(2)
-})
-test('the played dates can be read back for the streak', () => {
-  const s = makeStore(localStorage)
-  s.finish('2026-12-26'); s.finish('2026-12-27')
   expect(makeStore(localStorage).days()).toEqual(['2026-12-26', '2026-12-27'])
+})
+test('a streak and points from the older games stay, and damaged points are dropped', () => {
+  const s = makeStore(boxWith('{"games":{"2026-12-28|2026-12-28":{"phase":"out","index":6,"results":[]}},"days":["2026-12-27","2026-12-28"],"scores":{"a":{"Fun":"lots"},"b":{"Fun":9000},"d":{"Fun":70}}}'))
+  expect(s.daysPlayed()).toBe(2); expect(s.history()).toEqual({ d: { Fun: 70 } })
+  s.finish('2026-12-30')
+  expect(makeStore(localStorage).days()).toEqual(['2026-12-27', '2026-12-28', '2026-12-30']); expect(makeStore(localStorage).history()).toEqual({ d: { Fun: 70 } })
+})
+test('signing out takes everything but today', () => {
+  const s = makeStore(boxWith('{"days":["2026-12-29","2026-12-30"],"scores":{"2026-12-29":{"Fun":70}}}'))
+  s.forget('2026-12-30')
+  expect(s.days()).toEqual(['2026-12-30']); expect(s.history()).toEqual({})
 })

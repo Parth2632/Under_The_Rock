@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Story } from '../src/day/types'
+import type { Story } from './facts'
 import type { Known } from './grade'
 import { plantLie } from './plantLie'
 
@@ -31,17 +31,17 @@ export function shuffle<T>(list: T[], next: () => number): T[] {
   return out
 }
 
-/** Every claim a player must trust: each card, and each "so" that says one thing caused the next. Notes are jokes without facts, and the last reader checks those. In important news a note is a fact too. */
-export const claims = (s: Story & { kind?: string; premiseQuote?: string }) => [...(s.premise ? [{ step: -1, line: s.premise, quote: s.premiseQuote ?? '' }] : []), ...s.steps.flatMap((step, i) => {
+/** Every claim a player must trust: each card, and each "so" that says one thing caused the next. Notes are jokes without facts, and the last reader checks those. */
+export const claims = (s: Story & { premiseQuote?: string }) => [...(s.premise ? [{ step: -1, line: s.premise, quote: s.premiseQuote ?? '' }] : []), ...s.steps.flatMap((step, i) => {
   const quote = step.quote ?? '', before = s.steps[i - 1]
   return [
     { step: i, line: step.card, quote },
     ...(before && /\b(so|because|this)\b/i.test(step.link) ? [{ step: i, line: `${before.card}, ${step.link.replace(/,$/, '')} ${step.card}`, quote: `${before.quote ?? ''} … ${quote}` }] : []),
-    ...(s.kind === 'big' ? [{ step: i, line: step.note, quote }] : []),
   ]
 })]
 
-const LIES = 2, OLD_MISTAKES = 3, OLD_TRUE = 2
+// Four true lines, because a few of ours are borderline. With two, a careful checker was thrown out twice in one run without missing a single lie (31 December 2026).
+const LIES = 2, OLD_MISTAKES = 3, OLD_TRUE = 4
 /** The lines of these stories that nobody judged yet, with traps mixed in. */
 export function buildPacket(stories: Story[], seed: number, known: Known[], settled: Record<string, unknown>): { lines: Line[]; key: Key } {
   const next = random(seed)

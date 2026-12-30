@@ -1,4 +1,4 @@
-import { canvas, hex, type Ctx, type Rgb } from '../dig/pixels'
+import { canvas, hex, type Ctx, type Rgb } from './pixels'
 
 /* The people. Each is a small skeleton with round limbs, lit from the right by the evening sun. Poses are joint angles, so a person moves from one to the next instead of jumping. */
 export type Who = keyof typeof LOOKS

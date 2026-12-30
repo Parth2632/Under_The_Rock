@@ -5,22 +5,22 @@ import pytest
 
 import backup
 from app.store import Store
-from conftest import World, play_id
+from conftest import World
 
 DAYS = "/api/v1/me/days"
 TODAY = "2026-12-28"
 
 
-def play(world, sub, scores):
-    assert world.signed_in(sub).put(f"/api/v1/days/{TODAY}/plays/{play_id()}", json={"scores": scores}).status_code == 200
+def play(world, sub, picks):
+    assert world.signed_in(sub).put(f"/api/v1/tales/{TODAY}/picks", json={"picks": [picks]}).status_code == 200
 
 
 def busy_world():
     world = World()
     for sub, days in (("a", ["2026-12-26", "2026-12-27", TODAY]), ("b", [TODAY])):
         assert world.signed_in(sub).put(DAYS, json={"days": days, "scores": {TODAY: {"Fun": 70}}}).status_code == 200
-    play(world, "c", [100, 80, 40])
-    play(world, "b", [0] * 3)
+    play(world, "c", [1, 0, 1, 1, 0])
+    play(world, "b", [0] * 5)
     return world
 
 
@@ -30,13 +30,13 @@ def everything(store, *names):
 
 def test_a_lost_database_comes_back_and_the_player_finds_the_streak(tmp_path):
     world = busy_world()
-    before, counts = everything(world.store, "days", "players"), world.visitor().get(f"/api/v1/days/{TODAY}").json()
+    before, counts = everything(world.store, "days", "players"), world.visitor().get(f"/api/v1/tales/{TODAY}").json()
     file = backup.save(world.store, tmp_path, world.now)
 
     fresh = World()  # an empty database, as after losing everything
     assert backup.restore(fresh.store, file) == {"days": 1, "players": 2}
     assert everything(fresh.store, "days", "players") == before
-    assert fresh.visitor().get(f"/api/v1/days/{TODAY}").json() == counts
+    assert fresh.visitor().get(f"/api/v1/tales/{TODAY}").json() == counts
     back = fresh.signed_in("a").put(DAYS, json={"days": [], "scores": {}}).json()
     assert back == {"days": ["2026-12-26", "2026-12-27", TODAY], "scores": {TODAY: {"Fun": 70}}}
 
@@ -62,7 +62,7 @@ def test_running_a_restore_again_after_it_stopped_halfway_finishes_it(tmp_path):
 def test_a_database_with_newer_data_is_never_overwritten(tmp_path):
     world = busy_world()
     file = backup.save(world.store, tmp_path, world.now)
-    play(world, "a", [100] * 3)
+    play(world, "a", [1] * 5)
     before = everything(world.store, "days", "players")
     with pytest.raises(backup.Refused, match="newer or different"):
         backup.restore(world.store, file)

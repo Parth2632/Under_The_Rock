@@ -1,6 +1,6 @@
 import type { Picks } from './load'
 
-/* Which picture stories a day has. A day without a list, or with a broken one, is an ordering day, as before. */
+/* Which picture stories a day has. A day without a list, or with a broken one, plays an earlier day again. */
 export interface Tale { date: string; stories: string[]; /** The story yesterday that today asks one thing about. */ old?: string; /** An earlier day again, because this one has no new stories. */ again?: true }
 const WAIT_MS = 5000, KEY = 'utr:tale', ID = /^[a-z][a-z0-9-]{0,39}$/
 type Box = Pick<Storage, 'getItem' | 'setItem'>
@@ -14,10 +14,12 @@ export function readTale(v: unknown, date: string): Tale | null {
 }
 export async function loadTale(date: string, get: typeof fetch = fetch): Promise<Tale | null> {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), WAIT_MS)
+  const find = async (d: string) => { const r = await get(`${import.meta.env.BASE_URL}tales/${d}.json`, { signal: stop.signal }); return r.ok ? readTale(await r.json(), d) : null }
   try {
     const res = await get(`${import.meta.env.BASE_URL}tales/${date}.json`, { signal: stop.signal, cache: 'no-cache' })
-    if (res.status === 404) return await earlier(date, async (d) => { const r = await get(`${import.meta.env.BASE_URL}tales/${d}.json`, { signal: stop.signal }); return r.ok ? readTale(await r.json(), d) : null })
-    return res.ok ? readTale(await res.json(), date) : null
+    if (res.status === 404) return await earlier(date, find)
+    if (!res.ok) return null // the server is in trouble, so trying again may help
+    return readTale(await res.json().catch(() => null), date) ?? await earlier(date, find)
   } catch { return null } finally { clearTimeout(timer) }
 }
 const FIRST = '2026-12-30', APART = 4, FAR = 28

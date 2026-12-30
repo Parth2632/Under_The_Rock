@@ -2,7 +2,7 @@
   color-scheme: dark;
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   --drop: cubic-bezier(0.5, 0, 0.9, 0.6);
-  /* Whole steps for the pixel letters, so they stay sharp. world.ts sets both for this screen. */
+  /* Whole steps for the pixel letters, so they stay sharp. */
   --p: 27px;
   --q: 1px;
   --ink: #2a150c;
@@ -78,10 +78,6 @@ canvas {
   width: 100%;
   height: 100%;
 }
-.front {
-  z-index: 5;
-  pointer-events: none;
-}
 .app {
   position: relative;
   z-index: 2;
@@ -89,33 +85,6 @@ canvas {
   height: 100dvh;
   width: min(640px, 100%);
   margin: 0 auto;
-}
-.hud {
-  position: absolute;
-  z-index: 6;
-  inset: max(10px, env(safe-area-inset-top)) 12px auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: stretch;
-  pointer-events: none;
-}
-.tag {
-  background: var(--dark);
-  clip-path: var(--cut);
-  display: flex;
-  align-items: center;
-  min-height: 42px;
-  padding: 4px 14px 6px;
-  font-size: 29px;
-  font-size: max(17px, round(29px, var(--q)));
-  font-weight: 700;
-  line-height: 0.85;
-  font-variant-numeric: tabular-nums;
-}
-.tag.small {
-  font-size: 23px;
-  font-size: max(17px, round(23px, var(--q)));
-  font-weight: 500;
 }
 .btn {
   display: block;
@@ -173,313 +142,6 @@ canvas {
   margin-top: auto;
   max-width: 420px;
 }
-
-.play {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 10px;
-  padding: 118px 12px max(12px, env(safe-area-inset-bottom));
-}
-.ask {
-  background: var(--dark);
-  clip-path: var(--cut);
-  padding: 12px 16px 14px;
-  transition:
-    transform 0.35s var(--out),
-    opacity 0.2s;
-}
-.ask h1 {
-  font-size: clamp(27px, 7.6vw, 41px);
-  font-size: max(17px, round(clamp(27px, 7.6vw, 41px), var(--p)));
-  line-height: 0.9;
-  font-weight: 700;
-  text-wrap: balance;
-}
-.ask p {
-  margin-top: 5px;
-  font-size: 20px;
-  font-size: max(17px, round(20px, var(--q)));
-  line-height: 1;
-  color: #f6e2b8;
-}
-.fuse {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: center;
-  margin-top: 9px;
-}
-.fuse b {
-  font-size: 34px;
-  font-size: max(17px, round(34px, var(--p)));
-  line-height: 1;
-  min-width: 1.9em;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.rope {
-  position: relative;
-  height: 12px;
-}
-.rope i {
-  position: absolute;
-  inset: 4px 0;
-  background: repeating-linear-gradient(90deg, #d9a35c 0 8px, #a56c33 8px 12px);
-  transform-origin: 0 50%;
-}
-.rope u {
-  position: absolute;
-  left: 0;
-  top: -2px;
-  width: 100%;
-  height: 16px;
-}
-.rope u::after {
-  content: "";
-  position: absolute;
-  right: -8px;
-  top: 0;
-  width: 16px;
-  height: 16px;
-  background: #fff2a8;
-  box-shadow: 0 0 0 4px #ff8a2b88;
-  clip-path: polygon(38% 0, 62% 0, 62% 38%, 100% 38%, 100% 62%, 62% 62%, 62% 100%, 38% 100%, 38% 62%, 0 62%, 0 38%, 38% 38%);
-  animation: spark 0.3s steps(2) infinite;
-}
-@keyframes spark {
-  to {
-    transform: rotate(45deg) scale(0.7);
-  }
-}
-.hurry .fuse b {
-  color: #ff9a5c;
-}
-.stack {
-  position: relative;
-  touch-action: none;
-}
-.roll {
-  position: absolute;
-  inset: 0;
-}
-.card {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  transition: transform 0.24s var(--out);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: grab;
-}
-.card > div {
-  height: 100%;
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  padding: 3px 14px 8px;
-  background: #ead2a1;
-  color: var(--ink);
-  clip-path: var(--cut);
-  box-shadow:
-    inset 0 -6px 0 #94693c,
-    inset 0 2px 0 #f8e8c4;
-  font: 700 var(--f, 18px) / 1.08 "Mukta", sans-serif;
-}
-.card span {
-  text-wrap: balance;
-}
-.tight .card > div {
-  font-family: "Jersey 15", monospace;
-  line-height: 0.88;
-}
-.card b {
-  font-family: "Jersey 15", monospace;
-  font-size: 29px;
-  font-size: max(17px, round(29px, var(--q)));
-  color: #a33c22;
-  text-align: center;
-  line-height: 0.8;
-}
-.card.picked > div {
-  background: var(--sun);
-  box-shadow:
-    inset 0 -6px 0 #9c5a17,
-    inset 0 2px 0 #ffcf6e;
-}
-.card.held {
-  transition: none;
-  z-index: 9;
-  cursor: grabbing;
-  filter: drop-shadow(0 12px 8px #1a0b06a8);
-}
-.card.held > div {
-  background: #f8e6bf;
-}
-.card.land > div {
-  animation: land 0.3s var(--drop) backwards;
-}
-@keyframes land {
-  from {
-    transform: translateY(-70vh);
-  }
-}
-.card.hit > div {
-  background: #f4e2bb;
-  transform: translateY(4px);
-}
-.card.half {
-  pointer-events: none;
-  z-index: 8;
-  will-change: transform;
-}
-.dig .card {
-  transition: none;
-  cursor: default;
-}
-.dig .ask {
-  transform: translateY(-40px);
-  opacity: 0;
-}
-.dig .acts {
-  visibility: hidden;
-}
-.acts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.knock {
-  background: #8a5a34;
-  color: #fff3d8;
-  box-shadow:
-    inset 0 -6px 0 #54331c,
-    inset 0 2px 0 #b67f4e;
-  line-height: 0.8;
-  padding: 6px 8px 12px;
-}
-.knock small {
-  display: block;
-  margin-top: 5px;
-  font-size: 18px;
-  font-size: max(17px, round(18px, var(--q)));
-  font-weight: 400;
-  color: #f3dcab;
-}
-.knock:disabled {
-  filter: none;
-  background: #4a2c1b;
-  box-shadow: inset 0 -6px 0 #331d11;
-}
-.card.solid {
-  cursor: default;
-}
-.card.solid > div {
-  background: #a9bf6a;
-  box-shadow:
-    inset 0 -6px 0 #65783a,
-    inset 0 2px 0 #cfe08f;
-}
-.card.solid b {
-  color: #33401a;
-}
-
-.result {
-  position: absolute;
-  inset: auto 16px max(20px, env(safe-area-inset-bottom));
-  text-align: center;
-}
-.result h2 {
-  font-size: clamp(56px, 17vw, 92px);
-  font-size: max(17px, round(clamp(56px, 17vw, 92px), var(--p)));
-  line-height: 0.9;
-  font-weight: 700;
-  color: var(--sun);
-  text-shadow:
-    calc(-1em / 27) calc(-1em / 27) 0 #2a0f08,
-    calc(-1em / 27) 0 0 #2a0f08,
-    calc(-1em / 27) calc(1em / 27) 0 #2a0f08,
-    calc(-1em / 27) calc(2em / 27) 0 #2a0f08,
-    0 calc(-1em / 27) 0 #2a0f08,
-    0 calc(1em / 27) 0 #2a0f08,
-    0 calc(2em / 27) 0 #2a0f08,
-    calc(1em / 27) calc(-1em / 27) 0 #2a0f08,
-    calc(1em / 27) 0 0 #2a0f08,
-    calc(1em / 27) calc(1em / 27) 0 #2a0f08,
-    calc(1em / 27) calc(2em / 27) 0 #2a0f08;
-}
-.result h2 i {
-  display: inline-block;
-  font-style: normal;
-  animation: letter 0.2s steps(4) backwards;
-}
-.result h2 span {
-  white-space: nowrap;
-}
-@keyframes letter {
-  from {
-    transform: translateY(-1em);
-    opacity: 0;
-  }
-  75% {
-    transform: translateY(calc(2em / 27));
-    opacity: 1;
-  }
-}
-.result p {
-  width: fit-content;
-  margin: 14px auto 0;
-  padding: 6px 14px 8px;
-  background: var(--dark);
-  clip-path: var(--cut);
-  font-size: 23px;
-  font-size: max(17px, round(23px, var(--q)));
-  line-height: 1;
-  text-wrap: balance;
-}
-.result [data-part="found"] {
-  margin-top: 6px;
-  font-size: 21px;
-  font-size: max(17px, round(21px, var(--q)));
-  line-height: 1;
-  padding: 6px 14px 7px;
-  color: #f1dab4;
-}
-.result .btn {
-  margin-top: 22px;
-}
-.sheet {
-  position: absolute;
-  z-index: 7;
-  inset: 76px 0 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  background: linear-gradient(#a56c33 4px, #6b3f22 4px 8px, var(--dark) 8px);
-  clip-path: polygon(
-    0 8px,
-    4px 8px,
-    4px 4px,
-    8px 4px,
-    8px 0,
-    calc(100% - 8px) 0,
-    calc(100% - 8px) 4px,
-    calc(100% - 4px) 4px,
-    calc(100% - 4px) 8px,
-    100% 8px,
-    100% 100%,
-    0 100%
-  );
-  animation: rise 0.4s var(--out);
-}
-@keyframes rise {
-  from {
-    transform: translateY(100%);
-  }
-}
 .head {
   padding: 16px 16px 12px;
 }
@@ -498,90 +160,6 @@ canvas {
   white-space: nowrap;
   color: #e7c899;
 }
-.marks {
-  display: flex;
-  gap: 4px;
-}
-.marks i {
-  width: 16px;
-  height: 16px;
-  background: #704532;
-}
-.marks i.y {
-  background: var(--sun);
-}
-.scroll {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: #8a5a34 transparent;
-  scrollbar-width: thin;
-  padding: 12px 16px 26px;
-  -webkit-mask: linear-gradient(#0000, #000 12px calc(100% - 14px), #0000);
-  mask: linear-gradient(#0000, #000 12px calc(100% - 14px), #0000);
-}
-.sheet .btn {
-  width: calc(100% - 32px);
-  margin: 8px 16px max(14px, env(safe-area-inset-bottom));
-}
-.scroll ol {
-  list-style: none;
-  padding: 0;
-}
-.ev {
-  padding: 11px 14px 13px;
-  clip-path: var(--cut);
-  font:
-    500 17px/1.3 "Mukta",
-    sans-serif;
-}
-.ev h3 {
-  margin: 3px 0 4px;
-  font:
-    400 25px/0.95 "Jersey 15",
-    monospace;
-  font-size: max(17px, round(25px, var(--q)));
-  color: #fff3d8;
-}
-.ev small {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14.5px;
-  color: #e7c899;
-}
-.ev .ok {
-  color: #a9dc6a;
-}
-.ev .no {
-  color: #ffa77a;
-}
-.ev p {
-  color: #f1dab4;
-}
-.ev h3 {
-  text-wrap: balance;
-}
-.so {
-  width: max-content;
-  padding: 3px 14px 5px;
-  background: var(--sun);
-  color: var(--ink);
-  font-weight: 700;
-  clip-path: polygon(
-    4px 0,
-    calc(100% - 4px) 0,
-    calc(100% - 4px) 4px,
-    100% 4px,
-    100% calc(100% - 4px),
-    calc(100% - 4px) calc(100% - 4px),
-    calc(100% - 4px) 100%,
-    4px 100%,
-    4px calc(100% - 4px),
-    0 calc(100% - 4px),
-    0 4px,
-    4px 4px
-  );
-}
 .src {
   margin-top: 14px;
   font:
@@ -594,60 +172,7 @@ canvas {
   padding: 11px 14px 11px 0;
   color: #ffd57c;
 }
-.big {
-  font-size: 92px;
-  font-size: max(17px, round(92px, var(--p)));
-  line-height: 0.9;
-  font-weight: 700;
-  color: var(--sun);
-}
-.below {
-  margin: 8px 0 0;
-  text-wrap: balance;
-}
-.finds {
-  list-style: none;
-  margin: 18px 0 0;
-  padding: 12px 8px;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px 4px;
-  background: #160b07;
-  clip-path: var(--cut);
-}
-.finds img {
-  display: block;
-  width: 44px;
-  height: 40px;
-  margin: auto;
-  image-rendering: pixelated;
-}
-.sr {
-  position: fixed;
-  top: 0;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 @media (max-height: 720px) {
-  .play {
-    padding-top: 88px;
-    gap: 6px;
-  }
-  .ask {
-    padding: 8px 14px 9px;
-  }
-  .ask h1 {
-    font-size: 25px;
-    font-size: max(17px, round(25px, var(--q)));
-  }
-  .ask p {
-    margin-top: 2px;
-  }
-  .fuse {
-    margin-top: 4px;
-  }
   .btn {
     min-height: 52px;
     font-size: 27px;
@@ -723,9 +248,6 @@ canvas {
   }
 }
 /* ---------- Parts the test page didn't have ---------- */
-.dig-page {
-  height: 100%;
-}
 a {
   color: #ffd57c;
 }
@@ -742,20 +264,6 @@ a {
 }
 .full-page .btn {
   min-width: 220px;
-}
-.hud {
-  gap: 8px;
-}
-.tags {
-  display: flex;
-  gap: 8px;
-}
-.to-home {
-  pointer-events: auto;
-  transition: transform 0.12s var(--out);
-}
-.to-home:active {
-  transform: translateY(3px);
 }
 /* Always in the same corner, on every screen. */
 .sounds {
@@ -793,17 +301,12 @@ a {
   height: 28px;
   shape-rendering: crispEdges;
 }
-.home .aside,
-.home .dare {
+.home .aside {
   margin-top: 14px;
   padding: 6px 14px 8px;
   background: var(--dark);
   clip-path: var(--cut);
   text-shadow: none;
-}
-.home .dare {
-  background: var(--sun);
-  color: var(--ink);
 }
 .gate {
   padding-bottom: 0;
@@ -860,62 +363,12 @@ a {
   justify-items: center;
   color-scheme: light;
 }
-.scroll > * + h3,
-.scroll > * + section {
-  margin-top: 26px;
-}
-.scroll h3 {
-  font-weight: 400;
-  font-size: 27px;
-  line-height: 0.95;
-  text-wrap: balance;
-  margin-bottom: 8px;
-}
-.scroll .ev h3 {
-  margin: 3px 0 4px;
-  font-size: 25px;
-  font-size: max(17px, round(25px, var(--q)));
-}
 .small-print {
   margin-top: 12px;
   font:
     500 15px/1.35 "Mukta",
     sans-serif;
   color: #d9b98a;
-}
-.by-hand {
-  width: 100%;
-  height: 132px;
-  margin-top: 14px;
-  padding: 10px 12px;
-  border: 0;
-  background: #160b07;
-  color: inherit;
-  font:
-    500 16px/1.35 "Mukta",
-    sans-serif;
-}
-.days {
-  display: grid;
-  gap: 8px;
-}
-.days button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 12px;
-  align-items: center;
-  padding: 11px 14px 13px;
-  text-align: left;
-  background: #4d2b1b;
-  clip-path: var(--cut);
-  transition: transform 0.12s var(--out);
-}
-.days button:active {
-  transform: translateY(3px);
-}
-.days small {
-  font-size: 19px;
-  color: #e7c899;
 }
 /* The week, one stone a day. */
 .streak h3,
@@ -970,64 +423,6 @@ a {
   color: #fff3d8;
 }
 /* Everyone's depth, cut from the same blocks as the ground. */
-.crowd p {
-  color: #f1dab4;
-}
-.plot {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  height: 112px;
-  margin-top: 30px;
-  border-bottom: 4px solid #a56c33;
-}
-.plot > i {
-  flex: 1;
-  background: #5f3a26;
-  box-shadow: inset 0 4px 0 #7a4c31;
-  transform-origin: 0 100%;
-}
-.plot > i.lit {
-  background: #c2762a;
-  box-shadow: inset 0 4px 0 var(--sun);
-}
-.plot > b {
-  position: absolute;
-  width: 8px;
-  height: 6px;
-  margin-left: -4px;
-  background: #c79a5d;
-}
-.me {
-  position: absolute;
-  bottom: 0;
-  width: 4px;
-  height: 100%;
-  margin-left: -2px;
-  background: repeating-linear-gradient(#fff3d8 0 8px, #0000 8px 12px);
-}
-.me::before {
-  content: "";
-  position: absolute;
-  left: -8px;
-  top: -20px;
-  width: 20px;
-  height: 16px;
-  background: #fff3d8;
-  clip-path: polygon(0 0, 100% 0, 100% 4px, 16px 4px, 16px 8px, 12px 8px, 12px 12px, 8px 12px, 8px 8px, 4px 8px, 4px 4px, 0 4px);
-}
-.crowd.waiting .plot > i {
-  transform: scaleY(0);
-}
-.crowd.rising .plot > i {
-  animation: hill 0.45s steps(6) backwards;
-  animation-delay: calc(var(--i) * 12ms);
-}
-@keyframes hill {
-  from {
-    transform: scaleY(0);
-  }
-}
 .ends {
   position: relative;
   display: flex;
@@ -1040,9 +435,6 @@ a {
   font-weight: 400;
   color: #fff3d8;
   white-space: nowrap;
-}
-.ends .deepest {
-  margin-left: auto;
 }
 /* The account: quiet, at the end. */
 .keep {
@@ -1072,21 +464,13 @@ a {
     400 21px/1 "Jersey 15",
     monospace;
 }
-.sheet:focus,
-.scroll:focus:not(:focus-visible) {
-  outline: none;
-}
 @media (max-width: 400px) {
-  .tag {
-    padding-inline: 11px;
-  }
   .home h1 {
     font-size: 68px;
   }
 }
 @media (min-width: 760px) {
   .home .aside,
-  .home .dare,
   .home .door p {
     font-size: 22px;
     margin-inline: auto;
@@ -1102,12 +486,7 @@ a {
   .btn:hover {
     filter: brightness(1.08);
   }
-  .card:not(.solid, .picked):hover > div {
-    background: #e6ca97;
-  }
   .sound:hover,
-  .to-home:hover,
-  .days button:hover,
   .choices button:hover {
     filter: brightness(1.2);
   }
@@ -1167,84 +546,23 @@ a {
   }
 }
 /* Each card rests on the ground: a small hard shadow, and none while it flies. */
-.card::before {
-  content: '';
-  position: absolute;
-  inset: 8px 3px -4px;
-  background: #1a0b0670;
-  clip-path: var(--cut);
-}
-.card > div {
-  position: relative;
-}
-.card.half::before,
-.dig .card::before,
-.card.land::before {
-  display: none;
-}
 /* Without a wide screen the digger stands where a second tag would be. So the story number sits under the depth, in one box, on every screen. The end page says how deep by itself. */
-@media (max-width: 759px) {
-  .hud {
-    align-items: flex-start;
-  }
-  .tags {
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    padding: 7px 12px;
-    background: var(--dark);
-    clip-path: var(--cut);
-  }
-  .tags .tag {
-    min-height: 0;
-    padding: 0;
-    background: none;
-    clip-path: none;
-  }
-  .tags .small {
-    margin-top: 3px;
-    color: #e7c899;
-  }
-  [data-view='end'] .tags {
-    display: none;
-  }
-}
 /* Laptops and desktops: a wider game, and the score and sound buttons in the corners of the window. */
 @media (min-width: 760px) {
   .app {
     width: min(1240px, 92vw);
   }
-  .play,
-  .result,
   .home {
     width: clamp(700px, 66vw, 1040px);
     inset-inline: 0;
     margin-inline: auto;
   }
-  .hud {
-    position: fixed;
-    inset: 18px 22px auto;
-  }
-  .tag {
-    min-height: 48px;
-  }
   .sound {
     width: 54px;
     min-height: 48px;
   }
-  .play {
-    padding-top: 128px;
-  }
-  .sheet {
-    inset: 112px 0 0;
-  }
-  .head,
-  .scroll {
+  .head {
     padding-inline: 28px;
-  }
-  .sheet .btn {
-    width: calc(100% - 56px);
-    margin-inline: 28px;
   }
   .home p {
     margin-inline: 0;
@@ -1257,36 +575,15 @@ a {
   .home p {
     margin-top: 14px;
   }
-  .play {
-    padding-top: 112px;
-  }
   .gate .door {
     padding-block: 18px 14px;
     margin-bottom: 14px;
   }
 }
-@media (min-width: 760px) {
-  .result h2 {
-    white-space: nowrap;
-  }
-  .result .btn {
-    max-width: 560px;
-    margin-inline: auto;
-  }
-}
 /* A big monitor gets bigger words, not only more ground. */
 @media (min-width: 1400px) and (min-height: 760px) {
-  .home p,
-  .result p,
-  .result [data-part='found'] {
+  .home p {
     font-size: 32px;
-  }
-  .ask p,
-  .knock small {
-    font-size: 25px;
-  }
-  .fuse b {
-    font-size: 40px;
   }
   .home h1 {
     font-size: 135px;
@@ -1295,20 +592,12 @@ a {
     font-size: 36px;
     min-height: 68px;
   }
-  .ev,
   .src,
   .keep,
   .small-print {
     font-size: 20px;
   }
-  .ev small {
-    font-size: 17px;
-  }
-  .ev h3,
-  .scroll .ev h3,
-  .scroll h3,
-  .head p,
-  .days button {
+  .head p {
     font-size: 30px;
   }
   .head h2 {
@@ -1326,71 +615,8 @@ a {
 .told .btn {
   line-height: 0.85;
 }
-.told .scroll {
-  display: grid;
-  align-content: start;
-  padding-block: 10px 6px;
-}
 .told .head {
   padding-bottom: 2px;
-}
-.layers .ev {
-  position: relative;
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  gap: 4px 8px;
-  align-items: center;
-  min-height: 44px;
-  padding: 6px 12px 7px 10px;
-  clip-path: none;
-}
-.layers .so {
-  width: auto;
-  justify-self: start;
-  padding: 3px 7px 5px;
-  font: 400 19px/0.85 'Jersey 15', monospace;
-}
-.layers .ev h3 {
-  margin: 0;
-  font-size: 20px;
-  line-height: 0.88;
-  text-wrap: pretty;
-}
-.layers h3 button {
-  width: 100%;
-  padding: 0;
-  text-align: left;
-  background: none;
-  color: inherit;
-}
-.layers h3 button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.layers .ev small,
-.layers .ev p {
-  grid-column: 2 / -1;
-}
-.layers small span + span {
-  flex: none;
-}
-.layers .full {
-  padding-block: 10px 11px;
-}
-.layers .full h3 {
-  font-size: 24px;
-  line-height: 0.92;
-}
-.layers .full small,
-.layers .full p {
-  animation: layer 0.18s var(--out);
-}
-@keyframes layer {
-  from {
-    transform: translateY(-6px);
-    opacity: 0;
-  }
 }
 .told .src {
   display: flex;
@@ -1410,30 +636,6 @@ a {
   .told .head h2 {
     font-size: 22px;
   }
-  .told .scroll {
-    padding-block: 6px 2px;
-  }
-  .layers .ev {
-    grid-template-columns: 47px minmax(0, 1fr);
-    gap: 2px 7px;
-    min-height: 38px;
-    padding: 3px 8px 4px 8px;
-    font-size: 15px;
-    line-height: 1.2;
-  }
-  .layers .ev h3 {
-    font-size: 17px;
-  }
-  .layers .so {
-    padding: 2px 5px 4px;
-    font-size: 17px;
-  }
-  .layers .full {
-    padding-block: 6px 7px;
-  }
-  .layers .full h3 {
-    font-size: 21px;
-  }
   .told .btn {
     min-height: 54px;
     padding-block: 6px 10px;
@@ -1441,76 +643,25 @@ a {
   }
 }
 @media (min-width: 760px) and (min-height: 500px) {
-  .told .scroll {
-    grid-template-rows: minmax(min-content, 1fr);
-    align-content: stretch;
-  }
-  .layers {
-    display: grid;
-    grid-template-rows: repeat(6, auto);
-    gap: 8px;
-  }
-  .layers .ev {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-content: start;
-    gap: 7px 12px;
-    padding: 12px 16px;
-    clip-path: var(--cut);
-  }
-  .layers .so {
-    grid-area: 1 / 1;
-    max-width: none;
-    padding: 4px 14px 6px;
-  }
-  .layers .ev small {
-    grid-area: 1 / 2;
-    padding-top: 3px;
-  }
-  .layers .ev h3,
-  .layers .ev p {
-    grid-column: 1 / -1;
-  }
   .foot .btn {
     max-width: 560px;
     margin-inline: auto;
   }
 }
 /* A window that is wider than tall: three across, two down. */
-@media (min-width: 760px) and (min-height: 500px) and (min-aspect-ratio: 6 / 5) {
-  .layers {
-    grid-template: repeat(2, auto) / repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 760px) and (min-height: 900px) {
-  .layers .full h3 {
-    font-size: 29px;
-  }
-  .layers .ev {
-    font-size: 19px;
-  }
-}
 @media (min-width: 760px) and (max-height: 720px) {
   .told .head {
     padding-top: 12px;
   }
-  .told .head,
-  .day .head {
+  .told .head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 20px;
   }
-  .layers .ev,
   .told .src {
     font-size: 15px;
     line-height: 1.22;
-  }
-  .layers .ev {
-    gap: 4px 10px;
-    padding-block: 8px;
-  }
-  .layers .full h3 {
-    font-size: 22px;
   }
   .told .btn {
     min-height: 54px;
@@ -1521,15 +672,6 @@ a {
 @media (min-width: 1400px) and (min-height: 760px) {
   .app {
     width: min(1560px, 84vw);
-  }
-  .layers .full h3 {
-    font-size: 34px;
-  }
-  .layers .so {
-    font-size: 26px;
-  }
-  .layers .ev {
-    font-size: 22px;
   }
 }
 .foot .btn {
@@ -1553,491 +695,35 @@ a {
   }
 }
 /* A dry line under each result. */
-.result [data-part='joke'] {
-  margin-top: 6px;
-  color: #ffd57c;
-}
 /* The end of the day: three small pages on a phone, side by side when there's room. */
-.day .head {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 8px 16px;
-}
-.day .big {
-  margin: 0;
-  font-size: 58px;
-  font-size: max(17px, round(58px, var(--p)));
-}
-.tabs {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: 6px;
-}
-.tabs button {
-  flex: 1;
-  min-height: 44px;
-  padding: 4px 8px 8px;
-  background: #41251a;
-  color: #e7c899;
-  clip-path: var(--cut);
-  font: 400 21px/1 'Jersey 15', monospace;
-}
-.tabs [aria-pressed='true'] {
-  background: var(--sun);
-  color: var(--ink);
-}
-.day .joke {
-  color: #ffd57c;
-  font-size: 23px;
-  line-height: 1;
-  text-wrap: balance;
-}
-.day .pane > * + * {
-  margin-top: 14px;
-}
-.day .streak-start,
-.day .streak h3 {
-  margin-top: 16px;
-}
-.pane .again:first-child,
-.pane .crowd h3 {
-  margin-top: 0;
-}
-@media (min-width: 760px) and (min-height: 500px) {
-  .day .scroll {
-    display: grid;
-    align-content: start;
-    gap: 28px;
-  }
-}
-@media (min-width: 760px) and (min-height: 500px) and (min-aspect-ratio: 6 / 5) {
-  .day .scroll {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-template-columns: none;
-    gap: 34px;
-  }
-}
-@media (max-height: 720px) {
-  .day .big {
-    font-size: 46px;
-    font-size: max(17px, round(46px, var(--p)));
-  }
-  .day .pane > * + * {
-    margin-top: 9px;
-  }
-  .day .finds {
-    padding: 8px;
-    gap: 6px 4px;
-  }
-  .day .finds img {
-    width: 33px;
-    height: 30px;
-  }
-  .day .plot {
-    height: 88px;
-  }
-  .days button {
-    padding: 7px 14px 9px;
-  }
-}
-.day .head .big {
-  color: var(--sun);
-}
-.day .pane > .again {
-  margin-top: 0;
-}
-.result [data-part='joke'] {
-  font-size: max(17px, round(21px, var(--q)));
-}
 /* A short wide window needs every line it can get. */
 @media (min-width: 760px) and (max-height: 720px) {
-  .result h2 {
-    font-size: max(17px, round(64px, var(--p)));
-  }
-  .result p,
-  .result [data-part='joke'],
-  .result [data-part='found'] {
-    margin-top: 4px;
-    padding-block: 4px 5px;
-  }
-  .result .btn {
-    margin-top: 12px;
-  }
   .told .head {
     padding-top: 8px;
   }
-  .told .scroll {
-    padding-block: 6px 4px;
-  }
-  .layers {
-    gap: 6px;
-  }
-  .layers .full h3 {
-    font-size: 21px;
-  }
-  .day .head {
-    padding-bottom: 0;
-  }
-  .day .days {
-    gap: 5px;
-  }
-  .day .days button {
-    padding: 4px 14px 7px;
-    line-height: 1.1;
-  }
-  .day .keep {
-    font-size: 14.5px;
-  }
-  .day .plot {
-    height: 74px;
-    margin-top: 24px;
-  }
 }
 /* A big monitor is read from further away. */
-@media (min-width: 1400px) and (min-height: 760px) {
-  .day .pane {
-    font-size: 28px;
-  }
-  .day .pane h3,
-  .day .joke {
-    font-size: 32px;
-  }
-  .day .small-print,
-  .day .keep {
-    font-size: 19px;
-  }
-  .day .finds img {
-    width: 66px;
-    height: 60px;
-  }
-  .day .days small {
-    font-size: 24px;
-  }
-  .day .plot {
-    height: 190px;
-  }
-}
-.day .pane > h3:first-child,
-.day .crowd h3 {
-  margin-top: 0;
-}
-@media (min-width: 760px) and (min-height: 500px) {
-  .day .foot {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 420px;
-    align-items: center;
-  }
-  .day .foot .btn {
-    width: auto;
-    margin: 6px 28px 12px 0;
-  }
-  .last {
-    padding: 0 24px 6px 28px;
-  }
-  .last .small-print {
-    margin: 0;
-  }
-  .last .keep p + p {
-    margin-top: 2px;
-  }
-}
-@media (min-width: 760px) and (max-height: 720px) {
-  .day .scroll {
-    padding-block: 10px 4px;
-    gap: 28px;
-  }
-  .day .crowd .small-print {
-    margin-top: 4px;
-  }
-  .day .finds {
-    padding: 6px;
-    gap: 4px;
-  }
-  .day .pane > * + *,
-  .day .streak h3,
-  .day .streak-start {
-    margin-top: 7px;
-  }
-  .day .streak .small-print {
-    margin-top: 5px;
-  }
-  .day .week i {
-    height: 20px;
-  }
-  .day .week li {
-    gap: 2px;
-  }
-  .day .choices button {
-    min-height: 36px;
-    padding: 4px 12px 7px;
-  }
-}
-@media (min-width: 1400px) and (min-height: 760px) {
-  .result [data-part='joke'] {
-    font-size: max(17px, round(26px, var(--q)));
-  }
-}
-.day .scroll > .pane {
-  margin-top: 0;
-}
-.day .scroll {
-  padding-bottom: 8px;
-}
 /* On a phone the tab already says Stories, so the heading is only for screen readers. */
-@media (max-width: 759px), (max-height: 499px) {
-  .day .pane > .again {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .day .pane > .again + .days {
-    margin-top: 0;
-  }
-}
-@media (max-width: 759px) and (max-height: 720px) {
-  .day .pane > * + *,
-  .day .streak h3,
-  .day .streak-start {
-    margin-top: 7px;
-  }
-  .day .week i {
-    height: 24px;
-  }
-  .day .streak .small-print {
-    margin-top: 6px;
-  }
-  .day .days {
-    gap: 6px;
-  }
-}
-@media (min-width: 760px) and (min-height: 721px) and (max-aspect-ratio: 6 / 5) {
-  .day .scroll {
-    gap: 22px;
-  }
-  .day .days button {
-    padding: 4px 14px 7px;
-    line-height: 1.1;
-  }
-  .day .plot {
-    height: 96px;
-  }
-}
-@media (min-width: 760px) and (max-height: 720px) {
-  .last .keep {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 14px;
-  }
-  .last .keep p + p {
-    margin: 0;
-  }
-  .day .foot .btn {
-    margin-top: 2px;
-  }
-  .day .pane > * + *,
-  .day .streak h3,
-  .day .streak-start {
-    margin-top: 5px;
-  }
-}
-@media (min-width: 760px) and (max-height: 720px) and (min-aspect-ratio: 6 / 5) {
-  .day .finds {
-    grid-template-columns: repeat(10, 1fr);
-  }
-  .day .finds img {
-    width: 28px;
-    height: 25px;
-  }
-}
 /* Five stories: slim rows, and a little less air where the screen is short or narrow. */
-.days button {
-  line-height: 1.05;
-}
-@media (min-width: 760px) and (max-height: 720px) {
-  .day .days {
-    gap: 4px;
-  }
-  .day .days button {
-    padding: 3px 14px 6px;
-  }
-}
-@media (max-width: 759px) and (max-height: 720px) {
-  .day .days button {
-    padding: 6px 12px 8px;
-    font-size: 19px;
-  }
-  .day .days + .small-print {
-    line-height: 1.2;
-  }
-  .day .keep p + p {
-    margin-top: 4px;
-  }
-}
-@media (min-width: 760px) and (min-height: 721px) and (max-aspect-ratio: 6 / 5) {
-  .layers {
-    gap: 6px;
-  }
-  .layers .ev {
-    gap: 5px 12px;
-    padding-block: 9px 8px;
-    font-size: 17px;
-    line-height: 1.25;
-  }
-  .layers .full h3 {
-    font-size: 26px;
-  }
-}
 /* The question is the first thing to read, so it is bigger wherever a wide, low window has the room. */
-@media (min-width: 760px) and (max-height: 720px) {
-  .ask h1 {
-    font-size: 36px;
-    font-size: max(17px, round(down, 36px, var(--q)));
-  }
-}
 /* A tiny phone: a tighter question, so each card has room for two lines. */
-@media (max-width: 559px) and (max-height: 600px) {
-  .play {
-    padding-block: 90px 8px;
-    gap: 6px;
-  }
-  .ask {
-    padding: 6px 12px 8px;
-  }
-  .ask h1 {
-    font-size: 23px;
-    font-size: max(17px, round(23px, var(--q)));
-  }
-  .ask p {
-    margin-top: 3px;
-    font-size: 17px;
-  }
-  .fuse {
-    margin-top: 4px;
-  }
-  .fuse b {
-    font-size: 27px;
-  }
-  .acts .btn {
-    min-height: 50px;
-    padding-block: 4px 10px;
-  }
-}
 /* A low, wide window, such as a phone held sideways: the question on the left, and the cards get the whole height on the right. */
 @media (min-width: 760px) and (max-height: 620px), (min-width: 560px) and (max-height: 480px) {
-  .play {
-    --wide: min(100vw - 24px, 1040px);
-    width: var(--wide);
-    margin-inline: calc((100% - var(--wide)) / 2);
-    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-    grid-template: auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr);
-  }
-  .stack {
-    grid-area: 1 / 2 / 3 / 3;
-  }
-  .acts {
-    grid-area: 2 / 1;
-    align-self: start;
-  }
   /* The digger works in the middle, so the cards move under it. */
-  .dig .stack {
-    grid-column: 1 / 3;
-    justify-self: center;
-    width: min(100%, 700px);
-  }
-}
-@media (min-width: 560px) and (max-height: 480px) {
-  .play {
-    padding-block: 78px max(10px, env(safe-area-inset-bottom));
-    column-gap: 10px;
-  }
-  .ask {
-    padding: 8px 14px 10px;
-  }
-  .ask h1 {
-    font-size: 27px;
-    font-size: max(17px, round(27px, var(--q)));
-  }
-  .ask p {
-    font-size: 18px;
-    font-size: max(17px, round(18px, var(--q)));
-  }
-  .fuse {
-    margin-top: 5px;
-  }
 }
 /* The same sideways phone, reading: heading and tabs on one row, a slim button, and the words get the rest. */
 @media (min-width: 560px) and (max-height: 480px) {
-  .sheet {
-    top: 78px;
-  }
-  .told .head,
-  .day .head {
+  .told .head {
     display: flex;
     align-items: center;
     gap: 6px 14px;
     padding-block: 12px 2px;
   }
-  .day .head h2 {
-    white-space: nowrap;
-  }
-  .day .finds {
-    grid-template-columns: repeat(10, 1fr);
-  }
-  .result h2 {
-    font-size: 54px;
-    font-size: max(17px, round(54px, var(--p)));
-    white-space: nowrap;
-  }
-  .result p,
-  .result [data-part='joke'],
-  .result [data-part='found'] {
-    margin-top: 4px;
-    padding-block: 4px 5px;
-  }
-  .result .btn {
-    min-height: 50px;
-    margin-top: 10px;
-    max-width: 560px;
-    margin-inline: auto;
-  }
-  .sheet .head p {
-    margin: 0;
-    white-space: nowrap;
-  }
-  .told .head p,
-  .day .tabs {
+  .told .head p {
     margin: 0 0 0 auto;
-  }
-  .day .head .big {
-    font-size: 34px;
-  }
-  .day .tabs {
-    flex: 0 1 380px;
-  }
-  .day .tabs button {
-    min-height: 44px;
-    padding-block: 4px 8px;
   }
   .told .head h2 {
     font-size: 23px;
-  }
-  .sheet .scroll {
-    padding-block: 8px 6px;
-  }
-  .sheet .foot .btn {
-    min-height: 44px;
-    margin-block: 4px 8px;
-    padding-block: 4px 9px;
-    font-size: 25px;
-  }
-  .day .foot .btn {
-    max-width: 380px;
-    margin-inline: auto;
   }
 }
 /* The smallest phones, signing in: tighter words, so the whole box is on the screen. */

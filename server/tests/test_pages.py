@@ -9,18 +9,18 @@ from conftest import World
 def game(tmp_path):
     pages = tmp_path / "pages"
     (pages / "assets").mkdir(parents=True)
-    (pages / "days").mkdir()
+    (pages / "tales").mkdir()
     (pages / "index.html").write_text("<title>Under the Rock</title>")
     (pages / "privacy.html").write_text("privacy")
     (pages / "assets" / "index-abc123.js").write_text("game()")
-    (pages / "days" / "2026-12-28.json").write_text("{}")
+    (pages / "tales" / "2026-12-28.json").write_text("{}")
     (tmp_path / "secret.txt").write_text("private")
     return pages
 
 
 def test_the_game_is_delivered_with_safe_headers(game):
     visitor = World(pages=str(game)).visitor()
-    for path, text in (("/", "Under the Rock"), ("/privacy.html", "privacy"), ("/assets/index-abc123.js", "game()"), ("/days/2026-12-28.json", "{}")):
+    for path, text in (("/", "Under the Rock"), ("/privacy.html", "privacy"), ("/assets/index-abc123.js", "game()"), ("/tales/2026-12-28.json", "{}")):
         reply = visitor.get(path)
         assert reply.status_code == 200 and text in reply.text
         assert reply.headers["x-content-type-options"] == "nosniff"
@@ -34,7 +34,7 @@ def test_the_game_is_delivered_with_safe_headers(game):
 def test_only_files_with_a_fingerprint_in_their_name_are_kept_for_long(game):
     visitor = World(pages=str(game)).visitor()
     assert visitor.get("/assets/index-abc123.js").headers["cache-control"] == "public, max-age=31536000, immutable"
-    for path in ("/", "/days/2026-12-28.json", "/assets/gone.js", "/days/2026-12-29.json"):
+    for path in ("/", "/tales/2026-12-28.json", "/assets/gone.js", "/tales/2026-12-29.json"):
         assert visitor.get(path).headers["cache-control"] == "no-cache"
 
 
@@ -53,18 +53,18 @@ def test_pages_can_only_be_read(game):
 
 def test_the_calls_keep_their_own_strict_rules(game):
     visitor = World(pages=str(game)).visitor()
-    for path in ("/api/v1/days/2026-12-28", "/api", "/api/nothing"):
+    for path in ("/api/v1/tales/2026-12-28", "/api", "/api/nothing"):
         reply = visitor.get(path)
         assert reply.headers["content-security-policy"] == "default-src 'none'; frame-ancestors 'none'"
         assert reply.headers["cache-control"] == "no-store"
-    assert World(pages=str(game)).visitor(origin="https://evil.test").put("/api/v1/days/2026-12-28/plays/" + "a" * 32, json={}).status_code == 403
+    assert World(pages=str(game)).visitor(origin="https://evil.test").put("/api/v1/tales/2026-12-28/picks", json={}).status_code == 403
 
 
 def test_the_game_still_opens_when_the_server_is_off_or_busy(game):
     off = World(pages=str(game), off=True).visitor()
-    assert off.get("/").status_code == 200 and off.get("/api/v1/days/2026-12-28").status_code == 503
+    assert off.get("/").status_code == 200 and off.get("/api/v1/tales/2026-12-28").status_code == 503
     busy = World(pages=str(game), per_minute_visitor=1).visitor()
-    assert [busy.get("/api/v1/days/2026-12-28").status_code for _ in range(2)] == [200, 429]
+    assert [busy.get("/api/v1/tales/2026-12-28").status_code for _ in range(2)] == [200, 429]
     assert busy.get("/").status_code == 200
 
 

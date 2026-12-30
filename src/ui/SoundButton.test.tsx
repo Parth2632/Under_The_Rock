@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import type { Sound } from '../sound/sound'
 import { SoundButtons } from './SoundButton'
 
-const fake = (mode: 'on' | 'off' = 'on', music = true, hasMusic = true) => {
-  const s = { hasMusic, mode: () => mode, setMode: (m: 'on' | 'off') => { mode = m }, music: () => music, setMusic: (on: boolean) => { music = on }, play: vi.fn() }
+const fake = (mode: 'on' | 'off' = 'on', music = true) => {
+  const s = { mode: () => mode, setMode: (m: 'on' | 'off') => { mode = m }, music: () => music, setMusic: (on: boolean) => { music = on }, play: vi.fn() }
   return s as unknown as Sound
 }
 const button = (name: string) => screen.getByRole('button', { name })
@@ -17,8 +17,8 @@ test('mute and music are two buttons, and say what they are', () => {
   expect(sound.mode()).toBe('off')
   expect(button('Sound: off')).toBeTruthy()
 })
-test('with no music in the game there is only the sound button', () => {
-  render(<SoundButtons sound={fake('on', true, false)} />)
+test('where no music plays there is only the sound button', () => {
+  render(<SoundButtons sound={fake()} tunes={false} />)
   expect(screen.getAllByRole('button')).toHaveLength(1)
   expect(button('Sound: on')).toBeTruthy()
 })

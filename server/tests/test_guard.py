@@ -3,12 +3,12 @@ import logging
 from datetime import timedelta
 
 import pytest
-from conftest import World, play_id
+from conftest import World
 
 from app.login import new_token
 
-TODAY = "/api/v1/days/2026-12-28"
-BODY = {"scores": [100] * 3}
+TODAY = "/api/v1/tales/2026-12-28"
+BODY = {"picks": [[1, 0, 1, 1, 0]]}
 
 
 @pytest.fixture
@@ -17,7 +17,7 @@ def player(world):
 
 
 def url():
-    return f"{TODAY}/plays/{play_id()}"
+    return f"{TODAY}/picks"
 
 
 @pytest.mark.parametrize("origin", [None, "null", "https://evil.test", "http://game.test", "https://game.test.evil.test", "https://game.test/"])
@@ -45,19 +45,19 @@ def test_other_sites_get_no_permission_to_read(world):
 
 
 def test_a_huge_body_is_refused_even_when_its_size_is_hidden(visitor):
-    big = json.dumps({"scores": [100] * 3, "x": "a" * 20_000})
+    big = json.dumps({**BODY, "x": "a" * 20_000})
     json_only = {"content-type": "application/json"}
     assert visitor.put(url(), content=big, headers=json_only).status_code == 413
     assert visitor.put(url(), content=iter([big.encode()]), headers=json_only).status_code == 413
 
 
-@pytest.mark.parametrize("text", ["", "{", "[]", "null", '{"scores": NaN}', "\x00", "[" * 5000])
+@pytest.mark.parametrize("text", ["", "{", "[]", "null", '{"picks": NaN}', "\x00", "[" * 5000])
 def test_broken_json_is_refused_without_a_crash(player, text):
     assert player.put(url(), content=text.encode(), headers={"content-type": "application/json"}).status_code == 422
 
 
 def test_errors_never_repeat_what_was_sent(player):
-    reply = player.put(url(), json={"scores": ["my-secret-text"] * 3})
+    reply = player.put(url(), json={"picks": ["my-secret-text"]})
     assert reply.status_code == 422 and "my-secret-text" not in reply.text
     assert reply.json() == {"error": "That request isn't in the right shape."}
 
@@ -189,14 +189,14 @@ def test_the_health_address_says_yes_only_when_the_database_answers(world, visit
     assert visitor.head(HEALTH).status_code == 200  # some alert services ask this way
     def fail(*_, **__):
         raise DeadlineExceeded("x")
-    monkeypatch.setattr(world.store, "_read", fail)
+    monkeypatch.setattr(world.store, "_read_chosen", fail)
     world.store._seen.clear()
     assert visitor.get(HEALTH).status_code == 503 and visitor.head(HEALTH).status_code == 503
 
 
 def test_asking_the_health_address_again_and_again_costs_one_read(world, visitor, monkeypatch):
-    reads, real = [], world.store._read
-    monkeypatch.setattr(world.store, "_read", lambda date: reads.append(1) or real(date))
+    reads, real = [], world.store._read_chosen
+    monkeypatch.setattr(world.store, "_read_chosen", lambda date: reads.append(1) or real(date))
     assert {visitor.get(HEALTH).status_code for _ in range(50)} == {200} and len(reads) == 1
 
 
@@ -223,7 +223,7 @@ def test_the_list_of_calls_is_not_published(visitor):
 def test_a_crash_says_little_and_logs_no_private_text(world, visitor, monkeypatch, caplog):
     def crash(*_):
         raise RuntimeError("secret-token-value")
-    monkeypatch.setattr(world.store, "counts", crash)
+    monkeypatch.setattr(world.store, "chosen", crash)
     with caplog.at_level(logging.DEBUG):
         reply = visitor.get(TODAY)
     assert reply.status_code == 500 and reply.json() == {"error": "Something went wrong on our side."}
@@ -235,7 +235,7 @@ def test_a_slow_or_missing_database_is_a_503(world, visitor, monkeypatch):
     for problem in (DeadlineExceeded("x"), RetryError("x", None)):
         def fail(*_, problem=problem):
             raise problem
-        monkeypatch.setattr(world.store, "counts", fail)
+        monkeypatch.setattr(world.store, "chosen", fail)
         assert visitor.get(TODAY).status_code == 503
 
 

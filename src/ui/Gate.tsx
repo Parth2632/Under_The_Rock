@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Account } from '../game/account'
-import { Dare } from './Dare'
 import type { Lang } from '../story/words'
 import { DOOR } from './doorWords'
 import { drawGoogleButton } from './googleButton'
 import { IN_APP } from './inApp'
 
-interface GateProps { account: Account; draw?: typeof drawGoogleButton; agent?: string; /** Stories still left today. */ more: number; /** A friend's score to beat. */ dare?: number | null; lang?: Lang; /** On a day of picture stories: other words, and no rock. */ story?: boolean }
+interface GateProps { account: Account; draw?: typeof drawGoogleButton; agent?: string; lang?: Lang }
 
 /** The way on, after the free first story. The game goes on by itself when `account` says someone is signed in. */
-export function Gate({ account, draw = drawGoogleButton, agent = navigator.userAgent, more, dare = null, lang = 'en', story = false }: GateProps) {
+export function Gate({ account, draw = drawGoogleButton, agent = navigator.userAgent, lang = 'en' }: GateProps) {
   const t = DOOR[lang]
   const inApp = IN_APP.test(agent)
   const [turn, setTurn] = useState(0) // each try draws the button again
@@ -30,13 +29,12 @@ export function Gate({ account, draw = drawGoogleButton, agent = navigator.userA
     return () => { current = false; box.replaceChildren() }
   }, [account, draw, inApp, turn, t])
 
-  const link = location.origin + location.pathname + (dare === null ? '' : location.search)
+  const link = location.origin + location.pathname + location.search
   const copy = () => { navigator.clipboard.writeText(link).then(() => setCopied(true), () => setSays(t.byHand(link))) }
   return (
     <main className="home gate" aria-label={t.sign}>
       <h1>Under the Rock</h1>
-      <p>{story ? t.story : t.free(more)}</p>
-      {dare !== null && <Dare depth={dare} />}
+      <p>{t.free}</p>
       {account.state().status === 'ended' && <p className="aside">{t.ended}</p>}
       <div className="door">
         {!inApp && <div className="google" ref={google} />}

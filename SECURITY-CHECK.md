@@ -138,3 +138,9 @@ Quick size. The server, its packages and the sign-in did not change. New in the 
 - **Tests:** 186 server tests and all game tests passed.
 
 Not checked: real Google sign-in with the new pages, and an iPhone.
+
+## 31 December 2026: the ordering game removed, quick check
+
+- **Less to attack.** The addresses that read and saved old scores are gone, and a test makes sure they stay gone. What is left: health, sign-in, the player's own days, and the picks of a day.
+- **Safe, tested on a local copy:** only a signed-in player's picks are counted, once a day, for real days and in the exact shape a day can have. The older attacks on the removed address now run against this one.
+- **The daily run on GitHub** still can't change a day that is already saved. It may add only story files, recordings and proven facts, checked by name in both of its jobs.

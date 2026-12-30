@@ -1,6 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { makeAccount } from './account'
-import { newGame } from './rules'
 import { makeStore } from './storage'
 
 const NOW = new Date('2026-12-30T06:00:00Z')
@@ -47,7 +46,7 @@ test('nothing is sent before someone signs in', async () => {
 test('signing in joins this device with the saved days', async () => {
   const { store, account } = start()
   server.s.people.good = { days: ['2026-12-27', '2026-12-28'], scores: { '2026-12-28': { India: 70 } } }
-  store.finish('2026-12-28'); store.finish('2026-12-30'); store.record('2026-12-28', { India: 0 }); store.record('2026-12-30', { India: 100 })
+  store.finish('2026-12-28'); store.finish('2026-12-30'); store.join([], { '2026-12-28': { India: 0 } }); store.join([], { '2026-12-30': { India: 100 } })
   const heard = vi.fn(); account.subscribe(heard)
   expect(await account.signIn('good')).toBe(true)
   expect([...store.days()].sort()).toEqual(['2026-12-27', '2026-12-28', '2026-12-30'])
@@ -70,14 +69,14 @@ test('later, only new days are sent, and a reload stays signed in', async () => 
 test('backup, future, damaged and impossible days never spoil the rest', async () => {
   const { store, account } = start()
   for (const day of ['2026-12-20', '2026-12-29', '2027-01-05', '2026-13-45', 'rock']) store.finish(day)
-  store.record('2000-01-01', { India: 40 }); store.record('2026-12-29', { India: 40 }); store.record('2026-12-28', { India: 55 })
+  store.join([], { '2000-01-01': { India: 40 } }); store.join([], { '2026-12-29': { India: 40 } }); store.join([], { '2026-12-28': { India: 55 } })
   await account.signIn('good')
   expect(puts()[0]).toEqual({ days: ['2026-12-29'], scores: { '2026-12-29': { India: 40 } } })
   expect(account.state().saved).toBe(true)
 })
 test('days of the digging game are saved beside the old ones', async () => {
   const { store, account } = start()
-  store.finish('2026-12-30'); store.record('2026-12-30', { 'Story 1': 100, 'Story 2': 80, 'Story 3': 10 }); store.record('2026-12-28', { Fun: 70 })
+  store.finish('2026-12-30'); store.join([], { '2026-12-30': { 'Story 1': 100, 'Story 2': 80, 'Story 3': 10 } }); store.join([], { '2026-12-28': { Fun: 70 } })
   await account.signIn('good')
   expect(server.of('good').scores).toEqual({ '2026-12-28': { Fun: 70 }, '2026-12-30': { 'Story 1': 100, 'Story 2': 80, 'Story 3': 10 } })
 })
@@ -107,8 +106,8 @@ test('a login that ended is said once and keeps the days here', async () => {
 })
 test('signing out saves first, then takes the days off this device, so the next person does not get them', async () => {
   const { store, account } = start()
-  store.finish('2026-12-29'); store.record('2026-12-29', { India: 40 }); await account.signIn('good')
-  store.finish('2026-12-30'); store.record('2026-12-30', { India: 70 }); store.save('2026-12-30|2026-12-30', newGame())
+  store.finish('2026-12-29'); store.join([], { '2026-12-29': { India: 40 } }); await account.signIn('good')
+  store.finish('2026-12-30'); store.join([], { '2026-12-30': { India: 70 } })
   expect(await account.signOut()).toBe(true)
   expect(server.of('good').days).toEqual(['2026-12-29', '2026-12-30']); expect(server.s.cookie).toBe('')
   expect(store.days()).toEqual(['2026-12-30']) // today's page is still open
@@ -144,7 +143,7 @@ test('a strange answer is not trusted', async () => {
 // One browser, two people. Each of these was a real hole, found on 26 December 2026.
 const KEPT = ['2026-12-27', '2026-12-28']
 async function shared(how: 'ended' | 'erased') {
-  const it = start(); it.store.finish('2026-12-27'); it.store.record('2026-12-27', { India: 40 }); await it.account.signIn('good')
+  const it = start(); it.store.finish('2026-12-27'); it.store.join([], { '2026-12-27': { India: 40 } }); await it.account.signIn('good')
   if (how === 'erased') await it.account.erase(); else { it.store.finish('2026-12-28'); server.s.cookie = ''; await it.account.sync() }
   return it
 }

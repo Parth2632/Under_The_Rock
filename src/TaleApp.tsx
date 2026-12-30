@@ -23,7 +23,7 @@ export interface TaleProps { tale: Tale; pauses: string[]; store: Store; account
 let oneSound: StorySound | undefined
 const pageSound = () => (oneSound ??= storySound(makeSound({ level: 0.55 })))
 
-/** A day of picture stories. It loads apart from the ordering game, so neither slows the other down. */
+/** A day of picture stories. */
 export default function TaleApp({ sound = pageSound(), ...props }: TaleProps) { return <LangProvider sound={sound}><TaleDay {...props} sound={sound} /></LangProvider> }
 function TaleDay({ tale, pauses, store, account, shut, onOut, onFail, sound, load = loadStories, tales = loadTale, send = null }: TaleProps & { sound: StorySound }) {
   const [got, setGot] = useState<StoryFile[] | null>(null), [open, setOpen] = useState(false), [next, setNext] = useState<StoryFile | null>(null), [share] = useState(() => yesterday(tale.date)), [others, setOthers] = useState<{ all: Chosen; mine: number[][] } | null>(null), { lang, t } = useLang()
@@ -51,5 +51,5 @@ function TaleDay({ tale, pauses, store, account, shut, onOut, onFail, sound, loa
       {account && (open ? <KeepStreak account={account} asks={store.daysPlayed() >= 3} lang={lang} /> : <button type="button" className="account" onClick={() => setOpen(true)}>{DOOR[lang].account}</button>)}
     </div>
   )
-  return <StoryDay stories={stories} old={told.find((s) => s.id === tale.old)} sound={sound} saved={loadPicks(tale.date)} save={save} date={tale.date} beat={beat} crowd={others && chosenLine(others.all, stories, others.mine, lang)} hello={beat !== null ? dareWords(lang).friend(beat, of) : share === null ? undefined : greet(share, lang)} onDone={done} foot={foot} gate={shut && account ? <Gate account={account} more={stories.length - 1} lang={lang} story /> : undefined} />
+  return <StoryDay stories={stories} old={told.find((s) => s.id === tale.old)} sound={sound} saved={loadPicks(tale.date)} save={save} date={tale.date} beat={beat} crowd={others && chosenLine(others.all, stories, others.mine, lang)} hello={beat !== null ? dareWords(lang).friend(beat, of) : share === null ? undefined : greet(share, lang)} onDone={done} foot={foot} gate={shut && account ? <Gate account={account} lang={lang} /> : undefined} />
 }

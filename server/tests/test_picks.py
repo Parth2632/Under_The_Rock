@@ -1,6 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 
 import pytest
+from conftest import INDIA
 
 DAY = "/api/v1/tales/2026-12-28"
 A, B = [1, 0, 1, 1, 0], [0, 0, 1, -1, 0]
@@ -33,11 +35,44 @@ def test_many_at_once_count_once(world):
     assert visitor.get(DAY).json()["players"] == 1
 
 
-def test_picks_and_scores_are_counted_apart(world):
+def test_players_at_the_same_moment_are_all_counted(world):
+    crowd = [world.signed_in(f"player-{i}", ip=f"10.0.0.{i}") for i in range(30)]
+    with ThreadPoolExecutor(10) as pool:
+        assert list(pool.map(lambda i: send(crowd[i], [A]).status_code, range(30))) == [200] * 30
+    counts = world.visitor().get(DAY).json()
+    assert counts["players"] == 30 and counts["chose"] == [[[0, 30], [30, 0], [0, 30], [0, 30], [30, 0]]]
+
+
+def test_a_deleted_and_returning_player_does_not_count_again(world):
     visitor = world.signed_in()
     send(visitor, [A])
-    assert visitor.put(f"/api/v1/days/2026-12-28/plays/{'a' * 32}", json={"scores": [100] * 3}).json()["players"] == 1
-    assert visitor.get(DAY).json()["players"] == 1
+    assert visitor.delete("/api/v1/me").status_code == 204
+    assert send(world.signed_in(ip="10.0.0.2"), [A]).json()["players"] == 1
+
+
+def test_days_are_counted_apart_and_only_today_and_yesterday_in_india_are_open(world):
+    visitor = world.signed_in()
+    send(visitor, [A])
+    assert send(visitor, [A], "/api/v1/tales/2026-12-27").json()["players"] == 1
+    for day in ("2026-12-26", "2026-12-29", "2000-01-01"):
+        assert send(visitor, [A], f"/api/v1/tales/{day}").status_code == 404 and visitor.get(f"/api/v1/tales/{day}").status_code == 404
+    world.now = datetime(2026, 12, 29, 0, 1, tzinfo=INDIA)  # still 28 December in London
+    assert send(visitor, [A], "/api/v1/tales/2026-12-29").status_code == 200
+
+
+@pytest.mark.parametrize("day", ["2026-02-30", "2026-1-2", "today", "20261228", "2026-W53-1", "２０２６-12-28"])
+def test_a_date_that_is_not_real_is_refused(world, day):
+    assert send(world.signed_in(), [A], f"/api/v1/tales/{day}").status_code in (404, 422)
+
+
+def test_unknown_fields_are_refused(world):
+    assert world.signed_in().put(f"{DAY}/picks", json={"picks": [A], "admin": True}).status_code == 422
+
+
+def test_the_old_game_has_no_calls_left(world):
+    visitor = world.signed_in()
+    assert visitor.get("/api/v1/days/2026-12-28").status_code == 404
+    assert visitor.put(f"/api/v1/days/2026-12-28/plays/{'a' * 32}", json={"scores": [100] * 3}).status_code == 404
 
 
 def test_no_play_says_what_was_picked(world):

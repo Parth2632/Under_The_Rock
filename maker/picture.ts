@@ -1,4 +1,4 @@
-import type { Day, Story } from '../src/day/types'
+import type { Day, Story } from './facts'
 import { checkStory } from '../src/story/check'
 import { PEOPLE_FOR_WRITERS, POSES } from '../src/story/people'
 import { BACK_NAMES } from '../src/story/pics'
@@ -36,13 +36,14 @@ export const LIGHT = ['gorda-dog', 'sticky-notes', 'kolaveri-di', 'boaty-mcboatf
 export const NAMES = `\n# Names\nPeople: ${Object.entries(PEOPLE_FOR_WRITERS).map(([k, v]) => `${k} (${v})`).join(', ')}\nPoses: ${Object.keys(POSES).join(', ')}\nThings: ${ART_NAMES.join(', ')}\nPlaces for \`place\`, \`go\` and \`picture\`: ${STAGES.map((p) => (p in BUILT_FOR_WRITERS ? `${p} (${BUILT_FOR_WRITERS[p as keyof typeof BUILT_FOR_WRITERS]})` : p)).join(', ')}\nPlaces for \`firstPicture\` and \`secondPicture\`: ${BACK_NAMES.join(', ')}\nSounds: ${FX.join(', ')}\n`
 /** Three stories were drawn by hand under other names. */
 const DRAWN: Record<string, string> = { 'phone-in-dam': 'lake', 'fake-ipl': 'ipl', 'apple-bullock-cart': 'apple' }
-/** Which proven stories may become pictures, best first: fresh light news, then our collection. */
+const isNew = (s: Story) => /^(Today|Yesterday|This week|This month)/i.test(s.age)
+/** Which proven stories may become pictures, best first: fresh news, then our own collection, then older stories the daily run found. */
 export function toTell(days: Day[], drawn: string[], tried: Record<string, number>): Story[] {
-  const all = days.flatMap((d) => d.stories.map((s) => ({ s, date: d.date }))), open = (s: Story) => !drawn.includes(DRAWN[s.id] ?? s.id) && (tried[s.id] ?? 0) < 2
+  const all = days.flatMap((d) => d.stories), open = (s: Story) => !drawn.includes(DRAWN[s.id] ?? s.id) && (tried[s.id] ?? 0) < 2
   const light = (s: Story) => !s.important && !s.careful && !s.unproven && !touchy([s.question, s.about, ...s.steps.map((x) => x.card)].join('. '))
-  const fresh = all.filter(({ s, date }) => date > '2026-12-31' && s.steps.every((x) => x.quote) && /^(Today|Yesterday|This week|This month)/i.test(s.age) && light(s)).sort((a, b) => b.date.localeCompare(a.date)).map(({ s }) => s)
-  const ours = LIGHT.flatMap((id) => all.find(({ s }) => s.id === id)?.s ?? [])
-  return [...fresh, ...ours].filter((s, i, list) => open(s) && list.findIndex((o) => o.id === s.id) === i)
+  const found = days.filter((d) => d.found).sort((a, b) => b.date.localeCompare(a.date)).flatMap((d) => d.stories).filter((s) => s.steps.every((x) => x.quote) && light(s))
+  const ours = LIGHT.flatMap((id) => all.find((s) => s.id === id) ?? [])
+  return [...found.filter(isNew), ...ours, ...found].filter((s, i, list) => open(s) && list.findIndex((o) => o.id === s.id) === i)
 }
 
 const TIMES = 3, TELLINGS = 2
@@ -122,7 +123,7 @@ export async function makePicture(from: Story, desk: Desk, t: Tools): Promise<St
     for (let attempt = 0; attempt < 2; attempt++) {
       const { lines: asked, key } = buildPacket([s], desk.seed * 10 + round * 2 + attempt, desk.known, settled); if (!asked.length) break
       const { replies } = await askTwice(`${desk.checker}\n\n${YOU}`, VERDICTS, asked, t, desk.checkers), said = scorePacket(key, replies as unknown as Verdict[])
-      if (!said.trusted) { say('  the checker fell for a trap'); if (attempt) return null; continue }
+      if (!said.trusted) { say(`  the checker fell for a trap${said.missed.map((m) => `: it called "${m.line}" ${m.verdict}`)[0] ?? ', or refused lines we know are true'}`); if (attempt) return null; continue }
       for (const r of said.own) settled[r.mark] = { ok: r.verdict === 'full', problem: r.problem }
       break
     }
@@ -139,7 +140,7 @@ export async function makePicture(from: Story, desk: Desk, t: Tools): Promise<St
   }
 }
 /** The same story in the shape the last reader knows: jokes and endings are read one by one, everything else together. */
-const readable = (from: Story, w: Written): Story => ({ ...from, premise: w.say, steps: [...w.moments.map((m) => ({ card: `${m.say} ${m.ask} ${m.first} / ${m.second}. ${m.reply}`, link: '', when: '', note: m.other })), ...w.ends.map((e) => ({ card: '', link: '', when: '', note: e }))] })
+export const readable = (from: Story, w: Written): Story => ({ ...from, premise: w.say, steps: [...w.moments.map((m) => ({ card: `${m.say} ${m.ask} ${m.first} / ${m.second}. ${m.reply}`, link: '', when: '', note: m.other })), ...w.ends.map((e) => ({ card: '', link: '', when: '', note: e }))] })
 
 /** "You search for Gorda" was refused as "the quote is about Ale García, not you" (30 December 2026), so the proof now says who "you" is. */
 const withYou = (line: string, who: string, proof: string) => (proof && /\byou/i.test(line) ? `In this story "you" is ${who.trim()}. ${proof}` : proof)

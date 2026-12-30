@@ -1,4 +1,4 @@
-import { box, canvas, hash, type Ctx } from '../dig/pixels'
+import { box, canvas, hash, type Ctx } from './pixels'
 import { begin, type Body, type State, type Thing } from './act'
 import { birds, INK, url } from './kit'
 import { diver, figure } from './people'

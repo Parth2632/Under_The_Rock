@@ -6,7 +6,7 @@ from datetime import date as Date
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal, get_args
 
-from fastapi import Depends, FastAPI, HTTPException, Path, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from google.api_core.exceptions import GoogleAPICallError, RetryError
@@ -17,18 +17,17 @@ from .guard import SAYS, Guard, Limits
 from .login import GoogleLogin, KeysUnavailable, looks_real, new_token, play_key, player_key, player_tag
 from .pages import Pages
 from .settings import Settings, from_environment
-from .store import CHOICES, FEWEST, LONGEST, MOST_TALES, STORIES, Session, Store, key_from
+from .store import CHOICES, LONGEST, MOST_TALES, Session, Store, key_from
 
 INDIA = timezone(timedelta(hours=5, minutes=30))
-# One story: 10 for each card in its place, 100 for all six, 80 if a hint helped. 70 is from the older quiz.
-POINTS = {0, 10, 20, 30, 40, 80, 100}
-OLD_POINTS = POINTS | {70}
+# Points from the two older games. Nobody earns them now, but they stay in players' accounts.
+POINTS = {0, 10, 20, 30, 40, 70, 80, 100}
 FIRST_DAY = "2026-12-26"
 MOST_DAYS = 60  # in one call. More would not fit in the biggest body.
 COOKIE = "__session"
 GOOGLES_DAY = timezone(timedelta(hours=-8))  # Firestore's free limits start again at midnight in California
 Topic = Literal[
-    "Fun", "India", "Money and you", "World", "Politics and civics", "Science and tech", "This day in history",  # the older quiz. Its days stay in players' accounts.
+    "Fun", "India", "Money and you", "World", "Politics and civics", "Science and tech", "This day in history",
     "Story 1", "Story 2", "Story 3", "Story 4", "Story 5",
 ]
 TOPICS = get_args(Topic)
@@ -43,16 +42,10 @@ def _one_of(allowed: set[int]):
 
 
 Points = Annotated[int, Field(strict=True), _one_of(POINTS)]
-SavedPoints = Annotated[int, Field(strict=True), _one_of(OLD_POINTS)]
-PlayId = Annotated[str, Path(pattern=r"^[0-9a-f]{32}\z")]
 
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
-
-
-class Play(Strict):
-    scores: Annotated[list[Points], Field(min_length=FEWEST, max_length=STORIES)]
 
 
 # One picture story: which of the two answers was picked, five times. -1 when the time ran out.
@@ -70,7 +63,7 @@ class GoogleCredential(Strict):
 
 class Days(Strict):
     days: Annotated[list[str], Field(max_length=MOST_DAYS)]
-    scores: Annotated[dict[str, dict[Topic, SavedPoints]], Field(max_length=MOST_DAYS)]
+    scores: Annotated[dict[str, dict[Topic, Points]], Field(max_length=MOST_DAYS)]
 
 
 def _is_date(text: str) -> bool:
@@ -117,22 +110,22 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
         return session
 
     # These are plain functions, so FastAPI runs each in its own thread while the database answers.
-    @app.get("/api/v1/days/{date}")
-    def read_day(date: str):
-        return store.counts(open_day(date))
-
-    # An alert service asks this every few minutes. The crowd counts are remembered for a moment, so asking often costs little.
+    # An alert service asks this every few minutes. The counts are remembered for a moment, so asking often costs little.
     @app.api_route("/api/v1/health", methods=["GET", "HEAD"])
     def health():
-        store.counts(clock().astimezone(INDIA).date().isoformat())
+        store.chosen(clock().astimezone(INDIA).date().isoformat())
         return {"ok": True}
 
-    # Only a signed-in player can add a score, once a day. The score itself is never saved next to who sent it.
-    # The game's own play id is still checked, but it no longer decides anything: a player could make up a new one each time.
-    @app.put("/api/v1/days/{date}/plays/{id}")
-    def save_play(date: str, id: PlayId, play: Play, session: Annotated[Session, Depends(logged_in)]):
+    # How many players picked each answer. Looking is open to all.
+    @app.get("/api/v1/tales/{date}")
+    def read_tales(date: str):
+        return store.chosen(open_day(date))
+
+    # Only a signed-in player is counted, once a day. The picks are never saved next to who sent them.
+    @app.put("/api/v1/tales/{date}/picks")
+    def save_picks(date: str, sent: Picks, session: Annotated[Session, Depends(logged_in)]):
         open_day(date)
-        return count_once(play_key(settings.player_key, session.player, date), lambda: store.counts(date), lambda key: store.add_play(date, key, play.scores))
+        return count_once(f"tale-{play_key(settings.player_key, session.player, date)}", lambda: store.chosen(date), lambda key: store.add_picks(date, key, sent.picks))
 
     def count_once(key: str, look, add):
         with lock:
@@ -145,16 +138,6 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
         with lock:
             counted.add(key)
         return counts
-
-    # The picture stories: how many players picked each answer. The same rules as for scores.
-    @app.get("/api/v1/tales/{date}")
-    def read_tales(date: str):
-        return store.chosen(open_day(date))
-
-    @app.put("/api/v1/tales/{date}/picks")
-    def save_picks(date: str, sent: Picks, session: Annotated[Session, Depends(logged_in)]):
-        open_day(date)
-        return count_once(f"tale-{play_key(settings.player_key, session.player, date)}", lambda: store.chosen(date), lambda key: store.add_picks(date, key, sent.picks))
 
     def signed_in(request: Request, session: Annotated[Session, Depends(logged_in)]) -> Session:
         # An old tab can still belong to the last person on this device, while the browser sends the new one's cookie.

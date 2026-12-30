@@ -5,7 +5,7 @@ import { touchy } from './care'
  * Its lists of events in India, of what India suddenly reads and of this year's viral moments show what is fresh. The "unusual articles" lists hold the funny ones.
  * An article is a second-hand source, so every step also has to match an exact line of it.
  */
-export interface Idea { title: string; kind: 'news' | 'big' | 'fun'; about: string; /** Asked for by Parth, so a long article is fine too. */ asked?: boolean; /** Words that find the right part of a wide article. */ focus?: string }
+export interface Idea { title: string; kind: 'news' | 'fun'; about: string; /** Asked for by Parth, so a long article is fine too. */ asked?: boolean; /** Words that find the right part of a wide article. */ focus?: string }
 export interface Article { title: string; url: string; text: string }
 
 const API = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&'
@@ -53,9 +53,6 @@ export const isArticle = (url: string) => /^https:\/\/en\.wikipedia\.org\/wiki\/
 const inTurn = (lists: string[][]) => [...new Set(Array.from({ length: Math.max(0, ...lists.map((l) => l.length)) }, (_, i) => lists.flatMap((l) => l.slice(i, i + 1))).flat())]
 /** What a year is remembered for besides crime and politics. */
 const YEAR = ['in Internet culture', 'in Indian sport', 'in Indian cinema', 'in science', 'in artificial intelligence']
-/** Money, trade, space and rules that people in India feel. Google's 2026 list for India has the gold rate first and "delimitation meaning" second among meanings. */
-const DAILY_LIFE = ['Reserve Bank of India', 'Foreign trade of India', 'Digital India initiatives', 'Consumer protection in India', 'ISRO space probes']
-
 /** The articles in one of Wikipedia's categories. */
 async function inside(name: string, get: typeof fetch): Promise<string[]> {
   type Members = { query: { categorymembers: { title: string }[] } }
@@ -84,13 +81,6 @@ export async function inTheNews(now: Date, get: typeof fetch): Promise<Idea[]> {
   return describe(inTurn([[...a, ...b, ...c], rising, ...year]), 'news', get)
 }
 
-/** Important changes: the laws of this year and last year, what India's courts decided, money, trade and daily life. The list of world politics was tried on 29 December 2026: it was nearly all wars that don't touch India. */
-export async function important(now: Date, get: typeof fetch): Promise<Idea[]> {
-  const year = now.getUTCFullYear(), lists = [year, year - 1].flatMap((y) => [`${y} in Indian law`, `Acts of the Parliament of India ${y}`])
-  const got = await Promise.allSettled([...lists, 'Indian constitutional case law', 'Supreme Court of India cases', ...DAILY_LIFE].map((name) => inside(name, get)))
-  return describe(inTurn(got.map((g) => (g.status === 'fulfilled' ? g.value : []))), 'big', get)
-}
-
 /** Funny true stories of any age, from three of the lists each day. */
 export async function unusual(seed: number, get: typeof fetch): Promise<Idea[]> {
   type Links = { query: { pages: { links?: { title: string }[] }[] } }
@@ -99,17 +89,16 @@ export async function unusual(seed: number, get: typeof fetch): Promise<Idea[]> 
     .filter((t, i, all) => all.indexOf(t) === i && !NOT_A_STORY.test(t) && !/\bparty\b/i.test(t) && !touchy(t)).map((title) => ({ title, kind: 'fun', about: '' }))
 }
 
-/** Politics in the news is important news, never a light story. Null when it is neither. */
-const kindOf = (text: string, kind: Idea['kind']): Idea['kind'] | null => (kind !== 'big' && !touchy(text) && !/\bparty\b/i.test(text) ? kind : kind !== 'fun' && !touchy(text, true) ? 'big' : null)
+/** Politics and sad news are never a light story. */
+const isLight = (text: string) => !touchy(text) && !/\bparty\b/i.test(text)
 /** Adds the one-line description, 50 titles at a time. */
 async function describe(titles: string[], kind: Idea['kind'], get: typeof fetch): Promise<Idea[]> {
   type Said = { query?: { pages: { title: string; description?: string; missing?: boolean }[] } }
-  const wanted = titles.filter((t) => !NOT_A_STORY.test(t) && kindOf(t, kind)), out: Idea[] = []
+  const wanted = titles.filter((t) => !NOT_A_STORY.test(t) && isLight(t)), out: Idea[] = []
   for (let i = 0; i < wanted.length; i += 50) {
     const { query } = await json<Said>(`${API}action=query&prop=description&redirects=1&titles=${encodeURIComponent(wanted.slice(i, i + 50).join('|'))}`, get)
     for (const p of query?.pages ?? []) {
-      const as = p.missing ? null : kindOf(`${p.title}. ${p.description ?? ''}`, kind)
-      if (as) out.push({ title: p.title, kind: as, about: p.description ?? '' })
+      if (!p.missing && isLight(`${p.title}. ${p.description ?? ''}`)) out.push({ title: p.title, kind, about: p.description ?? '' })
     }
   }
   return out

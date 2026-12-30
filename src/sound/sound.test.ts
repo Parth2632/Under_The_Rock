@@ -61,71 +61,19 @@ test('a right hit is bigger than a wrong one, and grows with the run', () => {
   const parts = (name: 'right' | 'wrong', run = 0) => { started.length = 0; s.play(name, run); return started.length }
   expect(parts('right')).toBeGreaterThan(parts('wrong')); expect(parts('right', 5)).toBeGreaterThan(parts('right'))
 })
-/** Stands in for the browser drawing a part of the music ahead of time. */
-class FakeOffline extends FakeContext {
-  startRendering = async () => ({ music: true })
-}
-const tunesOn = (box: Storage = localStorage) => makeSound({ Context: FakeContext as unknown as typeof AudioContext, Offline: FakeOffline as unknown as typeof OfflineAudioContext, box, tunes: true })
-const withMusic = (box?: Storage) => { const s = tunesOn(box); s.musicHere(true); return s }
-const playing = () => live.filter((n) => (n.buffer as { music?: boolean } | null)?.music && !n.stopped)
-const settle = () => vi.advanceTimersByTimeAsync(50)
-
-test('music starts with the first tap, not before, and keeps going', async () => {
-  const s = withMusic(); off = s.attach(); await settle()
-  expect(playing()).toHaveLength(0)
-  tap(); await settle()
-  expect(playing()).toHaveLength(1)
-  for (let t = 1; t <= 60; t++) { contexts[0].currentTime = t; await vi.advanceTimersByTimeAsync(1000) }
-  expect(playing().length).toBeGreaterThanOrEqual(3)
-})
-test('the music button stops only the music, and the choice is remembered', async () => {
-  const s = withMusic(); off = s.attach(); tap(); await settle()
-  s.setMusic(false)
-  expect(playing()).toHaveLength(0)
-  started.length = 0; s.play('wrong'); expect(started.length).toBeGreaterThan(0)
-  for (let t = 1; t <= 60; t++) { contexts[0].currentTime = t; await vi.advanceTimersByTimeAsync(1000) }
-  expect(playing()).toHaveLength(0)
-  expect(withMusic().music()).toBe(false)
-  s.setMusic(true); await settle()
-  expect(playing()).toHaveLength(1)
-})
-test('mute stops music and effects, and no music comes back by itself', async () => {
-  const s = withMusic(); off = s.attach(); tap(); await settle()
-  s.setMode('off')
-  for (let t = 1; t <= 60; t++) { contexts[0].currentTime = t; await vi.advanceTimersByTimeAsync(1000) }
-  expect(playing()).toHaveLength(0)
-  tap(); await settle()
-  expect(playing()).toHaveLength(0)
-  s.setMode('on'); await settle()
-  expect(playing()).toHaveLength(1)
-})
 test('a phone that never wakes its sound gets a fresh one on the next tap', async () => {
-  const s = withMusic(); off = s.attach()
-  tap(); await settle()
+  const s = make(); off = s.attach()
+  tap(); await vi.advanceTimersByTimeAsync(50)
   contexts[0].state = 'interrupted'; contexts[0].resume = vi.fn(() => new Promise<undefined>(() => {})) as never
-  tap(); await vi.advanceTimersByTimeAsync(2000); tap(); await settle()
-  expect(contexts.filter((c) => !(c instanceof FakeOffline))).toHaveLength(2)
+  tap(); await vi.advanceTimersByTimeAsync(2000); tap(); await vi.advanceTimersByTimeAsync(50)
+  expect(contexts).toHaveLength(2)
   expect(contexts[0].close).toHaveBeenCalled()
-  expect(playing().length).toBeGreaterThan(0)
 })
-test('music plays only where the page allows it', async () => {
-  const s = tunesOn(); off = s.attach(); tap(); await settle()
-  expect(playing()).toHaveLength(0)
-  s.musicHere(true); await settle()
-  expect(playing()).toHaveLength(1)
-  s.musicHere(false); tap(); await settle()
-  expect(playing()).toHaveLength(0)
-  started.length = 0; s.play('wrong'); expect(started.length).toBeGreaterThan(0) // the effects stay
-})
-test('music can be left out of the game', async () => {
-  const s = makeSound({ tunes: false, Context: FakeContext as unknown as typeof AudioContext, Offline: FakeOffline as unknown as typeof OfflineAudioContext }); off = s.attach(); tap(); await settle()
-  expect(s.hasMusic).toBe(false)
-  expect(playing()).toHaveLength(0)
-})
-test('without music support the effects still work', () => {
+test('the music choice is remembered, and leaves the effects alone', () => {
   const s = make(); off = s.attach(); tap()
-  expect(() => s.setMusic(true)).not.toThrow()
+  s.setMusic(false)
   started.length = 0; s.play('wrong'); expect(started.length).toBeGreaterThan(0)
+  expect(make().music()).toBe(false)
 })
 test('buttons tap, except the ones that make their own sound, and links stay quiet', () => {
   document.body.innerHTML = '<button id="a"><i id="in"></i></button><button data-quiet id="dig"></button><a id="link"></a><button id="off" disabled></button>'

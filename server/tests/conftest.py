@@ -95,6 +95,3 @@ def world():
 def visitor(world):
     return world.visitor()
 
-
-def play_id() -> str:
-    return uuid.uuid4().hex

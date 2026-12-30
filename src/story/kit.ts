@@ -1,6 +1,5 @@
-import { box, canvas, hash, noise, type Ctx } from '../dig/pixels'
-import { drawSky } from '../dig/earth'
-import { drawSun } from '../dig/street'
+import { box, canvas, hash, noise, type Ctx } from './pixels'
+import { drawSky, drawSun } from './sky'
 
 /* Drawings every story can use: sky, hills, trees, ground, birds, paper, and the background for the choice cards. */
 export const INK = '#1a0f0b'
