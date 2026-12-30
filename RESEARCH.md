@@ -791,3 +791,16 @@ Later: show how many players chose the same, once there are real players to coun
 | Google Translate | not used | Google's price page: 500,000 letters a month free | Whether it needs a billing account was not confirmed | Word for word, jokes suffer | A writer model, with numbers checked by code |
 
 **How we will know:** an older player finishes one story without help.
+
+## Why do story reels with an AI voice and lit-up words hold people, and what can we use?
+30 December 2026, quick size: three searches, summaries only.
+
+**Answer:** use the voice with the spoken word lit up. Leave out the second moving picture.
+
+| Technique | Grade | Source | What it says | Limits | Here |
+|---|---|---|---|---|---|
+| Light up each word as it is said | C | [Gerbier 2015](https://www.isca-archive.org/slate_2015/gerbier15_slate.pdf), children; [a study of 25 adults with aphasia](https://pmc.ncbi.nlm.nih.gov/articles/PMC7959096) | Eyes follow the lit word, and readers prefer it, the weakest most of all | Neither found better understanding | Used, only while the voice reads |
+| Gameplay running beside the story | against | [Split-screen preprint, 75 and 100 people](https://sciety.org/articles/activity/10.31234/osf.io/wumxc_v1) | Memory was the same with and without it. In one study plain videos were more interesting | Not reviewed yet | Not used |
+| Word-by-word captions raise watch time by 34% | D | [A caption tool's own blog](https://dev.to/clamper_ai/how-ai-caption-styles-affect-watch-time-and-engagement-409i) | | They sell the tool | Not counted as proof |
+
+**Strongest evidence against us:** a [2023 paper](https://ar5iv.labs.arxiv.org/html/2307.05870) calls lit-up captions "useful but distracting" in its title. So it happens only when the player turns the voice on.

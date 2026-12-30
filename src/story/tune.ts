@@ -2,29 +2,30 @@ import type { Sound } from '../sound/sound'
 import type { Speak } from './voice'
 
 /* Music and sounds that belong to a story. All made in the browser and written for this game, so nothing to load or license.
-   Each song has two layers that always play together: a bed (drums, bass, chords) and a tune. The tune steps back while the player reads, and songs change only on a bar line. */
+   Each song has two layers that always play together: a bed (chords, bass, a light step) and a tune. The tune stops while the player reads, and songs change only on a bar line. */
 export type Mood = 'village' | 'match' | 'sneaky' | 'trouble'
 export const FX = ['crowd', 'lights', 'crack', 'shutter', 'radio', 'whistle', 'chatter', 'rustle', 'splash', 'bubbles', 'pump', 'press', 'thud', 'pop'] as const
 export type Fx = (typeof FX)[number]
 export interface StorySound extends Sound { fx: (name: Fx) => void; mood: (name: Mood) => void; /** True while a scene plays, false while the player reads and chooses. */ scene: (on: boolean) => void; /** True while a line is read aloud, so everything else steps back. */ talk: (on: boolean) => void; /** Plays a recorded line. */ speak: Speak }
 
 const PITCH: Record<string, number> = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71 }
-const CHORD: Record<string, number[]> = { C: [48, 60, 64, 67], F: [53, 60, 65, 69], G: [55, 59, 62, 67], A: [57, 60, 64, 69], D: [50, 62, 65, 69], E: [52, 59, 64, 67] }
-/** beat: D open low drum, d soft low drum, t rim, c clap. stab: x chord. One letter is half a beat, "." is quiet, ' is one octave up. Sixteen bars, so it takes over half a minute to come round. */
-interface Song { bpm: number; swing: number; chords: string; beat: [string, string]; stab: string; tune: string; lead: 'flute' | 'tumbi' | 'muted'; loud: number }
+/** The bass, then three notes close together. Sevenths and sixths, so it stays warm and never pushes. */
+const CHORD: Record<string, number[]> = { C: [48, 64, 67, 71], F: [53, 64, 69, 72], G: [55, 62, 67, 71], A: [57, 64, 67, 72], D: [50, 62, 65, 72], E: [52, 62, 67, 71] }
+/** keys: when the chord is played, X full and x soft. beat: d soft low drum, b brush. tune: one letter is half a beat, "." is quiet, ' is one octave up. Sixteen bars, so it takes close to a minute to come round. */
+interface Song { bpm: number; swing: number; chords: string; keys: [string, string]; beat: string; tune: string; loud: number }
 export const SONGS: Record<Mood, Song> = {
-  // An easy evening in the fields: a flute over plucked strings.
-  village: { bpm: 84, swing: 0.1, chords: 'C C F C A F G G C C F C A G C C', beat: ['d..t..d.', 'd..t.td.'], stab: 'x.x.x.x.', lead: 'flute', loud: 0.13,
-    tune: "....E.G. A.G.E... ....F.A. G....... ....C'.A. G.F.A... G....... ........ ....E.G. A.C'.A.G. A.F..... E.G..... A...G.E. D...B... C....... ........" },
-  // Match night: a one-string hook that answers itself, on a dhol.
-  match: { bpm: 104, swing: 0.24, chords: 'C C F G C C F G A A F F C G C C', beat: ['D.tD.tDt', 'D.tD.tct'], stab: '..x..x..', lead: 'tumbi', loud: 0.6,
-    tune: "G.G.A.G. E...G... A.A.C'.A. G....... G.G.A.G. E...C... D.E.D... C....... E.E.A... C'.B.A... A.G.F... A....... G.E.C.E. G...B... C'..G..E. C......." },
-  // Doing something you should not: short plucks on tiptoe.
-  sneaky: { bpm: 94, swing: 0.2, chords: 'C C A A F F G G C C A A F G C C', beat: ['d...t...', 'd...t.t.'], stab: '..x...x.', lead: 'muted', loud: 0.95,
-    tune: "C.E.G.E. ......G. A.G.E.C. ........ F.A.C'.A. ......A. G.F.D.B. ........ C.E.G.E. ....G.G. A.C'.A.E. ........ A.F.D.F. G...D... C...G... C......." },
-  // Caught. The same instruments, fewer notes.
-  trouble: { bpm: 94, swing: 0.2, chords: 'A A D D A A E E A A D D F G A A', beat: ['d.....d.', 'd...t...'], stab: '....x...', lead: 'muted', loud: 0.9,
-    tune: "A...C'... ........ F...D... ........ E...A... ........ G...E... ........ A.B.C'.A. ........ D...F... ........ A...F... G...B... A....... ........" },
+  // An easy evening: slow keys, and a small bell-like tune with a lot of air in it.
+  village: { bpm: 70, swing: 0.12, chords: 'C A F G C A D G F C D A F G C C', keys: ['X.......', 'X...x...'], beat: '........', loud: 0.17,
+    tune: "....E.G. ....A... ....G.E. ........ ....C'.A. ....G... ....F.D. ........ ....A.C'. ....G... ....F.A. ....E... ....A.G. ....D... ....C... ........" },
+  // Something is going on: the same keys, with a light step under them.
+  match: { bpm: 84, swing: 0.2, chords: 'C C F F A A G G F F C A D G C C', keys: ['X..x....', 'X..x..x.'], beat: 'd..bd..b', loud: 0.16,
+    tune: "..G.A... G....... ..A.C'.. A....... ..E.G... E....... ..D.G... ........ ..A.C'.. A.G..... ..E.G... C'....... ..F.A... G...D... C....... ........" },
+  // Up to something: single short notes that wait for each other.
+  sneaky: { bpm: 78, swing: 0.24, chords: 'A A D D F F G G A A D F C G A A', keys: ['..x...x.', '..x.....'], beat: 'd.......', loud: 0.17,
+    tune: "E...G... ........ A...F... ........ C'..A... ........ B...G... ........ E...G... ....A... D...F... ....E... G...E... D....... A....... ........" },
+  // It went wrong: hardly anything.
+  trouble: { bpm: 62, swing: 0, chords: 'A A F F D D G G A A F F D G C C', keys: ['X.......', 'X.......'], beat: '........', loud: 0.13,
+    tune: "....E... ........ ....C'... ........ ....A... ........ ....G... ........ ....E... ........ ....A... ........ ....F... ....D... ....E... ........" },
 }
 export const bar = (m: Mood) => 240 / SONGS[m].bpm
 export const BARS = 16
@@ -67,35 +68,25 @@ type Kit = ReturnType<typeof kit>
 /** Writes one layer of a song onto an offline studio. */
 export function perform(ctx: BaseAudioContext, m: Mood, layer: 'bed' | 'tune'): void {
   const S = SONGS[m], half = 30 / S.bpm, soft = ctx.createBiquadFilter()
-  soft.type = 'lowpass'; soft.frequency.value = 5200; soft.Q.value = 0.4; soft.connect(ctx.destination)
-  const { slide, hiss, pluck, hit } = kit(ctx, room(ctx, 0.9, 0.5, soft))
+  soft.type = 'lowpass'; soft.frequency.value = 2600; soft.Q.value = 0.3; soft.connect(ctx.destination)
+  const { slide, hiss } = kit(ctx, room(ctx, 1.8, 0.55, soft))
   // Nobody plays exactly on time or equally loud, so neither does this.
-  const when = (i: number) => (i + (i % 2 ? S.swing : 0)) * half + R(0, 0.012), feel = () => R(0.82, 1.1), hz = (k: number) => 440 * 2 ** ((k - 69) / 12)
+  const when = (i: number) => (i + (i % 2 ? S.swing : 0)) * half + R(0, 0.014), feel = () => R(0.85, 1.05), hz = (k: number) => 440 * 2 ** ((k - 69) / 12)
+  /** An old electric piano: a round note, and a small bell on top that dies first. */
+  const key = (at: number, k: number, v: number, long: number) => { slide(at, hz(k), hz(k), v, long, 'sine', 0.014); slide(at, hz(k) * 1.003, hz(k) * 1.003, v * 0.35, long * 0.8, 'triangle', 0.02, 900); slide(at, hz(k) * 4, hz(k) * 4, v * 0.05, long * 0.18, 'sine', 0.004) }
   if (layer === 'bed') S.chords.split(' ').forEach((c, b) => {
-    const [bass, ...up] = CHORD[c], beat = S.beat[b % 4 === 3 ? 1 : 0]
+    const [bass, ...up] = CHORD[c], keys = S.keys[b % 4 === 3 ? 1 : 0]
+    slide(when(b * 8), hz(bass - 12), hz(bass - 12), 0.17 * feel(), half * 7.4, 'sine', 0.05); slide(when(b * 8), hz(bass), hz(bass), 0.07, half * 5, 'triangle', 0.05, 500)
     for (let i = 0; i < 8; i++) {
       const at = when(b * 8 + i), v = feel()
-      if (i === 0 || i === 4) pluck(at, bass - (bass > 52 ? 12 : 0) + (i ? 7 : 0), 0.5 * v, half * 2.6, 0.22, 0.995)
-      if (S.stab[i] === 'x') { if (m === 'village') pluck(at, up[(i / 2) % 3], 0.2 * v, half * 3, 0.45, 0.996); else up.forEach((k, j) => pluck(at + j * 0.011, k, 0.13 * v, m === 'match' ? half * 1.1 : half * 0.7, 0.5, m === 'match' ? 0.992 : 0.982)) }
-      if (beat[i] === 'D') { hit(at, 68, 0.42 * v, 0.26, 0.14); hiss(at, 0.03, 0.09, 'bandpass', 500, 300) }
-      if (beat[i] === 'd') hit(at, 74, 0.24 * v, 0.2, 0.08)
-      if (beat[i] === 't') { hiss(at, 0.1 * v, 0.035, 'bandpass', 2300, 1700, 0.001, 1.6); slide(at, 520, 430, 0.07 * v, 0.05, 'triangle', 0.001) }
-      if (beat[i] === 'c') for (const t of [0, 0.011, 0.024]) hiss(at + t, 0.13 * v, t ? 0.09 : 0.03, 'bandpass', 1500, 1200, 0.001, 1.1)
+      if (keys[i] !== '.') up.forEach((k, j) => key(at + j * 0.022, k, (keys[i] === 'X' ? 0.085 : 0.05) * v, half * (keys[i] === 'X' ? 7 : m === 'sneaky' ? 1.1 : 3)))
+      if (S.beat[i] === 'd') slide(at, 105, 58, 0.17 * v, 0.24, 'sine', 0.006)
+      if (S.beat[i] === 'b') hiss(at, 0.022 * v, 0.13, 'bandpass', 2100, 1500, 0.02, 0.7)
     }
   })
   else {
     const notes = S.tune.replaceAll(' ', '').match(/[A-G.]'?/g) ?? []
-    notes.forEach((l, i) => {
-      if (l === '.') return
-      let gap = 1; while (gap < 6 && notes[(i + gap) % notes.length] === '.') gap++
-      const at = when(i), k = PITCH[l[0]] + (l[1] ? 12 : 0), v = S.loud * feel(), long = half * gap
-      if (S.lead === 'flute') { // breath on the front, and a wobble that comes in late
-        const o = slide(at, hz(k + 12) * 0.985, hz(k + 12), v, Math.max(0.35, long * 1.05), 'sine', 0.06), w = ctx.createOscillator(), g = ctx.createGain()
-        w.frequency.value = 5; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(hz(k + 12) * 0.006, at + 0.45); w.connect(g); g.connect(o.frequency); w.start(at); w.stop(at + long + 0.4)
-        slide(at, hz(k + 24), hz(k + 24), v * 0.13, long, 'sine', 0.05); hiss(at, v * 0.16, 0.16, 'bandpass', hz(k + 12), hz(k + 12), 0.02, 3)
-      } else if (S.lead === 'tumbi') { pluck(at, k + 12, v, Math.min(1.1, long * 1.4), 0.8, 0.993); pluck(at + 0.006, k, v * 0.6, Math.min(1.1, long * 1.4), 0.6, 0.994); if (gap > 3) pluck(at + half, k + 12, v * 0.4, half, 0.7, 0.99) }
-      else { pluck(at, k, v, half * 1.3, 0.55, 0.978); pluck(at, k + 12, v * 0.35, half * 0.8, 0.5, 0.97) }
-    })
+    notes.forEach((l, i) => { if (l !== '.') key(when(i), PITCH[l[0]] + (l[1] ? 12 : 0) + (m === 'trouble' ? 0 : 12), S.loud * feel(), Math.max(1.1, half * 3.2)) })
   }
 }
 export const EFFECTS: Record<Fx, (k: Kit, at: number) => void> = {
@@ -125,7 +116,7 @@ export const EFFECTS: Record<Fx, (k: Kit, at: number) => void> = {
   pop: ({ slide }, at) => { slide(at, 330, 660, 0.16, 0.08) },
 }
 /** Quiet on purpose: people play this next to other people. */
-const FX_LEVEL = 0.7, BAND_LEVEL = 0.24
+const FX_LEVEL = 0.7, BAND_LEVEL = 0.14
 /** The last step stops sounds from ever piling up too high. */
 export function desk(ctx: BaseAudioContext) {
   const limit = ctx.createDynamicsCompressor(), soft = ctx.createBiquadFilter(), fx = ctx.createGain(), band = ctx.createGain()
@@ -162,8 +153,8 @@ function player(ctx: AudioContext, out: AudioNode) {
       now = { m, from: at, parts: lay(at, b) }
       timer = setTimeout(() => turn(mine, b), 700)
     },
-    /** While the player reads, the tune almost goes and the bed gets softer. */
-    scene(on: boolean) { const t = ctx.currentTime; level = on ? 1 : 0.6; tune.gain.setTargetAtTime(on ? 1 : 0.25, t, 0.35); all.gain.setTargetAtTime(level, t, 0.35) },
+    /** While the player reads, the tune stops and only soft chords stay. */
+    scene(on: boolean) { const t = ctx.currentTime; level = on ? 1 : 0.35; tune.gain.setTargetAtTime(on ? 1 : 0, t, 0.35); all.gain.setTargetAtTime(level, t, 0.35) },
     duck(s: number) { const t = ctx.currentTime; all.gain.setTargetAtTime(level * 0.35, t, 0.04); all.gain.setTargetAtTime(level, t + s, 0.3) },
   }
 }
@@ -184,14 +175,14 @@ export function storySound(sound: Sound): StorySound {
     mood: (m) => { now = m; follow() },
     scene: (on) => { playing = on; band?.scene(on) },
     talk: (on) => { if (!ctx || !made) return; const t = ctx.currentTime; made.band.gain.setTargetAtTime(BAND_LEVEL * (on ? 0.35 : 1), t, 0.12); made.fx.gain.setTargetAtTime(FX_LEVEL * (on ? 0.6 : 1), t, 0.12) },
-    speak: (url) => {
+    speak: (url, begun) => {
       let end!: (whole: boolean) => void, done = false, node: AudioBufferSourceNode | null = null, id: ReturnType<typeof setTimeout> | undefined
       const over = new Promise<boolean>((r) => { end = (whole) => { if (done) return; done = true; clearTimeout(id); try { node?.stop() } catch { /* it never began */ } r(whole) } })
       const c = ctx
       if (!c || sound.mode() === 'off') end(false)
       else void clip(c, url).then((b) => {
         if (done) return
-        node = c.createBufferSource(); node.buffer = b; node.connect(c.destination); node.onended = () => end(true); node.start()
+        node = c.createBufferSource(); node.buffer = b; node.connect(c.destination); node.onended = () => end(true); node.start(); begun(b.duration)
         const late = () => { if (document.visibilityState === 'hidden') id = setTimeout(late, 1000); else end(true) } // a stuck sound engine never holds the story up
         id = setTimeout(late, b.duration * 1000 + 2500)
       }, () => end(false))

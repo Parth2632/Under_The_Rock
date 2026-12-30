@@ -7,11 +7,13 @@ import type { StorySound } from '../story/tune'
 import type { Beat, StoryFile } from '../story/types'
 import { choiceLine, hush } from '../story/voice'
 import { still } from '../story/world'
-import { LangButtons, useLang } from './lang'
+import { LangButtons, Said, useLang, useSaidChoice } from './lang'
 import { SoundButtons } from './SoundButton'
 
 /** Seconds for each choice. When they run out nothing is lost: the story goes the way it really went. */
-const LIMIT = 45, CLOCK = 'utr:story-clock', READ_MS = 2800, SHOWN_MS = 1500
+const LIMIT = 45, CLOCK = 'utr:story-clock', SHOWN_MS = 1500
+/** Time to read a line without hurrying. A tap still moves on. */
+const readMs = (line: string) => Math.min(7500, 1500 + line.length * 75)
 const clockSaved = () => { try { return localStorage.getItem(CLOCK) !== 'off' } catch { return true } }
 /** Sand running out above the choices. It waits while the page is hidden. */
 function Clock({ sound, over }: { sound: StorySound; over: () => void }) {
@@ -45,7 +47,7 @@ export function Told({ story, picks, button, onNext }: { story: StoryFile; picks
   return (
     <section className="full" aria-label={w.full}>
       <div className="head"><h2>{story.end.find(([k]) => n <= k)![1]}</h2><p>{w.matched(story.match, n)}</p></div>
-      <ol className="told">{story.told.map((t, i) => <li key={t.text}><img src={pics[i]} alt="" /><span>{t.text.split('*').map((x, j) => (j % 2 ? <strong key={x}>{x}</strong> : x))}</span></li>)}</ol>
+      <ol className="told">{story.told.map((t, i) => <li key={t.text}><img src={pics[i]} alt="" /><span><Said line={t.text} /></span></li>)}</ol>
       <p className="src">{w.sources}: {story.sources.map(({ title, url }, i) => <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noopener noreferrer">{title}</a></span>)}</p>
       <button type="button" className="btn" onClick={onNext}>{button.says}{button.small && <small>{button.small}</small>}</button>
     </section>
@@ -63,6 +65,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext }: Props
   const { t, tell } = useLang()
   const pics = useMemo(() => cardPics(moments, artBox(story.drawings)), [story, moments])
   const done = at === last, step = moments[at]
+  const said = useSaidChoice(step ? choiceLine(step, t) : '', step?.choices[0] ?? '')
   useEffect(() => {
     const s = stage(view.current!, story, sound, setNote)
     show.current = s
@@ -89,12 +92,12 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext }: Props
     hush(); setBusy(true)
     if (first) {
       setNote(first); setWay(wrong ? 'yours' : '')
-      await Promise.all([wrong && s.play(wrong), s.wait(READ_MS), tell(first)])
+      await Promise.all([wrong && s.play(wrong), s.wait(readMs(first)), tell(first)])
       if (gone()) return
       await s.jump(scene) // back to where it was
     }
     setNote(line); setWay(line && !hidden ? 'real' : ''); sound.mood(song(scene)); setNow(scene)
-    await Promise.all([s.run(scene), line && tell(line)])
+    await Promise.all([s.run(scene), line && s.wait(readMs(line)), line && tell(line)])
     if (gone()) return
     if (hidden) { setWay('real'); await s.wait(SHOWN_MS); if (gone()) return }
     setAt(scene); setMine(null); setWay(''); setBusy(false)
@@ -118,7 +121,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext }: Props
           <SoundButtons sound={sound} />
         </div>
         {!done && <main className="say" aria-live="polite" key={busy ? `n${note}` : `s${at}`}>
-          {busy ? note && <>{way && <small className={way}>{way === 'yours' ? t.yours : mine === step?.real ? t.same : t.real}</small>}<p>{note}</p></> : at < 0 ? <><h1>{start.say}</h1><p>{t.true}</p></> : <><h1>{step.say}</h1>{step.ask && <p>{step.ask}</p>}</>}
+          {busy ? note && <div className="words">{way && <small className={way}>{way === 'yours' ? t.yours : mine === step?.real ? t.same : t.real}</small>}<p><Said line={note} /></p></div> : at < 0 ? <div className="words"><h1><Said line={start.say} /></h1><p><Said line={t.true} /></p></div> : <div className="words"><h1><Said line={step.say} /></h1>{step.ask && <p><Said line={step.ask} /></p>}</div>}
         </main>}
         {!busy && at < 0 && <div className="foot"><LangButtons lines={[start.say, t.true]} /><button type="button" className="btn" onClick={() => { hush(); void go(0, '') }}>{start.go}</button></div>}
         {step && <div className={`foot two${busy ? ' wait' : ''}${way === 'real' ? ` to${step.real}` : ''}`} key={`f${at}`}>
@@ -126,7 +129,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext }: Props
           {step.choices.map((c, i) => {
             const real = i === step.real && way === 'real'
             return (
-              <button type="button" key={c} aria-disabled={busy} data-quiet={busy ? '' : undefined} className={!busy ? '' : `${i === mine ? 'mine' : ''} ${real ? 'real' : ''}`} onClick={() => choose(i)}>
+              <button type="button" key={c} aria-disabled={busy} data-quiet={busy ? '' : undefined} className={!busy ? (said === i ? 'said' : '') : `${i === mine ? 'mine' : ''} ${real ? 'real' : ''}`} onClick={() => choose(i)}>
                 <i style={{ backgroundImage: `url(${pics[at][i]})` }} /><span>{c}</span>
                 {i === mine && <em>{t.you}</em>}
               </button>

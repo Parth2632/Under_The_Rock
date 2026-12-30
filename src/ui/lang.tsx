@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { canRead, hush, plain, read } from '../story/voice'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { canRead, hush, plain, read, sayingNow, watchSaying } from '../story/voice'
 import type { StorySound } from '../story/tune'
 import { WORDS, type Lang, type Words } from '../story/words'
 
@@ -39,4 +39,17 @@ export function LangButtons({ lines }: { lines: string[] }) {
       {canRead(lines, lang) && <button type="button" className="aloud" aria-pressed={aloud} onClick={() => setAloud(!aloud)}><i aria-hidden="true" />{t.aloud}</button>}
     </div>
   )
+}
+/** A line whose words light up while they are read aloud. Parts between stars are bold. */
+export function Said({ line }: { line: string }) {
+  const word = useSyncExternalStore(watchSaying, () => { const now = sayingNow(); return now?.line === plain(line) ? now.word : -1 })
+  let n = -1
+  return line.split('*').map((part, i) => {
+    const words = part.split(/(\s+)/).map((w, j) => { if (!w.trim()) return w; const at = ++n; return at === word ? <mark key={j}>{w}</mark> : w })
+    return i % 2 ? <strong key={i}>{words}</strong> : words
+  })
+}
+/** Which of the two choices is being read, or -1. */
+export function useSaidChoice(line: string, first: string): number {
+  return useSyncExternalStore(watchSaying, () => { const now = sayingNow(); return now?.line !== plain(line) ? -1 : now.word < first.split(/\s+/).length ? 0 : 1 })
 }

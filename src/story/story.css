@@ -90,8 +90,17 @@
 :lang(hi):is(.say, .foot, .head, .btn, .skip, .reread), :lang(hi) :is(.say, .foot, .head, .btn, .skip, .reread, .answer strong) { font-family: "Hindi", "Mukta", sans-serif; font-weight: 700; }
 :lang(hi) :is(.say h1, .say p, .say small, .head h2, .head p, .two button, .btn, .btn small, .reread button, .answer strong) { font-family: "Hindi", "Mukta", sans-serif; line-height: 1.06; }
 @media (max-height: 620px) { :lang(hi) .full .head h2 { font-size: 23px; } :lang(hi) .full .head p { font-size: 18px; margin-top: 2px; } :lang(hi) .told li { font-size: 12.5px; line-height: 1.14; } :lang(hi) .full .src { font-size: 12.5px; } :lang(hi) .full .src a { padding: 0; } :lang(hi) .full .btn { min-height: 50px; } }
+/* The words sit on their own dark plate, so nothing behind them gets in the way. */
+.words { align-self: center; display: flex; flex-direction: column; max-width: 100%; padding: 9px 16px 14px; background: rgb(28 14 8 / 84%); clip-path: var(--cut); }
+.words h1, .words p { text-shadow: none; }
+@media (max-width: 699px) and (min-height: 621px) { .words { padding: 7px 12px 11px; } .words h1 { font-size: 35px; } .words p { font-size: 29px; } .words h1 + p { font-size: 25px; margin-top: 7px; } :lang(hi) .words h1 { font-size: 32px; } :lang(hi) .words p { font-size: 28px; } :lang(hi) .words h1 + p { font-size: 24px; margin-top: 5px; } } .words small { margin-top: 2px; }
+@media (max-height: 620px) { .words { padding: 3px 10px 7px; } .words h1 { font-size: 24px; line-height: 0.9; } .words h1 + p { margin-top: 3px; font-size: 21px; } :lang(hi) .words h1 { font-size: 25px; } :lang(hi) .words h1 + p { font-size: 20px; } :lang(hi) .words p { font-size: 23px; } }
+@media (max-height: 480px) { .words { padding: 4px 14px 8px; } }
+/* While a line is read aloud, the word being said lights up, and so does the card. The letters keep their size, so nothing moves. */
+mark { background: none; color: #ffc233; } .words h1 + p mark { color: #fff; } .head h2 mark, .answer strong mark { color: #fff; } .told strong mark { color: #fff; }
+.two .said { background: var(--sun); box-shadow: inset 0 -6px 0 #9c5a17; }
 /* A big pointer that is easy to find. Phones have none. */
 html, body, .two.wait button { cursor: image-set(url("./arrow.png") 1x, url("./arrow@2.png") 2x) 1 1, default; }
-:is(button, a, [role="button"]) { cursor: image-set(url("./hand.png") 1x, url("./hand@2.png") 2x) 13 1, pointer; }
-.two button:not([aria-disabled='true']), .skip, .reread button { cursor: image-set(url("./hand.png") 1x, url("./hand@2.png") 2x) 13 1, pointer; }
+:is(button, a, [role="button"]) { cursor: image-set(url("./hand.png") 1x, url("./hand@2.png") 2x) 9 1, pointer; }
+.two button:not([aria-disabled='true']), .skip, .reread button { cursor: image-set(url("./hand.png") 1x, url("./hand@2.png") 2x) 9 1, pointer; }
 @media (min-width: 700px) and (min-height: 481px) { .recall .head { text-align: center; } }

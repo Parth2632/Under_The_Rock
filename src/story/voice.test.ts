@@ -1,4 +1,4 @@
-import { canRead, clipName, hush, linesOf, loadClips, read } from './voice'
+import { canRead, clipName, hush, linesOf, loadClips, read, sayingNow, wordTimes } from './voice'
 import { readFileSync } from 'node:fs'
 import type { StoryFile } from './types'
 import { inLang, WORDS } from './words'
@@ -32,4 +32,13 @@ test('a broken list means no reading, not a broken game', async () => {
 test('every line of the Hindi story is in the list to record, in Hindi', () => {
   const s = inLang(JSON.parse(readFileSync('public/stories/lake.json', 'utf8')) as StoryFile, 'hi')
   expect(linesOf(s, WORDS.hi).filter((l) => !/[\u0900-\u097f]/.test(l))).toEqual([])
+})
+test('words light up one after another, and go dark when it is stopped', async () => {
+  expect(wordTimes('एक रात, या तीन दिन?').map((t) => t < 1)).toEqual([true, true, true, true, true])
+  await list([clipName('one two three', 'en')]); vi.useFakeTimers()
+  const over = read(['one two three'], 'en', (_, begun) => { begun(3); let end!: (w: boolean) => void; return { over: new Promise((r) => { end = r }), stop: () => end(false) } })
+  vi.advanceTimersByTime(10); expect(sayingNow()).toEqual({ line: 'one two three', word: 0 })
+  vi.advanceTimersByTime(2000); expect(sayingNow()?.word).toBe(2)
+  hush(); vi.useRealTimers(); await over
+  expect(sayingNow()).toBeNull()
 })

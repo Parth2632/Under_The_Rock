@@ -27,9 +27,24 @@ export async function loadClips(get: typeof fetch = fetch): Promise<void> {
 export const canRead = (lines: string[], lang: Lang): boolean => lines.length > 0 && lines.every((l) => clips.has(clipName(l, lang)))
 
 /** Plays one file. `true` when it reached the end, `false` when it was stopped or could not play. */
-export type Speak = (url: string) => { over: Promise<boolean>; stop: () => void }
+export type Speak = (url: string, begun: (seconds: number) => void) => { over: Promise<boolean>; stop: () => void }
+/** When each word begins, from 0 to 1. A longer word takes longer, and a stop is a short rest. */
+export function wordTimes(line: string): number[] {
+  const need = plain(line).split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').length + 2 + (/[।.!?…]$/.test(w) ? 5 : /[,:]$/.test(w) ? 3 : 0)), all = need.reduce((a, b) => a + b, 0)
+  let at = 0
+  return need.map((n) => { const from = at / all; at += n; return from })
+}
+/** The word being said right now, so the screen can light it up. */
+export interface Saying { line: string; word: number }
+let saying: Saying | null = null, timers: ReturnType<typeof setTimeout>[] = []
+const watchers = new Set<() => void>()
+const light = (now: Saying | null) => { saying = now; watchers.forEach((w) => w()) }
+const dark = () => { timers.forEach(clearTimeout); timers = []; if (saying) light(null) }
+export const sayingNow = (): Saying | null => saying
+export function watchSaying(then: () => void): () => void { watchers.add(then); return () => { watchers.delete(then) } }
+
 let stop = () => {}, run = 0
-export const hush = (): void => { run++; stop() }
+export const hush = (): void => { run++; dark(); stop() }
 /** Reads the lines one after the other. It ends early when the player taps on or something else is read. */
 export async function read(lines: string[], lang: Lang, speak: Speak): Promise<void> {
   hush()
@@ -37,8 +52,11 @@ export async function read(lines: string[], lang: Lang, speak: Speak): Promise<v
   for (const line of lines) {
     const name = clipName(line, lang)
     if (!clips.has(name)) continue
-    const one = speak(`${base}${name}.mp3`)
+    const said = plain(line), one = speak(`${base}${name}.mp3`, (seconds) => { if (mine === run) timers = wordTimes(said).map((at, word) => setTimeout(() => light({ line: said, word }), at * seconds * 950)) })
     stop = one.stop
-    if (!(await one.over) || mine !== run) return
+    const whole = await one.over
+    if (mine !== run) return
+    dark()
+    if (!whole) return
   }
 }
