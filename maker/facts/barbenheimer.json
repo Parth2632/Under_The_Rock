@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-31",
+  "found": true,
+  "stories": [
+    {
+      "id": "barbenheimer",
+      "domain": "films and TV",
+      "age": "2023",
+      "premise": "Barbenheimer was a 2023 movie craze around two films, Barbie and Oppenheimer, released on the same day.",
+      "question": "How did a studio clash turn Barbie and Oppenheimer into Barbenheimer?",
+      "about": "Two rival films becoming one hit event",
+      "sources": [
+        {
+          "title": "Wikipedia: Barbenheimer",
+          "url": "https://en.wikipedia.org/wiki/Barbenheimer"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Christopher Nolan slams Warner Bros. for sending its 2021 films to streaming",
+          "link": "",
+          "when": "December 2020",
+          "note": "Filmmakers love the big screen, and hate finding out about streaming at breakfast.",
+          "quote": "In December 2020, citing the impact of the COVID-19 pandemic on cinema, WarnerMedia, the then-parent company of Warner Bros. Pictures, announced it would release all of its upcoming 2021 films exclusively on its streaming service, HBO Max, in what was nicknamed \"Project Popcorn\". This decision was heavily criticized the same month by director Christopher Nolan, whose films had been distributed by Warner Bros. since 2002's Insomnia.",
+          "from": 0
+        },
+        {
+          "card": "Christopher Nolan moves Oppenheimer from Warner Bros. to Universal Pictures",
+          "link": "so",
+          "when": "September 2021",
+          "note": "Leaving a longtime studio is hard, until another studio opens the door.",
+          "quote": "Following the announcement of Warner Bros.'s 2021 release strategy, Nolan began discussions with other studios and, in September 2021, revealed that his next project, Oppenheimer, would be distributed by Universal Pictures rather than Warner Bros.",
+          "from": 0
+        },
+        {
+          "card": "Warner Bros. moves Barbie to Oppenheimer's exact release date, July 21, 2023",
+          "link": "then",
+          "when": "April 2022",
+          "note": "Putting a bright pink comedy up against a grim thriller is one way to say goodbye.",
+          "quote": "The following month, Universal announced that Oppenheimer would premiere on July 21, 2023. Warner Bros. had initially scheduled the animated comedy Coyote vs. Acme, a film based on the Looney Tunes franchise, for the same date, but in April 2022, it announced that Barbie would instead be released on that day, putting it in direct competition with Oppenheimer.",
+          "from": 0
+        },
+        {
+          "card": "Online users turn the Barbie and Oppenheimer clash into a double feature",
+          "link": "but",
+          "when": "2023",
+          "note": "Studios planned a box-office fight, and the internet planned a long weekend.",
+          "quote": "Online users embraced Barbie and Oppenheimer as a double feature, with the debate over the ideal viewing order becoming part of the meme.",
+          "from": 0
+        },
+        {
+          "card": "Tom Cruise shares photos holding tickets to both Barbenheimer films",
+          "link": "because of that",
+          "when": "July 2023",
+          "note": "Even movie stars turned a normal cinema trip into a photo op.",
+          "quote": "In the midst of Barbenheimer, several prominent figures in the film industry expressed support for seeing both films as a double feature. Tom Cruise, following the success of Top Gun: Maverick, promoted the idea by sharing photos of himself and Mission: Impossible – Dead Reckoning Part One director Christopher McQuarrie holding tickets to both films.",
+          "from": 0
+        },
+        {
+          "card": "Barbie and Oppenheimer drive the fourth-largest weekend in box office history",
+          "link": "so",
+          "when": "July 21–23, 2023",
+          "note": "A studio feud accidentally gave cinemas one of their biggest weekends, popcorn included.",
+          "quote": "Together, Barbie and Oppenheimer drove the July 21–23 weekend to $310.8 million in domestic revenue, the fourth-largest weekend in box office history, behind openings of Avengers: Endgame, Infinity War, and The Force Awakens.",
+          "from": 0
+        }
+      ]
+    }
+  ]
+}
