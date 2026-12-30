@@ -115,7 +115,7 @@ function sketch(who: Who, pose: Pose, j: Joints, face: 1 | -1, t: number, shut: 
     const c = tones(L.legs, far), k = at(x, hip + 0.5, a, len), f = at(k[0], k[1], b, len)
     f[1] = Math.min(f[1], -1.6)
     s.limb(x, hip + 0.5, 3.1, k[0], k[1], 2.5, c); s.limb(k[0], k[1], 2.5, f[0], f[1], 2, c)
-    s.limb(f[0] - 0.4, f[1] + 0.4, 1.7, f[0] + 3, f[1] + 0.8, 1.3, tones(L.shoe, far * 0.5))
+    s.limb(f[0] + 0.3, f[1] + 0.4, 1.7, f[0] + 4.2, f[1] + 0.8, 1.3, tones(L.shoe, far * 0.5))
   }
   const hands: [number, number][] = []
   const arm = (x: number, a: number, b: number, far: number) => {
@@ -148,14 +148,14 @@ function sketch(who: Who, pose: Pose, j: Joints, face: 1 | -1, t: number, shut: 
   const skull = H(-0.1, -7.2), jaw = H(1.1, -4.2), hair = tones(L.hair)
   if (L.face === 'woman') { const a = H(-3, -7), b = H(-5, -1), e = H(-4.6, 4.5); s.limb(a[0], a[1], 3.6, b[0], b[1], 2.8, hair); s.limb(b[0], b[1], 2.7, e[0], e[1], 1.5, hair) }
   s.limb(skull[0], skull[1], 5.1, jaw[0], jaw[1], 3.9, skin)
-  const no = H(5.3, -4.6); s.limb(no[0], no[1], 0.75, no[0] - 0.2, no[1] + 0.3, 0.75, skin, false)
+  const no = H(5.3, -4.9), tip = H(6, -4.3); s.limb(no[0], no[1], 0.8, tip[0], tip[1], 0.8, skin, false) // the nose shows which way somebody looks
   const dot = (x: number, y: number, w: number, k: number, c: string) => { const p = H(x, y); s.bit(p[0], p[1], w, k, c) }
   // Hair sits on the skull: the crown, and down the back of the head.
-  s.limb(skull[0] - 0.3, skull[1] - 0.5, 5.5, skull[0] - 0.4, skull[1] - 0.2, 5.5, hair, false, (_, x, y) => { const [a, b] = back(x, y); return L.face === 'woman' ? b < -9.4 + Math.max(0, a) * 0.25 || a < -2 : b < -9.6 + (a > 1 ? 0.6 : 0) || (a < -2.4 && b < -4.6) })
+  s.limb(skull[0] - 0.3, skull[1] - 0.5, 5.5, skull[0] - 0.4, skull[1] - 0.2, 5.5, hair, false, (_, x, y) => { const [a, b] = back(x, y); return L.face === 'woman' ? b < -9.4 + Math.max(0, a) * 0.25 || a < -2 : b < -9.6 + (a > 1 ? 0.6 : 0) || (a < -2.2 && b < -3.4) })
   if (L.face === 'tache') { const q = H(2.2, -12.2); s.limb(q[0] - 2, q[1], 1.5, q[0] + 1.8, q[1] + 0.8, 1.2, hair, false) }
-  const ear = H(-1.7, -5.6); s.limb(ear[0], ear[1], 1.2, ear[0] + 0.1, ear[1] + 0.8, 1.1, tones(L.skin, 0.12))
+  const ear = H(-2, -5.6); s.limb(ear[0], ear[1], 1.2, ear[0] + 0.1, ear[1] + 0.8, 1.1, tones(L.skin, 0.12))
   // Eyes are placed once and then counted in whole squares. Placed one by one, a pupil could slip off when the head tips, and the eye went blank.
-  const [ex, ey] = H(1.6, -7).map(Math.round), eye = (x: number, y: number, w: number, k: number, c: string) => s.bit(ex + x, ey + y, w, k, c)
+  const [ex, ey] = H(2.1, -7).map(Math.round), eye = (x: number, y: number, w: number, k: number, c: string) => s.bit(ex + x, ey + y, w, k, c)
   if (shut) { eye(0, 1, 2, 1, '#4a271a'); eye(3, 1, 1, 1, '#4a271a') }
   else { if (P.wide) eye(0, -1, 2, 1, '#fbf1dc'); eye(0, 0, 1, 2, '#f1e2c6'); eye(1, 0, 1, 2, '#1a0f0b'); eye(3, 0, 1, 2, '#1a0f0b') }
   const brow = L.face === 'grey' ? '#8f8a83' : L.hair, up = P.wide ? 1 : 0
@@ -166,9 +166,9 @@ function sketch(who: Who, pose: Pose, j: Joints, face: 1 | -1, t: number, shut: 
   else if (speak) { dot(2.8, -1.8, 2, P.wide ? 2 : 1, '#5a1f18') } else if (P.mouth === 'laugh') { dot(2, -2.2, 3, 2, '#5a1f18'); dot(2, -2.2, 3, 1, '#fbf1dc') } else if (P.mouth === 'smile') { dot(2.2, -1.9, 3, 1, '#fbf1dc') } else dot(2.8, -1.7, 2, 1, L.face === 'woman' ? '#a83a30' : '#6d3a26')
   if (L.face === 'woman') { dot(2.6, -9.8, 1, 1, '#a82a20'); dot(-1.8, -4, 1, 2, '#e8b93f') }
   const hat = L.hat?.[0]
-  if (hat === 'helmet') { const y = tones(L.hat![1]), a = H(-0.4, -9.4); s.limb(a[0], a[1], 6, a[0], a[1], 6, y, false, (_, x, yy) => back(x, yy)[1] < -9); const b = H(-5.6, -9.2), e = H(7.4, -9); s.limb(b[0], b[1], 0.9, e[0], e[1], 0.9, y); const r = H(-1, -15.4), q = H(1.6, -15.2); s.limb(r[0], r[1], 0.8, q[0], q[1], 0.8, y, false) }
-  if (hat === 'round') { const y = tones(L.hat![1]), a = H(-0.4, -10), b = H(-7.6, -8.8), e = H(7.8, -8.8); s.limb(a[0], a[1], 5.2, a[0], a[1], 5.2, y, false, (_, x, yy) => back(x, yy)[1] < -9); s.limb(b[0], b[1], 0.9, e[0], e[1], 0.9, y) }
-  if (hat === 'back' || hat === 'front') { const y = tones(L.hat![1]), a = H(-0.5, -9); s.limb(a[0], a[1], 5.8, a[0], a[1], 5.8, y, false, (_, x, yy) => back(x, yy)[1] < -9.2); const b = hat === 'front' ? H(8.6, -8.9) : H(-8.4, -9), e = hat === 'front' ? H(4, -9.4) : H(-4, -9.4); s.limb(b[0], b[1], 1, e[0], e[1], 1.1, y) }
+  if (hat === 'helmet') { const y = tones(L.hat![1]), a = H(-0.4, -9.4); s.limb(a[0], a[1], 6, a[0], a[1], 6, y, false, (_, x, yy) => back(x, yy)[1] < -9); const b = H(-5.2, -9.2), e = H(9, -8.8); s.limb(b[0], b[1], 0.9, e[0], e[1], 0.9, y); const r = H(-1, -15.4), q = H(1.6, -15.2); s.limb(r[0], r[1], 0.8, q[0], q[1], 0.8, y, false) }
+  if (hat === 'round') { const y = tones(L.hat![1]), a = H(-0.4, -10), b = H(-6.6, -8.8), e = H(9.2, -8.6); s.limb(a[0], a[1], 5.2, a[0], a[1], 5.2, y, false, (_, x, yy) => back(x, yy)[1] < -9); s.limb(b[0], b[1], 0.9, e[0], e[1], 0.9, y) }
+  if (hat === 'back' || hat === 'front') { const y = tones(L.hat![1]), a = H(-0.5, -9); s.limb(a[0], a[1], 5.8, a[0], a[1], 5.8, y, false, (_, x, yy) => back(x, yy)[1] < -9.2); const b = hat === 'front' ? H(9.4, -8.7) : H(-6.4, -8.4), e = hat === 'front' ? H(4, -9.4) : H(-4, -9.4); s.limb(b[0], b[1], 1, e[0], e[1], 1.1, y) }
   // What is in the hand, then the near arm over it.
   if (P.item === 'camera') { const [x, y] = H(3, -9).map(Math.round); s.bit(x, y, 9, 7, '#2c3439'); s.bit(x, y, 9, 2, '#56656d'); s.bit(x + 2, y - 2, 4, 2, '#2c3439'); s.bit(x + 9, y + 1, 3, 5, '#171d20'); s.bit(x + 12, y + 2, 1, 3, '#8fc7cc'); s.bit(x + 7, y - 1, 1, 1, Math.floor(t / 400) % 2 ? '#ff5a3c' : '#6d1f16') } // held at the eye, so the face behind it still shows
   arm(-2.2, j.na, j.nb, 0)
