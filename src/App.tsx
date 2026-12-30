@@ -50,9 +50,9 @@ export default function App({ load = loadDay, pauses = loadPauses, tales = loadT
     setFinished(false)
     const today = todayInIndia(now)
     const show = (next: Loaded | Telling | Quiet | 'failed') => { if (current) setLoaded(next) }
-    // Someone who already began the ordering game today keeps it.
-    const begun = store.load(`${today}|${today}`) !== null
-    const pictures = plain || begun ? null : tales(today)
+    // Someone who already finished the ordering game today keeps that result. A half-played one gives way to the picture stories.
+    const played = store.load(`${today}|${today}`)?.phase === 'out'
+    const pictures = plain || played ? null : tales(today)
     const story = load(now, undefined, [today, ...BACKUP_DATES].some((date) => store.load(`${today}|${date}`) !== null)).catch(() => null) // both are asked for at once, so the list costs no time
     void pauses().then(async (list) => {
       const pause = list.find((p) => p.date === today)

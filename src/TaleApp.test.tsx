@@ -59,6 +59,15 @@ test('the game opens the picture stories on a day that has them', async () => {
   render(<App {...game} pauses={async () => []} store={makeStore(localStorage)} tales={async () => tale} />)
   await waitFor(() => expect(document.querySelector('.tale')).not.toBeNull(), { timeout: 9000 })
 }, 12000)
+test('a half-played ordering game gives way to the picture stories, and a finished one stays', async () => {
+  const store = makeStore(localStorage), g = { index: 0, phase: 'dug', order: [0, 1, 2, 3, 4, 5], solid: [], knocked: false, helped: false, results: [{ right: 0, first: 0, late: false }] } as never
+  const has = vi.spyOn(store, 'load').mockReturnValue(g), asked = vi.fn(async () => tale)
+  const { unmount } = render(<App {...game} pauses={async () => []} store={store} tales={asked} />)
+  await waitFor(() => expect(asked).toHaveBeenCalledWith(today)); unmount(); asked.mockClear()
+  has.mockReturnValue({ ...(g as object), phase: 'out' } as never)
+  await act(async () => { render(<App {...game} load={async () => null as never} pauses={async () => []} store={store} tales={asked} />) })
+  expect(asked).not.toHaveBeenCalled()
+})
 test('a paused day stays paused', async () => {
   await act(async () => { render(<App {...game} pauses={async () => [{ date: today, words: ['A quiet day.'] } as never]} store={makeStore(localStorage)} tales={async () => tale} />) })
   expect(document.querySelector('.tale')).toBeNull()
