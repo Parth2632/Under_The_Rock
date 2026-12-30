@@ -1182,9 +1182,29 @@ a {
 .card.land::before {
   display: none;
 }
-/* Without a wide screen the digger stands where the second tag is. The page below already says which story it is, and how deep. */
+/* Without a wide screen the digger stands where a second tag would be. So the story number sits under the depth, in one box, on every screen. The end page says how deep by itself. */
 @media (max-width: 759px) {
-  [data-view='told'] .tags .small,
+  .hud {
+    align-items: flex-start;
+  }
+  .tags {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 7px 12px;
+    background: var(--dark);
+    clip-path: var(--cut);
+  }
+  .tags .tag {
+    min-height: 0;
+    padding: 0;
+    background: none;
+    clip-path: none;
+  }
+  .tags .small {
+    margin-top: 3px;
+    color: #e7c899;
+  }
   [data-view='end'] .tags {
     display: none;
   }

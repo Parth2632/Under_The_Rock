@@ -21,11 +21,14 @@ export interface AppProps {
   crowd?: Crowd | null
   account?: Account | null
   makeWorld?: WorldMaker
+  /** Opens the page afresh. */
+  reload?: () => void
 }
 const never = () => () => {}, nobody = (): AccountState | null => null
+const fresh = () => location.reload()
 const oneStore = makeStore(), oneSound = makeSound()
 
-export default function App({ load = loadDay, pauses = loadPauses, store = oneStore, sound = oneSound, crowd = null, account = null, makeWorld }: AppProps) {
+export default function App({ load = loadDay, pauses = loadPauses, store = oneStore, sound = oneSound, crowd = null, account = null, makeWorld, reload = fresh }: AppProps) {
   const [loaded, setLoaded] = useState<Loaded | Quiet | 'failed' | null>(null)
   const person = useSyncExternalStore(account?.subscribe ?? never, account?.state ?? nobody)
   // A day finished on this page stays readable, even when the login ends meanwhile.
@@ -53,16 +56,20 @@ export default function App({ load = loadDay, pauses = loadPauses, store = oneSt
   }, [load, pauses, store])
   useEffect(() => start(), [start])
 
-  // A tab left open overnight: once that day is finished, coming back opens the new one.
+  // A tab left open overnight: once that day is finished, or was never begun, coming back opens the new one.
+  // It loads the whole page again, so the tab gets the newest game too. Without internet that would show an error page, so it only asks for the day.
   useEffect(() => {
     if (!loaded || loaded === 'failed') return
     const check = () => {
       if (document.visibilityState === 'hidden' || todayInIndia(new Date()) === loaded.today) return
-      if ('pause' in loaded || store.load(`${loaded.today}|${loaded.day.date}`)?.phase === 'out') start()
+      const saved = 'pause' in loaded ? null : store.load(`${loaded.today}|${loaded.day.date}`)
+      if (saved && saved.phase !== 'out') return
+      if (navigator.onLine === false) start()
+      else reload()
     }
     document.addEventListener('visibilitychange', check)
     return () => document.removeEventListener('visibilitychange', check)
-  }, [loaded, store, start])
+  }, [loaded, store, start, reload])
 
   if (loaded === null) return <p className="full-page" role="status">One moment…</p>
   if (loaded === 'failed') {
