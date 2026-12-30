@@ -6,7 +6,7 @@ It's 1904 and you are running the Olympic marathon. After nine miles your legs g
 
 **[Play it here](https://undertherock-production.up.railway.app)**. The first story needs no sign-in. After it, you sign in with Google to play the next one and keep your streak. The game is in English and Hindi, and it can read itself aloud.
 
-**Where it stands:** an early version. This form starts on 31 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The automatic maker described below makes the older ordering game, which still plays on any day without picture stories. The maker for picture stories isn't built yet.
+**Where it stands:** an early version. This form started on 30 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The automatic maker described below makes the older ordering game, which still plays on any day without picture stories. The maker for picture stories isn't built yet.
 
 <img src="docs/images/story.jpg" width="780" alt="Four screens of one story: a choice with two pictures, the player's own version, what really happened, and the full news with its source">
 
@@ -146,7 +146,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 ## What isn't done
 
-- Picture stories are ready up to 3 January 2027. After that the ordering game plays until the new maker works.
+- Picture stories are ready up to 2 January 2027. After that the ordering game plays until the new maker works.
 - Some lines have no recorded voice yet.
 - It hasn't been tested on an iPhone.
 - The first three days and the eight backup days were written by hand with Claude and read against their sources. The AI players haven't tested those stories.
