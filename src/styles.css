@@ -1341,13 +1341,13 @@ a {
   gap: 4px 8px;
   align-items: center;
   min-height: 44px;
-  padding: 6px 12px 7px 0;
+  padding: 6px 12px 7px 10px;
   clip-path: none;
 }
 .layers .so {
   width: auto;
   justify-self: start;
-  padding: 3px 8px 5px;
+  padding: 3px 7px 5px;
   font: 400 19px/0.85 'Jersey 15', monospace;
 }
 .layers .ev h3 {
@@ -1414,10 +1414,10 @@ a {
     padding-block: 6px 2px;
   }
   .layers .ev {
-    grid-template-columns: 46px minmax(0, 1fr);
-    gap: 2px 6px;
+    grid-template-columns: 47px minmax(0, 1fr);
+    gap: 2px 7px;
     min-height: 38px;
-    padding: 3px 8px 4px 0;
+    padding: 3px 8px 4px 8px;
     font-size: 15px;
     line-height: 1.2;
   }
@@ -1425,7 +1425,7 @@ a {
     font-size: 17px;
   }
   .layers .so {
-    padding: 2px 6px 4px;
+    padding: 2px 5px 4px;
     font-size: 17px;
   }
   .layers .full {
@@ -1454,7 +1454,7 @@ a {
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
     gap: 7px 12px;
-    padding: 0 16px 12px 0;
+    padding: 12px 16px;
     clip-path: var(--cut);
   }
   .layers .so {
@@ -1469,7 +1469,6 @@ a {
   .layers .ev h3,
   .layers .ev p {
     grid-column: 1 / -1;
-    padding-left: 16px;
   }
   .foot .btn {
     max-width: 560px;
@@ -1508,7 +1507,7 @@ a {
   }
   .layers .ev {
     gap: 4px 10px;
-    padding-bottom: 8px;
+    padding-block: 8px;
   }
   .layers .full h3 {
     font-size: 22px;
@@ -1885,7 +1884,7 @@ a {
   }
   .layers .ev {
     gap: 5px 12px;
-    padding-bottom: 8px;
+    padding-block: 9px 8px;
     font-size: 17px;
     line-height: 1.25;
   }
