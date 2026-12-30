@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { chosenLine, isChosen, sendPicks, type Chosen } from './chose'
+import { chosenLine, firstPicks, isChosen, sendPicks, type Chosen } from './chose'
 import { dareText, readBeat } from './dare'
 import { earlier, loadTale, type Tale } from './tales'
 import type { StoryFile } from './types'
@@ -22,14 +22,16 @@ test('a right answer few people saw comes first, then a trap many fell for', () 
 })
 test('a strange answer from the server is not believed', () => {
   expect(isChosen(chosen(100, even), day)).toBe(true)
-  for (const bad of [null, { ...chosen(100, even), date: 'x' }, chosen(60, even), chosen(100, even.slice(1)), { date: day, players: 5, chose: [[['1', 2]]] }]) expect(isChosen(bad, day)).toBe(false)
+  for (const bad of [null, { ...chosen(100, even), date: 'x' }, chosen(60, even), chosen(100, even.slice(1)), { date: day, players: 5, chose: [[['1', 2]]] }, { ...chosen(100, even), right: [60, 60] }, { ...chosen(100, even), right: [-1] }]) expect(isChosen(bad, day)).toBe(false)
 })
 test('the first picks of a day are the ones sent, also after playing again', async () => {
-  const sent: number[][][] = [], kept = box(), get = (async (_: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body)).picks); return new Response(JSON.stringify(chosen(1, even.map(() => [1, 0])))) }) as unknown as typeof fetch
-  expect(await sendPicks(day, [real], get, kept)).not.toBeNull()
-  await sendPicks(day, [[0, 0, 0, 0, 0]], get, kept)
-  expect(sent).toEqual([[real], [real]])
-  expect(await sendPicks(day, [real], (async () => new Response('', { status: 401 })) as unknown as typeof fetch, box())).toBeNull()
+  const kept = box(), sent: unknown[] = [], get = (async (_: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body))); return new Response(JSON.stringify(chosen(1, even.map(() => [1, 0])))) }) as unknown as typeof fetch
+  expect(firstPicks(day, [real], kept)).toEqual([real])
+  expect(firstPicks(day, [[0, 0, 0, 0, 0]], kept)).toEqual([real])
+  expect(firstPicks('2027-01-06', [[0, 0, 0, 0, 0]], kept)).toEqual([[0, 0, 0, 0, 0]])
+  expect(await sendPicks(day, [real], 5, get)).not.toBeNull()
+  expect(sent).toEqual([{ picks: [real], right: 5 }])
+  expect(await sendPicks(day, [real], 5, (async () => new Response('', { status: 401 })) as unknown as typeof fetch)).toBeNull()
 })
 test('a message to a friend gives no answer away, and its link works for that day only', () => {
   const text = dareText([lake], [real], day, 'https://x.test/', 'en')

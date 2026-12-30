@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from google.api_core.exceptions import GoogleAPICallError, RetryError
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 from starlette.exceptions import HTTPException as AnyHTTPException
 
 from .guard import SAYS, Guard, Limits
@@ -55,6 +55,14 @@ StoryPicks = Annotated[list[Pick], Field(min_length=CHOICES, max_length=CHOICES)
 
 class Picks(Strict):
     picks: Annotated[list[StoryPicks], Field(min_length=1, max_length=MOST_TALES)]
+    # How many were right, for the graph. The page works it out, so a cheat can lie here, as with the picks. It decides nothing.
+    right: Annotated[int, Field(strict=True, ge=0, le=CHOICES * MOST_TALES)] | None = None
+
+    @model_validator(mode="after")
+    def _possible(self):
+        if self.right is not None and self.right > sum(pick >= 0 for story in self.picks for pick in story):
+            raise ValueError("more right than answered")
+        return self
 
 
 class GoogleCredential(Strict):
@@ -125,7 +133,7 @@ def create_app(settings: Settings, store: Store, clock=lambda: datetime.now(INDI
     @app.put("/api/v1/tales/{date}/picks")
     def save_picks(date: str, sent: Picks, session: Annotated[Session, Depends(logged_in)]):
         open_day(date)
-        return count_once(f"tale-{play_key(settings.player_key, session.player, date)}", lambda: store.chosen(date), lambda key: store.add_picks(date, key, sent.picks))
+        return count_once(f"tale-{play_key(settings.player_key, session.player, date)}", lambda: store.chosen(date), lambda key: store.add_picks(date, key, sent.picks, sent.right))
 
     def count_once(key: str, look, add):
         with lock:

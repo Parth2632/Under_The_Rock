@@ -8,16 +8,16 @@ DAY = "/api/v1/tales/2026-12-28"
 A, B = [1, 0, 1, 1, 0], [0, 0, 1, -1, 0]
 
 
-def send(visitor, picks, day=DAY):
-    return visitor.put(f"{day}/picks", json={"picks": picks})
+def send(visitor, picks, day=DAY, **more):
+    return visitor.put(f"{day}/picks", json={"picks": picks, **more})
 
 
 def test_every_answer_is_counted(world):
-    assert world.visitor().get(DAY).json() == {"date": "2026-12-28", "players": 0, "chose": []}
+    assert world.visitor().get(DAY).json() == {"date": "2026-12-28", "players": 0, "chose": [], "right": []}
     send(world.signed_in("x"), [A, B])
     reply = send(world.signed_in("y"), [B, B])
     assert reply.json() == {"date": "2026-12-28", "players": 2, "chose": [
-        [[1, 1], [2, 0], [0, 2], [0, 1], [2, 0]], [[2, 0], [2, 0], [0, 2], [0, 0], [2, 0]]]}
+        [[1, 1], [2, 0], [0, 2], [0, 1], [2, 0]], [[2, 0], [2, 0], [0, 2], [0, 0], [2, 0]]], "right": []}
     assert world.visitor().get(DAY).json() == reply.json()
 
 
@@ -93,3 +93,17 @@ def test_strangers_other_days_and_other_sites_are_refused(world):
     visitor = world.signed_in()
     visitor.headers["origin"] = "https://elsewhere.test"
     assert send(visitor, [A]).status_code == 403
+
+
+def test_the_graph_counts_how_many_got_each_score(world):
+    send(world.signed_in("x"), [A, B], right=7)
+    send(world.signed_in("x", ip="10.0.0.2"), [A, B], right=9)  # the same player again changes nothing
+    send(world.signed_in("z"), [A, B])  # an older page sends no score
+    counts = send(world.signed_in("y"), [B, B], right=0).json()
+    assert counts["players"] == 3 and counts["right"] == [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+
+
+@pytest.mark.parametrize("right", [-1, 5, 16, True, "3", 2.0])
+def test_a_score_that_cannot_be_is_refused(world, right):
+    assert send(world.signed_in(), [B], right=right).status_code == 422  # B has four answers and one timeout
+    assert world.visitor().get(DAY).json()["players"] == 0

@@ -864,3 +864,21 @@ Later: show how many players chose the same, once there are real players to coun
 **Strongest evidence against us:** the same Google study and a [dissertation](https://digital.lib.washington.edu/researchworks/items/988a7873-f27c-472a-a153-da0953ee301e) say many people dislike Hindi in English letters (summaries only). So nobody gets it without choosing it.
 
 **We found no study** comparing how fast people read the two, and no list of words young people don't know. The word list is our own guess and needs young readers.
+
+## A graph at the end of the day (31 December 2026)
+
+Question: what should the last page show, like the graph in Krillion, and does comparing players help or hurt? Quick to normal size.
+
+Answer: everybody's scores as a hill with the player marked, drawn from real players only, and the player's own week when nobody else has played. The lower half hears the most common score, never "worse than".
+
+| Technique | Grade | Source and date | Main number | Limits | Used, rejected or later |
+|---|---|---|---|---|---|
+| Today's scores as a curve, with "you" marked | C | [Puzzle Genius on Krillion](https://puzzlegenius.org/beyond-the-page/krillion/), a summary read 31 December 2026 | none | One reviewer liked how it shows where you stand | Used, drawn our own way |
+| A percentage only after enough players | C | [krillion.game](https://krillion.game/), a summary read. It says it is not the original game | 5 others | What one copy does | Used, with 20 |
+| Kind wording of the result | B | [Huber, Reinecke and Gajos, CHI 2017](https://iis.seas.harvard.edu/papers/huber17effect.pdf), abstract and parts read | 81,131 people | It measured sharing a result, not coming back | Used |
+| A wait until the next stories | D | Seen in Wordle, no test found | none | | Used, one small line |
+| One idea on each last page | A for us | Our own screenshots | 72 of 90 screens too tall with everything on one page, 0 of 150 after the split | Fit, not fun | Used |
+
+Strongest evidence against us: [a student column](https://observer.case.edu/beyond-the-krillion-points/) says Krillion's curve pushes some players to cheat. Our graph decides no prize, and only the first try counts.
+
+Could not find: a test of showing "how many chose the same", or numbers on whether end graphs bring players back.

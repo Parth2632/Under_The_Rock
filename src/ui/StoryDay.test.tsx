@@ -6,12 +6,13 @@ import type { Picks } from '../story/load'
 import { StoryDay } from './StoryDay'
 
 vi.mock('../story/pics', () => ({ cardPics: (m: unknown[]) => m.map(() => ['', '']) })) // this test has no canvas to draw on
+vi.mock('../story/world', async (real) => ({ ...await real<typeof import('../story/world')>(), still: () => '' }))
 const read = (n: string) => JSON.parse(readFileSync(`public/stories/${n}.json`, 'utf8')) as StoryFile
 const lake = read('lake'), ipl = read('ipl')
 const nothing = () => {}
 const sound = { mode: () => 'on', music: () => true, setMusic: nothing, setMode: nothing, play: nothing, mood: nothing, awake: () => false, ready: nothing, scene: nothing, fx: nothing, attach: () => nothing } as unknown as StorySound
 const done: Picks = { lake: [1, 0, 1, 1, 0] }
-const open = (saved: Picks, old?: StoryFile) => { const save = vi.fn(); render(<StoryDay stories={[lake]} old={old} sound={sound} saved={saved} save={save} />); return save }
+const open = (saved: Picks, old?: StoryFile) => { const save = vi.fn(); render(<StoryDay date="2026-12-30" stories={[lake]} old={old} sound={sound} saved={saved} save={save} />); return save }
 
 test('after the last story, one question about yesterday’s story, with no points', () => {
   const save = open(done, ipl)
@@ -33,16 +34,16 @@ test('a wrong answer is told kindly, and tapping again changes nothing', () => {
 test('it can be skipped, and it isn’t asked twice', () => {
   const save = open(done, ipl)
   fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
-  expect(screen.getByRole('heading', { name: 'That was your day' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'You won today. I am sulking.' })).toBeInTheDocument()
   expect(save).toHaveBeenLastCalledWith({ ...done, 'recall:ipl': [-1] })
 })
 test('no question when it was answered before, or when there is no story from yesterday', () => {
   open({ ...done, 'recall:ipl': [0] }, ipl)
-  expect(screen.getByRole('heading', { name: 'That was your day' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'You won today. I am sulking.' })).toBeInTheDocument()
 })
 test('no question without a story from yesterday', () => {
   open(done)
-  expect(screen.getByRole('heading', { name: 'That was your day' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'You won today. I am sulking.' })).toBeInTheDocument()
 })
 test('the last page sends a challenge, and says how a friend did', async () => {
   const share = vi.fn(async (_: { text: string }) => {}); Object.defineProperty(navigator, 'share', { value: share, configurable: true })
@@ -52,4 +53,13 @@ test('the last page sends a challenge, and says how a friend did', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Challenge a friend' }))
   expect(share.mock.calls[0][0].text).toMatch(/beat=5&day=2026-12-30$/)
   Reflect.deleteProperty(navigator, 'share')
+})
+test('the second page has the stories and the streak, and playing again starts from the first story', () => {
+  const save = vi.fn(); render(<StoryDay stories={[lake]} sound={sound} saved={done} save={save} foot={<p>My streak</p>} graph={(n) => <p>graph {n}</p>} fresh />)
+  expect(screen.getByText('graph 5')).toBeInTheDocument(); expect(screen.queryByText('My streak')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  expect(screen.getByText('My streak')).toBeInTheDocument(); expect(screen.getByText('5 of 5')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Back to your score' })); expect(screen.getByText('graph 5')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Next' })); fireEvent.click(screen.getByRole('button', { name: 'Play all again' }))
+  expect(save).toHaveBeenLastCalledWith({}); expect(screen.queryByRole('button', { name: 'Play all again' })).toBeNull()
 })

@@ -60,13 +60,15 @@ class Store:
         with self._lock:
             self.writes += many
 
-    def add_picks(self, date: str, id: str, picks: list[list[int]]) -> dict:
+    def add_picks(self, date: str, id: str, picks: list[list[int]], right: int | None = None) -> dict:
         """Counts one player and each answer they picked, together or not at all. The same id again changes nothing."""
         one = firestore.Increment(1)
         day = {"players": one}
         chose = {f"{s}-{m}-{pick}": one for s, story in enumerate(picks) for m, pick in enumerate(story) if pick >= 0}
         if chose:
             day["chose"] = chose
+        if right is not None:
+            day["right"] = {str(right): one}
         self._once(lambda: self._count(date, id, day))
         return self._read_chosen(date)
 
@@ -98,6 +100,8 @@ class Store:
         chose = day.get("chose", {})
         stories = max([0, *(int(k.split("-")[0]) + 1 for k in chose)])
         counts = {"date": date, "players": day.get("players", 0), "chose": [[[chose.get(f"{s}-{m}-{i}", 0) for i in (0, 1)] for m in range(CHOICES)] for s in range(stories)]}
+        right = {int(k): n for k, n in day.get("right", {}).items()}
+        counts["right"] = [right.get(n, 0) for n in range(max([stories * CHOICES, *right]) + 1)] if right else []  # how many players got 0 right, 1 right, and so on
         return self._remember(f"tale-{date}", counts)
 
     def _remember(self, name: str, counts: dict) -> dict:

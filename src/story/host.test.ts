@@ -1,4 +1,4 @@
-import { greet, HOST, hostLines, hurry, invite, opener, pace, react } from './host'
+import { goodbye, greet, HOST, hostLines, hurry, invite, opener, pace, react } from './host'
 import type { Lang } from './words'
 
 const real = [0, 1, 0, 1, 0], all = Array.from({ length: 32 }, (_, n) => real.map((r, i) => (n >> i & 1 ? r : 1 - r)))
@@ -42,7 +42,10 @@ test('it notices a run, the end of a run, and a comeback', () => {
   expect(HOST.en.lost).toContain(at(1, 0, 1))
 })
 test('every line is short, and every score has a line before the full story', () => {
-  for (const lang of ['en', 'hi'] as const) { for (const [k, v] of Object.entries(HOST[lang])) if (!['hear', 'hello', 'yours', 'then', 'how'].includes(k)) for (const l of v as string[]) expect(l.length, l).toBeLessThanOrEqual(46); for (let n = 0; n <= 5; n++) { expect(invite(n, lang)).toBeTruthy(); expect(greet(n / 5, lang)).toBeTruthy() } }
+  for (const lang of ['en', 'hi'] as const) { for (const [k, v] of Object.entries(HOST[lang])) if (!['hear', 'hello', 'yours', 'then', 'how', 'end'].includes(k)) for (const l of v as string[]) expect(l.length, l).toBeLessThanOrEqual(46); for (let n = 0; n <= 5; n++) { expect(invite(n, lang)).toBeTruthy(); expect(greet(n / 5, lang)).toBeTruthy() } }
   expect(hostLines('hi').every((l) => /[\u0900-\u097f]/.test(l))).toBe(true)
   expect(hostLines('en')).toHaveLength(hostLines('hi').length)
+})
+test('the last page has a title for every score, and two days in a row can differ', () => {
+  for (const lang of ['en', 'hi'] as const) for (let n = 0; n <= 10; n++) { const a = goodbye(n / 10, '2027-01-02', lang), b = goodbye(n / 10, '2027-01-03', lang); expect(a).not.toBe(b); expect(goodbye(n / 10, '2027-01-02', lang, (l) => l === b)).toBe(b); for (const l of [a, b]) expect(l.length, l).toBeLessThanOrEqual(36) }
 })

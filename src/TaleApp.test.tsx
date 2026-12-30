@@ -31,12 +31,23 @@ test('a finished day counts for the streak, once', async () => {
   expect(await screen.findByText(/10 out of 10/)).toBeInTheDocument()
   await waitFor(() => expect(store.days()).toEqual([today]))
   expect(onOut).toHaveBeenCalledTimes(1)
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
   expect(screen.getByText('Your streak starts today. You can miss one day in seven.')).toBeInTheDocument()
 })
 test('tomorrow is named only when tomorrow is ready', async () => {
   savePicks(today, all)
   open({ tales: async (d) => (d === dayFrom(today, 1) ? { date: d, stories: ['apple'] } : null) })
+  await userEvent.click(await screen.findByRole('button', { name: 'Next' }))
   expect(await screen.findByText(`Tomorrow: ${file('apple').about}`)).toBeInTheDocument()
+})
+test('the graph shows everybody, or my own week without them, and playing again does not move my mark', async () => {
+  savePicks(today, all)
+  const send = vi.fn(async () => ({ date: today, players: 5, chose: [], right: [0, 0, 0, 1, 0, 0, 2, 0, 1, 0, 1] }))
+  open({ send }); expect(await screen.findByText('4 others played today. You beat them all.')).toBeInTheDocument()
+  expect(send).toHaveBeenCalledWith(today, tale.stories.map((id) => all[id]), 10); expect(document.querySelectorAll('.plot b')).toHaveLength(5); cleanup()
+  savePicks(today, { ...all, ipl: all.ipl.map((n) => 1 - n) }); open({ send })
+  expect(await screen.findByText('Your first try: 10')).toBeInTheDocument(); cleanup()
+  open({ send: async () => null }); expect(await screen.findByText('Your last seven days')).toBeInTheDocument(); expect(document.querySelectorAll('.plot.days i')).toHaveLength(7)
 })
 test('the first story is free, and the second asks for a sign-in', async () => {
   savePicks(today, { lake: all.lake })

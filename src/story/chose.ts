@@ -3,7 +3,7 @@ import type { StoryFile } from './types'
 import type { Lang } from './words'
 
 /* How many players picked each answer today. Only counts: nobody is named, or can be. */
-export interface Chosen { date: string; players: number; /** For each story and each choice: how many picked the first answer and the second. */ chose: [number, number][][] }
+export interface Chosen { date: string; players: number; /** For each story and each choice: how many picked the first answer and the second. */ chose: [number, number][][]; /** How many players got 0 right, 1 right, and so on. */ right?: number[] }
 type Box = Pick<Storage, 'getItem' | 'setItem'>
 const KEY = 'utr:chose', ENOUGH = 20 // other players. With fewer, a share says more than we know.
 const browserBox = (): Box | undefined => { try { return window.localStorage } catch { return undefined } }
@@ -13,15 +13,19 @@ const isCount = (n: unknown, most = Infinity) => Number.isInteger(n) && (n as nu
 export function isChosen(v: unknown, date: string): v is Chosen {
   const c = v as Partial<Chosen> | null
   return typeof c === 'object' && c !== null && c.date === date && isCount(c.players) && Array.isArray(c.chose) && c.chose.length <= 3 &&
+    (c.right === undefined || (Array.isArray(c.right) && c.right.length <= 16 && c.right.every((n) => isCount(n)) && c.right.reduce((a, b) => a + b, 0) <= c.players!)) &&
     c.chose.every((s) => Array.isArray(s) && s.length === 5 && s.every((m) => Array.isArray(m) && m.length === 2 && m.every((n) => isCount(n)) && m[0] + m[1] <= c.players!))
 }
 
-/** Sends today's picks once and brings back everybody's. Null when the server can't be reached. The first picks of the day are the ones that count. */
-export async function sendPicks(date: string, picks: number[][], get: typeof fetch = (...a) => fetch(...a), box: Box | undefined = browserBox()): Promise<Chosen | null> {
-  let first = picks
-  try { const kept = JSON.parse(box?.getItem(KEY) ?? 'null') as { date?: string; picks?: number[][] } | null; if (kept?.date === date && Array.isArray(kept.picks)) first = kept.picks; else box?.setItem(KEY, JSON.stringify({ date, picks })) } catch { /* blocked: the server still counts a player once */ }
+/** The first picks of the day are the ones that count, also after playing again. */
+export function firstPicks(date: string, picks: number[][], box: Box | undefined = browserBox()): number[][] {
+  try { const kept = JSON.parse(box?.getItem(KEY) ?? 'null') as { date?: string; picks?: number[][] } | null; if (kept?.date === date && Array.isArray(kept.picks)) return kept.picks; box?.setItem(KEY, JSON.stringify({ date, picks })) } catch { /* blocked: the server still counts a player once */ }
+  return picks
+}
+/** Sends today's first picks, with how many were right, and brings back everybody's. Null when the server can't be reached. */
+export async function sendPicks(date: string, picks: number[][], right: number, get: typeof fetch = (...a) => fetch(...a)): Promise<Chosen | null> {
   for (let turn = 0; ; turn++) {
-    try { const said = await ask(get, `/tales/${date}/picks`, json('PUT', { picks: first })); return isChosen(said, date) ? said : null }
+    try { const said = await ask(get, `/tales/${date}/picks`, json('PUT', { picks, right })); return isChosen(said, date) ? said : null }
     catch (e) { if (e instanceof Refused || turn === WAITS.length) return null; await sleep(WAITS[turn]) }
   }
 }

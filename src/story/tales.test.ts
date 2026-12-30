@@ -1,4 +1,4 @@
-import { dayFrom, keepShare, loadPicks, loadTale, readTale, savePicks, yesterday } from './tales'
+import { dayFrom, keepShare, lastWeek, loadPicks, loadTale, readTale, savePicks, yesterday } from './tales'
 
 const DAY = '2026-12-31'
 const box = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) } } }
@@ -41,4 +41,11 @@ test('a damaged save is ignored, not trusted', () => {
   const kept = (v: string) => ({ getItem: () => v, setItem: () => {} })
   expect(loadPicks(DAY, kept('{oops'))).toEqual({})
   expect(loadPicks(DAY, kept(JSON.stringify({ date: DAY, picks: { lake: [1, 7], ipl: [0], apple: 'x' } })))).toEqual({ ipl: [0] })
+})
+test('a week of results is kept, the first of each day, and nothing older', () => {
+  const b = box()
+  for (let n = -9; n <= 0; n++) keepShare(dayFrom(DAY, n), 0.5, b)
+  keepShare(DAY, 1, b)
+  expect(lastWeek(DAY, b)).toEqual(Array(7).fill(0.5)); expect(Object.keys(JSON.parse(b.getItem('utr:tale-last')!).days)).toHaveLength(7)
+  expect(lastWeek(dayFrom(DAY, 2), b)).toEqual([0.5, 0.5, 0.5, 0.5, 0.5, null, null])
 })

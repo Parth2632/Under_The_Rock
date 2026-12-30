@@ -6,7 +6,7 @@ import type { Lang } from './words'
 type When = 'first' | 'right' | 'back' | 'two' | 'three' | 'four' | 'five' | 'miss' | 'broke' | 'again' | 'lost'
 /** How the player answered: at once, or after a long think. */
 type Pace = 'quickRight' | 'quickWrong' | 'slowRight' | 'slowWrong'
-type Bank = Record<When | Pace, string[]> & { /** Said before the first scene: the first story of a day, then the others. */ open: [string, string]; /** When ten seconds are left, once in a story. */ hurry: string[]; hear: [upTo: number, line: string][]; /** Said before the scene of a choice that never happened. */ yours: string[]; /** Opens the next story, by how the one before it went. */ then: [upTo: number, line: string][]; /** What this game is, for someone who has never seen it: the title, then one line for each picture. */ how: string[]; /** Under the first choice of a new player. */ guide: [string]; hello: [upTo: number, line: string][] }
+type Bank = Record<When | Pace, string[]> & { /** Said before the first scene: the first story of a day, then the others. */ open: [string, string]; /** When ten seconds are left, once in a story. */ hurry: string[]; hear: [upTo: number, line: string][]; /** Said before the scene of a choice that never happened. */ yours: string[]; /** Opens the next story, by how the one before it went. */ then: [upTo: number, line: string][]; /** What this game is, for someone who has never seen it: the title, then one line for each picture. */ how: string[]; /** Under the first choice of a new player. */ guide: [string]; hello: [upTo: number, line: string][]; /** The title of the last page, by how the whole day went. Two for each, so two days in a row can differ. */ end: [upTo: number, line: string][] }
 export const HOST: Record<Lang, Bank> = {
   en: {
     open: ['True story. Today it happens to you.', 'This one is true too. You again!'],
@@ -32,6 +32,7 @@ export const HOST: Record<Lang, Bank> = {
     guide: ['Tap the picture of what you would do.'],
     hear: [[0, 'Zero out of five! So let’s hear how it really went.'], [2, 'I tricked you a few times. Now let’s hear the whole story.'], [4, 'Well played. Now let’s hear the whole story.'], [5, 'You knew it all. Let’s hear the whole story anyway.']],
     hello: [[0.35, 'I tricked you a lot yesterday. Want revenge?'], [0.75, 'You did fine yesterday. Let’s see about today.'], [1, 'You were too good yesterday. Today I try harder.']],
+    end: [[0.35, 'I won today! Better luck tomorrow.'], [0.35, 'You fell for so many. Lovely day!'], [0.75, 'That was a close fight today.'], [0.75, 'You caught me a few times today.'], [1, 'You won today. I am sulking.'], [1, 'You were too good today!']],
   },
   hi: {
     open: ['सच्ची कहानी है। आज आपके साथ होगी।', 'यह भी सच्ची है। फिर आपकी बारी!'],
@@ -57,6 +58,7 @@ export const HOST: Record<Lang, Bank> = {
     guide: ['आप जो करते, उसकी तस्वीर छुएँ।'],
     hear: [[0, 'पाँच में से ज़ीरो! चलिए, सुनते हैं असल में क्या हुआ।'], [2, 'कुछ जगह आप फँस गए। अब पूरी कहानी सुनते हैं।'], [4, 'बहुत बढ़िया खेले। अब पूरी कहानी सुनते हैं।'], [5, 'आपको तो सब पता था। फिर भी, पूरी कहानी सुनते हैं।']],
     hello: [[0.35, 'कल आप ख़ूब फँसे। आज बदला लेंगे?'], [0.75, 'कल आप अच्छा खेले। आज देखते हैं।'], [1, 'कल तो आप छा गए। आज मैं नहीं छोड़ूँगी।']],
+    end: [[0.35, 'आज मैं जीत गई! कल फिर आइए।'], [0.35, 'आज आप ख़ूब फँसे। मज़ा आ गया!'], [0.75, 'आज कड़ी टक्कर थी।'], [0.75, 'आज कुछ जगह आपने मुझे पकड़ लिया।'], [1, 'आज आप जीत गए। मैं नाराज़ हूँ।'], [1, 'आज तो आप छा गए!']],
   },
 }
 export const hostLines = (lang: Lang): string[] => Object.values(HOST[lang]).flat().map((x) => (typeof x === 'string' ? x : x[1]))
@@ -104,3 +106,8 @@ export const hurry = (id: string, lang: Lang, can: (line: string) => boolean): s
 export const invite = (n: number, lang: Lang): string => HOST[lang].hear.find(([upTo]) => n <= upTo)![1]
 /** Said to someone who played yesterday. `share` is how many of yesterday's choices were right, from 0 to 1. */
 export const greet = (share: number, lang: Lang): string => HOST[lang].hello.find(([upTo]) => share <= upTo)![1]
+/** The title of the last page. The same day always says the same. */
+export function goodbye(share: number, date: string, lang: Lang, can: (line: string) => boolean = () => true): string {
+  const upTo = HOST[lang].end.find(([most]) => share <= most)![0], lines = HOST[lang].end.filter(([most]) => most === upTo).map(([, line]) => line), first = Number(date.slice(-2)) % 2 || 0
+  return [lines[first], lines[1 - first]].find(can) ?? lines[first]
+}

@@ -259,6 +259,8 @@ One line separates Sonnet's two scores, so this doesn't prove our instructions a
 126. Hinglish uses everyday English words, Hindi in its own letters doesn't: young readers don't know the schoolbook words, and older ones do. The voice has its own recording for each, and falls back to the Hindi one.
 127. New players see one screen with four pictures, once, and one hint: a new player asked what was going on. Longer tutorials didn't help in simple games.
 128. Every story says when or where its news is from before it begins: so nobody is dropped into the middle of it.
+129. The end is two pages: the score with a graph, then the stories, tomorrow and the streak. One page with everything didn't fit on phones.
+130. The graph draws only real players. Under 20 others it shows blocks and a head count, and with nobody else the player's own week. The first try of a day is the one that counts. The server keeps how many got each score, never whose it was.
 
 ## Rejected ideas, each with its reason
 

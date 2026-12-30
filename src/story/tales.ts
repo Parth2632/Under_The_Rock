@@ -45,13 +45,16 @@ export function savePicks(date: string, picks: Picks, box: Box | undefined = bro
 
 /** The day before or after a date. */
 export const dayFrom = (date: string, days: number): string => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10)
-const LAST = 'utr:tale-last'
-/** How much of yesterday was right, from 0 to 1, or null when this device didn't finish yesterday. */
-export function yesterday(today: string, box: Box | undefined = browserBox()): number | null {
-  try { const v = JSON.parse(box?.getItem(LAST) ?? 'null') as { days?: Record<string, unknown> } | null, share = v?.days?.[dayFrom(today, -1)]; return typeof share === 'number' && share >= 0 && share <= 1 ? share : null } catch { return null }
+const LAST = 'utr:tale-last', isShare = (n: unknown): n is number => typeof n === 'number' && n >= 0 && n <= 1
+/** How much was right on the last seven days, from 0 to 1, oldest first. Null for a day this device didn't finish. */
+export function lastWeek(today: string, box: Box | undefined = browserBox()): (number | null)[] {
+  let days: Record<string, unknown> = {}
+  try { days = (JSON.parse(box?.getItem(LAST) ?? 'null') as { days?: Record<string, unknown> } | null)?.days ?? {} } catch { /* unreadable: an empty week */ }
+  return Array.from({ length: 7 }, (_, i) => { const n = days[dayFrom(today, i - 6)]; return isShare(n) ? n : null })
 }
-/** Keeps today's result for tomorrow. Yesterday's stays too, so opening today again says the same. */
+export const yesterday = (today: string, box: Box | undefined = browserBox()): number | null => lastWeek(today, box)[5]
+/** Keeps today's result for the week's graph and for tomorrow's greeting. The first result of a day stays, also after playing again. */
 export function keepShare(today: string, share: number, box: Box | undefined = browserBox()): void {
-  const before = yesterday(today, box)
-  try { box?.setItem(LAST, JSON.stringify({ days: { ...(before !== null && { [dayFrom(today, -1)]: before }), [today]: share } })) } catch { /* blocked: tomorrow simply starts without a greeting */ }
+  const kept = lastWeek(today, box).map((n, i) => [dayFrom(today, i - 6), i === 6 ? n ?? share : n] as const).filter(([, n]) => n !== null)
+  try { box?.setItem(LAST, JSON.stringify({ days: Object.fromEntries(kept) })) } catch { /* blocked: tomorrow simply starts without a greeting */ }
 }
