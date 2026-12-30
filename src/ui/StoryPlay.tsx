@@ -4,12 +4,14 @@ import { stage, type Show } from '../story/stage'
 import { artBox } from '../story/things'
 import { matched } from '../story/trial'
 import type { StorySound } from '../story/tune'
-import type { StoryFile } from '../story/types'
+import type { Beat, StoryFile } from '../story/types'
+import { choiceLine, hush } from '../story/voice'
 import { still } from '../story/world'
+import { LangButtons, useLang } from './lang'
 import { SoundButtons } from './SoundButton'
 
 /** Seconds for each choice. When they run out nothing is lost: the story goes the way it really went. */
-const LIMIT = 45, CLOCK = 'utr:story-clock', READ_MS = 2300
+const LIMIT = 45, CLOCK = 'utr:story-clock', READ_MS = 2800, SHOWN_MS = 1500
 const clockSaved = () => { try { return localStorage.getItem(CLOCK) !== 'off' } catch { return true } }
 /** Sand running out above the choices. It waits while the page is hidden. */
 function Clock({ sound, over }: { sound: StorySound; over: () => void }) {
@@ -31,19 +33,20 @@ function Clock({ sound, over }: { sound: StorySound; over: () => void }) {
 }
 const GLASS = 'M3 1h8v2H3zM3 11h8v2H3zM4 3h1v2H4zM9 3h1v2H9zM5 5h1v1H5zM8 5h1v1H8zM6 6h2v2H6zM5 8h1v1H5zM8 8h1v1H8zM4 9h1v2H4zM9 9h1v2H9zM6 9h2v2H6z', SLASH = 'M1 1h2v1H1zM3 2h1v1H3zM4 3h1v1H4zM5 4h1v1H5zM6 5h1v1H6zM7 6h1v1H7zM8 7h1v1H8zM9 8h1v1H9zM10 9h1v1h-1zM11 10h1v1h-1zM12 11h1v2h-1z'
 function ClockButton({ on, press }: { on: boolean; press: () => void }) {
-  const says = `Timer: ${on ? 'on' : 'off'}`
+  const { t } = useLang(), says = `${t.timer}: ${on ? t.on : t.off}`
   return <button type="button" className={`sound glass ${on ? '' : 'off'}`} aria-label={says} title={says} onClick={press}><svg viewBox="0 0 14 14" width="28" height="28" aria-hidden="true" fill="currentColor"><path d={on ? GLASS : `${GLASS} ${SLASH}`} /></svg></button>
 }
 
 /** What really happened, on one screen: a picture and a line for each part, then the sources. */
 export function Told({ story, picks, button, onNext }: { story: StoryFile; picks: number[]; button: { says: string; small?: string }; onNext: () => void }) {
   const pics = useMemo(() => { const art = artBox(story.drawings); return story.told.map((t) => still(t.pic, t.x, t.y ?? -42, art)) }, [story])
-  const n = matched(story, picks)
+  const { t: w, tell } = useLang(), n = matched(story, picks)
+  useEffect(() => { void tell(...story.told.map((t) => t.text)); return hush }, [story, tell])
   return (
-    <section className="full" aria-label="The full story">
-      <div className="head"><h2>{story.end.find(([k]) => n <= k)![1]}</h2><p>You matched {story.match} {n} out of 5 times.</p></div>
+    <section className="full" aria-label={w.full}>
+      <div className="head"><h2>{story.end.find(([k]) => n <= k)![1]}</h2><p>{w.matched(story.match, n)}</p></div>
       <ol className="told">{story.told.map((t, i) => <li key={t.text}><img src={pics[i]} alt="" /><span>{t.text.split('*').map((x, j) => (j % 2 ? <strong key={x}>{x}</strong> : x))}</span></li>)}</ol>
-      <p className="src">Sources: {story.sources.map(({ title, url }, i) => <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noopener noreferrer">{title}</a></span>)}</p>
+      <p className="src">{w.sources}: {story.sources.map(({ title, url }, i) => <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noopener noreferrer">{title}</a></span>)}</p>
       <button type="button" className="btn" onClick={onNext}>{button.says}{button.small && <small>{button.small}</small>}</button>
     </section>
   )
@@ -55,6 +58,9 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext }: Props
   const { start, moments } = story, last = moments.length
   const view = useRef<HTMLCanvasElement>(null), show = useRef<Show | null>(null), from = useRef(picks)
   const [at, setAt] = useState(picks.length || -1), [busy, setBusy] = useState(false), [note, setNote] = useState(''), [mine, setMine] = useState<number | null>(null), [timed, setTimed] = useState(clockSaved)
+  /** Whose way the scene shows: the player's, or the real one. */
+  const [way, setWay] = useState<'' | 'yours' | 'real'>('')
+  const { t, tell } = useLang()
   const pics = useMemo(() => cardPics(moments, artBox(story.drawings)), [story, moments])
   const done = at === last, step = moments[at]
   useEffect(() => {
@@ -69,46 +75,60 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext }: Props
   useEffect(() => { sound.mood(done || now < 0 ? start.music : now ? moments[now - 1].music : (start.then ?? start.music)) }, [now, done, sound, start, moments])
   useEffect(() => { sound.scene(busy || at < 0 || done) }, [busy, at, done, sound])
 
-  async function go(scene: number, line: string, first = '') {
-    const s = show.current!
-    setBusy(true)
-    if (first) { setNote(first); await s.wait(READ_MS) }
-    setNote(line); sound.mood(song(scene)); setNow(scene)
-    await s.run(scene)
-    if (show.current !== s) return // the player has left this story
-    setAt(scene); setMine(null); setBusy(false)
+  useEffect(() => { 
+    if (busy || done) return
+    if (at < 0) { void tell(start.say, t.true); return }
+    const { say, ask } = moments[at]
+    void tell(say, ask, choiceLine(moments[at], t))
+  }, [at, busy, done, start, moments, tell, t]) // no hush here: by the time it ran, the next line would have begun
+  useEffect(() => hush, [])
+
+  /** Plays a scene. `first` is a line to show before it, with the silly scene of a choice that never happened. */
+  async function go(scene: number, line: string, first = '', wrong?: Beat[], hidden = false) {
+    const s = show.current!, gone = () => show.current !== s // the player has left this story
+    hush(); setBusy(true)
+    if (first) {
+      setNote(first); setWay(wrong ? 'yours' : '')
+      await Promise.all([wrong && s.play(wrong), s.wait(READ_MS), tell(first)])
+      if (gone()) return
+      await s.jump(scene) // back to where it was
+    }
+    setNote(line); setWay(line && !hidden ? 'real' : ''); sound.mood(song(scene)); setNow(scene)
+    await Promise.all([s.run(scene), line && tell(line)])
+    if (gone()) return
+    if (hidden) { setWay('real'); await s.wait(SHOWN_MS); if (gone()) return }
+    setAt(scene); setMine(null); setWay(''); setBusy(false)
   }
   const pick = (i: number) => { setMine(i); onPick([...picks, i]) }
   const choose = (i: number) => {
     if (busy) return
-    const hit = i === step.real, after = hit || step.plain ? step.reply : `But ${step.reply[0].toLowerCase()}${step.reply.slice(1)}`
-    pick(i); void go(at + 1, after, hit ? '' : step.other)
+    pick(i); void go(at + 1, step.reply, i === step.real ? '' : step.other, step.secret ? undefined : (step.wrong ?? []), step.secret)
   }
-  const late = () => { if (busy) return; sound.play('late'); pick(-1); void go(at + 1, step.reply, 'Too slow! The story goes on without you.') }
+  const late = () => { if (busy) return; sound.play('late'); pick(-1); void go(at + 1, step.reply, t.slow, undefined, step.secret) }
   const setClock = () => { try { localStorage.setItem(CLOCK, timed ? 'off' : 'on') } catch { /* blocked: it lasts until the page closes */ } setTimed(!timed) }
-  const showing = note !== step?.other && !note.startsWith('Too slow')
   return (
-    <div className="tale" onPointerDown={() => busy && show.current!.hurry()}>
+    <div className="tale" onPointerDown={() => { if (busy) { hush(); show.current!.hurry() } }}>
       <canvas ref={view} aria-hidden="true" />
+      {way === 'yours' && <div className="dream" aria-hidden="true" />}
       <div className="app">
         <div className="top">
-          <ol className="steps" aria-label={`Step ${Math.max(1, Math.min(at + 1, last))} of ${last}`} hidden={at < 0 && !busy}>{moments.map((m, i) => <li key={m.say} className={i < picks.length ? 'past' : i === at ? 'now' : ''} />)}</ol>
+          <ol className="steps" aria-label={t.step(Math.max(1, Math.min(at + 1, last)), last)} hidden={at < 0 && !busy}>{moments.map((m, i) => <li key={m.say} className={i < picks.length ? 'past' : i === at ? 'now' : ''} />)}</ol>
           <i />
           {at < 0 && !busy && <ClockButton on={timed} press={setClock} />}
           <SoundButtons sound={sound} />
         </div>
         {!done && <main className="say" aria-live="polite" key={busy ? `n${note}` : `s${at}`}>
-          {busy ? note && <p>{note}</p> : at < 0 ? <><h1>{start.say}</h1><p>True story. What would you do?</p></> : <><h1>{step.say}</h1>{step.ask && <p>{step.ask}</p>}</>}
+          {busy ? note && <>{way && <small className={way}>{way === 'yours' ? t.yours : mine === step?.real ? t.same : t.real}</small>}<p>{note}</p></> : at < 0 ? <><h1>{start.say}</h1><p>{t.true}</p></> : <><h1>{step.say}</h1>{step.ask && <p>{step.ask}</p>}</>}
         </main>}
-        {!busy && at < 0 && <div className="foot"><button type="button" className="btn" onClick={() => void go(0, '')}>{start.go}</button></div>}
-        {step && <div className={`foot two${mine === null ? '' : ' wait'}`} key={`f${at}`}>
+        {!busy && at < 0 && <div className="foot"><LangButtons lines={[start.say, t.true]} /><button type="button" className="btn" onClick={() => { hush(); void go(0, '') }}>{start.go}</button></div>}
+        {step && <div className={`foot two${busy ? ' wait' : ''}${way === 'real' ? ` to${step.real}` : ''}`} key={`f${at}`}>
           {timed && mine === null && !busy && <Clock sound={sound} over={late} />}
           {step.choices.map((c, i) => {
-            const real = i === step.real && showing
+            const real = i === step.real && way === 'real'
             return (
-              <button type="button" key={c} aria-disabled={mine !== null} data-quiet={mine === null ? undefined : ''} className={mine === null ? '' : `${i === mine ? 'mine' : ''} ${real ? 'real' : ''}`} onClick={() => choose(i)}>
+              <button type="button" key={c} aria-disabled={busy} data-quiet={busy ? '' : undefined} className={!busy ? '' : `${i === mine ? 'mine' : ''} ${real ? 'real' : ''}`} onClick={() => choose(i)}>
                 <i style={{ backgroundImage: `url(${pics[at][i]})` }} /><span>{c}</span>
-                {mine !== null && real && !step.secret ? <b>{i === mine ? 'You did the same' : 'Really happened'}</b> : i === mine && <em>You</em>}
+                {i === mine && <em>{t.you}</em>}
               </button>
             )
           })}

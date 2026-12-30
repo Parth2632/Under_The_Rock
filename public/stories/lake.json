@@ -41,6 +41,12 @@
         {"do":"take","what":"diver1"},
         {"do":"take","what":"diver2"},
         {"do":"rest","ms":400}
+      ],
+      "wrong": [
+        {"do":"leave","who":"me","to":"left","ms":1500},
+        {"do":"splash","x":25,"big":0.5},
+        {"do":"sound","name":"splash"},
+        {"do":"rest","ms":900}
       ]
     },
     {
@@ -62,6 +68,16 @@
         {"do":"pose","who":"me","face":-1},
         {"do":"sound","name":"knock"},
         {"do":"rest","ms":300}
+      ],
+      "wrong": [
+        {"do":"appear","id":"d1","look":"me","pose":"swim","x":34,"y":16},
+        {"do":"sound","name":"bubbles"},
+        {"do":"glide","what":"d1","x":16,"y":16,"ms":900},
+        {"do":"put","id":"slipper","art":"slipper","x":20,"y":34},
+        {"do":"glide","what":"slipper","x":6,"y":0,"ms":900,"high":30},
+        {"do":"sound","name":"thud"},
+        {"do":"pose","who":"me","pose":"sad"},
+        {"do":"rest","ms":700}
       ]
     },
     {
@@ -83,6 +99,17 @@
         {"do":"switch","what":"phone","on":false},
         {"do":"sound","name":"done"},
         {"do":"rest","ms":300}
+      ],
+      "wrong": [
+        {"do":"set","dial":"running","to":1},
+        {"do":"set","dial":"night","to":1,"ms":700},
+        {"do":"sound","name":"pump"},
+        {"do":"set","dial":"gone","to":1.5,"ms":900,"even":true},
+        {"do":"sound","name":"pump"},
+        {"do":"set","dial":"night","to":0,"ms":700},
+        {"do":"set","dial":"running","to":0},
+        {"do":"pose","who":"me","pose":"sad","face":1},
+        {"do":"rest","ms":700}
       ]
     },
     {
@@ -92,7 +119,6 @@
       "real": 1,
       "other": "You have high hopes.",
       "reply": "Come on...",
-      "plain": true,
       "secret": true,
       "music": "sneaky",
       "cards": [{"back":"phone-on"},{"back":"phone-off"}],
@@ -130,6 +156,12 @@
         {"do":"pose","who":"me","pose":"sad"},
         {"do":"sound","name":"slam"},
         {"do":"rest","ms":1500}
+      ],
+      "wrong": [
+        {"do":"pose","who":"me","pose":"sorry"},
+        {"do":"rest","ms":700},
+        {"together":[{"do":"leave","who":"press1","to":"left","ms":1200},{"do":"leave","who":"press2","to":"left","ms":1000}]},
+        {"do":"rest","ms":500}
       ]
     }
   ],
@@ -138,6 +170,7 @@
     [3,"Maybe leave the phone at home."],
     [5,"Please stay away from lakes."]
   ],
+  "recall": {"ask":"An officer lost a phone in a lake. How long did the pumps run?","of":2,"line":"The pumps ran for three days. The phone was dead."},
   "told": [
     {"text":"In May 2023, a food officer in Chhattisgarh dropped *a ₹96,000 phone* into a reservoir while taking a selfie.","x":-30,"y":-46,"pic":{"place":"lake","people":[{"id":"me","x":-9,"pose":"selfie","face":1}]}},
     {"text":"*Divers* went in and could not find it.","x":0,"y":-4,"pic":{"place":"lake","people":[{"id":"diver","x":26,"pose":"swim","face":1,"y":18}],"things":[{"id":"phone","art":"phone","x":25,"y":40,"turn":1,"on":true}]}},
@@ -150,5 +183,6 @@
     {"title":"ETV Bharat","url":"https://etvbharat.com/english/national/state/chhattisgarh/chhattisgarh-food-inspector-fined-rs-53000-for-emptying-water-reservoir-to-find-his-costly-mobile-phone/na20230530165028265265192"},
     {"title":"CBS News","url":"https://www.cbsnews.com/news/india-official-drains-reservoir-to-find-phone-suspended-for-wasting-water"},
     {"title":"NBC News","url":"https://www.nbcnews.com/news/amp/rcna86637"}
-  ]
+  ],
+  "hi": {"match":"असली अफ़सर","about":"एक अफ़सर, एक सेल्फ़ी और एक झील","start":{"say":"आप एक सरकारी अफ़सर हैं। सामने झील है।","go":"सेल्फ़ी लें"},"moments":[{"say":"आपका ₹96,000 का फ़ोन पानी में गिर गया!","choices":["फ़ोन भूल जाएँ","गोताखोर भेजें"],"other":"आपने फ़ोन भुला दिया। झील ख़ुश है।","reply":"असली अफ़सर ने गोताखोर भेजे।"},{"say":"गोताखोरों को कुछ नहीं मिला।","choices":["पानी बाहर निकालें","और गोताखोर भेजें"],"other":"आपने और गोताखोर भेजे। उन्हें एक चप्पल मिली।","reply":"असली अफ़सर ने दो बड़े पंप लगवाए।"},{"say":"पानी विभाग के अफ़सर ने कहा, 5 फ़ुट पानी निकाल सकते हैं।","ask":"पंप कितनी देर चलेंगे?","choices":["एक रात","तीन दिन"],"other":"पंप एक रात चले। फ़ोन अब भी पानी में है।","reply":"पंप तीन दिन तक चले।"},{"say":"10 फ़ुट पानी निकल गया। वह रहा आपका फ़ोन!","ask":"क्या वह चालू होगा?","choices":["हाँ","नहीं"],"other":"आपको पूरी उम्मीद है।","reply":"चालू हो जा..."},{"say":"फ़ोन ख़राब हो चुका है। और पत्रकार आ गए हैं।","choices":["“पानी गंदा था”","“माफ़ कीजिए”"],"other":"आपने माफ़ी माँगी। पत्रकार घर चले गए।","reply":"असली अफ़सर ने कहा, पानी खेती के लायक़ नहीं था।"}],"end":["आपकी नौकरी बच जाती।","फ़ोन घर पर ही छोड़ आइए।","आप झील से दूर ही रहिए।"],"lines":{"Then a letter came.":"फिर एक चिट्ठी आई।"},"recall":{"ask":"एक अफ़सर का फ़ोन झील में गिर गया। पंप कितनी देर चले?","line":"पंप तीन दिन चले। फ़ोन फिर भी ख़राब निकला।"},"told":["मई 2023 में छत्तीसगढ़ के एक फ़ूड अफ़सर से सेल्फ़ी लेते समय *₹96,000 का फ़ोन* जलाशय में गिर गया।","*गोताखोर* उतरे, पर फ़ोन नहीं मिला।","फिर दो पंप तीन दिन तक चले। क़रीब *41 लाख लीटर* पानी निकल गया।","अफ़सर ने कहा कि इजाज़त थी। पानी विभाग के अफ़सर ने कहा कि इजाज़त सिर्फ़ 5 फ़ुट की थी, पर 10 फ़ुट पानी निकला। राज्य सरकार ने कहा, *इजाज़त किसी ने नहीं दी*।","*फ़ोन ख़राब हो चुका था।* अफ़सर ने कहा कि पानी खेती के लायक़ नहीं था, और बात बढ़ा-चढ़ाकर बताई गई।","अफ़सर को सस्पेंड किया गया, और *क़रीब ₹53,000 का बिल* मिला। फ़ोन इससे महँगा था।"]}
 }

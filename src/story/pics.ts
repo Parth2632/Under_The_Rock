@@ -1,7 +1,8 @@
 import { box, canvas, hash, noise, type Ctx } from '../dig/pixels'
 import { card, dusk, INK, PH, PW, SIDE } from './kit'
 import { diver, figure } from './people'
-import { lampPost } from './places'
+import { lampPost, makePlace } from './places'
+import { BUILT } from './rooms'
 import { bigPhone, drawThing, phoneArt, pump, speaker, type ArtBox } from './things'
 import type { Card, Moment } from './types'
 
@@ -46,6 +47,7 @@ const BACKS: Record<string, { paint: (g: Ctx) => void; over?: (g: Ctx) => void }
   'police-lights': { paint: (g) => { night(g); box(g, 'rgba(230,60,40,.28)', -SIDE, 0, 60 + SIDE, PH); box(g, 'rgba(70,120,240,.28)', 60, 0, 60 + SIDE, PH) } },
   space: { paint: (g) => { box(g, '#0c1024', -SIDE, 0, PW + SIDE * 2, PH); for (let i = 0; i < 40; i++) box(g, i % 4 ? '#ffe9b8' : '#8fb4d8', hash(i, 1) * (PW + SIDE * 2) - SIDE, hash(1, i) * PH, 1, 1) } },
 }
+for (const name of Object.keys(BUILT) as (keyof typeof BUILT)[]) BACKS[name] = { paint: (g) => { const p = makePlace(name, PW + SIDE * 2, 160, 40); for (const c of [p.back, p.front!]) g.drawImage(c, -SIDE, 34 - p.G) } }
 export const BACK_NAMES = Object.keys(BACKS)
 
 /** People stand with their feet at 48 unless the story says otherwise, so a card shows them from the knees up. */

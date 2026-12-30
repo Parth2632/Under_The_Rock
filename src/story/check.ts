@@ -11,10 +11,8 @@ import { DIALS, PLACES, type Beat, type StoryFile } from './types'
 type Rec = Record<string, unknown>
 type Test = (v: unknown) => string | null
 /** The longest lines that still fit on a small phone. */
-const FITS = { say: 64, ask: 30, choice: 22, line: 66, told: 180, go: 20, about: 48, match: 24, end: 46 }
-/** A reply may follow "But", so it can't start with a name: "But india sent divers". */
-const STARTS = /^(The|A|An|It|He|She|They|You|There|This|That|About|Only|In|On|At|After|One|Two|Three|Four|Five|No|Nobody|Someone|Many|Some) /
-const SCENE_MS = 12000, MOMENTS = 5, TOLD = 6, NARROW: Reach = { left: 60, right: 60 }, WIDE: Reach = { left: 200, right: 200 }
+const FITS = { say: 64, ask: 30, choice: 22, line: 66, told: 180, go: 20, about: 48, match: 24, end: 46, recall: 84, recalled: 96 }
+const SCENE_MS = 12000, SIDE_MS = 6500, MOMENTS = 5, TOLD = 6, NARROW: Reach = { left: 60, right: 60 }, WIDE: Reach = { left: 200, right: 200 }
 
 const show = (v: unknown) => { const s = JSON.stringify(v) ?? 'nothing'; return s.length > 40 ? `${s.slice(0, 40)}…` : s }
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -70,10 +68,10 @@ export async function checkStory(v: unknown): Promise<string[]> {
     const walks = b.do === 'enter' || b.do === 'walk' || b.do === 'leave'
     return b.do === 'close' ? 1320 + 550 * (Number(b.taps) || 0) : (typeof b.ms === 'number' ? b.ms : walks ? 1000 : b.do === 'hop' ? 380 : 0) + (typeof b.hold === 'number' ? b.hold : 0)
   }
-  const scene = (at: string, s: unknown) => {
+  const scene = (at: string, s: unknown, most = SCENE_MS) => {
     if (!Array.isArray(s) || !s.length) { bad.push(`${at}: there is no scene`); return }
     const long = s.reduce<number>((n, b) => n + beat(at, b), 0)
-    if (long > SCENE_MS) bad.push(`${at}: the scene is too long, ${Math.round(long / 1000)} seconds`)
+    if (long > most) bad.push(`${at}: the scene is too long, ${Math.round(long / 1000)} seconds`)
   }
   const snap = (at: string, s: unknown) => {
     fields(at, s, { place, dials: any, people: any, things: any })
@@ -83,7 +81,7 @@ export async function checkStory(v: unknown): Promise<string[]> {
     for (const t of list(s.things)) fields(`${at}, thing`, t, thingAt)
   }
 
-  fields('story', v, { id: name, match: words(FITS.match), about: words(FITS.about), drawings: any, start: any, moments: any, end: any, told: any, sources: any })
+  fields('story', v, { id: name, match: words(FITS.match), about: words(FITS.about), drawings: any, start: any, moments: any, end: any, recall: any, told: any, sources: any, hi: any })
   if (drawings.length > 8) bad.push('drawings: more than 8')
   for (const d of drawings) {
     fields('drawing', d, { id: name, tall: num(6, 90), shapes: any, works: maybe(one(['fire', 'waves', 'light'], 'way to work')) })
@@ -97,9 +95,8 @@ export async function checkStory(v: unknown): Promise<string[]> {
   if (moments.length !== MOMENTS) bad.push(`moments: there are ${moments.length}, not ${MOMENTS}`)
   moments.forEach((m, i) => {
     const at = `choice ${i + 1}`
-    fields(at, m, { say: words(FITS.say), ask: maybe(words(FITS.ask)), choices: any, real: one([0, 1], 'choice'), other: words(FITS.line), reply: words(FITS.line), secret: maybe(one([true], 'yes')), plain: maybe(one([true], 'yes')), cards: any, music: mood, scene: any })
+    fields(at, m, { say: words(FITS.say), ask: maybe(words(FITS.ask)), choices: any, real: one([0, 1], 'choice'), other: words(FITS.line), reply: words(FITS.line), secret: maybe(one([true], 'yes')), wrong: any, cards: any, music: mood, scene: any })
     if (!isRec(m)) return
-    if (!m.plain && typeof m.reply === 'string' && !STARTS.test(m.reply)) bad.push(`${at}, reply: it must read well after "But", so it can't start with a name`)
     if (list(m.choices).length !== 2) bad.push(`${at}: it needs two choices`)
     for (const c of list(m.choices)) { const said = words(FITS.choice)(c); if (said) bad.push(`${at}, choices: ${said}`) }
     if (list(m.cards).length !== 2) bad.push(`${at}: it needs two pictures`)
@@ -110,11 +107,13 @@ export async function checkStory(v: unknown): Promise<string[]> {
       for (const t of list(c.things)) fields(`${at}, picture`, t, { art, x: num(-40, 160), y: num(-20, 90), on: maybe(yes) })
     }
     scene(at, m.scene)
+    if (m.wrong !== undefined) scene(`${at}, wrong`, m.wrong, SIDE_MS)
   })
   if (moments.length > 1 && new Set(moments.map((m) => (isRec(m) ? m.real : null))).size === 1) bad.push('choices: what really happened is always on the same side')
   const ends = list(v.end)
   if (!ends.length || !ends.every((e, i) => Array.isArray(e) && Number.isInteger(e[0]) && !words(FITS.end)(e[1]) && (!i || (e[0] as number) > (ends[i - 1] as number[])[0]))) bad.push('end: it needs lines that go up, each short')
   else if ((ends.at(-1) as unknown[])[0] !== MOMENTS) bad.push(`end: the last line must be for ${MOMENTS}`)
+  fields('recall', v.recall, { ask: words(FITS.recall), of: one([0, 1, 2, 3, 4], 'choice'), line: words(FITS.recalled) })
   const told = list(v.told)
   if (told.length !== TOLD) bad.push(`told: there are ${told.length} lines, not ${TOLD}`)
   told.forEach((t, i) => {
@@ -127,6 +126,8 @@ export async function checkStory(v: unknown): Promise<string[]> {
   if (sources.length < 2 || sources.length > 4) bad.push('sources: it needs 2 to 4 sources')
   for (const s of sources) fields('source', s, { title: words(30), url: (u) => (typeof u === 'string' && /^https:\/\/[^\s/]+\.[^\s/]+/.test(u) ? null : `${show(u)} does not start with https`) })
   if (bad.length) return bad
+  bad.push(...checkWords(v as unknown as StoryFile))
+  if (bad.length) return bad
 
   // Every word is known, so now play it through, on a phone and on a big screen.
   const story = v as unknown as StoryFile, scenes: Beat[][] = [story.start.scene, ...story.moments.map((m) => m.scene)]
@@ -134,9 +135,37 @@ export async function checkStory(v: unknown): Promise<string[]> {
     const s = begin(story.start.snap, reach)
     for (const [i, beats] of scenes.entries()) {
       try { await perform(s, beats, atOnce(() => reach)) } catch (e) { return [`scene ${i + 1}: ${(e as Error).message}`] }
+      const wrong = story.moments[i]?.wrong
+      if (wrong) try { await perform(structuredClone(s), wrong, atOnce(() => reach)) } catch (e) { return [`choice ${i + 1}, wrong: ${(e as Error).message}`] }
       for (const said of standing(s, reach)) if (!bad.includes(`scene ${i + 1}: ${said}`)) bad.push(`scene ${i + 1}: ${said}`)
     }
   }
+  return bad
+}
+
+/** The other language says the same things: nothing is missing, it fits, and no number changed on the way. */
+export function checkWords(s: StoryFile): string[] {
+  const bad: string[] = [], hi = s.hi as unknown
+  const numbers = (t: string) => (t.match(/\d+(?:,\d+)*/g) ?? []).sort().join(' ')
+  const same = (at: string, en: string | undefined, to: unknown, most: number) => {
+    if (en === undefined) { if (to !== undefined) bad.push(`Hindi, ${at}: there is no such line in English`); return }
+    if (typeof to !== 'string' || !/[\u0900-\u097f]/.test(to)) { bad.push(`Hindi, ${at}: ${show(to)} is not Hindi`); return }
+    if (to.length > most * 1.25) bad.push(`Hindi, ${at}: too long, ${to.length} letters`)
+    if (numbers(en) !== numbers(to)) bad.push(`Hindi, ${at}: the numbers are not the same, ${numbers(en) || 'none'} and ${numbers(to) || 'none'}`)
+    if (en.split('*').length !== to.split('*').length && to.split('*').length % 2 === 0) bad.push(`Hindi, ${at}: a bold part never ends`)
+  }
+  if (!isRec(hi) || !isRec(hi.start) || !isRec(hi.recall) || !isRec(hi.lines)) return ['Hindi: it is missing or not whole']
+  same('match', s.match, hi.match, FITS.match); same('about', s.about, hi.about, FITS.about); same('start', s.start.say, hi.start.say, FITS.say); same('button', s.start.go, hi.start.go, FITS.go)
+  s.moments.forEach((m, i) => {
+    const h = list(hi.moments)[i], at = `choice ${i + 1}`
+    if (!isRec(h)) { bad.push(`Hindi, ${at}: it is missing`); return }
+    same(at, m.say, h.say, FITS.say); same(`${at}, question`, m.ask, h.ask, FITS.ask); same(`${at}, other`, m.other, h.other, FITS.line); same(`${at}, reply`, m.reply, h.reply, FITS.line)
+    m.choices.forEach((c, j) => same(`${at}, choices`, c, list(h.choices)[j], FITS.choice))
+  })
+  s.end.forEach(([, line], i) => same('end', line, list(hi.end)[i], FITS.end)); s.told.forEach((t, i) => same(`told ${i + 1}`, t.text, list(hi.told)[i], FITS.told))
+  same('recall', s.recall.ask, hi.recall.ask, FITS.recall); same('recall', s.recall.line, hi.recall.line, FITS.recalled)
+  const said = (b: unknown): string[] => (Array.isArray(b) ? b.flatMap(said) : isRec(b) ? (b.do === 'say' ? [String(b.line)] : Object.values(b).flatMap(said)) : [])
+  for (const line of said([s.start.scene, ...s.moments.flatMap((m) => [m.scene, m.wrong])])) same('a line in a scene', line, (hi.lines as Rec)[line], FITS.line)
   return bad
 }
 

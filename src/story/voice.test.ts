@@ -1,0 +1,35 @@
+import { canRead, clipName, hush, linesOf, loadClips, read } from './voice'
+import { readFileSync } from 'node:fs'
+import type { StoryFile } from './types'
+import { inLang, WORDS } from './words'
+
+const list = (names: string[]) => loadClips((async () => new Response(JSON.stringify(names))) as typeof fetch)
+const player = () => { const played: string[] = [], ends: ((whole: boolean) => void)[] = []; return { played, ends, speak: (url: string) => { played.push(url.split('/').pop()!); let end!: (w: boolean) => void; const over = new Promise<boolean>((r) => { end = r }); ends.push(end); return { over, stop: () => end(false) } } } }
+const tick = () => new Promise((r) => setTimeout(r))
+
+test('reads the recorded lines in order, and leaves out one that has no recording', async () => {
+  await list([clipName('एक', 'hi'), clipName('तीन', 'hi')])
+  const p = player(), over = read(['एक', 'दो', 'तीन'], 'hi', p.speak)
+  p.ends[0](true); await tick(); p.ends[1](true); await over
+  expect(p.played).toEqual([`${clipName('एक', 'hi')}.mp3`, `${clipName('तीन', 'hi')}.mp3`])
+})
+test('a tap or a new line stops the old one, and nothing after it is read', async () => {
+  await list(['a', 'b', 'c'].map((x) => clipName(x, 'en')))
+  const p = player(), first = read(['a', 'b'], 'en', p.speak), second = read(['c'], 'en', p.speak); await first
+  expect(p.played).toHaveLength(2)
+  hush(); await second
+})
+test('changed words need a new recording, and stars don’t count', async () => {
+  expect(clipName('*एक* दिन', 'hi')).toBe(clipName('एक दिन', 'hi'))
+  expect(clipName('5 फ़ुट', 'hi')).not.toBe(clipName('6 फ़ुट', 'hi'))
+  await list([clipName('एक', 'hi')])
+  expect([canRead(['एक'], 'hi'), canRead(['एक', 'दो'], 'hi'), canRead(['एक'], 'en')]).toEqual([true, false, false])
+})
+test('a broken list means no reading, not a broken game', async () => {
+  await loadClips((async () => { throw new Error('offline') }) as unknown as typeof fetch)
+  expect(canRead(['एक'], 'hi')).toBe(false)
+})
+test('every line of the Hindi story is in the list to record, in Hindi', () => {
+  const s = inLang(JSON.parse(readFileSync('public/stories/lake.json', 'utf8')) as StoryFile, 'hi')
+  expect(linesOf(s, WORDS.hi).filter((l) => !/[\u0900-\u097f]/.test(l))).toEqual([])
+})

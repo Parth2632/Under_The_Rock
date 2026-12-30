@@ -1,0 +1,44 @@
+import type { Lang, Words } from './words'
+import type { Moment, StoryFile } from './types'
+
+/* Lines read aloud. Each one was recorded once by the story maker and saved as a small file named after its words, so a line that changes can never play an old recording. */
+export const plain = (line: string): string => line.replaceAll('*', '').trim()
+/** A short name made from the words (cyrb53). */
+export function clipName(line: string, lang: Lang): string {
+  let a = 0xdeadbeef, b = 0x41c6ce57
+  for (const ch of `${lang}:${plain(line)}`) { const c = ch.codePointAt(0)!; a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677) }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36)
+}
+export const choiceLine = (m: Pick<Moment, 'choices'>, t: Pick<Words, 'or'>): string => `${m.choices[0]}, ${t.or} ${m.choices[1]}?`
+/** Everything the game may read from a story that is already in this language. */
+export function linesOf(s: StoryFile, t: Words): string[] {
+  const asked = s.moments[s.recall.of]
+  return [...new Set([t.true, t.slow, t.remembered, t.other, s.start.say, ...s.moments.flatMap((m) => [m.say, ...(m.ask ? [m.ask] : []), choiceLine(m, t), m.other, m.reply]), ...s.told.map((x) => x.text), s.recall.ask, s.recall.line, choiceLine(asked, t)].map(plain))]
+}
+
+let clips = new Set<string>()
+const base = `${import.meta.env.BASE_URL}stories/voice/`
+/** Which lines have a recording. Without the list the game simply doesn't offer to read. */
+export async function loadClips(get: typeof fetch = fetch): Promise<void> {
+  try { const res = await get(`${base}list.json`, { cache: 'no-cache' }), all: unknown = res.ok ? await res.json() : []; clips = new Set(Array.isArray(all) ? all.filter((c) => typeof c === 'string' && /^[a-z0-9]{1,14}$/.test(c)) : []) } catch { clips = new Set() }
+}
+export const canRead = (lines: string[], lang: Lang): boolean => lines.length > 0 && lines.every((l) => clips.has(clipName(l, lang)))
+
+/** Plays one file. `true` when it reached the end, `false` when it was stopped or could not play. */
+export type Speak = (url: string) => { over: Promise<boolean>; stop: () => void }
+let stop = () => {}, run = 0
+export const hush = (): void => { run++; stop() }
+/** Reads the lines one after the other. It ends early when the player taps on or something else is read. */
+export async function read(lines: string[], lang: Lang, speak: Speak): Promise<void> {
+  hush()
+  const mine = run
+  for (const line of lines) {
+    const name = clipName(line, lang)
+    if (!clips.has(name)) continue
+    const one = speak(`${base}${name}.mp3`)
+    stop = one.stop
+    if (!(await one.over) || mine !== run) return
+  }
+}

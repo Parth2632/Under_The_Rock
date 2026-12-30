@@ -9,10 +9,10 @@ import { makeSound } from './sound/sound'
 import { storySound } from './story/tune'
 import StoryApp from './StoryApp'
 
-/* The trial page. ?story=apple plays only that one. */
-const ALL = ['lake', 'ipl', 'apple'], only = new URLSearchParams(location.search).get('story')
+/* The trial page. ?story=apple plays only that one, and ?next is the next day: two stories, and a question about the cricket one. */
+const ALL = ['lake', 'ipl', 'apple'], ask = new URLSearchParams(location.search), only = ask.get('story'), next = ask.has('next')
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <StoryApp names={only && ALL.includes(only) ? [only] : ALL} sound={storySound(makeSound())} />
+    <StoryApp names={next ? ['lake', 'apple'] : only && ALL.includes(only) ? [only] : ALL} old={next ? 'ipl' : undefined} sound={storySound(makeSound({ level: 0.55 }))} />
   </StrictMode>,
 )

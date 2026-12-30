@@ -7,7 +7,7 @@ export const SPOTS = ['off-left', 'wide-left', 'far-left', 'left', 'middle', 'ri
 export type SpotName = (typeof SPOTS)[number]
 /** A named place, a named place and some dots ("left+6"), or dots from the middle. */
 export type Spot = number | string
-export const PLACES = ['field', 'ground', 'lake', 'space'] as const
+export const PLACES = ['field', 'ground', 'lake', 'space', 'street', 'home', 'office', 'court', 'school', 'sea', 'stage'] as const
 export type PlaceName = (typeof PLACES)[number]
 /** What a place can do. Each goes from 0 to 1, except `gone`: the feet of water that left the lake. */
 export const DIALS = ['night', 'siren', 'crops', 'lamps', 'power', 'stumps', 'gone', 'pumps', 'running'] as const
@@ -54,9 +54,17 @@ export interface Moment {
   reply: string
   /** The real answer stays hidden until the scene has shown it. */
   secret?: true
-  /** The reply works without a "But". */
-  plain?: true
   cards: [Card, Card]; music: Mood; scene: Beat[]
+  /** A short, silly scene of the choice that never happened. Afterwards everything goes back to where it was. */
+  wrong?: Beat[]
+}
+/** Every word of a story in another language. The pictures and the scenes stay the same. */
+export interface StoryWords {
+  match: string; about: string; start: { say: string; go: string }
+  moments: { say: string; ask?: string; choices: [string, string]; other: string; reply: string }[]
+  end: string[]; recall: { ask: string; line: string }; told: string[]
+  /** Lines said inside a scene: the English one, then this one. */
+  lines: Record<string, string>
 }
 /** A thing drawn for one story: simple shapes, and how tall it stands when a person is 40. */
 export interface Drawing { id: string; tall: number; shapes: string[]; /** What it does while it is switched on. */ works?: 'fire' | 'waves' | 'light' }
@@ -72,6 +80,9 @@ export interface StoryFile {
   moments: Moment[]
   /** What the last page says, by how many choices matched. */
   end: [upTo: number, line: string][]
+  /** One question for the next day. It shows the two pictures of choice number `of` (0 is the first) again, and `line` tells the answer. */
+  recall: { ask: string; of: number; line: string }
   told: { text: string; pic: Snap; x: number; y?: number }[]
   sources: { title: string; url: string }[]
+  hi: StoryWords
 }

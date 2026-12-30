@@ -55,6 +55,12 @@
         {"do":"glide","what":"camera","ms":420,"y":0,"high":1},
         {"do":"sound","name":"thud"},
         {"do":"rest","ms":250}
+      ],
+      "wrong": [
+        {"do":"enter","who":"s1","look":"p1","from":"right","x":16,"ms":1100,"pose":"talk","face":-1},
+        {"do":"sound","name":"chatter"},
+        {"do":"think","who":"s1","art":"money","ms":1500},
+        {"do":"leave","who":"s1","to":"right","ms":900}
       ]
     },
     {
@@ -89,6 +95,13 @@
         {"do":"pose","who":"p3","pose":"stand"},
         {"do":"pose","who":"p4","pose":"stand"},
         {"do":"rest","ms":250}
+      ],
+      "wrong": [
+        {"together":[{"do":"pose","who":"p1","pose":"cheer"},{"do":"pose","who":"p2","pose":"cheer"},{"do":"pose","who":"p3","pose":"cheer"},{"do":"pose","who":"p4","pose":"cheer"}]},
+        {"do":"sound","name":"crowd"},
+        {"do":"rest","ms":1000},
+        {"together":[{"do":"pose","who":"p1","pose":"stand"},{"do":"pose","who":"p2","pose":"stand"},{"do":"pose","who":"p3","pose":"stand"},{"do":"pose","who":"p4","pose":"stand"}]},
+        {"do":"think","who":"p2","art":"samosa","ms":1700}
       ]
     },
     {
@@ -107,6 +120,16 @@
         {"do":"switch","what":"speaker","on":false},
         {"together":[{"do":"walk","who":"voice","x":"wide-left","ms":1100,"pose":"mic","face":1},{"do":"enter","who":"ump","from":"right","x":-17,"ms":1300,"pose":"stand","face":1}]},
         {"do":"rest","ms":200}
+      ],
+      "wrong": [
+        {"do":"switch","what":"speaker","on":true},
+        {"do":"sound","name":"chatter"},
+        {"do":"rest","ms":1100},
+        {"do":"sound","name":"chatter"},
+        {"together":[{"do":"pose","who":"p1","pose":"sad"},{"do":"pose","who":"p2","pose":"sad"},{"do":"pose","who":"p3","pose":"sad"},{"do":"pose","who":"p4","pose":"sad"}]},
+        {"do":"pose","who":"host","face":-1},
+        {"do":"rest","ms":900},
+        {"do":"switch","what":"speaker","on":false}
       ]
     },
     {
@@ -147,6 +170,14 @@
         {"do":"pose","who":"p2","pose":"stand"},
         {"do":"pose","who":"ump","pose":"stand"},
         {"do":"rest","ms":300}
+      ],
+      "wrong": [
+        {"do":"pose","who":"host","pose":"cheer"},
+        {"do":"rest","ms":700},
+        {"do":"pose","who":"ump","pose":"cheer","face":-1},
+        {"do":"sound","name":"pop"},
+        {"times":2,"beats":[{"together":[{"do":"hop","who":"host","high":3},{"do":"hop","who":"ump","high":3}]}]},
+        {"do":"rest","ms":700}
       ]
     },
     {
@@ -188,6 +219,14 @@
         {"do":"set","dial":"siren","to":0},
         {"do":"sound","name":"none"},
         {"do":"rest","ms":1700}
+      ],
+      "wrong": [
+        {"do":"set","dial":"power","to":0,"ms":300},
+        {"together":[{"do":"leave","who":"p1","to":"right","ms":900},{"do":"leave","who":"p2","to":"right","ms":900}]},
+        {"do":"put","id":"cow","art":"cow","x":"off-right","y":0,"front":true},
+        {"do":"glide","what":"cow","x":20,"ms":1500,"even":true},
+        {"do":"sound","name":"knock"},
+        {"do":"rest","ms":900}
       ]
     }
   ],
@@ -196,6 +235,7 @@
     [3,"Maybe stick to gully cricket."],
     [5,"The police would like a word."]
   ],
+  "recall": {"ask":"In the fake IPL, how did the umpire get his orders?","of":3,"line":"He got them on a walkie-talkie. Then the bowler sent a slow ball to be hit."},
   "told": [
     {"text":"Police say a man from *Molipur in Gujarat* worked at a pub in Russia for eight months, and learnt about cricket betting there.","x":-46,"y":-42,"pic":{"place":"ground","dials":{"crops":1},"people":[{"id":"host","x":-20}]}},
     {"text":"Back home, he rented a farm and put up *big lights*. About *20 villagers* played, for ₹400 a match.","x":-18,"y":-42,"pic":{"place":"ground","dials":{"lamps":1,"power":1,"night":1,"stumps":1},"people":[{"id":"p1","x":-8,"pose":"stand","face":-1},{"id":"p2","x":9,"pose":"stand","face":-1},{"id":"p3","x":26,"pose":"stand","face":-1}]}},
@@ -208,5 +248,6 @@
     {"title":"The National","url":"https://thenationalnews.com/world/2022/07/11/indian-conmen-hire-labourers-to-play-sham-ipl-matches-for-russian-betters"},
     {"title":"The Tribune","url":"https://www.tribuneindia.com/news/nation/fake-ipl-gang-in-gujarat-stages-t20-league-to-dupe-russian-punters-411454"},
     {"title":"DT Next","url":"https://www.dtnext.in/news/national/fake-ipl-held-in-gujarat-to-cheat-russian-gamblers-4-arrested"}
-  ]
+  ],
+  "hi": {"match":"असली टोली","about":"सट्टे वाली एक क्रिकेट लीग","start":{"say":"आप गुजरात में हैं। रूस से सीखा एक प्लान आपके पास है।","go":"खेत किराए पर लें"},"moments":[{"say":"खेत अब क्रिकेट का मैदान है। खेलेगा कौन?","choices":["असली खिलाड़ी","खेत के मज़दूर"],"other":"आपने असली खिलाड़ी बुलाए। उन्हें और पैसे चाहिए।","reply":"क़रीब 20 गाँव वाले खेले। एक मैच के ₹400 मिलते थे।"},{"say":"आप यूट्यूब पर लाइव हैं। पर कोई शोर नहीं कर रहा।","ask":"शोर कहाँ से आएगा?","choices":["पैसे देकर शोर करवाएँ","साउंड इफ़ेक्ट चलाएँ"],"other":"आपने पैसे देकर शोर करवाया। अब सब पूछ रहे हैं, खाना कब मिलेगा?","reply":"भीड़ का शोर बस एक साउंड इफ़ेक्ट था।"},{"say":"अब एक मशहूर कमेंटेटर चाहिए।","choices":["नक़ल करने वाला लाएँ","पुरानी रिकॉर्डिंग चलाएँ"],"other":"आपने पुरानी रिकॉर्डिंग चलाई। उसमें भारत टॉस जीत गया।","reply":"एक आदमी ने हर्षा भोगले की आवाज़ की नक़ल की।"},{"say":"रूस में लोग पैसा लगा रहे हैं। आपको छक्का चाहिए।","ask":"अंपायर को कैसे बताएँगे?","choices":["हाथ के इशारे से","वॉकी-टॉकी पर"],"other":"आपने अंपायर को हाथ हिलाया। उसने भी हाथ हिला दिया।","reply":"अंपायर को वॉकी-टॉकी पर बताया गया।"},{"say":"पुलिस को आपके नक़ली आईपीएल की ख़बर मिल गई।","ask":"लीग कहाँ तक पहुँची?","choices":["क्वार्टर-फ़ाइनल तक","दूसरे मैच तक"],"other":"लीग दो मैच में ख़त्म। गायों को खेत वापस मिल गया।","reply":"पुलिस आई, तब क्वार्टर-फ़ाइनल चल रहे थे।"}],"end":["आपकी लीग क़ानूनी होती। और बोरिंग।","आप गली क्रिकेट ही खेलिए।","पुलिस आपसे बात करना चाहती है।"],"lines":{"Four people were arrested.":"चार लोग गिरफ़्तार हुए।"},"recall":{"ask":"नक़ली आईपीएल में अंपायर को कैसे बताया जाता था कि क्या करना है?","line":"वॉकी-टॉकी पर। फिर गेंदबाज़ धीमी गेंद डालता था, ताकि शॉट लगे।"},"told":["पुलिस के मुताबिक़ गुजरात के *मोलीपुर* के एक आदमी ने रूस के एक पब में आठ महीने काम किया, और वहीं क्रिकेट का सट्टा सीखा।","घर लौटकर उसने खेत किराए पर लिया और *बड़ी लाइटें* लगवाईं। क़रीब *20 गाँव वाले* खेले, एक मैच के ₹400 पर।","मैच यूट्यूब पर लाइव थे। *भीड़ का शोर नक़ली* था, और एक आदमी हर्षा भोगले की आवाज़ की नक़ल करता था।","*रूस के लोग* टेलीग्राम पर इन मैचों पर पैसा लगाते थे।","अंपायर को *वॉकी-टॉकी पर* बताया जाता था। वह खिलाड़ियों को बताता, और गेंदबाज़ धीमी गेंद डालता, ताकि शॉट लगे।","जुलाई 2022 में ख़बर मिलने पर पुलिस पहुँची। लीग *क्वार्टर-फ़ाइनल* में थी। *चार लोग गिरफ़्तार हुए।*"]}
 }

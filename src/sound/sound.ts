@@ -159,10 +159,10 @@ export function demo(ctx: BaseAudioContext, gap = 1): { name: SoundName; run: nu
   return row.map((one, i) => { const at = 0.1 + i * gap; EFFECTS[one.name](s, at, one.run); return { ...one, at } })
 }
 
-interface Options { Context?: typeof AudioContext; Offline?: typeof OfflineAudioContext; box?: Storage; /** False leaves the music out. */ tunes?: boolean }
+interface Options { Context?: typeof AudioContext; Offline?: typeof OfflineAudioContext; box?: Storage; /** False leaves the music out. */ tunes?: boolean; /** How loud the effects are: 1 is the usual. */ level?: number }
 const browserBox = (): Storage | undefined => { try { return window.localStorage } catch { return undefined } }
 
-export function makeSound({ Context = globalThis.AudioContext, Offline = globalThis.OfflineAudioContext, box = browserBox(), tunes = true }: Options = {}): Sound {
+export function makeSound({ Context = globalThis.AudioContext, Offline = globalThis.OfflineAudioContext, box = browserBox(), tunes = true, level = 1 }: Options = {}): Sound {
   let mode: SoundMode = 'on'
   // Older versions also saved "all" and "effects". Both mean on now.
   try { if (box?.getItem(KEY) === 'off') mode = 'off' } catch { /* blocked: keep the usual setting */ }
@@ -185,6 +185,7 @@ export function makeSound({ Context = globalThis.AudioContext, Offline = globalT
       }
       if (!studio) {
         const ctx = new Context(), made = build(ctx)
+        made.fx.gain.value = level
         studio = { ...made, ctx, player: tunes && Offline ? makePlayer(ctx, made.band, Offline, { next: eveningNext, perform: eveningPerform, lasts: EVENING_LASTS }) : null }
         askedAt = 0
       }

@@ -1,0 +1,36 @@
+import type { Beat, StoryFile } from './types'
+
+/* Every word on screen that isn't part of a story, in both languages. */
+export type Lang = 'en' | 'hi'
+const en = {
+  true: 'True story. What would you do?', yours: 'If it were up to you', real: 'What really happened', same: 'You got it! This really happened', you: 'You',
+  slow: 'Too slow! The story goes on without you.', step: (n: number, of: number) => `Step ${n} of ${of}`, timer: 'Timer', music: 'Music', sound: 'Sound', on: 'on', off: 'off',
+  full: 'The full story', matched: (who: string, n: number) => `You matched ${who} ${n} out of 5 times.`, sources: 'Sources', next: 'Next story', day: 'See your day',
+  was: 'That was your day', sum: (n: number, of: number) => `You did what really happened ${n} out of ${of} times.`, of5: (n: number) => `${n} of 5`, again: 'Play all again', back: 'Back to your day', reread: 'Read the stories again', yourDay: 'Your day',
+  yesterday: 'From yesterday', skip: 'Skip', remembered: 'You remembered!', other: 'It was the other one.', wait: 'One moment…', failed: 'Today’s stories didn’t load.', retry: 'Try again',
+  aloud: 'Read to me', or: 'or', language: 'Language',
+}
+export type Words = typeof en
+const hi: Words = {
+  true: 'सच्ची कहानी। आप क्या करेंगे?', yours: 'अगर आपकी चलती', real: 'असल में यह हुआ', same: 'सही! असल में यही हुआ', you: 'आप',
+  slow: 'देर हो गई! कहानी आपके बिना आगे बढ़ गई।', step: (n, of) => `${of} में से ${n}`, timer: 'टाइमर', music: 'संगीत', sound: 'आवाज़', on: 'चालू', off: 'बंद',
+  full: 'पूरी कहानी', matched: (who, n) => `आपने 5 में से ${n} बार वही किया जो ${who} ने किया।`, sources: 'ख़बर कहाँ से', next: 'अगली कहानी', day: 'आज का नतीजा',
+  was: 'आज का दिन पूरा', sum: (n, of) => `आपने ${of} में से ${n} बार वही चुना जो असल में हुआ।`, of5: (n) => `5 में से ${n}`, again: 'फिर से खेलें', back: 'वापस', reread: 'कहानियाँ फिर पढ़ें', yourDay: 'आज का नतीजा',
+  yesterday: 'कल की कहानी से', skip: 'रहने दें', remembered: 'आपको याद है!', other: 'सही जवाब दूसरा था।', wait: 'एक पल…', failed: 'आज की कहानियाँ नहीं खुलीं।', retry: 'फिर कोशिश करें',
+  aloud: 'पढ़कर सुनाएँ', or: 'या', language: 'भाषा',
+}
+export const WORDS: Record<Lang, Words> = { en, hi }
+
+/** The lines said inside scenes, changed wherever they are. */
+const swap = (b: Beat, lines: Record<string, string>): Beat =>
+  'together' in b ? { together: b.together.map((x) => swap(x, lines)) } : 'inTurn' in b ? { inTurn: b.inTurn.map((x) => swap(x, lines)) } : 'times' in b ? { ...b, beats: b.beats.map((x) => swap(x, lines)) } : b.do === 'say' ? { ...b, line: lines[b.line] ?? b.line } : b
+/** The same story with its words in this language. */
+export function inLang(s: StoryFile, lang: Lang): StoryFile {
+  if (lang === 'en') return s
+  const h = s.hi, all = (beats: Beat[]) => beats.map((b) => swap(b, h.lines))
+  return {
+    ...s, match: h.match, about: h.about, start: { ...s.start, ...h.start, scene: all(s.start.scene) },
+    moments: s.moments.map((m, i) => ({ ...m, ...h.moments[i], scene: all(m.scene), wrong: m.wrong && all(m.wrong) })),
+    end: s.end.map(([n], i) => [n, h.end[i]]), recall: { ...s.recall, ...h.recall }, told: s.told.map((t, i) => ({ ...t, text: h.told[i] })),
+  }
+}

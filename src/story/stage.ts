@@ -10,6 +10,8 @@ export interface Show {
   run: (i: number) => Promise<void>
   /** Shows the picture as it is after this many scenes, without playing them. */
   jump: (scenes: number) => Promise<void>
+  /** Plays a few beats that belong to no scene. Use `jump` afterwards to put everything back. */
+  play: (beats: Beat[]) => Promise<void>
   wait: (ms: number) => Promise<void>
   hurry: () => void
   destroy: () => void
@@ -17,10 +19,10 @@ export interface Show {
 const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2)
 const isFx = (n: string): n is Fx => (FX as readonly string[]).includes(n)
 /** Every place this story goes to, so none has to be painted in the middle of a scene. */
-const placesOf = (story: StoryFile): PlaceName[] => {
+export const placesOf = (story: StoryFile): PlaceName[] => {
   const found = new Set<PlaceName>([story.start.snap.place])
   const look = (bs: Beat[]) => { for (const b of bs) if ('together' in b) look(b.together); else if ('inTurn' in b) look(b.inTurn); else if ('times' in b) look(b.beats); else if (b.do === 'place') found.add(b.to) }
-  look(story.start.scene); story.moments.forEach((m) => look(m.scene))
+  look(story.start.scene); story.moments.forEach((m) => { look(m.scene); look(m.wrong ?? []) })
   return [...found]
 }
 
@@ -62,6 +64,7 @@ export function stage(view: HTMLCanvasElement, story: StoryFile, sound: StorySou
   addEventListener('resize', fit)
   return {
     run: async (i) => { speed = 1; await perform(s, scenes[i], clock); speed = 1 },
+    play: async (beats) => { speed = 1; await perform(s, beats, clock); speed = 1 },
     jump: async (n) => {
       jobs.clear()
       const { t } = s

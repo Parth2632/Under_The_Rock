@@ -1,11 +1,12 @@
 import type { Sound } from '../sound/sound'
+import type { Speak } from './voice'
 
 /* Music and sounds that belong to a story. All made in the browser and written for this game, so nothing to load or license.
    Each song has two layers that always play together: a bed (drums, bass, chords) and a tune. The tune steps back while the player reads, and songs change only on a bar line. */
 export type Mood = 'village' | 'match' | 'sneaky' | 'trouble'
 export const FX = ['crowd', 'lights', 'crack', 'shutter', 'radio', 'whistle', 'chatter', 'rustle', 'splash', 'bubbles', 'pump', 'press', 'thud', 'pop'] as const
 export type Fx = (typeof FX)[number]
-export interface StorySound extends Sound { fx: (name: Fx) => void; mood: (name: Mood) => void; /** True while a scene plays, false while the player reads and chooses. */ scene: (on: boolean) => void }
+export interface StorySound extends Sound { fx: (name: Fx) => void; mood: (name: Mood) => void; /** True while a scene plays, false while the player reads and chooses. */ scene: (on: boolean) => void; /** True while a line is read aloud, so everything else steps back. */ talk: (on: boolean) => void; /** Plays a recorded line. */ speak: Speak }
 
 const PITCH: Record<string, number> = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71 }
 const CHORD: Record<string, number[]> = { C: [48, 60, 64, 67], F: [53, 60, 65, 69], G: [55, 59, 62, 67], A: [57, 60, 64, 69], D: [50, 62, 65, 69], E: [52, 59, 64, 67] }
@@ -123,11 +124,13 @@ export const EFFECTS: Record<Fx, (k: Kit, at: number) => void> = {
   thud: ({ hit, hiss }, at) => { hit(at, 58, 0.7, 0.26, 0.22); hiss(at, 0.22, 0.14, 'lowpass', 900, 250) },
   pop: ({ slide }, at) => { slide(at, 330, 660, 0.16, 0.08) },
 }
+/** Quiet on purpose: people play this next to other people. */
+const FX_LEVEL = 0.7, BAND_LEVEL = 0.24
 /** The last step stops sounds from ever piling up too high. */
 export function desk(ctx: BaseAudioContext) {
   const limit = ctx.createDynamicsCompressor(), soft = ctx.createBiquadFilter(), fx = ctx.createGain(), band = ctx.createGain()
   limit.threshold.value = -10; limit.ratio.value = 10; limit.attack.value = 0.002; limit.release.value = 0.16; limit.connect(ctx.destination)
-  soft.type = 'lowpass'; soft.frequency.value = 7000; fx.gain.value = 1.3; fx.connect(soft); soft.connect(room(ctx, 0.7, 0.45, limit)); band.gain.value = 0.5; band.connect(limit)
+  soft.type = 'lowpass'; soft.frequency.value = 7000; fx.gain.value = FX_LEVEL; fx.connect(soft); soft.connect(room(ctx, 0.7, 0.45, limit)); band.gain.value = BAND_LEVEL; band.connect(limit)
   return { fx, band, kit: kit(ctx, fx) }
 }
 
@@ -172,12 +175,28 @@ export function storySound(sound: Sound): StorySound {
   const follow = () => { void band?.play(sound.mode() === 'on' && sound.music() ? now : null) }
   const look = () => { if (!ctx) return; if (sound.mode() === 'on' && document.visibilityState !== 'hidden') void ctx.resume().catch(() => {}); else void ctx.suspend().catch(() => {}) }
   const wake = () => { if (sound.mode() === 'off') return; try { if (!ctx) { ctx = new AudioContext(); made = desk(ctx); band = player(ctx, made.band); band.scene(playing) } if (ctx.state !== 'running') look(); follow() } catch { ctx = null } }
+  const heard = new Map<string, Promise<AudioBuffer>>()
+  const clip = (c: AudioContext, url: string) => { if (!heard.has(url)) { const got = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.arrayBuffer() }).then((b) => c.decodeAudioData(b)); heard.set(url, got); got.catch(() => heard.delete(url)) } return heard.get(url)! }
   return {
     ...sound,
     setMode: (m) => { sound.setMode(m); wake(); follow(); look() },
     setMusic: (m) => { sound.setMusic(m); wake(); follow() },
     mood: (m) => { now = m; follow() },
     scene: (on) => { playing = on; band?.scene(on) },
+    talk: (on) => { if (!ctx || !made) return; const t = ctx.currentTime; made.band.gain.setTargetAtTime(BAND_LEVEL * (on ? 0.35 : 1), t, 0.12); made.fx.gain.setTargetAtTime(FX_LEVEL * (on ? 0.6 : 1), t, 0.12) },
+    speak: (url) => {
+      let end!: (whole: boolean) => void, done = false, node: AudioBufferSourceNode | null = null, id: ReturnType<typeof setTimeout> | undefined
+      const over = new Promise<boolean>((r) => { end = (whole) => { if (done) return; done = true; clearTimeout(id); try { node?.stop() } catch { /* it never began */ } r(whole) } })
+      const c = ctx
+      if (!c || sound.mode() === 'off') end(false)
+      else void clip(c, url).then((b) => {
+        if (done) return
+        node = c.createBufferSource(); node.buffer = b; node.connect(c.destination); node.onended = () => end(true); node.start()
+        const late = () => { if (document.visibilityState === 'hidden') id = setTimeout(late, 1000); else end(true) } // a stuck sound engine never holds the story up
+        id = setTimeout(late, b.duration * 1000 + 2500)
+      }, () => end(false))
+      return { over, stop: () => end(false) }
+    },
     fx: (name) => { if (!ctx || !made || sound.mode() === 'off' || ctx.state !== 'running') return; const hush = BIG[name]; if (hush) band?.duck(hush); EFFECTS[name](made.kit, ctx.currentTime + 0.005) },
     attach: () => {
       const off = sound.attach(), taps = ['pointerup', 'keydown'] as const

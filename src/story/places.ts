@@ -1,11 +1,12 @@
 import { box, canvas, hash, noise, type Ctx } from '../dig/pixels'
 import type { State } from './act'
 import { birds, INK, land, soil, trees } from './kit'
+import { BUILT } from './rooms'
 import { pump } from './things'
 import type { PlaceName } from './types'
 
 /** One place, drawn once for this screen. X is its middle (at the lake, the edge of the bank) and G the ground. */
-export interface Place { name: PlaceName; W: number; H: number; X: number; G: number; /** Squares the scene needs above the ground. The words stay over them. */ head: number; back: HTMLCanvasElement; front: HTMLCanvasElement | null; extra: HTMLCanvasElement | null; stars: number[][] }
+export interface Place { name: PlaceName; W: number; H: number; X: number; G: number; /** Squares the scene needs above the ground. The words stay over them. */ head: number; back: HTMLCanvasElement; front: HTMLCanvasElement | null; extra: HTMLCanvasElement | null; stars: number[][]; /** Inside a building: the top of its roof, and its windows. Night only darkens what is outside. */ roof?: number; windows?: number[][] }
 /** No stars behind the words, where one looks like a full stop or a comma. */
 const starsFor = (W: number, G: number, X: number, many: number) => { const k = innerWidth / W; return Array.from({ length: many }, (_, i) => [hash(i, 4) * W, hash(4, i) * (G - 40), 0.3 + hash(i, 6) * 0.6]).filter(([x, y]) => y * k < 54 || Math.abs(x - X) * k > 330) }
 const DEEP = 12, POLE = 53
@@ -74,7 +75,12 @@ function space(W: number, H: number, foot: number): Place {
   for (let y = top + 16; y < H; y++) box(g, `rgba(10,14,34,${Math.min(0.72, (y - top - 16) * 0.03)})`, 0, y, W, 1) // darker towards the bottom, so the cards are easy to read
   return { name: 'space', W, H, X, G, head: 70, back, front: null, extra: null, stars: starsFor(W, G, X, 90) }
 }
-export const makePlace = (name: PlaceName, W: number, H: number, foot: number): Place => ({ field, ground, lake, space })[name](W, H, foot)
+const OPEN = { field, ground, lake, space }
+export const makePlace = (name: PlaceName, W: number, H: number, foot: number): Place => {
+  if (name in OPEN) return OPEN[name as keyof typeof OPEN](W, H, foot)
+  const G = H - foot - DEEP
+  return { name, W, H, X: Math.round(W / 2), G, head: 72, extra: null, stars: [], ...BUILT[name as keyof typeof BUILT](W, H, foot, G, DEEP) }
+}
 
 const lamp = (g: Ctx, x: number, G: number, up: number, on: number) => {
   const top = G - POLE * up
@@ -97,7 +103,7 @@ export function behind(g: Ctx, p: Place, s: State): void {
   g.drawImage(p.back, 0, 0)
   if (p.name === 'space') return starry(g, p, 1, s.still ? 0 : s.t)
   if (p.name === 'lake') { g.drawImage(p.extra!, 0, 0); return }
-  birds(g, W, G, s.t)
+  if (p.roof === undefined && p.name !== 'stage') birds(g, W, G, s.t)
   if (p.name !== 'ground') return
   if (night > 0) { box(g, `rgba(14,20,48,${night * 0.7})`, 0, 0, W, H); starry(g, p, night, 0) }
   if (crops > 0) { const h = Math.round(26 * crops); g.drawImage(p.extra!, 0, 0, W, h, 0, G - h + 1, W, h) }

@@ -775,3 +775,19 @@ Our own test: ask two or three friends the next day what they remember of a stor
 Could not find: a study of why players like seeing what others chose, or a size for the effect of jokes on memory.
 
 Later: show how many players chose the same, once there are real players to count.
+
+## Can someone who doesn't read English well play alone?
+30 December 2026, quick size. The first older player needed someone beside her: the pictures helped, the English words and a wrong choice did not.
+
+**Answer:** the whole game in simple spoken Hindi, in Hindi letters, with lines read aloud when the player asks for it, and wrong choices shown as a scene instead of explained.
+
+| Technique | Grade | Source | What it says | Limits | Here |
+|---|---|---|---|---|---|
+| Local language, pictures and a voice together | B | Medhi and others, ACM TOCHI 2011 (read a summary) | Studies with people who read little, in four countries: text alone was unusable for first-time users | Not older people who read Hindi well | Used |
+| Voice added to text | C | A CHI 2009 study in Karnataka (read a summary) | Helped people who read a little | Some may only have copied the sound | Used, the player decides |
+| A voice recorded once for each line | our own test | Sarvam's price page, 30 December 2026: ₹20 for 10,000 letters, ₹100 free at sign-up | About 4,600 letters for three stories in one language | The free credit runs out. Whether sign-up needs a card was not found | Used |
+| The voice already in the phone | rejected | Our own test | Free | It sounded like a machine | Removed |
+| Hinglish in English letters | not used | Looked for a study on older readers and found none | | | Hindi with everyday English words instead |
+| Google Translate | not used | Google's price page: 500,000 letters a month free | Whether it needs a billing account was not confirmed | Word for word, jokes suffer | A writer model, with numbers checked by code |
+
+**How we will know:** an older player finishes one story without help.

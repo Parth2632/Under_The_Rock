@@ -37,7 +37,10 @@ export function draw(g: Ctx, p: Place, s: State, art: ArtBox): void {
   if (p.front && p.name !== 'lake') g.drawImage(p.front, 0, 0)
   if (night > 0) {
     if (p.name === 'ground') box(g, `rgba(14,16,34,${night * 0.35})`, 0, G + 3, W, H)
-    else if (p.name !== 'space') {
+    else if (p.roof !== undefined) {
+      for (const [x, y, w, h] of [[0, 0, W, p.roof], ...(p.windows ?? [])]) box(g, `rgba(12,18,46,${night * 0.72})`, x, y, w, h)
+      for (let i = 0; i < 30; i++) box(g, `rgba(255,240,205,${night * (0.4 + hash(i, 6) * 0.6)})`, hash(i, 4) * W, hash(4, i) * (p.roof - 4), 1, 1)
+    } else if (p.name !== 'space') {
       box(g, `rgba(12,18,46,${night * 0.62})`, 0, 0, W, H)
       for (let i = 0; i < 40; i++) box(g, `rgba(255,240,205,${night * (0.4 + hash(i, 6) * 0.6)})`, hash(i, 4) * W, hash(4, i) * (G - 74), 1, 1)
       if (s.dials.running) for (let i = 1; i < 6; i++) box(g, `rgba(255,190,90,${0.07 * night})`, X - 34 - i * 6, G - 16 - i * 4, i * 12, 16 + i * 4)
