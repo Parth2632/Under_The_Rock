@@ -3,6 +3,8 @@ import { missing, speakStory, type Keys } from './speak'
 
 /** One request reads about this many lines well. */
 const MOST = 45
+/** Whose lines are recorded first: today's stories and the coming ones, then the older ones, because an empty day plays those again. */
+export const inTurn = (days: { date: string; stories: string[] }[], today: string): string[] => [...days.filter((d) => d.date >= today), ...days.filter((d) => d.date < today)].flatMap((d) => d.stories)
 /** Puts small jobs together, because each request counts, and never splits a story. */
 export function jobs(names: string[], count: (name: string, lang: Lang) => number): { name: string; lang: Lang }[] {
   const out: { name: string; lang: Lang; n: number }[] = []

@@ -11,7 +11,7 @@ import { wordsOf, plain } from './page'
 import { daysReady, makePicture, seedOf, NAMES, NEWS_DAYS, nextTales, toTell, type TaleFile } from './picture'
 import { missing } from './speak'
 import { validateDay } from './validate'
-import { voices } from './voices'
+import { inTurn, voices } from './voices'
 import { todayInIndia } from '../src/day/today'
 import type { StoryFile } from '../src/story/types'
 import { choose, daysOld, inOrder, isTech, linksOf, plainStory, write, type Draft } from './story'
@@ -137,10 +137,10 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     console.log(`${day} is ready: every screen was played and every line has a voice.`)
     return
   }
-  if (command === 'voice') { // npm run day voice: records the lines that have no recording yet, today's and the coming days' first
+  if (command === 'voice') { // npm run day voice: records the lines that have no recording yet, today's and the coming days' first, then older days', which play again on an empty day
     const o = outside ?? real(root), today = todayInIndia(o.now ?? new Date())
-    const names = readdirSync(`${root}/public/tales`).filter((f) => f.slice(0, -5) >= today).sort().flatMap((f) => read<TaleFile>(`${root}/public/tales/${f}`).stories)
-    await voices(names, { gemini: o.keys.GEMINI_API_KEY ?? '', groq: o.keys.GROQ_API_KEY ?? '' })
+    const names = readdirSync(`${root}/public/tales`).sort().map((f) => read<TaleFile>(`${root}/public/tales/${f}`))
+    await voices(inTurn(names, today), { gemini: o.keys.GEMINI_API_KEY ?? '', groq: o.keys.GROQ_API_KEY ?? '' })
     return
   }
   if (command === 'trial') { // npm run day trial <groq|gemini>: how well one provider checks lines with known answers
