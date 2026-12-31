@@ -5,7 +5,7 @@ import { touchy } from './care'
  * Its lists of events in India, of what India suddenly reads and of this year's viral moments show what is fresh. The "unusual articles" lists hold the funny ones.
  * An article is a second-hand source, so every step also has to match an exact line of it.
  */
-export interface Idea { title: string; kind: 'news' | 'fun'; about: string; /** Asked for by Parth, so a long article is fine too. */ asked?: boolean; /** People in India suddenly read about it, or it is a new meme. */ hot?: boolean; /** Words that find the right part of a wide article. */ focus?: string }
+export interface Idea { title: string; kind: 'news' | 'fun'; about: string; /** Asked for by Parth, so a long article is fine too. */ asked?: boolean; /** People in India suddenly read about it, or it is a new meme. */ hot?: boolean; /** The whole country should know it, so it is a must. */ major?: boolean; /** Words that find the right part of a wide article. */ focus?: string }
 export interface Article { title: string; url: string; text: string }
 
 const API = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&'

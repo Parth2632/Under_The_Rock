@@ -209,7 +209,7 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
         passed.push(idea.title); save(at('tried'), passed)
         console.log(`${story ? 'READY ' : 'no    '} ${idea.kind}: ${idea.title}`)
         if (!story) continue
-        const day: Day = { date: today, found: true, stories: [plainStory(story)] }, wrong = validateDay(day), out = `${root}/${FACTS}/${story.id}.json`
+        const day: Day = { date: today, found: true, stories: [{ ...plainStory(story), ...(idea.major && { important: true as const }) }] }, wrong = validateDay(day), out = `${root}/${FACTS}/${story.id}.json`
         if (wrong.length || existsSync(out)) { console.log(`  not saved: ${wrong.join('; ') || 'a story with this name exists'}`); continue }
         save(out, day)
         return

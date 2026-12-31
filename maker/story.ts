@@ -24,7 +24,7 @@ export function newestDay(steps: Pick<Step, 'when' | 'quote'>[], today: string):
 export const daysOld = (steps: Pick<Step, 'when' | 'quote'>[], today: string) => (Date.parse(today) - Date.parse(newestDay(steps, today) || '1900-01-01')) / 86_400_000
 export const isRecent = (steps: Pick<Step, 'when' | 'quote'>[], today: string) => daysOld(steps, today) <= FRESH_DAYS
 const text = { type: 'string' }
-const PICKED = list({ id: text, best: { type: 'array', items: text } })
+const PICKED = list({ id: text, best: { type: 'array', items: text }, major: { type: 'array', items: text } })
 const STEP = { type: 'object', additionalProperties: false, required: ['card', 'link', 'when', 'note', 'quote'], properties: { card: text, link: text, when: text, note: text, quote: text } }
 export const WRITTEN = list({ id: text, usable: { type: 'string', enum: ['yes', 'no'] }, domain: { type: 'string', enum: [...DOMAINS] }, age: text, question: text, about: text, premise: text, premiseQuote: text, lasting: text, unproven: { type: 'string', enum: ['yes', 'no'] }, steps: { type: 'array', items: STEP } })
 export type Written = { usable: string; domain?: Domain; age: string; question: string; about: string; premise?: string; premiseQuote?: string; lasting?: string; unproven?: string; steps: Omit<Step, 'from'>[] }
@@ -32,7 +32,7 @@ export type Written = { usable: string; domain?: Domain; age: string; question: 
 const SUBJECT = `A good one is about ONE episode where one thing led to the next, with a surprise in it: a strange theft, a prank, a match that turned, a record, an animal that became famous, a launch that went wrong, a viral moment or meme, a discovery, a space mission, a court ruling or new rule that changes something people pay, eat or use every day, a big public plan that changed on the way, a rescue that worked, showbiz news that the people in it confirmed themselves.
 Leave out: rumours, politics, crime with a victim, death, illness, war, religion, caste, private lives and love lives, biographies of a whole life, films that only have a plot, lists, places and general subjects.`
 const PICK = `You choose true stories for a light daily game in India. A player becomes a person in the story and picks what that person did next.
-The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. Fewer than 10 titles is fine, and so is an empty list. "trending in India now" means that people suddenly look it up, or that it is a new meme. Prefer those when they hold a good story. Major news and fun news are equally welcome, whichever people talk about now. Every story, major too, must be fun to live through. These worked well with players: an officer whose phone fell into a lake while he took a selfie, so he had the water pumped out; a satellite built in a shed that travelled on a bullock cart; a fake cricket league on a farm that fooled people far away; a monkey who took its own photo and started a fight over who owns it. Mix the subjects: two titles in a row are never about the same thing, such as two films, two matches or two animals. At most one title is about AI or technology.\nPut them in this order: what happened this week, then this month, then the major and most talked about stories of the last 12 months, then older ones. Pick one older than 12 months only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
+The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. In "major", write again those titles from "best" that are major news: something the whole country should know, because it changes daily life, money, rules, science or sport for many people. Major news is a must, so put every one that can be told as a story into "best". A film, an actor or a meme is never major. "major" may be empty. Fewer than 10 titles is fine, and so is an empty list. "trending in India now" means that people suddenly look it up, or that it is a new meme. Prefer those when they hold a good story. Major news and fun news are equally welcome, whichever people talk about now. Every story, major too, must be fun to live through. These worked well with players: an officer whose phone fell into a lake while he took a selfie, so he had the water pumped out; a satellite built in a shed that travelled on a bullock cart; a fake cricket league on a farm that fooled people far away; a monkey who took its own photo and started a fight over who owns it. Mix the subjects: two titles in a row are never about the same thing, such as two films, two matches or two animals. At most one title is about AI or technology.\nPut them in this order: what happened this week, then this month, then the major and most talked about stories of the last 12 months, then older ones. Pick one older than 12 months only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
 /** What came of it is often at the end of a long article, where the writer would never see it. */
 const afterwards = (text: string) => (text.length > MOST_TEXT ? /\n=+ [^=\n]*(?:legacy|impact|aftermath|influence|popular culture)[^=\n]* =+\n([\s\S]{100,2500})/i.exec(text.slice(MOST_TEXT))?.[1] : undefined)
 /** Letters of an article a writer gets. The rest is rarely about the episode itself. */
@@ -43,9 +43,10 @@ const digits = (s: string) => (s.match(NUMBER) ?? []).map((n) => n.replace(/[,.]
 /** AI and technology fill the news lists, so a day tries only one of them. */
 export const isTech = ({ title, about }: Pick<Idea, 'title' | 'about'>): boolean => /\bA\.?I\b|artificial intelligence|machine learning|language model|chatbots?\b|chatgpt|openai|anthropic|deepseek|software|operating system|smartphone|\bapps?\b|tech(?:nology)? company/i.test(`${title} ${about}`)
 
-/** What is trending comes first, then other news. An old story follows every two of them, so a dull week still finds something. */
+/** Major news comes first, then what is trending, then other news. An old story follows every two of them, so a dull week still finds something. */
 export function inOrder(ideas: Idea[]): Idea[] {
-  const news = ideas.filter((i) => i.kind === 'news').sort((a, b) => Number(b.hot ?? false) - Number(a.hot ?? false)), fun = ideas.filter((i) => i.kind === 'fun')
+  const rank = (i: Idea) => (i.major ? 2 : 0) + (i.hot ? 1 : 0)
+  const news = ideas.filter((i) => i.kind === 'news').sort((a, b) => rank(b) - rank(a)), fun = ideas.filter((i) => i.kind === 'fun')
   return Array.from({ length: Math.max(Math.ceil(news.length / 2), fun.length) }, (_, i) => [...news.slice(i * 2, i * 2 + 2), ...fun.slice(i, i + 1)]).flat()
 }
 
@@ -55,9 +56,9 @@ export async function choose(ideas: Idea[], used: string[], tools: Tools): Promi
   const out: Idea[] = []
   for (const group of groups) {
     const { replies } = await askAll(`${PICK}\n${SUBJECT}`, PICKED, [group as { id: string }], tools, LISTERS)
-    const best = (replies[0] as unknown as { best: string[] }).best
+    const { best, major = [] } = replies[0] as unknown as { best: string[]; major?: string[] }, is = (said: string, i: Idea) => said === i.title || said.startsWith(`${i.title} (`)
     // Only titles we really offered, however the reply writes them.
-    out.push(...best.flatMap((said) => ideas.filter((i) => i.kind === group.id && (said === i.title || said.startsWith(`${i.title} (`)))).filter((x, i, all) => all.indexOf(x) === i))
+    out.push(...best.flatMap((said) => ideas.filter((i) => i.kind === group.id && is(said, i))).filter((x, i, all) => all.indexOf(x) === i).map((i) => (i.kind === 'news' && major.some((said) => is(said, i)) ? { ...i, major: true } : i)))
   }
   return out
 }

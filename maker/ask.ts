@@ -68,7 +68,7 @@ export const list = (fields: Record<string, Field>) => ({
 export const VERDICTS = list({ id: text, verdict: { type: 'string', enum: ['full', 'partly', 'no'] }, problem: text })
 
 /** These may be empty: no problem found, no good joke, or no good story in the list. */
-const MAY_BE_EMPTY = ['problem', 'why', 'scene', 'best', 'link', 'lasting']
+const MAY_BE_EMPTY = ['problem', 'why', 'scene', 'best', 'major', 'link', 'lasting']
 /** Checked here too, because not every service keeps to the format, and a saved bad reply would stay. */
 const fits = (reply: unknown, schema: Schema) => isLike(reply, schema.properties.replies.items)
 function isLike(v: unknown, field: Field, name = ''): boolean {

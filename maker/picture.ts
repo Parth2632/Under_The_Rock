@@ -39,14 +39,17 @@ export const NAMES = `\n# Names\nPeople: ${Object.entries(PEOPLE_FOR_WRITERS).ma
 const DRAWN: Record<string, string> = { 'phone-in-dam': 'lake', 'fake-ipl': 'ipl', 'apple-bullock-cart': 'apple' }
 /** News is what happened in the last half year. */
 export const NEWS_DAYS = 183
-/** Which proven stories may become pictures, best first: the newest news, major or fun, then our own collection, then older stories the daily run found. So what happens decides the mix of a day. */
+/** Which proven stories may become pictures, best first: major news and other news in turns, the newest first, then our own collection, then older stories the daily run found. So what happens decides the mix of a day. */
 export function toTell(days: Day[], drawn: string[], tried: Record<string, number>, today: string): Story[] {
   const all = days.flatMap((d) => d.stories), open = (s: Story) => !drawn.includes(DRAWN[s.id] ?? s.id) && (tried[s.id] ?? 0) < STARTS
   const light = (s: Story) => !s.careful && !s.unproven && !touchy([s.question, s.about, ...s.steps.map((x) => x.card)].join('. '))
   const found = days.filter((d) => d.found).sort((a, b) => b.date.localeCompare(a.date)).flatMap((d) => d.stories).filter((s) => s.steps.every((x) => x.quote) && light(s))
   const ours = LIGHT.flatMap((id) => all.find((s) => s.id === id) ?? [])
   const each = [...ours, ...found].filter((s, i, list) => open(s) && list.findIndex((o) => o.id === s.id) === i), age = (s: Story) => daysOld(s.steps, today)
-  return [...each.filter((s) => age(s) <= NEWS_DAYS).sort((a, b) => age(a) - age(b)), ...each.filter((s) => age(s) > NEWS_DAYS)]
+  const news = each.filter((s) => age(s) <= NEWS_DAYS).sort((a, b) => age(a) - age(b)), major = news.filter((s) => s.important), rest = news.filter((s) => !s.important)
+  // Major news is a must (Parth, 31 December 2026), and next to it there is room for something light.
+  const turns = Array.from({ length: Math.max(major.length, rest.length) }, (_, i) => [...major.slice(i, i + 1), ...rest.slice(i, i + 1)]).flat()
+  return [...turns, ...each.filter((s) => age(s) > NEWS_DAYS)]
 }
 
 /** One draft and two repairs: in a study of seven models, two repairs gave 76 to 95% of all that repairing can give (arXiv 2604.10508). Then a new draft is worth more. */

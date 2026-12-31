@@ -20,7 +20,7 @@ const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie'
 const planted = /Fat people|great leader|diabetes|was hit|from that state/
 
 type Item = Record<string, string>
-let offered: string[] = []
+let offered: string[] = [], big = 'none'
 let root: string, sent: string[], broken: string[], news: string[], opened: string[]
 let edit: (w: ReturnType<typeof written>, again: boolean, title: string) => unknown, unkind: (line: string) => boolean, badLine: (line: string) => boolean, asleep: boolean
 
@@ -43,7 +43,7 @@ const get = (async (_url: string, init: RequestInit) => {
   if (broken.includes(job)) return new Response('', { status: 400 })
   const replies = items.map((i) => {
     if (job === 'picker') offered.push(...(i.articles as unknown as string[]))
-    if (job === 'picker') return { id: i.id, best: (i.articles as unknown as string[]) }
+    if (job === 'picker') return { id: i.id, best: (i.articles as unknown as string[]), major: (i.articles as unknown as string[]).filter((a) => a.startsWith(big)) }
     if (job === 'writer') return { id: i.id, ...edit(written(i.title), 'fix' in i, i.title) as object }
     if (job === 'kind') return { id: i.id, problem: '', verdict: unkind(i.line) ? 'not fine' : 'fine' }
     const k = known.find((x) => x.line === i.line)
@@ -82,8 +82,13 @@ test('the picker sees which topics people suddenly read about, and an old topic 
   expect(offered).toContain('Pizza flight'); expect(offered.join()).not.toMatch(/(Pizza flight|Riot meme)[^,]*trending/)
 })
 test('what is trending is tried first, and two news topics come before each old one', () => {
-  const i = (title: string, kind: 'news' | 'fun', hot?: true) => ({ title, kind, about: '', ...(hot && { hot }) })
+  const i = (title: string, kind: 'news' | 'fun', hot?: true, major?: true) => ({ title, kind, about: '', ...(hot && { hot }), ...(major && { major }) })
+  expect(inOrder([i('meme', 'news', true), i('law', 'news', undefined, true), i('ban', 'news', true, true), i('old', 'fun')]).map((x) => x.title)).toEqual(['ban', 'law', 'old', 'meme']) // major news is a must
   expect(inOrder([i('n1', 'news'), i('n2', 'news', true), i('n3', 'news'), i('n4', 'news', true), i('f1', 'fun'), i('f2', 'fun'), i('f3', 'fun')]).map((x) => x.title)).toEqual(['n2', 'n4', 'f1', 'n1', 'n3', 'f2', 'f3'])
+})
+test('major news is tried first and keeps its mark, so it is also drawn first', async () => {
+  big = 'Kite match'; await find(); big = 'none'
+  expect(files()).toEqual(['kite-match.json']); expect(story('kite-match.json').stories[0].important).toBe(true)
 })
 test('no story ever comes twice, and three waiting news stories are enough, or six of any age', async () => {
   for (const day of ['2026-12-31', '2027-01-01', '2027-01-02']) await find(`${day}T08:00:00Z`)
