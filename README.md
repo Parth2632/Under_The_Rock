@@ -148,7 +148,7 @@ uv run pytest
 | `maker/facts` | Proven facts that a picture story can be made from |
 | `server` | The API, the login, the database code and the backup |
 
-Everyone gets the same stories, so a day is one static file. The GitHub Pages copy has no sign-in, so progress there stays in the player's browser.
+Everyone gets the same stories, so a day is one static file. The GitHub Pages copy has no accounts, so it sends players to the main address. It opens the game itself only when that address is down.
 
 Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.md). Sources and their limits are in [`RESEARCH.md`](RESEARCH.md).
 
