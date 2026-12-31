@@ -4,7 +4,7 @@
 
 **Current step:** Step 7 of 7, Ship. The game is public on GitHub Pages, and with the crowd curve and sign-in on Railway.
 
-**Changed on 30 December 2026:** the game is now two picture stories a day, from 30 December. The design is in `docs/superpowers/specs/2026-12-30-picture-stories.md`. A day without a file in `public/tales` plays the pair from 28, 24, … or 4 days earlier again (`earlier` in `src/story/tales.ts`). The last page has a challenge link and, from 20 other players, what others chose (`src/story/chose.ts`, `/api/v1/tales`). Ready up to 2 January. The daily maker for them is `maker/picture.ts`, not yet proven with the real AIs.
+**Changed on 30 December 2026:** the game is now two picture stories a day, from 30 December. The design is in `docs/superpowers/specs/2026-12-30-picture-stories.md`. A day without a file in `public/tales` plays the pair from 30, 25, … or 5 days earlier again (`earlier` in `src/story/tales.ts`). The last page has a challenge link and, from 20 other players, what others chose (`src/story/chose.ts`, `/api/v1/tales`). Ready up to 2 January. The daily maker for them is `maker/picture.ts`, not yet proven with the real AIs.
 
 **The ordering game was removed on 31 December 2026** (decision 124): its screens, days, backup days, points on the server and its half of the daily maker. Its code is in Git up to commit `dc74c8d`. Older parts of this file still describe it, and the question game with typed answers before it (in Git up to `4959cdc`). The picture stories win over everything written about those two.
 

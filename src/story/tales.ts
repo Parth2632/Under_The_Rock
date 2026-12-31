@@ -22,9 +22,9 @@ export async function loadTale(date: string, get: typeof fetch = fetch): Promise
     return readTale(await res.json().catch(() => null), date) ?? await earlier(date, find)
   } catch { return null } finally { clearTimeout(timer) }
 }
-const FIRST = '2026-12-30', APART = 4, FAR = 28
-/** A day without new stories plays an older day again: the longest ago of 4, 8, 12 … 28 days back. When none of those had stories, one of the first four days, which always do.
- *  Every step is 4 days, so two days in a row can never be the same. */
+const FIRST = '2026-12-30', APART = 5, FAR = 30
+/** A day without new stories plays an older day again: the longest ago of 5, 10, 15 … 30 days back. When none of those had stories, one of the first five days, which always do.
+ *  Every step is 5 days, so two days in a row can never be the same. */
 export async function earlier(date: string, find: (date: string) => Promise<Tale | null>): Promise<Tale | null> {
   const past = Math.round((Date.parse(date) - Date.parse(FIRST)) / 86_400_000)
   if (past < APART) return null

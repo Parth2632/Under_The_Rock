@@ -41,14 +41,18 @@ test('a message to a friend gives no answer away, and its link works for that da
   for (const [s, d] of [[`?beat=5&day=${day}`, '2027-01-06'], [`?beat=11&day=${day}`, day], ['?beat=-1&day=' + day, day], ['', day]]) expect(readBeat(s, d, 10)).toBeNull()
 })
 test('a day without new stories plays older ones, never the same two days in a row, for as long as it takes', async () => {
-  const have: Record<string, Tale> = Object.fromEntries(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-10'].map((d, i) => [d, { date: d, stories: [`s${i}`], old: 'q' }])), find = async (d: string) => have[d] ?? null
-  let before = 's3'
-  for (let n = 4; n < 400; n++) {
+  const have: Record<string, Tale> = Object.fromEntries(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-10'].map((d, i) => [d, { date: d, stories: [`s${i}`], old: 'q' }])), find = async (d: string) => have[d] ?? null
+  let before = 's4'
+  for (let n = 5; n < 400; n++) {
     const d = new Date(Date.parse('2026-12-30') + n * 864e5).toISOString().slice(0, 10), tale = have[d] ?? await earlier(d, find)
     expect(tale, d).not.toBeNull(); expect(tale!.stories[0]).not.toBe(before); before = tale!.stories[0]
     if (!have[d]) { expect(tale).toMatchObject({ date: d, again: true }); expect(tale!.old).toBeUndefined() }
   }
   expect(await earlier('2026-12-29', find)).toBeNull()
+})
+test('if 4 January has no new stories, it plays the first day again', async () => {
+  const find = async (d: string) => { try { return JSON.parse(readFileSync(`public/tales/${d}.json`, 'utf8')) as Tale } catch { return null } }
+  expect((await earlier('2027-01-04', find))!.stories).toEqual(['lake', 'apple'])
 })
 test('only a missing list brings older stories, not a bad connection', async () => {
   const get = (status: number) => (async (u: string) => (String(u).includes('2027-01-05') ? new Response('', { status }) : String(u).includes('2026-12-31') || String(u).includes('2027-01-01') ? new Response(JSON.stringify({ date: String(u).slice(-15, -5), stories: ['ipl'] })) : new Response('', { status: 404 }))) as unknown as typeof fetch
