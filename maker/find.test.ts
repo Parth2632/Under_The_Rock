@@ -7,7 +7,7 @@ import { run } from './cli'
 import type { Day } from './facts'
 import { checkStory, isRecent, isTech, newestDay, type Draft } from './story'
 import { validateDay } from './validate'
-import { article, isArticle, linkTo, polite, reopen, type Article } from './wiki'
+import { article, isArticle, mourned, linkTo, polite, reopen, type Article } from './wiki'
 
 const date = '2026-12-31'
 const NEWS = ['Goat race', 'Mango heist', 'Kite match', 'Tuba parade', 'Snail derby'], FUN = ['Pizza flight', 'Spoon museum', 'Duck mayor', 'Sofa race', 'Onion crown']
@@ -93,6 +93,16 @@ test('no story ever comes twice, and three waiting news stories are enough, or s
   for (const f of files().slice(0, 4)) writeFileSync(join(root, 'public/stories', f), '{}')
   sent = []; await find('2027-01-03T09:00:00Z'); expect(sent).toEqual([]); expect(printed()).toContain('3 new stories already wait')
 })
+test('a person or an animal who died this year or last year is left alone, and nobody else is', () => {
+  const now = '2026-12-31'
+  expect(mourned('Punch-kun (パンチくん; July 26, 2025 – December 11, 2026), also known as Punch, was a male Japanese macaque', now)).toBe(true)
+  expect(mourned('Japanese macaque (2025–2026)', now)).toBe(true)
+  expect(mourned('X (born 1950; died 3 May 2025) was an actor', now)).toBe(true)
+  expect(mourned('X. == Death == X died on 3 May 2026 in Pune.', now)).toBe(true)
+  expect(mourned('Ada (10 December 1815 – 27 November 1852) was a writer', now)).toBe(false)
+  expect(mourned('Raccoon and internet meme (born c. 2025-2026)', now)).toBe(false)
+  expect(mourned('The Goat Cup (June 2026 – July 2026) was a race', now)).toBe(false)
+})
 test('sad, political, evergreen and empty pages never reach the picker', async () => {
   news = [...NEWS, 'Pune election']; await find()
   expect(readFileSync(join(root, 'work', date, 'picks.json'), 'utf8')).not.toMatch(/murder|mosque|Main|Deaths|Instagram|Riot|election/i)
@@ -156,6 +166,15 @@ test('every saved quote is looked for again in the article', async () => {
   await find()
   await run(['quotes', 'goat-race'], root, { get, web, sleep: async () => {}, keys: {} })
   expect(printed()).toContain('6 quotes found, 0 problems')
+})
+test('a quote from a news page is looked for in its text, and a page that turns programs away proves nothing', async () => {
+  const d = JSON.parse(readFileSync('maker/facts/vow-of-silence.json', 'utf8')) as Day, quotes = d.stories[0].steps.map((x) => x.quote)
+  writeFileSync(join(root, 'maker/facts/vow-of-silence.json'), JSON.stringify(d))
+  const page = (status: number, body: string) => (async () => new Response(body, { status })) as unknown as typeof fetch
+  const look = async (status: number, body: string) => { vi.mocked(console.log).mockClear(); await run(['quotes', 'vow-of-silence'], root, { get, web: page(status, body), sleep: async () => {}, keys: {} }); return printed() }
+  expect(await look(200, `<script>x</script><p>${quotes.join('</p> <p>').replace('observing', '<b>observing</b>').replaceAll("'", '&#x27;')}</p>`)).toContain('6 quotes found, 0 problems')
+  expect(await look(200, '<p>Something else</p>')).toContain('0 quotes found, 6 problems')
+  expect(await look(403, 'no')).toContain('6 could not be checked')
 })
 test('the real facts pass every check, and no page is used for two stories', () => {
   const all = readdirSync('maker/facts').map((f) => JSON.parse(readFileSync(`maker/facts/${f}`, 'utf8')) as Day)

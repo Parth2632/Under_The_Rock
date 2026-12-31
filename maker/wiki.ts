@@ -79,7 +79,7 @@ export async function inTheNews(now: Date, get: typeof fetch): Promise<Idea[]> {
   const least = Math.min(...before.values()), jump = (t: string) => Math.max(day1.get(t) ?? 0, day2.get(t) ?? 0) / (before.get(t) ?? least)
   const rising = before.size ? [...new Set([...day1.keys(), ...day2.keys()])].filter((t) => !before.has(t) || jump(t) >= 3).sort((x, y) => jump(y) - jump(x)).slice(0, 80) : []
   const hot = new Set([...rising, ...year[0]]) // the first list of the year holds its memes
-  return (await describe(inTurn([[...a, ...b, ...c], rising, ...year]), 'news', get)).map((i) => (hot.has(i.title) ? { ...i, hot: true } : i))
+  return (await describe(inTurn([[...a, ...b, ...c], rising, ...year]), 'news', get)).filter((i) => !mourned(i.about, now.toISOString())).map((i) => (hot.has(i.title) ? { ...i, hot: true } : i))
 }
 
 /** Funny true stories of any age, from three of the lists each day. */
@@ -88,6 +88,16 @@ export async function unusual(seed: number, get: typeof fetch): Promise<Idea[]> 
   const found = await Promise.allSettled([0, 1, 2].map((n) => FUN[(seed + n * 2) % FUN.length]).map((part) => json<Links>(`${API}action=query&prop=links&plnamespace=0&pllimit=500&titles=${encodeURIComponent(`Wikipedia:Unusual articles/${part}`)}`, get)))
   return found.flatMap((f) => (f.status === 'fulfilled' ? (f.value.query.pages[0].links ?? []).map((l) => l.title) : []))
     .filter((t, i, all) => all.indexOf(t) === i && !NOT_A_STORY.test(t) && !/\bparty\b/i.test(t) && !touchy(t)).map((title) => ({ title, kind: 'fun', about: '' }))
+}
+
+/** True when a text is about somebody, a person or an animal, who died this year or last year. Their story is not a game yet (Punch the monkey, 31 December 2026). */
+export function mourned(text: string, today: string): boolean {
+  const y = Number(today.slice(0, 4)), late = [y, y - 1], top = text.slice(0, 700)
+  // "(July 26, 2025 – December 11, 2026) … was a macaque" is a life. The same year twice is an event.
+  const life = /\((?!born|c\.)([^()]*\b((?:18|19|20)\d\d) ?[–-] ?(?:[^()–-]*\b)?((?:19|20)\d\d))\)([^.]{0,120}\bwas an? |$)/.exec(top.trim())
+  if (life && life[2] !== life[3] && late.includes(Number(life[3]))) return true
+  const died = [...top.matchAll(/\bdied (?:on |in )?[^.;)]{0,25}\b(\d{4})\b/g), ...text.matchAll(/== Death ==[^=]{0,400}\bdied\b[^=.]{0,60}\b(\d{4})\b/g)]
+  return died.some((d) => late.includes(Number(d[1])))
 }
 
 /** Politics and sad news are never a light story. */

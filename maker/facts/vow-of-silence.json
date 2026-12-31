@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-31",
+  "found": true,
+  "stories": [
+    {
+      "id": "vow-of-silence",
+      "domain": "internet",
+      "age": "August 2026",
+      "premise": "Ravi Kishan is an Indian film actor. In 2026, clips of him became memes all over India.",
+      "question": "How did Ravi Kishan’s vow of silence become a meme?",
+      "about": "A vow of silence that would not stay silent",
+      "sources": [
+        {
+          "title": "Brut India",
+          "url": "https://www.brut.media/in/articles/culture-lifestyle/social-media/ravi-kishan-vs-the-internet-how-every-appearance-becomes-a-meme"
+        },
+        {
+          "title": "IBTimes India",
+          "url": "https://www.ibtimes.co.in/gen-z-has-accepted-me-they-connect-my-imperfections-ravi-kishan-reacts-viral-memes-jaldi-904596"
+        }
+      ],
+      "steps": [
+        {
+          "card": "Ravi Kishan says “Jaldi The Late” by mistake, and it becomes a meme",
+          "link": "",
+          "when": "Before August 2026",
+          "note": "The three words were in a hurry. They arrived late anyway.",
+          "quote": "accidentally used the phrase \"Jaldi The Late\" while speaking to reporters",
+          "from": 1
+        },
+        {
+          "card": "Ravi Kishan wants to say “Work From Home” and says “Home From Work”",
+          "link": "then",
+          "when": "Earlier in 2026",
+          "note": "To be fair, home from work is the better half of the day.",
+          "quote": "Ravi Kishan accidentally said \"Home From Work\" instead of \"Work From Home\" while speaking about fuel conservation.",
+          "from": 0
+        },
+        {
+          "card": "Reporters ask Ravi Kishan questions, and Ravi says he is keeping a vow of silence",
+          "link": "so",
+          "when": "August 2026",
+          "note": "A vow of silence, announced out loud.",
+          "quote": "Instead of answering their questions, Ravi Kishan smiled and said he was observing a maun vrat (vow of silence).",
+          "from": 0
+        },
+        {
+          "card": "Ravi Kishan keeps talking after he announces the vow of silence",
+          "link": "but",
+          "when": "Same moment",
+          "note": "The silence did not last as long as the sentence about it.",
+          "quote": "he told reporters he was observing a maun vrat (vow of silence) before continuing to speak.",
+          "from": 0
+        },
+        {
+          "card": "Liverpool football club puts Ravi Kishan’s “Jaldi The Late” in its own video",
+          "link": "so",
+          "when": "By 10 August 2026",
+          "note": "The players were running. Jaldi, but not late.",
+          "quote": "Liverpool FC shared a video on Instagram featuring its players running through a corridor.",
+          "from": 1
+        },
+        {
+          "card": "Ravi Kishan follows the memes about himself, and gives a like too",
+          "link": "so",
+          "when": "By 10 August 2026",
+          "note": "The easiest like those pages ever got.",
+          "quote": "I am personally following it all and dropping a 'like' as well,",
+          "from": 1
+        }
+      ]
+    }
+  ]
+}

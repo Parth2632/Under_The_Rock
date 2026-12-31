@@ -7,7 +7,7 @@ import { grade, passes, type Known, type Reply } from './grade'
 import { cutDoubts, readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
 import { examine, inShort, lookAt } from './look'
-import { plain } from './page'
+import { wordsOf, plain } from './page'
 import { daysReady, makePicture, seedOf, NAMES, NEWS_DAYS, nextTales, toTell, type TaleFile } from './picture'
 import { missing } from './speak'
 import { validateDay } from './validate'
@@ -15,7 +15,7 @@ import { voices } from './voices'
 import { todayInIndia } from '../src/day/today'
 import type { StoryFile } from '../src/story/types'
 import { choose, daysOld, isTech, linksOf, plainStory, write, type Draft } from './story'
-import { article, inTheNews, isArticle, linkTo, polite, reopen, unusual, type Article, type Idea } from './wiki'
+import { mourned, article, inTheNews, isArticle, linkTo, polite, reopen, unusual, type Article, type Idea } from './wiki'
 
 const RULES = '.claude/skills/make-tomorrow'
 /** True stories with their proof. The picture maker draws from these. */
@@ -157,7 +157,7 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
   }
   if (command === 'quotes') { // npm run check-quotes [story]: opens every source again and looks for every quote
     const web = outside?.web ?? polite(fetch, (ms) => new Promise((go) => setTimeout(go, ms)))
-    let bad = 0, good = 0
+    let bad = 0, good = 0, shut = 0
     const stories = new Map(days(root).flatMap((d) => d.stories.map((s) => [s.id, s] as const))) // a story told on two days is checked once
     for (const s of [...stories.values()].filter((x) => !date || x.id === date)) {
       const texts = await Promise.all(s.sources.map(async ({ url }) => {
@@ -166,12 +166,12 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
           const res = await web(url, { signal: AbortSignal.timeout(25_000), headers: { 'user-agent': 'Mozilla/5.0' } })
           // News sites often turn programs away. That says nothing about the page.
           if (!res.ok && ![401, 403, 429, 451].includes(res.status)) throw new Error(`status ${res.status}`)
-          return ''
+          return res.ok ? plain(wordsOf(await res.text())).toLowerCase() : ''
         } catch (e) { bad++; console.log(`COULD NOT OPEN  ${url} (${(e as Error).message})`); return null }
       }))
-      for (const step of s.steps) if (step.quote) { if (texts[step.from ?? 0]?.includes(plain(step.quote).toLowerCase())) good++; else { bad++; console.log(`QUOTE NOT FOUND in ${s.id}: "${step.quote}"`) } }
+      for (const step of s.steps) if (step.quote) { if (texts[step.from ?? 0] === '') shut++; else if (texts[step.from ?? 0]?.includes(plain(step.quote).toLowerCase())) good++; else { bad++; console.log(`QUOTE NOT FOUND in ${s.id}: "${step.quote}"`) } }
     }
-    console.log(`${good} quotes found, ${bad} problems`)
+    console.log(`${good} quotes found, ${bad} problems${shut ? `, ${shut} could not be checked because the site turns programs away` : ''}`)
     if (bad) process.exitCode = 1
     return
   }
@@ -207,7 +207,7 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
         if (isTech(idea)) { if (tech) continue; tech = true } // one a day is enough
         tried++
         const from = await article(idea.title, web, idea.asked ? Infinity : undefined, idea.focus)
-        const story = from && !used.has(from.url) ? await prove(from, idea.kind, t) : null
+        const story = from && !used.has(from.url) && !mourned(from.text, today) ? await prove(from, idea.kind, t) : null
         passed.push(idea.title); save(at('tried'), passed)
         console.log(`${story ? 'READY ' : 'no    '} ${idea.kind}: ${idea.title}`)
         if (!story) continue
