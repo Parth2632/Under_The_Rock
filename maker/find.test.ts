@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { touchy } from './care'
 import { run } from './cli'
 import type { Day } from './facts'
-import { checkStory, isRecent, isTech, newestDay, type Draft } from './story'
+import { checkStory, inOrder, isRecent, isTech, newestDay, type Draft } from './story'
 import { validateDay } from './validate'
 import { article, isArticle, mourned, linkTo, polite, reopen, type Article } from './wiki'
 
@@ -81,6 +81,10 @@ test('the picker sees which topics people suddenly read about, and an old topic 
   expect(offered).toContain('Mango heist (a story; trending in India now)')
   expect(offered).toContain('Pizza flight'); expect(offered.join()).not.toMatch(/(Pizza flight|Riot meme)[^,]*trending/)
 })
+test('what is trending is tried first, and two news topics come before each old one', () => {
+  const i = (title: string, kind: 'news' | 'fun', hot?: true) => ({ title, kind, about: '', ...(hot && { hot }) })
+  expect(inOrder([i('n1', 'news'), i('n2', 'news', true), i('n3', 'news'), i('n4', 'news', true), i('f1', 'fun'), i('f2', 'fun'), i('f3', 'fun')]).map((x) => x.title)).toEqual(['n2', 'n4', 'f1', 'n1', 'n3', 'f2', 'f3'])
+})
 test('no story ever comes twice, and three waiting news stories are enough, or six of any age', async () => {
   for (const day of ['2026-12-31', '2027-01-01', '2027-01-02']) await find(`${day}T08:00:00Z`)
   const old = readFileSync(join(root, 'maker/facts/goat-race.json'), 'utf8'); expect(files()).toHaveLength(3)
@@ -117,9 +121,9 @@ test('one topic Parth named joins each day, and the next day takes the next one'
 describe('when no article has a good story', () => {
   beforeEach(() => { edit = (w) => ({ ...w, usable: 'no' }) })
   const tried = () => [...printed().matchAll(/no {5}(news|fun): (.+)/g)].map((m) => [m[1], m[2]])
-  test('news and unusual stories take turns, and the next run never opens the same article again', async () => {
+  test('an unusual story follows every two news topics, and the next run never opens the same article again', async () => {
     await find()
-    expect(tried().map(([kind]) => kind)).toEqual(['news', 'fun', 'news', 'fun', 'news', 'fun', 'news', 'fun'])
+    expect(tried().map(([kind]) => kind)).toEqual(['news', 'news', 'fun', 'news', 'news', 'fun', 'news', 'fun'])
     await find()
     expect(tried()).toHaveLength(10); expect(new Set(opened).size).toBe(opened.length); expect(files()).toEqual([])
   })

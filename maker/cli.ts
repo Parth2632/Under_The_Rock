@@ -14,7 +14,7 @@ import { validateDay } from './validate'
 import { voices } from './voices'
 import { todayInIndia } from '../src/day/today'
 import type { StoryFile } from '../src/story/types'
-import { choose, daysOld, isTech, linksOf, plainStory, write, type Draft } from './story'
+import { choose, daysOld, inOrder, isTech, linksOf, plainStory, write, type Draft } from './story'
 import { mourned, article, inTheNews, isArticle, linkTo, polite, reopen, unusual, type Article, type Idea } from './wiki'
 
 const RULES = '.claude/skills/make-tomorrow'
@@ -197,9 +197,7 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
         const found = picks.filter((p) => p.title !== asked?.title), first = found.findIndex((p) => p.kind === asked?.kind)
         save(at('picks'), asked ? found.toSpliced(first + 1, 0, { ...asked, about: '', asked: true }) : found)
       }
-      const left = read<Idea[]>(at('picks')).filter((i) => !passed.includes(i.title)), news = left.filter((i) => i.kind === 'news'), fun = left.filter((i) => i.kind === 'fun')
-      // News and unusual stories take turns, so a dull week still finds something.
-      const queue = Array.from({ length: Math.max(news.length, fun.length) }, (_, i) => [...news.slice(i, i + 1), ...fun.slice(i, i + 1)]).flat()
+      const queue = inOrder(read<Idea[]>(at('picks')).filter((i) => !passed.includes(i.title)))
       let tech = read<Idea[]>(at('picks')).some((i) => passed.includes(i.title) && isTech(i)), tried = 0
       for (const idea of queue) {
         if (tried >= MOST_TRIED) break

@@ -10,6 +10,8 @@ If the article has no single episode with six events where one led to the next, 
 
 ## A story people finish
 - **The kind players loved:** an officer drops a phone in a lake while taking a selfie and has the water pumped out; a satellite rides on a bullock cart; a fake cricket league on a farm fools people far away; a monkey takes its own photo and people fight over who owns it. An ordinary start, then one decision nobody would guess, and it grows. Look for that shape, also in major news.
+- **No side until it is proved.** When people disagree, tell what each side did or said, in the same calm words, and say who said it. Never call somebody guilty, wrong or a liar unless the article says a court or an official body decided it. If the whole story hangs on a claim nobody has proved, and it could hurt a real person, set `usable` to "no".
+- **Kind to the person in the meme.** Show what happened and how they took it. The laugh comes from the moment, never from how they speak, look or where they come from.
 - **Major or fun.** Both are welcome. A court ruling, a new rule or a big public plan works when it touches something people pay, eat or use every day. Tell it through one person or body that has to decide, take no side, and name no politician or party.
 - **Worth telling.** People should know it, or it is so much fun that they tell a friend. A dull episode is not a story: set `usable` to "no".
 - Showbiz news only when the people in it confirmed it themselves. Never a rumour about a real person.

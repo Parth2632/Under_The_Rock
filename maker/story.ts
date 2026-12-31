@@ -43,6 +43,12 @@ const digits = (s: string) => (s.match(NUMBER) ?? []).map((n) => n.replace(/[,.]
 /** AI and technology fill the news lists, so a day tries only one of them. */
 export const isTech = ({ title, about }: Pick<Idea, 'title' | 'about'>): boolean => /\bA\.?I\b|artificial intelligence|machine learning|language model|chatbots?\b|chatgpt|openai|anthropic|deepseek|software|operating system|smartphone|\bapps?\b|tech(?:nology)? company/i.test(`${title} ${about}`)
 
+/** What is trending comes first, then other news. An old story follows every two of them, so a dull week still finds something. */
+export function inOrder(ideas: Idea[]): Idea[] {
+  const news = ideas.filter((i) => i.kind === 'news').sort((a, b) => Number(b.hot ?? false) - Number(a.hot ?? false)), fun = ideas.filter((i) => i.kind === 'fun')
+  return Array.from({ length: Math.max(Math.ceil(news.length / 2), fun.length) }, (_, i) => [...news.slice(i * 2, i * 2 + 2), ...fun.slice(i, i + 1)]).flat()
+}
+
 /** Titles worth reading, best first. */
 export async function choose(ideas: Idea[], used: string[], tools: Tools): Promise<Idea[]> {
   const groups = (['news', 'fun'] as const).map((kind) => ({ id: kind, articles: ideas.filter((i) => i.kind === kind).map((i) => { const more = [i.about, i.hot && 'trending in India now'].filter(Boolean).join('; '); return more ? `${i.title} (${more})` : i.title }), used })).filter((g) => g.articles.length)

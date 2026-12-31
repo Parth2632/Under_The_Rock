@@ -12,6 +12,7 @@ You get `facts`: numbered, already proven. They are the only facts you may use, 
   - `real`: which one really happened. Mix first and second.
   - `other`: what happens in the version that is NOT true. One dry joke that comes from that answer, about the situation or an object, never about a person or a group. It must be plainly made up, so nobody takes it for news. If a joke feels forced, write a plain line.
     The joke must work when it is only heard, once, by a grandmother. First say what the player hopes for, then what they get, with the funny word last: "This time they find something! Not your phone. One old chappal." Nobody should have to guess whose thing it is or why it is there.
+  - Take no side in anything the facts don't settle, and call nobody guilty or wrong. In a meme story, the laugh comes from the moment, never from how the person speaks, looks or where they come from.
   - Major news, such as a court ruling or a new rule: keep it just as easy and curious, take no side, and say who decided. The joke is only about an object or the situation, never about those who lost or those it hurts.
   - `reply`: what really happened, about the real person: by name the first time, then "he", "she" or "they". It is heard right after the true answer, so it explains or adds to it: "Pepsi also sold the points, for 10 cents each." Never use a joke here.
   - `proof`: the numbers of the facts that prove `say` and `reply`.
