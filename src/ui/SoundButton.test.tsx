@@ -12,6 +12,11 @@ const show = (sound: StorySound) => render(<LangProvider sound={sound}><TopButto
 const button = (name: string | RegExp) => screen.getByRole('button', { name }), row = (name: string | RegExp) => screen.getByRole('switch', { name })
 beforeEach(() => localStorage.clear())
 
+test('a new player starts in English, and the language they pick is still there after closing the game', () => {
+  const first = show(fake()); expect(button('Settings')).toBeTruthy()
+  fireEvent.click(button('Settings')); fireEvent.click(button('Hinglish')); first.unmount()
+  show(fake()); expect(document.documentElement.lang).toBe('hi-Latn'); expect(screen.queryByRole('button', { name: 'Voice' })).toBeNull()
+})
 test('three buttons with their names under them', () => {
   show(fake())
   expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Voice', 'Sound', 'Settings'])
