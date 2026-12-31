@@ -19,6 +19,20 @@ jobs:
         run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
+  # The robot that plays new stories must find every fault made on purpose. The daily run needs the same browser.
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          if ! timeout 5m npm run --silent day robot > robot.log 2>&1; then cat robot.log; echo "::error title=The robot::$(grep -m1 Error robot.log | cut -c1-900)"; exit 1; fi
+          tail -n 1 robot.log
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 10

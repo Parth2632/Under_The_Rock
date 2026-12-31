@@ -106,6 +106,12 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     console.log(`${fine ? 'READY ' : 'no    '} picture story: ${from.id}`); fill()
     return
   }
+  if (command === 'robot') { // npm run day robot: the robot's own test, with faults made on purpose
+    const blind = await (outside?.eyes ?? EYES).examine(read<StoryFile>(`${root}/public/stories/lake.json`), root)
+    if (blind.length) throw new Error(`The robot did not pass its own test: ${blind.join('; ')}`)
+    console.log('The robot found every planted fault, and nothing wrong in a good story.')
+    return
+  }
   if (command === 'ready') { // npm run day ready [date]: the last look at a day before players get it. Tomorrow, when no date is given
     const o = outside ?? real(root), eyes = o.eyes ?? EYES, day = date ?? todayInIndia(new Date((o.now ?? new Date()).getTime() + 86_400_000)), file = `${root}/public/tales/${day}.json`
     if (!existsSync(file)) throw new Error(`${day} has no new stories, so it will play an earlier pair again`)
@@ -233,5 +239,5 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     }
     return
   }
-  throw new Error('Use: npm run day <facts|picture|voice|ready|usage|quotes>, or trial <groq|gemini>')
+  throw new Error('Use: npm run day <facts|picture|voice|ready|robot|usage|quotes>, or trial <groq|gemini>')
 }
