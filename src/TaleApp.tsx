@@ -31,7 +31,7 @@ const pageSound = () => (oneSound ??= storySound(makeSound({ level: 0.55 })))
 /** A day of picture stories. */
 export default function TaleApp({ sound = pageSound(), ...props }: TaleProps) { return <LangProvider sound={sound}><TaleDay {...props} sound={sound} /></LangProvider> }
 function TaleDay({ tale, pauses, store, account, shut, onOut, onFail, sound, load = loadStories, tales = loadTale, send = null }: TaleProps & { sound: StorySound }) {
-  const [fresh] = useState(() => !sawHow()), [got, setGot] = useState<StoryFile[] | null>(null), [next, setNext] = useState<StoryFile | null>(null), [share] = useState(() => yesterday(tale.date)), [end, setEnd] = useState<{ mine: number[][]; right: number; week: (number | null)[]; /** Undefined while we wait for the server. */ all: Chosen | null | undefined } | null>(null), { lang, look, w, show } = useLang()
+  const [fresh] = useState(() => !sawHow()), [got, setGot] = useState<StoryFile[] | null>(null), [next, setNext] = useState<StoryFile | null | undefined>(), [share] = useState(() => yesterday(tale.date)), [end, setEnd] = useState<{ mine: number[][]; right: number; week: (number | null)[]; /** Undefined while we wait for the server. */ all: Chosen | null | undefined } | null>(null), { lang, look, w, show } = useLang()
   useEffect(() => {
     let current = true
     void Promise.all([load(tale.old ? [...tale.stories, tale.old] : tale.stories), loadClips()]).then(([all]) => { if (!current) return; if (all.some((s) => s.id !== tale.old)) setGot(all); else onFail() })
@@ -48,7 +48,7 @@ function TaleDay({ tale, pauses, store, account, shut, onOut, onFail, sound, loa
     setEnd({ mine, right, week: lastWeek(tale.date).map((n, i) => n ?? elsewhere(dayFrom(tale.date, i - 6))), all: send ? undefined : null })
     if (send) void send(tale.date, mine, right).then((all) => setEnd((e) => e && { ...e, all }))
     const date = dayFrom(tale.date, 1)
-    if (!pauses.includes(date)) void tales(date).then((t) => (t && !t.again ? load(t.stories.slice(0, 1)) : [])).then((s) => setNext(s[0] ?? null)) // no list yet: nothing is promised
+    if (pauses.includes(date)) setNext(null); else void tales(date).then((t) => (t && !t.again ? load(t.stories.slice(0, 1)) : [])).then((s) => setNext(s[0] ?? null), () => setNext(null)) // no list yet: nothing is promised
   }, [store, tale, onOut, account, pauses, tales, load, send, real, elsewhere])
   const save = useCallback((picks: Parameters<typeof savePicks>[1]) => savePicks(tale.date, picks), [tale])
   if (!told) return <p className="full-page" role="status">{w.wait}</p>
@@ -56,6 +56,7 @@ function TaleDay({ tale, pauses, store, account, shut, onOut, onFail, sound, loa
   const of = stories.reduce((n, s) => n + s.moments.length, 0), beat = readBeat(location.search, tale.date, of)
   const foot = (
     <div className="mine-days">
+      {next === undefined && store.days().includes(tale.date) && <p className="soon" aria-hidden="true">&nbsp;</p>}{/* its place is kept, so the page doesn't jump when it comes */}
       {next && <p className="soon">{show(DOOR[lang].tomorrow(inLang(next, lang).about))}</p>}
       {store.days().includes(tale.date) && !pauses.includes(dayFrom(tale.date, 1)) && <Countdown look={look} />}
       <StreakStrip today={tale.date} days={store.days()} pauses={pauses} lang={look} />

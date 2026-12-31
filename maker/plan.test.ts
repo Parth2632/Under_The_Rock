@@ -37,6 +37,9 @@ test('mistakes with only one possible meaning are put right by code, so no reque
   expect(story(['enter boy right', 'enter boy middle sad'])).toEqual(story(['enter boy right', 'walk boy middle sad']))
   expect(story(['go home', 'pose boy sad'])).toEqual(story(['go home', 'enter boy right sad']))
   expect(story(['pose hero juggle', 'sound kazoo', 'exit boy', 'take dog', 'send dog left', 'put dog middle', 'put dog right', 'hop dog'])).toEqual(story(['pose hero stand', 'put dog middle']))
+  expect(story(['put dog'])).toEqual(story(['put dog right'])) // a free place is found for it
+  const listed = plan([]); listed.start.things = ['laptop', 'dog']; const made = build(listed); if ('wrong' in made) throw new Error(made.wrong.join())
+  expect(new Set(made.story.start.snap.things!.map((t) => t.x)).size).toBe(2)
   const p = plan([]); p.moments[0].cards = ['street: student sell', 'home: dog']; expect(build(p)).toHaveProperty('story')
 })
 test('two answers with the same picture, or a full story told with the same few pictures, go back', () => {

@@ -44,6 +44,7 @@ function meant(words: string[], s: Now, arts: readonly string[]): string[] | nul
   else if (person && !here && verb === 'pose') { verb = 'enter'; c = b; b = 'right' } else if (person && !here && verb === 'walk') verb = 'enter'
   if (verb === 'pose' && b !== undefined && !(b in POSES)) b = 'stand'
   if ((verb === 'enter' || verb === 'walk') && c !== undefined && !(c in POSES)) c = 'stand'
+  if (['enter', 'walk', 'put', 'drive'].includes(verb) && !(b in SLOTS)) { if (b in POSES && c === undefined) c = b; b = 'right' }
   const nothing = (verb === 'sound' && !SOUNDS.includes(a)) || ((verb === 'put' || verb === 'drive') && there) || ((verb === 'take' || verb === 'send') && thing && !there) || (verb === 'exit' && person && !here) || (verb === 'hop' && ((person && !here) || thing))
   return nothing ? null : [verb, a, b, c]
 }
@@ -138,7 +139,8 @@ export function build(plan: Plan): { story: StoryFile } | { wrong: string[] } {
   const things: Snap['things'] = []
   safe('start', () => {
     one(Object.keys(LOOKS), plan.look, 'person we can draw'); now.place = one(STAGES, plan.start.place, 'place')
-    for (const line of plan.start.things ?? []) { const [a, b] = line.split(/\s+/), art = one([...ART_NAMES, ...own], a, 'thing we can draw'), slot = one(ORDER, b, 'spot'); now.things.set(art, slot); things.push({ id: art, art, x: SLOTS[slot], y: HIGH[art] ?? 0 }) }
+    for (const line of plan.start.things ?? []) { const [a, b] = line.trim().split(/\s+/), art = one([...ART_NAMES, ...own], a, 'thing we can draw'); if (now.things.has(art)) continue
+      const free = ORDER.filter((o) => o !== 'left' && ![...now.things.values()].includes(o)), slot = b in SLOTS ? (b as Slot) : free.includes('right') ? 'right' : free[0] ?? 'right'; now.things.set(art, slot); things.push({ id: art, art, x: SLOTS[slot], y: HIGH[art] ?? 0 }) }
   }, undefined)
   const snap: Snap = { place: now.place, people: [{ id: 'hero', look: plan.look, x: SLOTS.left, ...(plan.start.pose && { pose: plan.start.pose }) }], ...(things.length && { things }) }
   const copy = (s: Now): Now => ({ place: s.place, people: new Map(s.people), things: new Map(s.things) })
