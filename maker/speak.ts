@@ -2,6 +2,7 @@ import { Mp3Encoder } from '@breezystack/lamejs'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { hostLines } from '../src/story/host'
 import { clipName, linesOf, withEveryday } from '../src/story/voice'
+import { roman } from '../src/story/roman'
 import type { StoryFile } from '../src/story/types'
 import { inLang, WORDS, type Lang } from '../src/story/words'
 
@@ -52,6 +53,10 @@ export function cut(x: Int16Array, lines: string[]): Piece[] {
 }
 /** How much of a line was heard, from 0 to 1. Spelling, stops and numbers written another way don't count much. */
 export function heardWell(line: string, heard: string): number {
+  if (/[\u0900-\u097f]/.test(line) && /[a-z]/i.test(heard)) return Math.max(shared(line, heard), shared(roman(line), roman(heard))) // English words come back in English letters
+  return shared(line, heard)
+}
+function shared(line: string, heard: string): number {
   const bare = (t: string) => [...t.normalize('NFD').toLowerCase().replace(/[^a-z\u0905-\u0939]/g, '').replace(/भ/g, 'ब')], a = bare(line), b = bare(heard)
   let row = new Array<number>(b.length + 1).fill(0)
   for (const c of a) { const next = [0]; for (let j = 1; j <= b.length; j++) next[j] = c === b[j - 1] ? row[j - 1] + 1 : Math.max(row[j], next[j - 1]); row = next }

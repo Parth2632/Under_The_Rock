@@ -15,6 +15,10 @@ test('a line said right passes, and another line does not', () => {
   expect(heardWell('असली अफ़सर ने गोताखोर भेजे।', 'असली अफसर ने गोता खोर भेजे')).toBeGreaterThan(0.9)
   expect(heardWell('आपका ₹96,000 का फ़ोन पानी में गिर गया!', 'आपका छ्यानवे हजार रुपए का फोन पानी में गिर गया.')).toBeGreaterThan(0.9)
   expect(heardWell('असली अफ़सर ने गोताखोर भेजे।', 'पंप तीन दिन')).toBeLessThan(0.6)
+  // The listener writes English words inside Hindi in English letters.
+  expect(heardWell('पेप्सी के ऐड में 70 लाख पॉइंट पर फ़ाइटर प्लेन है।', 'Pepsi के आड में 70 लाग point पर fighter plane है')).toBeGreaterThan(0.75)
+  expect(heardWell('प्लेन माँगें', 'plane मांगे,')).toBeGreaterThan(0.75)
+  expect(heardWell('असली अफ़सर ने गोताखोर भेजे।', 'point तीन दिन plane')).toBeLessThan(0.6)
   expect(heardWell('The real officer sent divers.', '')).toBe(0)
 })
 test('reads a WAV file, refuses anything else, and makes an MP3', () => {

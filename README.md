@@ -156,7 +156,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 - Picture stories are ready up to 3 January 2027. After that it depends on the maker, which has finished only one story so far. Since 31 December it keeps every finished step, writes only the refused lines again, and lets four Gemini models take turns.
 - One play a day holds for an account on every device. A device that has never signed in can still open the free first story.
-- Some lines have no recorded voice yet.
+- A new story has no voice until its lines are recorded, which depends on a free daily limit. Until then those lines are only shown.
 - It hasn't been tested on an iPhone.
 - **No AI-made story has passed every check yet.** Until one does, there is no fresh news in the game.
 - It hasn't been tested with a big group of real players.
