@@ -1,0 +1,1041 @@
+{
+  "id": "gorda-dog",
+  "match": "the real owner",
+  "about": "a dog lost in a big football party",
+  "start": {
+    "from": "In May 2026, a dog named Gorda ran away from home in Mexico. Ale García went out to look for her. Today, that is you.",
+    "say": "Your dog Gorda has run away from home.",
+    "go": "Look for Gorda",
+    "music": "village",
+    "snap": {
+      "place": "home",
+      "people": [
+        {
+          "id": "hero",
+          "look": "student-girl",
+          "x": -23
+        }
+      ],
+      "things": [
+        {
+          "id": "dog",
+          "art": "dog",
+          "x": 20,
+          "y": 0
+        }
+      ]
+    },
+    "scene": [
+      {
+        "do": "pose",
+        "who": "hero",
+        "pose": "sad"
+      },
+      {
+        "do": "rest",
+        "ms": 480
+      },
+      {
+        "do": "glide",
+        "what": "dog",
+        "x": "off-right+20",
+        "ms": 1000
+      },
+      {
+        "do": "take",
+        "what": "dog"
+      },
+      {
+        "do": "hop",
+        "who": "hero"
+      }
+    ]
+  },
+  "moments": [
+    {
+      "say": "Gorda is gone. You look everywhere for your dog.",
+      "ask": "How long do you search?",
+      "choices": [
+        "Three days",
+        "Almost a month"
+      ],
+      "real": 1,
+      "other": "Three days. You look under the bed again. Only dust.",
+      "reply": "Ale García searched for Gorda for almost a month.",
+      "music": "trouble",
+      "cards": [
+        {
+          "back": "home",
+          "people": [
+            {
+              "who": "student-girl",
+              "pose": "sad",
+              "face": 1,
+              "x": 40
+            }
+          ],
+          "things": [
+            {
+              "art": "bed",
+              "x": 82,
+              "y": 33
+            }
+          ]
+        },
+        {
+          "back": "street",
+          "people": [
+            {
+              "who": "student-girl",
+              "pose": "walk",
+              "face": 1,
+              "x": 58
+            }
+          ]
+        }
+      ],
+      "scene": [
+        {
+          "do": "place",
+          "to": "street"
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "stand"
+        },
+        {
+          "do": "sound",
+          "name": "slide"
+        },
+        {
+          "do": "rest",
+          "ms": 450
+        },
+        {
+          "do": "walk",
+          "who": "hero",
+          "x": -2,
+          "ms": 800,
+          "pose": "stand"
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "sad"
+        },
+        {
+          "do": "rest",
+          "ms": 480
+        }
+      ],
+      "wrong": [
+        {
+          "do": "place",
+          "to": "home"
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "stand"
+        },
+        {
+          "do": "sound",
+          "name": "slide"
+        },
+        {
+          "do": "rest",
+          "ms": 450
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "sad"
+        },
+        {
+          "do": "rest",
+          "ms": 480
+        },
+        {
+          "do": "put",
+          "id": "bed",
+          "art": "bed",
+          "x": -2,
+          "y": -70,
+          "on": false
+        },
+        {
+          "do": "glide",
+          "what": "bed",
+          "y": 0,
+          "ms": 380,
+          "high": 1
+        },
+        {
+          "do": "sound",
+          "name": "drop"
+        },
+        {
+          "do": "rest",
+          "ms": 280
+        }
+      ]
+    },
+    {
+      "say": "You search for almost a month. Then Mexico wins a match.",
+      "ask": "What happens in town?",
+      "choices": [
+        "Fans start a party",
+        "The roads shut down"
+      ],
+      "real": 0,
+      "other": "All roads shut down. Even the stray cats take the day off.",
+      "reply": "Fans started a street party after the World Cup win.",
+      "music": "match",
+      "cards": [
+        {
+          "back": "street",
+          "people": [
+            {
+              "who": "host",
+              "pose": "cheer",
+              "face": 1,
+              "x": 58
+            }
+          ]
+        },
+        {
+          "back": "street",
+          "things": [
+            {
+              "art": "car",
+              "x": 60,
+              "y": 33
+            }
+          ]
+        }
+      ],
+      "scene": [
+        {
+          "do": "enter",
+          "who": "host",
+          "look": "host",
+          "from": "right",
+          "x": 20,
+          "ms": 950,
+          "pose": "cheer",
+          "face": -1
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "face": 1
+        },
+        {
+          "do": "rest",
+          "ms": 250
+        },
+        {
+          "do": "sound",
+          "name": "crowd"
+        },
+        {
+          "do": "hop",
+          "who": "host"
+        }
+      ],
+      "wrong": [
+        {
+          "do": "enter",
+          "who": "driver",
+          "look": "driver",
+          "from": "right",
+          "x": 20,
+          "ms": 950,
+          "pose": "sad",
+          "face": -1
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "face": 1
+        },
+        {
+          "do": "rest",
+          "ms": 250
+        },
+        {
+          "do": "put",
+          "id": "car",
+          "art": "car",
+          "x": -23,
+          "y": -70,
+          "on": false
+        },
+        {
+          "do": "glide",
+          "what": "car",
+          "y": 0,
+          "ms": 380,
+          "high": 1
+        },
+        {
+          "do": "sound",
+          "name": "drop"
+        },
+        {
+          "do": "rest",
+          "ms": 280
+        },
+        {
+          "do": "pose",
+          "who": "driver",
+          "pose": "sorry"
+        },
+        {
+          "do": "rest",
+          "ms": 480
+        }
+      ]
+    },
+    {
+      "say": "Fans start a street party, and there is a crowd.",
+      "ask": "Who is in the crowd?",
+      "choices": [
+        "A man holding Gorda",
+        "A clown with balloons"
+      ],
+      "real": 0,
+      "other": "A clown arrives. He makes a balloon dog. It does not bark.",
+      "reply": "A man at the street party carried Gorda in the crowd.",
+      "music": "sneaky",
+      "cards": [
+        {
+          "back": "street",
+          "people": [
+            {
+              "who": "host",
+              "pose": "cheer",
+              "face": 1,
+              "x": 40
+            }
+          ],
+          "things": [
+            {
+              "art": "dog",
+              "x": 82,
+              "y": 33
+            }
+          ]
+        },
+        {
+          "back": "street",
+          "people": [
+            {
+              "who": "actor",
+              "pose": "cheer",
+              "face": 1,
+              "x": 58
+            }
+          ]
+        }
+      ],
+      "scene": [
+        {
+          "do": "enter",
+          "who": "v1",
+          "look": "v1",
+          "from": "right",
+          "x": 42,
+          "ms": 950,
+          "pose": "hold",
+          "face": -1
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "face": 1
+        },
+        {
+          "do": "rest",
+          "ms": 250
+        },
+        {
+          "do": "put",
+          "id": "dog",
+          "art": "dog",
+          "x": -23,
+          "y": -70,
+          "on": false
+        },
+        {
+          "do": "glide",
+          "what": "dog",
+          "y": 0,
+          "ms": 380,
+          "high": 1
+        },
+        {
+          "do": "sound",
+          "name": "drop"
+        },
+        {
+          "do": "rest",
+          "ms": 280
+        },
+        {
+          "do": "hop",
+          "who": "v1"
+        }
+      ],
+      "wrong": [
+        {
+          "do": "enter",
+          "who": "actor",
+          "look": "actor",
+          "from": "right",
+          "x": 42,
+          "ms": 950,
+          "pose": "cheer",
+          "face": -1
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "face": 1
+        },
+        {
+          "do": "rest",
+          "ms": 250
+        },
+        {
+          "do": "hop",
+          "who": "actor"
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "sad"
+        },
+        {
+          "do": "rest",
+          "ms": 480
+        }
+      ]
+    },
+    {
+      "say": "A man at the street party carries Gorda around in the crowd.",
+      "ask": "Who spots the dog?",
+      "choices": [
+        "A traffic camera",
+        "Your brother"
+      ],
+      "real": 1,
+      "other": "The camera sees a furry thing. It zooms in on a lost jacket.",
+      "reply": "Ale García’s brother saw Gorda in a live video of the party.",
+      "music": "match",
+      "cards": [
+        {
+          "back": "street",
+          "things": [
+            {
+              "art": "cctv",
+              "x": 60,
+              "y": 49
+            }
+          ]
+        },
+        {
+          "back": "home",
+          "people": [
+            {
+              "who": "boy",
+              "pose": "cheer",
+              "face": 1,
+              "x": 40
+            }
+          ],
+          "things": [
+            {
+              "art": "phone",
+              "x": 82,
+              "y": 33
+            }
+          ]
+        }
+      ],
+      "scene": [
+        {
+          "do": "take",
+          "what": "host"
+        },
+        {
+          "do": "take",
+          "what": "v1"
+        },
+        {
+          "do": "take",
+          "what": "dog"
+        },
+        {
+          "do": "place",
+          "to": "home"
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "stand"
+        },
+        {
+          "do": "sound",
+          "name": "slide"
+        },
+        {
+          "do": "rest",
+          "ms": 450
+        },
+        {
+          "do": "enter",
+          "who": "boy",
+          "look": "boy",
+          "from": "right",
+          "x": 20,
+          "ms": 950,
+          "pose": "point",
+          "face": -1
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "face": 1
+        },
+        {
+          "do": "rest",
+          "ms": 250
+        },
+        {
+          "do": "put",
+          "id": "phone",
+          "art": "phone",
+          "x": 42,
+          "y": -70,
+          "on": false
+        },
+        {
+          "do": "glide",
+          "what": "phone",
+          "y": 0,
+          "ms": 380,
+          "high": 1
+        },
+        {
+          "do": "sound",
+          "name": "drop"
+        },
+        {
+          "do": "rest",
+          "ms": 280
+        },
+        {
+          "do": "hop",
+          "who": "boy"
+        }
+      ],
+      "wrong": [
+        {
+          "do": "take",
+          "what": "host"
+        },
+        {
+          "do": "take",
+          "what": "v1"
+        },
+        {
+          "do": "take",
+          "what": "dog"
+        },
+        {
+          "do": "place",
+          "to": "street"
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "stand"
+        },
+        {
+          "do": "sound",
+          "name": "slide"
+        },
+        {
+          "do": "rest",
+          "ms": 450
+        },
+        {
+          "do": "put",
+          "id": "cctv",
+          "art": "cctv",
+          "x": 20,
+          "y": -70,
+          "on": false
+        },
+        {
+          "do": "glide",
+          "what": "cctv",
+          "y": 0,
+          "ms": 380,
+          "high": 1
+        },
+        {
+          "do": "sound",
+          "name": "thud"
+        },
+        {
+          "do": "rest",
+          "ms": 280
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "sad"
+        },
+        {
+          "do": "rest",
+          "ms": 480
+        }
+      ]
+    },
+    {
+      "say": "Your brother sees Gorda in a live video of the street party.",
+      "ask": "What will you do?",
+      "choices": [
+        "Wait till morning",
+        "Rush into the city"
+      ],
+      "real": 1,
+      "other": "You wait till morning. By then, the crowd has gone to sleep.",
+      "reply": "Ale García rushed to the city that night and brought Gorda home.",
+      "music": "village",
+      "cards": [
+        {
+          "back": "home",
+          "people": [
+            {
+              "who": "student-girl",
+              "pose": "sad",
+              "face": 1,
+              "x": 40
+            }
+          ],
+          "things": [
+            {
+              "art": "bed",
+              "x": 82,
+              "y": 33
+            }
+          ]
+        },
+        {
+          "back": "street",
+          "people": [
+            {
+              "who": "student-girl",
+              "pose": "cheer",
+              "face": 1,
+              "x": 40
+            }
+          ],
+          "things": [
+            {
+              "art": "dog",
+              "x": 82,
+              "y": 33
+            }
+          ]
+        }
+      ],
+      "scene": [
+        {
+          "do": "take",
+          "what": "boy"
+        },
+        {
+          "do": "take",
+          "what": "phone"
+        },
+        {
+          "do": "place",
+          "to": "street"
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "stand"
+        },
+        {
+          "do": "sound",
+          "name": "slide"
+        },
+        {
+          "do": "rest",
+          "ms": 450
+        },
+        {
+          "do": "enter",
+          "who": "v1",
+          "look": "v1",
+          "from": "right",
+          "x": 20,
+          "ms": 950,
+          "pose": "hold",
+          "face": -1
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "face": 1
+        },
+        {
+          "do": "rest",
+          "ms": 250
+        },
+        {
+          "do": "put",
+          "id": "dog",
+          "art": "dog",
+          "x": 42,
+          "y": -70,
+          "on": false
+        },
+        {
+          "do": "glide",
+          "what": "dog",
+          "y": 0,
+          "ms": 380,
+          "high": 1
+        },
+        {
+          "do": "sound",
+          "name": "drop"
+        },
+        {
+          "do": "rest",
+          "ms": 280
+        },
+        {
+          "do": "walk",
+          "who": "hero",
+          "x": -2,
+          "ms": 800,
+          "pose": "stand"
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "cheer"
+        },
+        {
+          "do": "rest",
+          "ms": 480
+        },
+        {
+          "do": "sound",
+          "name": "crowd"
+        }
+      ],
+      "wrong": [
+        {
+          "do": "put",
+          "id": "bed",
+          "art": "bed",
+          "x": -23,
+          "y": -70,
+          "on": false
+        },
+        {
+          "do": "glide",
+          "what": "bed",
+          "y": 0,
+          "ms": 380,
+          "high": 1
+        },
+        {
+          "do": "sound",
+          "name": "drop"
+        },
+        {
+          "do": "rest",
+          "ms": 280
+        },
+        {
+          "do": "set",
+          "dial": "night",
+          "to": 1,
+          "ms": 600
+        },
+        {
+          "do": "pose",
+          "who": "hero",
+          "pose": "sad"
+        },
+        {
+          "do": "rest",
+          "ms": 480
+        }
+      ]
+    }
+  ],
+  "end": [
+    [
+      1,
+      "Gorda would still be out partying."
+    ],
+    [
+      3,
+      "You know a good dog when you see one."
+    ],
+    [
+      5,
+      "You never lose track of your dog."
+    ]
+  ],
+  "recall": {
+    "of": 4,
+    "ask": "Where did Ale García’s brother spot the missing dog Gorda?",
+    "line": "Ale García’s brother saw Gorda in a live video of the street party."
+  },
+  "told": [
+    {
+      "text": "In late May 2026, a dog named *Gorda ran away* from home in Mexico.",
+      "pic": {
+        "place": "home",
+        "things": [
+          {
+            "id": "it",
+            "art": "dog",
+            "x": 0,
+            "y": 0
+          }
+        ]
+      },
+      "x": -27,
+      "y": -34
+    },
+    {
+      "text": "Ale García searched for Gorda for *almost a month* without finding her.",
+      "pic": {
+        "place": "street",
+        "people": [
+          {
+            "id": "one",
+            "look": "student-girl",
+            "pose": "walk",
+            "face": 1,
+            "x": 0
+          }
+        ]
+      },
+      "x": -27,
+      "y": -42
+    },
+    {
+      "text": "On 24 June 2026, Mexico won at the World Cup and fans *started a street party*.",
+      "pic": {
+        "place": "stage",
+        "people": [
+          {
+            "id": "one",
+            "look": "host",
+            "pose": "cheer",
+            "face": 1,
+            "x": 0
+          }
+        ]
+      },
+      "x": -27,
+      "y": -42
+    },
+    {
+      "text": "A man at the street party *carried Gorda around* in the crowd.",
+      "pic": {
+        "place": "street",
+        "people": [
+          {
+            "id": "one",
+            "look": "v1",
+            "pose": "hold",
+            "face": 1,
+            "x": -12
+          }
+        ],
+        "things": [
+          {
+            "id": "it",
+            "art": "dog",
+            "x": 13,
+            "y": 0
+          }
+        ]
+      },
+      "x": -27,
+      "y": -42
+    },
+    {
+      "text": "García’s brother spotted Gorda in a *live video* of the street party.",
+      "pic": {
+        "place": "home",
+        "people": [
+          {
+            "id": "one",
+            "look": "boy",
+            "pose": "point",
+            "face": 1,
+            "x": -12
+          }
+        ],
+        "things": [
+          {
+            "id": "it",
+            "art": "phone",
+            "x": 13,
+            "y": 0
+          }
+        ]
+      },
+      "x": -27,
+      "y": -42
+    },
+    {
+      "text": "García rushed into the city that night and *brought Gorda home*.",
+      "pic": {
+        "place": "home",
+        "people": [
+          {
+            "id": "one",
+            "look": "student-girl",
+            "pose": "cheer",
+            "face": 1,
+            "x": -12
+          }
+        ],
+        "things": [
+          {
+            "id": "it",
+            "art": "dog",
+            "x": 13,
+            "y": 0
+          }
+        ]
+      },
+      "x": -27,
+      "y": -42
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.infobae.com/mexico/2026/06/25/perrita-que-estaba-perdida-en-tamaulipas-es-encontrada-gracias-a-los-festejos-de-la-victoria-de-mexico-en-el-mundial/",
+      "title": "Infobae, in Spanish"
+    },
+    {
+      "url": "https://www.nmas.com.mx/tamaulipas/sociedad/perrita-gorda-encontrada-festejo-fan-fast-mexico-ciudad-victoria-desaparecida/",
+      "title": "N+, in Spanish"
+    },
+    {
+      "url": "https://mexiconewsdaily.com/news/lost-dog-reunited-after-live-stream-shows-celebrating-mexicos-win/",
+      "title": "Mexico News Daily"
+    }
+  ],
+  "hi": {
+    "match": "असली मालिक",
+    "about": "फ़ुटबॉल पार्टी में खोया कुत्ता",
+    "start": {
+      "from": "मई 2026 में मैक्सिको में गोरदा नाम का कुत्ता घर से भाग गया। आले गार्सिया को उसे ढूंढना था। आज आप आले हैं।",
+      "say": "आपका कुत्ता गोरदा घर से भाग गया है।",
+      "go": "गोरदा ढूंढें"
+    },
+    "moments": [
+      {
+        "say": "गोरदा नहीं है। आप कुत्ते को सब जगह ढूंढते हैं।",
+        "ask": "आप कब तक ढूंढते हैं?",
+        "choices": [
+          "तीन दिन",
+          "लगभग एक महीना"
+        ],
+        "other": "तीन दिन। आप फिर पलंग के नीचे देखते हैं। सिर्फ़ धूल।",
+        "reply": "आले गार्सिया ने एक महीने तक गोरदा को ढूंढा।"
+      },
+      {
+        "say": "आप एक महीने तक ढूंढते हैं। फिर मैक्सिको मैच जीतता है।",
+        "ask": "शहर में क्या होता है?",
+        "choices": [
+          "फ़ैंस की पार्टी",
+          "सड़कें बंद होना"
+        ],
+        "other": "सब रास्ते बंद। आवारा बिल्लियों ने भी छुट्टी ले ली।",
+        "reply": "वर्ल्ड कप जीत पर फ़ैंस ने सड़क पर पार्टी शुरू की।"
+      },
+      {
+        "say": "फ़ैंस पार्टी शुरू करते हैं और भीड़ लग जाती है।",
+        "ask": "भीड़ में कौन है?",
+        "choices": [
+          "गोरदा को लिए एक आदमी",
+          "गुब्बारों वाला जोकर"
+        ],
+        "other": "जोकर आया। गुब्बारे का कुत्ता बनाया। वह भौंकता नहीं।",
+        "reply": "पार्टी में एक आदमी भीड़ के बीच गोरदा को उठाए था।"
+      },
+      {
+        "say": "सड़क की पार्टी में एक आदमी भीड़ में गोरदा को घुमाता है।",
+        "ask": "कुत्ता किसने देखा?",
+        "choices": [
+          "ट्रैफ़िक कैमरा",
+          "आपका भाई"
+        ],
+        "other": "कैमरा रोएंदार चीज़ देखता है। ज़ूम करने पर खोई जैकेट दिखी।",
+        "reply": "आले गार्सिया के भाई ने पार्टी के लाइव वीडियो में गोरदा देखा।"
+      },
+      {
+        "say": "आपका भाई पार्टी के लाइव वीडियो में गोरदा को देखता है।",
+        "ask": "आप क्या करेंगे?",
+        "choices": [
+          "सुबह का इंतज़ार",
+          "शहर की ओर भागें"
+        ],
+        "other": "आप सुबह तक रुकते हैं। तब तक भीड़ सो चुकी होती है।",
+        "reply": "आले गार्सिया ने उसी रात शहर जाकर गोरदा को घर पहुंचाया।"
+      }
+    ],
+    "end": [
+      "गोरदा अब भी पार्टी कर रहा होता।",
+      "अच्छे कुत्ते की पहचान आपको तुरंत है।",
+      "आप अपने कुत्ते को कभी नहीं भूलते।"
+    ],
+    "recall": {
+      "ask": "आले गार्सिया के भाई ने खोए कुत्ते गोरदा को कहां देखा?",
+      "line": "आले गार्सिया के भाई ने पार्टी के लाइव वीडियो में गोरदा को देखा।"
+    },
+    "told": [
+      "2026 की मई के अंत में, मैक्सिको में *गोरदा नाम का कुत्ता भाग गया*।",
+      "आले गार्सिया ने गोरदा को *लगभग एक महीने* ढूंढा पर वह नहीं मिला।",
+      "24 जून 2026 को मैक्सिको जीता और फ़ैंस ने *सड़क पर पार्टी शुरू की*।",
+      "सड़क की पार्टी में एक आदमी भीड़ में *गोरदा को घुमा रहा था*।",
+      "गार्सिया के भाई ने पार्टी के *लाइव वीडियो* में गोरदा को देखा।",
+      "गार्सिया ने उसी रात शहर जाकर *गोरदा को घर पहुंचाया*।"
+    ],
+    "lines": {},
+    "spell": {
+      "फ़ुटबॉल": "football",
+      "पार्टी": "party",
+      "मैक्सिको": "Mexico",
+      "गोरदा": "Gorda",
+      "फ़ैंस": "fans",
+      "गार्सिया": "Garcia",
+      "वर्ल्ड": "World",
+      "कप": "cup",
+      "जोकर": "joker",
+      "ट्रैफ़िक": "traffic",
+      "ज़ूम": "zoom",
+      "जैकेट": "jacket"
+    }
+  }
+}

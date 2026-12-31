@@ -6,7 +6,7 @@ It's 1904 and you are running the Olympic marathon. After nine miles your legs g
 
 **[Play it here](https://undertherock-production.up.railway.app)**. The first story needs no sign-in. After it, you sign in with Google to play the next one and keep your streak. The game is in English, Hindi and Hinglish, and it can read itself aloud.
 
-**Where it stands:** an early version. This form started on 30 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The maker for new ones is built and has run with the real AIs, but it hasn't finished a story yet. A day without new stories plays a pair from an earlier day again.
+**Where it stands:** an early version. This form started on 30 December 2026. The first nine picture stories were written by hand with Claude and read against their sources. The maker for new ones finished its first story on 31 December 2026, about a lost dog in Mexico. It passed every check. A person then fixed its opening page and a few Hindi lines. A day without new stories plays a pair from an earlier day again.
 
 <img src="docs/images/story.jpg" width="780" alt="Four screens of one story: a choice with two pictures, the player's own version, what really happened, and the full news with its source">
 
@@ -154,7 +154,8 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 
 ## What isn't done
 
-- Picture stories are ready up to 2 January 2027. After that it depends on the maker. In its first real runs on 30 and 31 December, the checks sent its drafts back and then the free AI limit ran out.
+- Picture stories are ready up to 3 January 2027. After that it depends on the maker, which has finished only one story so far. Since 31 December it keeps every finished step, writes only the refused lines again, and lets four Gemini models take turns.
+- One play a day holds for an account on every device. A device that has never signed in can still open the free first story.
 - Some lines have no recorded voice yet.
 - It hasn't been tested on an iPhone.
 - **No AI-made story has passed every check yet.** Until one does, there is no fresh news in the game.

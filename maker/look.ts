@@ -20,7 +20,7 @@ export function faults(look: string): string[] {
   const all = (q: string) => [...document.querySelectorAll(q)].filter(seen), name = (e: Element) => `"${(e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 30)}"`
   const over = (a: Side, b: Side) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
   const page = document.querySelector('.full'), text = document.querySelector('#root')?.textContent ?? ''
-  const buttons = all('button, .btn'), lines = all('.say h1, .say p, .say small, .head h2, .head p, .told span, .two span, .btn, .src, .graph figcaption')
+  const buttons = all('button, .btn'), lines = all('.low .head h2, .low .head p, .cards span, .say h1, .say p, .say small, .head h2, .head p, .told span, .two span, .btn, .src, .graph figcaption')
   for (const e of [...buttons, ...lines]) { const r = box(e); if (r.left < -2 || r.right > W + 2 || r.top < -2 || r.bottom > H + 2) bad.push(`${name(e)} is partly outside the screen`) }
   for (const e of lines) if (e.scrollWidth > e.clientWidth + 3 && getComputedStyle(e).display !== 'inline') bad.push(`${name(e)} is cut at the side`)
   for (const e of all('.sounds small')) { const r = document.createRange(); r.selectNodeContents(e); if (r.getBoundingClientRect().width > box(e.closest('button') ?? e).width - 4) bad.push(`${name(e)} does not fit in its button`) }
@@ -32,7 +32,7 @@ export function faults(look: string): string[] {
   if (look === 'roman' && /[\u0900-\u097f]/.test(text.replaceAll('हिन्दी', ''))) bad.push(`Hinglish shows Hindi letters: ${text.replaceAll('हिन्दी', '').match(/\S*[\u0900-\u097f]\S*/)?.[0]}`)
   if (look === 'hi') for (const e of all('.words h1, .words p, .two span')) if (!/[\u0900-\u097f]/.test(e.textContent ?? '')) bad.push(`${name(e)} is not in Hindi`)
   if (/\bundefined\b|\bNaN\b|\[object|\*/.test(text)) bad.push('a word of code is on the screen')
-  const view = document.querySelector('canvas') as (HTMLCanvasElement & { heads?: () => number[][]; things?: () => [number, number, number, number, string, boolean][] }) | null
+  const view = document.querySelector('canvas') as (HTMLCanvasElement & { dark?: () => boolean; heads?: () => number[][]; things?: () => [number, number, number, number, string, boolean][] }) | null
   if (view && !page) {
     const plates = all('.words, .say > small').map((e) => box(e))
     for (const [x, y, w, h] of view.heads?.() ?? []) {
@@ -45,7 +45,7 @@ export function faults(look: string): string[] {
     for (const [x, y, w, h] of view.heads?.() ?? []) for (const a of things) if (a.front && over(a, { left: x, top: y, right: x + w, bottom: y + h }) > w * h * 0.35) bad.push(`"${a.art}" covers somebody's face`)
     const { width, height } = view, dots = view.getContext('2d')!.getImageData(0, 0, width, height).data, colours = new Set<number>()
     for (let i = 0; i < dots.length; i += 4 * 37) colours.add((dots[i] << 16) | (dots[i + 1] << 8) | dots[i + 2])
-    if (colours.size < 8) bad.push('the picture is empty')
+    if (colours.size < 8) bad.push(view.dark?.() ? 'the picture stays dark' : 'the picture is empty')
   }
   const cards = all('.two:not(.wait) button i').map((e) => getComputedStyle(e).backgroundImage)
   if (cards.length === 2 && (cards[0] === cards[1] || cards.some((c) => !c.includes('url(')))) bad.push('the two answers have the same picture')
@@ -54,6 +54,7 @@ export function faults(look: string): string[] {
 }
 
 const BROWSERS = [process.env.CHROME ?? '', '/usr/bin/google-chrome', '/usr/bin/chromium', '/opt/google/chrome/chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+const CLOSED = 'The browser closed while the robot was playing'
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 type Reply = Record<string, unknown> & { sessionId?: string }
 /** A browser without a window, driven over its own debugging port, so no extra package is needed. */
@@ -69,7 +70,9 @@ async function openBrowser() {
     if (m.id) { const [ok, no] = wait.get(m.id)!; wait.delete(m.id); if (m.error) no(new Error(m.error.message)); else ok(m.result!) }
     else if (m.method === 'Runtime.exceptionThrown') errors.get(m.sessionId!)?.push((m.params?.exceptionDetails?.exception?.description ?? m.params?.exceptionDetails?.text ?? '').split('\n')[0])
   }
-  const send = (method: string, params: object = {}, sessionId?: string) => new Promise<Reply>((ok, no) => { wait.set(++n, [ok, no]); line.send(JSON.stringify({ id: n, method, params, ...(sessionId && { sessionId }) })) })
+  // A browser that closed is not a frozen story. The robot then says it could not look, and the story is played again another time.
+  let gone = false; line.onclose = () => { gone = true; for (const [, no] of wait.values()) no(new Error(CLOSED)); wait.clear() }
+  const send = (method: string, params: object = {}, sessionId?: string) => new Promise<Reply>((ok, no) => { if (gone) { no(new Error(CLOSED)); return } wait.set(++n, [ok, no]); line.send(JSON.stringify({ id: n, method, params, ...(sessionId && { sessionId }) })) })
   return {
     async tab() { // each has its own saved data, like a different phone
       const { browserContextId } = await send('Target.createBrowserContext'), { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId }), { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
@@ -100,11 +103,11 @@ async function playUntilFrozen(t: Tab, url: string, { story, look, size: [w, h],
   await t.send('Page.navigate', { url: `${url}?story=${id}${plant ? `&plant=${plant.name}` : ''}` })
   for (let done = -1, step = ''; ;) {
     if (plant && out.some((f) => f.what.includes(plant.caught))) break
-    const now = await t.js<string>(`(()=>{const f=document.querySelector('.full');if(f)return f.matches('.dayend')?'end':f.matches('.how')?'how':'news';const q=document.querySelector('.two:not(.wait)');if(q)return 'choice '+(document.querySelectorAll('.steps .past').length+1);return document.querySelector('.foot .btn')?'first page':document.querySelector('.say .words')?'scene':''})()`)
+    const now = await t.js<string>(`(()=>{if(document.querySelector('.homepage .cards'))return 'home';const f=document.querySelector('.full');if(f)return f.matches('.dayend')?'end':f.matches('.how')?'how':'news';const q=document.querySelector('.two:not(.wait)');if(q)return 'choice '+(document.querySelectorAll('.steps .past').length+1);return document.querySelector('.foot .btn')?'first page':document.querySelector('.say .words')?'scene':''})()`)
     if (now && now !== step) last = Date.now()
     if (Date.now() - last > LATE_MS) { await add(step || 'opening', ['the game stops here']); break }
-    if (now === 'scene') { // a jump may touch the words for a moment, so only what stays is a fault
-      const seen = (await t.js<string[]>(`(${faults})(${JSON.stringify(look)})`)).filter((x) => !/^somebody is cut|stands on top of|covers somebody/.test(x)); await add(`scene ${done + 1}`, seen.filter((x) => moving.includes(x))); moving = seen
+    if (now === 'scene') { // a jump may touch the words for a moment, so only what stays is a fault. Going to another place is dark on purpose: two looks fell into that, and threw away a finished story (31 December 2026). A still page that is dark is a fault
+      const seen = (await t.js<string[]>(`(${faults})(${JSON.stringify(look)})`)).filter((x) => !/^the picture stays dark|^somebody is cut|stands on top of|covers somebody/.test(x)); await add(`scene ${done + 1}`, seen.filter((x) => moving.includes(x))); moving = seen
       await t.js(`document.querySelector('.tale')?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await sleep(70)
     } else if (now && now !== step) {
       await check(now)
@@ -112,7 +115,7 @@ async function playUntilFrozen(t: Tab, url: string, { story, look, size: [w, h],
       if (shots && w === 360 && look === 'en') writeFileSync(`${shots}/${id}-album-${now.replace(' ', '-')}.png`, Buffer.from((await t.send('Page.captureScreenshot', { format: 'png' })).data as string, 'base64'))
       if (now === 'end') break
       if (now.startsWith('choice')) { done = Number(now.slice(7)); await t.js(`document.querySelectorAll('.two button')[${1 - reals[done - 1]}].click()`) }
-      else await t.js(`document.querySelector('.foot .btn, .full > .btn')?.click()`)
+      else await t.js(`document.querySelector('.foot .btn, .full > .btn, .homepage .ends .btn')?.click()`)
     } else await sleep(60)
     if (now) step = now
   }
@@ -124,7 +127,7 @@ async function playUntilFrozen(t: Tab, url: string, { story, look, size: [w, h],
 export interface Plant { name: string; caught: string; look?: string; css?: string; js?: string; story?: (s: StoryFile) => void }
 interface Job { story: StoryFile; look: string; size: readonly [number, number]; plant?: Plant }
 /** Plays each job in the real game, except that the day it opens has only this story, straight from memory. So a bad story is never saved. */
-async function playAll(jobs: Job[], root: string, shots?: string): Promise<Fault[][]> {
+async function playAll(jobs: Job[], root: string, shots?: string, atOnce = AT_ONCE): Promise<Fault[][]> {
   if (shots) mkdirSync(shots, { recursive: true })
   const asked = (address = '') => { const q = new URL(address, 'http://x').searchParams, id = q.get('story'), plant = q.get('plant') ?? undefined; return jobs.find((j) => j.story.id === id && j.plant?.name === plant) }
   const server = await createServer({ root, logLevel: 'error', server: { port: 0, host: '127.0.0.1', hmr: false, watch: null }, plugins: [{
@@ -139,14 +142,20 @@ async function playAll(jobs: Job[], root: string, shots?: string): Promise<Fault
   const found: Fault[][] = jobs.map(() => []), left = jobs.map((_, i) => i); let browser: Awaited<ReturnType<typeof openBrowser>> | undefined
   try {
     await server.listen(); browser = await openBrowser()
-    await Promise.all(Array.from({ length: Math.min(AT_ONCE, jobs.length) }, async () => { let t = await browser!.tab(); for (let i = left.shift(); i !== undefined; i = left.shift()) { const j = jobs[i]; try { found[i] = await playUntilFrozen(t, server.resolvedUrls!.local[0], j, shots) } catch (e) { if ((e as Error).message !== FROZE) throw e; found[i] = [{ where: `${j.size.join('x')} ${j.look}`, what: FROZE }]; t = await browser!.tab() } } }))
+    await Promise.all(Array.from({ length: Math.min(atOnce, jobs.length) }, async () => { let t = await browser!.tab(); for (let i = left.shift(); i !== undefined; i = left.shift()) { const j = jobs[i]; try { found[i] = await playUntilFrozen(t, server.resolvedUrls!.local[0], j, shots) } catch (e) { if ((e as Error).message !== FROZE) throw e; found[i] = [{ where: `${j.size.join('x')} ${j.look}`, what: FROZE }]; t = await browser!.tab() } } }))
   } finally { await browser?.close(); await server.close() }
   return found
 }
 /** Everything that is wrong with a story on any screen. An empty list means it may be published. It throws when it could not look. */
 export async function lookAt(story: StoryFile, { root = '.', shots, screens = SCREENS as readonly (readonly [number, number])[], looks = LOOKS as readonly string[] }: { root?: string; shots?: string; screens?: readonly (readonly [number, number])[]; looks?: readonly string[] } = {}): Promise<Fault[]> {
-  return (await playAll(screens.flatMap((size) => looks.map((look) => ({ story, size, look }))), root, shots)).flat()
+  if (shots) { mkdirSync(shots, { recursive: true }); writeFileSync(`${shots}/${story.id}-story.json`, JSON.stringify(story, null, 1)) } // a refused story can still be read
+  const jobs: Job[] = screens.flatMap((size) => looks.map((look) => ({ story, size, look }))), first = await playAll(jobs, root, shots), again = jobs.filter((_, i) => first[i].length)
+  if (!again.length) return []
+  // One look is not enough to throw a story away: a busy machine froze all 15 screens of a good one (31 December 2026). A real fault is there the second time too, with less going on.
+  return bothTimes(first.filter((f) => f.length), await playAll(again, root, shots, 3))
 }
+/** The faults seen both times on the same screen. */
+export const bothTimes = (first: Fault[][], second: Fault[][]): Fault[] => first.flatMap((faults, i) => faults.filter((f) => second[i].some((g) => g.what === f.what)))
 
 const always = (js: string) => `setInterval(()=>{${js}},40)`
 /** One of every kind of fault the robot must see. */

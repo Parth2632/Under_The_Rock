@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { romanWord, unknownWords } from '../src/story/roman'
 import type { Day, Story } from './facts'
 import type { Tools } from './ask'
-import { daysReady, hindiFaults, linesIn, makePicture, NAMES, nextTales, planOf, toTell, type Desk, type Written } from './picture'
+import { daysReady, hindiFaults, linesIn, makePicture, NAMES, nextTales, patched, planOf, seedOf, STARTS, toTell, type Desk, type Written } from './picture'
 import { jobs, voices } from './voices'
 
 const example = JSON.parse(readFileSync('.claude/skills/make-tomorrow/picture-example.json', 'utf8')) as Written
@@ -15,13 +15,14 @@ const planted = /Fat people|great leader|diabetes|was hit|from that state/
 type Item = Record<string, string> & { fix?: string[] }
 
 /** Plays every AI: the writer, the line checker, the last reader, the player and the Hindi teller. */
-function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unkind?: RegExp; guess?: string; muddled?: RegExp; hindi?: (again: boolean) => string[]; spell?: { hindi: string; english: string }[]; wrong?: RegExp } = {}) {
-  const sent: string[] = [], checked: Item[] = []
+function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unkind?: RegExp; guess?: string; muddled?: RegExp; hindi?: (again: boolean) => string[]; spell?: { hindi: string; english: string }[]; wrong?: RegExp; look?: Desk['look']; start?: number; avoid?: string[]; stopAt?: string; proof?: string[]; more?: object } = {}) {
+  const sent: string[] = [], models: string[] = [], asked: Item[] = [], checked: Item[] = []; let stopAt = set.stopAt
   const get = (async (_u: string, init: RequestInit) => {
-    const { messages } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content) as Item[], rules = messages[0].content as string
-    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : rules.startsWith('You are a grandmother') ? 'hear' : rules.startsWith('You get Hindi words') ? 'spell' : 'hindi'; sent.push(job); if (job === 'check') checked.push(...items)
+    const { messages, model } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content) as Item[], rules = messages[0].content as string
+    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('You repair') ? 'repair' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : rules.startsWith('You are a grandmother') ? 'hear' : rules.startsWith('You get Hindi words') ? 'spell' : 'hindi'; if (job === stopAt) { stopAt = undefined; return new Response('PerDay', { status: 429 }) } sent.push(job); models.push(model); if (job === 'write' || job === 'repair') asked.push(...items); if (job === 'check') checked.push(...items)
     const replies = items.map((i) => {
       if (job === 'write') return { ...(set.writer ?? (() => example))('fix' in i), id: i.id }
+      if (job === 'repair') { const better = (set.writer ?? (() => example))(true); return { id: i.id, changes: (i.fix as unknown as { at: string }[]).map(({ at }) => { const now = at.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], better); return { at, line: [now].flat().join('; '), proof: set.proof ?? [] } }), ...set.more } }
       if (job === 'kind') return { id: i.id, problem: '', verdict: planted.test(i.line) || set.unkind?.test(i.line) ? 'not fine' : 'fine' }
       if (job === 'play') return { id: i.id, pick: set.guess ?? 'first' }
       if (job === 'spell') return { id: i.id, words: set.spell ?? [] }
@@ -33,8 +34,8 @@ function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unk
     return new Response(JSON.stringify({ usage: { total_tokens: 9 }, choices: [{ message: { content: JSON.stringify({ replies }) } }] }))
   }) as unknown as typeof fetch
   const kept = new Map<string, never>(), t = { get, sleep: async () => {}, keys: { GROQ_API_KEY: 'a', GEMINI_API_KEY: 'b' }, budget: { allows: () => true, spend: () => {} }, saved: { get: (p: string) => kept.get(p), set: (p: string, r: never) => kept.set(p, r) }, last: false } as unknown as Tools
-  const d: Desk = { rules: 'WRITE', checker: 'CHECK', kind: 'KIND', known, seed: 5, checkers: [{ name: 'groq', url: 'x', model: 'c', keyName: 'GROQ_API_KEY', effort: 'medium', answer: 2800, patience: 9, dayTokens: 9e9, dayRequests: 999 }] }
-  return { sent, checked, make: () => makePicture(from, d, t) }
+  const d: Desk = { look: set.look, start: set.start, avoid: set.avoid, rules: 'WRITE', checker: 'CHECK', kind: 'KIND', known, seed: 5, checkers: [{ name: 'groq', url: 'x', model: 'c', keyName: 'GROQ_API_KEY', effort: 'medium', answer: 2800, patience: 9, dayTokens: 9e9, dayRequests: 999 }] }
+  return { sent, models, asked, checked, make: async () => { const s = await makePicture(from, d, t); return Array.isArray(s) ? null : s } }
 }
 
 test('a good reply becomes the same story we drew by hand, in both languages', async () => {
@@ -49,11 +50,53 @@ test('names get their English spelling for Hinglish, and a wrong one is left out
   expect((await desk({ spell: [{ hindi: word, english: 'Zq Zq' }, { hindi: 'नकली', english: 'fake' }] }).make())?.hi?.spell).toBeUndefined()
   expect((await desk({ spell: [{ hindi: word, english: romanWord(word) }] }).make())?.hi?.spell).toEqual({ [word]: romanWord(word) })
 })
-test('a scene with a mistake goes back once, and the corrected one passes', async () => {
-  const d = desk({ writer: (again) => (again ? example : { ...example, scene: ['enter dragon left'] }) })
+test('a run stopped by a limit goes on from there, and pays for no finished step twice', async () => {
+  const whole = desk(), cut = desk({ stopAt: 'kind' }); await whole.make()
+  await expect(cut.make()).rejects.toThrow(/used up/)
+  expect(await cut.make()).not.toBeNull()
+  expect([...cut.sent].sort()).toEqual([...whole.sent].sort())
+})
+test('what the robot sees on the screen repairs the finished draft', async () => {
+  const seen = [['words are cut'], []], d = desk({ look: async () => seen.shift()!, writer: (again) => (again ? { ...example, about: 'one boy and one very big jet' } : example) })
   expect(await d.make()).not.toBeNull()
-  expect(d.sent.filter((s) => s === 'write')).toHaveLength(2)
+  expect(d.asked[1]).toMatchObject({ fix: ['words are cut'], before: { match: example.match } })
+  expect(await desk({ look: async () => ['words are cut'] }).make()).toBeNull()
+})
+test('the next first draft comes from another writer, who hears why the last one was refused', async () => {
+  const d = desk({ start: 1, avoid: ['too easy'] }); await d.make()
+  expect(d.models[0]).not.toBe('gemini-4-helium')
+  expect(d.asked[0]).toMatchObject({ avoid: ['too easy'] })
+  expect(seedOf('a', 0)).not.toBe(seedOf('a', 1))
+})
+test('only the scene with the mistake goes back, and the corrected one passes', async () => {
+  const bad = structuredClone(example); bad.moments[2].wrong = ['enter dragon left']; bad.told[1].picture = 'home: dragon'
+  const d = desk({ writer: (again) => (again ? { ...example, about: 'not asked for' } : bad) }), made = await d.make()
+  expect(made?.about).toBe(file.about)
+  expect(made?.moments[2].wrong).toEqual((await desk().make())?.moments[2].wrong)
+  expect(d.sent.filter((s) => s === 'write' || s === 'repair')).toEqual(['write', 'repair'])
+  expect(d.asked[1].fix).toMatchObject([{ at: 'moments.2.wrong', why: expect.stringMatching(/dragon/) }, { at: 'told.1.picture', why: expect.stringMatching(/dragon/) }])
   expect(d.sent.indexOf('check')).toBeGreaterThan(1) // no check is paid for before the scenes are right
+})
+test('one unproved line is repaired alone, and every other word and scene stays', async () => {
+  const bad = structuredClone(example); bad.moments[1].reply = 'He was a famous and very rich man.'
+  const d = desk({ writer: (again) => (again ? { ...example, about: 'not asked for' } : bad) }), story = await d.make()
+  expect(story?.moments[1].reply).toBe(file.moments[1].reply)
+  expect(story?.about).toBe(file.about)
+  expect(d.sent.filter((s) => s === 'write' || s === 'repair')).toEqual(['write', 'repair'])
+  expect(d.asked[1].fix).toMatchObject([{ at: 'moments.1.reply', line: bad.moments[1].reply, room: 66 }])
+})
+test('a repair can name one more fact, but never one that does not exist, and never touches a line that passed', async () => {
+  const w = structuredClone(example), out = patched(w, [{ at: 'moments.0.say', line: 'New line.', proof: ['2', '99'] }, { at: 'who', line: 'Someone else', proof: [] }, { at: 'moments.1.say', line: 'Not asked', proof: [] }], ['moments.0.say', 'who'], ['1', '2', '3'])
+  expect(out.moments[0].say).toBe('New line.')
+  expect(out.moments[0].proof).toEqual([...new Set([...example.moments[0].proof, '2'])].sort())
+  expect(out.who).toBe(example.who)
+  expect(out.moments[1].say).toBe(example.moments[1].say)
+  expect(w).toEqual(example)
+})
+test('the page before the story must say who the player is', async () => {
+  const d = desk({ writer: (again) => (again ? example : { ...example, from: 'In 1996, Pepsi showed an advert with a jet.' }) })
+  expect((await d.make())?.start.from).toBe(file.start.from)
+  expect(d.asked[1].fix).toMatchObject([{ at: 'from', why: expect.stringMatching(/who the player is/) }])
 })
 test('nothing comes out when a line stays unproven, unkind, or names no fact', async () => {
   expect(await desk({ wrong: /Five investors/ }).make()).toBeNull()
@@ -86,7 +129,8 @@ test('a story everybody guesses goes back to the writer', async () => {
 test('a joke nobody would get goes back, in both languages, but a doubt alone never stops a story', async () => {
   const d = desk({ muddled: /fits the dog/, writer: (again) => (again ? { ...example, moments: example.moments.map((m) => ({ ...m, other: m.other.replace('it fits the dog', 'only the dog can wear it') })) } : example) })
   expect(await d.make()).not.toBeNull()
-  expect(d.sent.filter((s) => s === 'write')).toHaveLength(2)
+  expect(d.sent.filter((s) => s === 'write')).toHaveLength(1)
+  expect(d.sent.filter((s) => s === 'repair')).toHaveLength(1)
   const doubt = desk({ muddled: /./ })
   expect(await doubt.make()).not.toBeNull()
   expect(doubt.sent.filter((s) => s === 'hindi')).toHaveLength(2)
@@ -107,7 +151,7 @@ test('fresh light news comes first, then our list, then older finds. Important, 
   const s = (id: string, more: Partial<Story> = {}): Story => ({ ...from, id, age: 'This week', question: 'How?', about: 'a goat', steps: from.steps.map((x) => ({ ...x, card: 'A goat walks', quote: 'q' })), ...more })
   const days: Day[] = [{ date: '2027-01-02', found: true, stories: [s('goat'), s('law', { important: true }), s('sad', { careful: true }), s('bomb', { about: 'a bomb attack' }), s('old', { age: '1987' })] }, { date: 'x', stories: [s('gorda-dog', { age: '2024' }), s('phone-in-dam')] }]
   expect(toTell(days, ['lake'], {}).map((x) => x.id)).toEqual(['goat', 'gorda-dog', 'old'])
-  expect(toTell(days, ['lake', 'gorda-dog', 'old'], { goat: 2 })).toEqual([])
+  expect(toTell(days, ['lake', 'gorda-dog', 'old'], { goat: STARTS })).toEqual([])
   expect(NAMES).toMatch(/pigeon/)
 })
 test('small voice jobs share a request, and two failures in a row stop the run', async () => {

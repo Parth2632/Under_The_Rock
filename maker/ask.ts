@@ -6,7 +6,7 @@ import { HELD_BACK, type Budget, type Limit } from './budget'
  * One model answers the whole packet. The traps only prove the model that saw them, so answers are never mixed.
  * Good replies are saved, so a stopped run goes on from there and nothing is paid for twice.
  */
-export interface Provider extends Limit { url: string; model: string; keyName: string; /** How long it thinks first. */ effort: 'none' | 'low' | 'medium'; /** The longest reply, thinking included. */ answer: number; /** Seconds to wait for a reply. */ patience: number }
+export interface Provider extends Limit { url: string; model: string; keyName: string; /** How long it thinks first. */ effort: 'none' | 'low' | 'medium'; /** The longest reply, thinking included. */ answer: number; /** Seconds to wait for a reply. */ patience: number; /** Others with their own limit wait behind it, so it is asked once more when busy, and never again when slow. */ relay?: true }
 /**
  * The caps are ours, set below the real limits. Groq's page lists 200,000 tokens and 100 requests a day for this model (25 December 2026).
  * Gemini's own refusal on 28 December 2026 named its limit: 20 requests a day for this model. Its day starts at 1:30 pm in India in winter. The tokens are a guess.
@@ -28,6 +28,11 @@ const SPARE: Provider = { ...PROVIDERS[1], dayRequests: 150, name: 'gemini spare
 /** Players see the picture stories first, so everything else leaves the big Gemini model enough requests for one more. */
 const FOR_PICTURES = 10
 export const WRITERS: Provider[] = [{ ...PROVIDERS[1], answer: 8000, keep: FOR_PICTURES }, SPARE, { ...PROVIDERS[0], name: 'groq writer', model: 'qwen/qwen3.8-27b', effort: 'none', answer: 1000 }]
+/**
+ * Google counts each model's free limit by itself, so more strong models mean more stories (31 December 2026: these answered or were busy on our free key,
+ * and 4-carbon, 4-neon and 3.1-pro said their free limit is 0). 20 requests a day is measured for the first one and a guess for the others. A real refusal stops only that model.
+ */
+export const STORY_WRITERS: Provider[] = ['gemini-4-helium', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash'].map((model, i) => ({ ...PROVIDERS[1], model, ...(i && { name: model.replace('-flash', '') }), answer: 16_000, patience: 200, keep: 0, relay: true }))
 /** Long lists are easy work, so the spare goes first and saves the good model's 20 requests. */
 export const LISTERS: Provider[] = [WRITERS[1], WRITERS[0], ...WRITERS.slice(2)]
 type Item = { id: string }
@@ -104,7 +109,8 @@ function prepare(p: Provider, instructions: string, schema: Schema, items: Item[
 async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get, sleep, keys, budget, last: finishing }: Tools): Promise<Item[]> {
   const key = keys[p.keyName]!
   let last = '', bad = 0, slow = 0
-  for (let attempt = 1; attempt <= TRIES; attempt++) {
+  const tries = p.relay ? 2 : TRIES
+  for (let attempt = 1; attempt <= tries; attempt++) {
     if (!budget.allows(p, guess, finishing)) throw new Error(FULL)
     let wait = 2 ** attempt, cost: number | null = guess // a lost reply may still have been counted
     try {
@@ -138,9 +144,9 @@ async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get
         cost = null
         if (attempt === OFFLINE_TRIES) break
       }
-      if ((e as Error).name === 'TimeoutError' && ++slow === SLOW_TRIES) break
+      if ((e as Error).name === 'TimeoutError' && ++slow === (p.relay ? 1 : SLOW_TRIES)) break
     } finally { if (cost !== null) budget.spend(p, cost) }
-    if (attempt < TRIES) await sleep(wait * 1000)
+    if (attempt < tries) await sleep(wait * 1000)
   }
   throw bad ? new BadReply(last) : new Error(last)
 }

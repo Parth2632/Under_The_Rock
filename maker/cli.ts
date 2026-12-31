@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { askTwice, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
+import { askTwice, BadReply, PROVIDERS, VERDICTS, WRITERS, type Provider, type Tools } from './ask'
 import { HELD_BACK, leftOf, openBudget, readUses } from './budget'
 import type { Day } from './facts'
 import { grade, passes, type Known, type Reply } from './grade'
@@ -8,7 +8,7 @@ import { cutDoubts, readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
 import { examine, inShort, lookAt } from './look'
 import { plain } from './page'
-import { daysReady, makePicture, NAMES, nextTales, toTell, type TaleFile } from './picture'
+import { daysReady, makePicture, seedOf, NAMES, nextTales, toTell, type TaleFile } from './picture'
 import { missing } from './speak'
 import { validateDay } from './validate'
 import { voices } from './voices'
@@ -24,8 +24,8 @@ const FACTS = 'maker/facts'
 const MOST_TRIED = 8, WAITING = 3
 /** Funny articles are picked from a new part of the long list each day. */
 const FUN_A_DAY = 160
-/** Days of picture stories to keep ready. */
-const AHEAD = 5
+/** Days of picture stories to keep ready, and how long one run may go on making them. */
+const AHEAD = 5, MINUTES = 50
 const read = <T>(file: string, fallback?: T): T => {
   if (!existsSync(file)) { if (fallback !== undefined) return fallback; throw new Error(`${file} is missing. Do the step that makes it first.`) }
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -37,6 +37,8 @@ const print = (qs: unknown) => createHash('sha256').update(JSON.stringify(qs)).d
 /** What a run needs from outside. Tests bring their own. */
 export type Outside = Pick<Tools, 'get' | 'sleep' | 'keys' | 'resting'> & { web?: typeof fetch; now?: Date; /** The robot that plays a story before players do. */ eyes?: Eyes }
 export interface Eyes { examine: typeof examine; lookAt: typeof lookAt; missing: typeof missing }
+/** The faults made on purpose are placed for this story. On another one some land outside the picture. */
+const EXAM_STORY = 'lake'
 const EYES: Eyes = { examine, lookAt, missing }
 /** Keys live only in .env.local, which git ignores. */
 function real(root: string): Outside {
@@ -83,31 +85,42 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     }
     return []
   }
-  if (command === 'picture') { // npm run day picture: at most one new picture story, then the coming days are filled with what is ready
+  if (command === 'picture') { // npm run day picture: new picture stories until enough days are ready or a free limit is used up
     const o = outside ?? real(root), today = todayInIndia(o.now ?? new Date()), files = `${root}/public/stories`, taleDir = `${root}/public/tales`, triedFile = `${root}/work/pictures.json`
     const tales = () => readdirSync(taleDir).map((f) => read<TaleFile>(`${taleDir}/${f}`)), drawn = () => readdirSync(files).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
     const fill = () => { for (const t of nextTales(tales(), drawn(), today)) { save(`${taleDir}/${t.date}.json`, t); console.log(`${t.date} has picture stories: ${t.stories.join(' and ')}`) } }
     mkdirSync(`${root}/work`, { recursive: true }); fill()
     if (daysReady(tales(), today) >= AHEAD) return console.log(`${AHEAD} days are ready, so nothing new is needed.`)
-    const tried = read<Record<string, number>>(triedFile, {}), [from] = toTell(days(root), drawn(), tried)
-    if (!from) return console.log('No proven story is left to draw.')
     // The robot must first find faults made on purpose. If it can't, nothing is made, because nobody could say whether it may be published.
-    const eyes = o.eyes ?? EYES, told = drawn().map((n) => read<StoryFile>(`${files}/${n}.json`)), blind = await eyes.examine(told[0], root)
+    const eyes = o.eyes ?? EYES, blind = await eyes.examine(read<StoryFile>(`${files}/${EXAM_STORY}.json`), root)
     if (blind.length) throw new Error(`The robot that tests the screens did not pass its own test, so nothing new was made: ${blind.join('; ')}`)
     const checkers = await findChecker(o)
     if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing new was made.')
-    const whyFile = `${root}/work/screens.json`, seen = read<Record<string, string[]>>(whyFile, {})
+    const whyFile = `${root}/work/refused.json`, began = Date.now(); let made = 0
     const rules = `${rule('picture')}${NAMES}\n# An example of a good reply, about another story\n${readFileSync(`${root}/${RULES}/picture-example.json`, 'utf8')}`
-    const made = await withTools(root, o, date === 'last', (t) => makePicture(from, { rules, checker: rule('checker'), kind: rule('kind'), checkers, known: known(), told, avoid: seen[from.id], seed: Number(today.replaceAll('-', '')) + (tried[from.id] ?? 0), log: console.log }, t))
-    const wrong = made ? inShort(await eyes.lookAt(made, { root, shots: `${root}/work/robot` })) : []
-    if (wrong.length) { console.log(`  the robot found faults on the screen: ${wrong.join('; ')}`); save(whyFile, { ...seen, [from.id]: wrong.slice(0, 6) }) }
-    const fine = made && !wrong.length
-    if (fine) save(`${files}/${made.id}.json`, made); else save(triedFile, { ...tried, [from.id]: (tried[from.id] ?? 0) + 1 })
-    console.log(`${fine ? 'READY ' : 'no    '} picture story: ${from.id}`); fill()
+    while (daysReady(tales(), today) < AHEAD) {
+      const tried = read<Record<string, number>>(triedFile, {}), refused = read<Record<string, string[]>>(whyFile, {}), [from] = toTell(days(root), drawn(), tried)
+      if (!from) { console.log('No proven story is left to draw.'); break }
+      if (Date.now() - began > MINUTES * 60_000) { console.log('Time is up. The next run goes on from here.'); break }
+      const start = tried[from.id] ?? 0, told = drawn().map((n) => read<StoryFile>(`${files}/${n}.json`))
+      console.log(`${from.id}, draft ${start + 1}`)
+      let story: StoryFile | string[]
+      try {
+        story = await withTools(root, o, date === 'last', (t) => makePicture(from, { rules, checker: rule('checker'), kind: rule('kind'), checkers, known: known(), told, start, avoid: refused[from.id], seed: seedOf(from.id, start), look: async (s) => inShort(await eyes.lookAt(s, { root, shots: `${root}/work/robot` })), log: console.log }, t))
+      } catch (e) {
+        if (!made && !(e instanceof BadReply)) throw e // most often a used up limit. Every finished step is saved for the next run
+        console.log(`Stopped: ${(e as Error).message}`)
+        if (!(e instanceof BadReply)) break
+        story = ['no writer sent a usable reply']
+      }
+      const fine = !Array.isArray(story)
+      if (fine) { save(`${files}/${from.id}.json`, story); made++ } else { save(triedFile, { ...tried, [from.id]: start + 1 }); save(whyFile, { ...refused, [from.id]: (story as string[]).slice(0, 8) }) }
+      console.log(`${fine ? 'READY ' : 'no    '} picture story: ${from.id}`); fill()
+    }
     return
   }
   if (command === 'robot') { // npm run day robot: the robot's own test, with faults made on purpose
-    const blind = await (outside?.eyes ?? EYES).examine(read<StoryFile>(`${root}/public/stories/lake.json`), root)
+    const blind = await (outside?.eyes ?? EYES).examine(read<StoryFile>(`${root}/public/stories/${EXAM_STORY}.json`), root)
     if (blind.length) throw new Error(`The robot did not pass its own test: ${blind.join('; ')}`)
     console.log('The robot found every planted fault, and nothing wrong in a good story.')
     return

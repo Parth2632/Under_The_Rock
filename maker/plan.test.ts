@@ -17,20 +17,28 @@ test('a full scene, a stranger, an unknown word and a missing person are all sen
   expect(faults(['enter boy middle', 'enter girl right', 'enter boss far-right', 'enter office far-left', 'enter cook left'])[0]).toMatch(/enter cook left.*full/)
   expect(faults(['enter dragon left'])[0]).toMatch(/"dragon" is not a person/)
   expect(faults(['dance hero'])[0]).toMatch(/"dance" is not a move/)
-  expect(faults(['exit boy'])[0]).toMatch(/not in the scene/)
   expect(faults(['exit hero'])[0]).toMatch(/hero always stays/)
 })
 test('the scene of a wrong choice leaves nothing behind', () => {
   const p = plan([]); p.moments[0].wrong = ['enter boy right']; p.moments[1].scene = ['enter boy right']
   expect(build(p)).toHaveProperty('story')
-  p.moments[2].scene = ['enter boy left']
-  expect(build(p)).toMatchObject({ wrong: [expect.stringMatching(/choice 3.*already in the scene/)] })
+  p.moments[0].wrong = ['enter boy right', 'take laptop']; p.moments[2].scene = ['think hero dragon']
+  expect(build(p)).toMatchObject({ wrong: [expect.stringMatching(/choice 3.*"dragon" is not a thing/)] })
 })
 test('a new place starts empty, apart from the hero', () => {
   expect(faults(['enter boy right', 'go home', 'enter boy right'])).toEqual([])
-  expect(faults(['enter boy right', 'go home', 'pose boy sad'])[0]).toMatch(/not in the scene/)
 })
 
+/** What happens in a scene, in short: "enter boy 20", "put dog 20", "walk boy -23". */
+const story = (scene: string[]) => { const r = build(plan(scene)); if ('wrong' in r) throw new Error(r.wrong.join()); return r.story.start.scene.flatMap((b) => ('do' in b && b.do !== 'rest' && b.do !== 'sound' ? [`${b.do} ${('who' in b && b.who) || ('what' in b && b.what) || ('id' in b && b.id) || ''}${'pose' in b && b.pose ? ` ${b.pose}` : ''}`.trim()] : [])) }
+test('mistakes with only one possible meaning are put right by code, so no request is spent on them', () => {
+  expect(story(['enter dog middle'])).toEqual(story(['put dog middle'])) // a dog is a thing
+  expect(story(['put boy right'])).toEqual(story(['enter boy right'])) // a boy is a person
+  expect(story(['enter boy right', 'enter boy middle sad'])).toEqual(story(['enter boy right', 'walk boy middle sad']))
+  expect(story(['go home', 'pose boy sad'])).toEqual(story(['go home', 'enter boy right sad']))
+  expect(story(['pose hero juggle', 'sound kazoo', 'exit boy', 'take dog', 'send dog left', 'put dog middle', 'put dog right', 'hop dog'])).toEqual(story(['pose hero stand', 'put dog middle']))
+  const p = plan([]); p.moments[0].cards = ['street: student sell', 'home: dog']; expect(build(p)).toHaveProperty('story')
+})
 test('two answers with the same picture, or a full story told with the same few pictures, go back', () => {
   const p = plan([]); p.moments[1].cards = ['court: lawyer talk', 'court:  lawyer talk']; p.told = Array.from({ length: 6 }, () => ({ text: 't', pic: 'home: dog' }))
   expect(build(p)).toMatchObject({ wrong: [expect.stringMatching(/choice 2: both answer pictures/), expect.stringMatching(/told: most of the pictures/)] })

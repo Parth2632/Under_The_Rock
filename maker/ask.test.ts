@@ -1,4 +1,4 @@
-import { askAll, askTwice, pieces, PROVIDERS, VERDICTS, WRITERS, type Tools } from './ask'
+import { STORY_WRITERS, askAll, askTwice, pieces, PROVIDERS, VERDICTS, WRITERS, type Tools } from './ask'
 
 const items = Array.from({ length: 4 }, (_, i) => ({ id: `L${i}`, line: 'x'.repeat(3000) }))
 type Sent = { url: string; ids: string[] }
@@ -57,6 +57,12 @@ test('a service that keeps timing out is left after two tries, and goes last for
   sent.length = 0
   expect((await askAll('Check.', VERDICTS, items.slice(1, 2), tools)).by).toMatch(/^gemini/)
   expect(sent.map((s) => s.url)).toEqual(['gemini'])
+})
+test('a story writer that is slow or busy hands over quickly, because the next one has its own limit', async () => {
+  const slow = setup((s) => { if (s.url === 'gemini') throw new DOMException('too slow', 'TimeoutError'); return 'ok' })
+  await askAll('Write.', VERDICTS, items.slice(0, 1), slow.tools, STORY_WRITERS).catch(() => {}); expect(slow.sent).toHaveLength(4)
+  const busy = setup(() => new Response('{}', { status: 503 }))
+  await askAll('Write.', VERDICTS, items.slice(0, 1), busy.tools, STORY_WRITERS).catch(() => {}); expect(busy.sent).toHaveLength(8)
 })
 test('there is a second Gemini writer with its own free limit, for when the first is overloaded', () => {
   expect(new Set(WRITERS.map((w) => w.model)).size).toBe(3)

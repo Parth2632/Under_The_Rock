@@ -6,7 +6,7 @@ import type { Picks } from '../story/load'
 import { StoryDay } from './StoryDay'
 
 vi.mock('../story/pics', () => ({ cardPics: (m: unknown[]) => m.map(() => ['', '']) })) // this test has no canvas to draw on
-vi.mock('../story/world', async (real) => ({ ...await real<typeof import('../story/world')>(), still: () => '' }))
+vi.mock('../story/world', async (real) => ({ ...await real<typeof import('../story/world')>(), still: () => '', backdrop: () => {} }))
 const read = (n: string) => JSON.parse(readFileSync(`public/stories/${n}.json`, 'utf8')) as StoryFile
 const lake = read('lake'), ipl = read('ipl')
 const nothing = () => {}
@@ -54,11 +54,12 @@ test('the last page sends a challenge, and says how a friend did', async () => {
   expect(share.mock.calls[0][0].text).toMatch(/beat=5&day=2026-12-30$/)
   Reflect.deleteProperty(navigator, 'share')
 })
-test('the second page has the stories and the streak, and a finished day cannot be played again', () => {
+test('home, after the last story, has the stories to read and the streak, and a finished day cannot be played again', () => {
   const save = vi.fn(); render(<StoryDay stories={[lake]} sound={sound} saved={done} save={save} foot={<p>My streak</p>} graph={<p>the graph</p>} fresh />)
   expect(screen.getByText('the graph')).toBeInTheDocument(); expect(screen.queryByText('My streak')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Home' }))
   expect(screen.getByText('My streak')).toBeInTheDocument(); expect(screen.getByText('5 of 5')).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: /again/i })).toBeNull(); expect(save).not.toHaveBeenCalled()
-  fireEvent.click(screen.getByRole('button', { name: 'Back to your score' })); expect(screen.getByText('the graph')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /play/i })).toBeNull(); fireEvent.click(screen.getByRole('button', { name: /Read again/ }))
+  expect(screen.getByText(lake.told[0].text.split('*')[0].trim(), { exact: false })).toBeInTheDocument(); fireEvent.click(screen.getByRole('button', { name: 'Back to your day' })); expect(save).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'See your score' })); expect(screen.getByText('the graph')).toBeInTheDocument()
 })

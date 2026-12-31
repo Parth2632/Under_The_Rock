@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Account } from '../game/account'
 import type { Look } from '../story/words'
 import { DOOR } from './doorWords'
+import { Street } from './Home'
 import { drawGoogleButton } from './googleButton'
 import { IN_APP } from './inApp'
 
@@ -32,17 +33,16 @@ export function Gate({ account, draw = drawGoogleButton, agent = navigator.userA
   const link = location.origin + location.pathname + location.search
   const copy = () => { navigator.clipboard.writeText(link).then(() => setCopied(true), () => setSays(t.byHand(link))) }
   return (
-    <main className="home gate" aria-label={t.sign}>
+    <div className="tale"><Street below=".homepage .low" /><main className="homepage gate" aria-label={t.sign}>
       <h1>Under the Rock</h1>
-      <p>{t.free}</p>
-      {account.state().status === 'ended' && <p className="aside">{t.ended}</p>}
-      <div className="door">
+      <div className="low">
+        <div className="head"><h2>{t.sign}</h2><p>{account.state().status === 'ended' ? t.ended : t.free}</p></div>
         {!inApp && <div className="google" ref={google} />}
         <p role="status">{says}</p>
         {closed && <button type="button" className="btn" onClick={() => { setClosed(false); setSays(''); setTurn(turn + 1) }}>{t.retry}</button>}
         {inApp && <button type="button" className="btn" onClick={copy}>{copied ? t.copied : t.copy}</button>}
         <p className="keeps">{t.stay} {t.keep} <a href="./privacy.html" target="_blank" rel="noreferrer">{t.privacy}</a></p>
       </div>
-    </main>
+    </main></div>
   )
 }

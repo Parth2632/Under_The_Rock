@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { HOST } from '../story/host'
 import type { StorySound } from '../story/tune'
 import type { Snap } from '../story/types'
@@ -15,7 +15,7 @@ const PICS: Snap[] = [
   { place: 'home', people: [{ id: 'nani', look: 'grandmother', pose: 'cheer', face: 1, x: -14 }], things: [{ id: 'tv', art: 'television', x: 14, on: true }] },
 ]
 /** How the game works: four pictures, four lines, all read aloud. */
-export function How({ button, onDone, waits, first }: { button: string; onDone: () => void; waits?: boolean; /** Shown before a new player's first story, where the language is chosen too. */ first?: boolean }) {
+export function How({ button, onDone, waits, first, below }: { button: string; onDone: () => void; waits?: boolean; /** Small, under the button. */ below?: ReactNode; /** Shown before a new player's first story, where the language is chosen too. */ first?: boolean }) {
   const { lang, tell, prepare } = useLang(), [title, ...lines] = HOST[lang].how, pics = useMemo(() => PICS.map((p) => still(p, -27, -42)), [])
   useEffect(() => { const all = HOST[lang].how; prepare(all); if (!waits) void tell(...all); return hush }, [lang, tell, prepare, waits])
   return (
@@ -24,6 +24,7 @@ export function How({ button, onDone, waits, first }: { button: string; onDone: 
       <ol className="told">{lines.map((l, i) => <li key={i}><img src={pics[i]} alt="" /><span><Said line={l} /></span></li>)}</ol>
       {first && <LangButtons waits={waits} />}
       <button type="button" className="btn" onClick={onDone}>{button}</button>
+      {below}
     </section>
   )
 }
@@ -32,8 +33,8 @@ const SEEN = 'utr:how'
 export const sawHow = (): boolean => { try { return localStorage.getItem(SEEN) === '1' } catch { return false } }
 export const markHow = (): void => { try { localStorage.setItem(SEEN, '1') } catch { /* blocked: it is shown again next time */ } }
 /** The first screen, once for everybody. */
-export function Hello({ sound, onDone }: { sound: StorySound; onDone: () => void }) {
-  const { w, aloud } = useLang(), [asleep, setAsleep] = useState(() => !sound.awake())
+export function Hello({ sound, onDone, door, doorWords }: { sound: StorySound; onDone: () => void; /** The way in for someone who already plays on another device. */ door?: ReactNode; doorWords?: string }) {
+  const { w, aloud } = useLang(), [account, setAccount] = useState(false), [asleep, setAsleep] = useState(() => !sound.awake())
   useEffect(() => {
     sound.mood('village')
     if (!asleep) return
@@ -41,5 +42,5 @@ export function Hello({ sound, onDone }: { sound: StorySound; onDone: () => void
     document.addEventListener('click', wake, { once: true })
     return () => document.removeEventListener('click', wake)
   }, [asleep, sound])
-  return <div className="tale"><div className="app"><div className="top"><i /><TopButtons sound={sound} /></div><How first button={w.begin} waits={asleep && aloud} onDone={onDone} /></div></div>
+  return <div className="tale"><div className="app"><div className="top"><b className="brand">Under the Rock</b><i /><TopButtons sound={sound} /></div>{account ? <section className="full">{door}<button type="button" className="btn plain" onClick={() => setAccount(false)}>{w.back}</button></section> : <How first button={w.begin} waits={asleep && aloud} onDone={onDone} below={door && <button type="button" className="account" onClick={() => setAccount(true)}>{doorWords}</button>} />}</div></div>
 }

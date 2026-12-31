@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os'
 import type { StoryFile } from '../src/story/types'
 import { run, type Eyes, type Outside } from './cli'
-import { inShort, PLANTS } from './look'
+import { bothTimes, inShort, PLANTS } from './look'
 import { echoes } from './picture'
 
 const story = (id: string) => JSON.parse(readFileSync(`public/stories/${id}.json`, 'utf8')) as StoryFile
@@ -38,6 +38,11 @@ test('five words in a row from an earlier story go back to the writer, and our o
   for (const s of all) expect(echoes(s, all.filter((o) => o.id !== s.id))).toEqual([])
   const copied = structuredClone(all[0]); copied.moments[2].other = all[1].moments[1].reply
   expect(echoes(copied, [all[1]])).toHaveLength(1)
+})
+test('a fault counts only when the same screen shows it twice', () => {
+  const a = { where: '320x568 en, scene 2', what: 'the picture is empty' }, b = { where: '320x568 en, choice 1', what: 'words are cut' }
+  expect(bothTimes([[a, b]], [[b]])).toEqual([b])
+  expect(bothTimes([[a], [b]], [[], [a]])).toEqual([])
 })
 test('the same fault on many screens is said once, and every planted fault has its own name', () => {
   expect(inShort([{ where: 'a', what: 'x' }, { where: 'b', what: 'x' }, { where: 'c', what: 'y' }])).toEqual(['x (a, and 1 more)', 'y (c)'])

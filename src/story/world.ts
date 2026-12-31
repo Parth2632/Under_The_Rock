@@ -60,6 +60,19 @@ export function draw(g: Ctx, p: Place, s: State, art: ArtBox): void {
   if (s.flash > 0) box(g, `rgba(255,250,235,${s.flash})`, 0, 0, W, H)
 }
 
+/** The tallest person and the ground under them, in art pixels. */
+const TALL = 56
+/** A still scene that fills the screen. `low` is the height, in screen pixels, of what stands on its ground. */
+export function backdrop(view: HTMLCanvasElement, snap: Snap, low: number): void {
+  const w = innerWidth, h = innerHeight, k = Math.max(2, Math.min(5, Math.floor(w / 106), Math.floor((h - low) / 90))), W = Math.ceil(w / k), H = Math.ceil(h / k), g = view.getContext('2d', { alpha: false })
+  if (!g) return
+  view.width = W; view.height = H; view.style.width = `${W * k}px`; view.style.height = `${H * k}px`; g.imageSmoothingEnabled = false
+  const p = makePlace(snap.place, W, H, Math.max(0, Math.ceil(low / k) - 4))
+  // A strip too short for whole people shows only the street: nobody may lose their head. On a phone the title and the buttons need the top 70 pixels
+  const seen = h - low < TALL * k + (w < 700 ? 70 : 0) ? { ...snap, people: [] } : snap
+  draw(g, p, { ...begin(seen, { left: p.X, right: W - p.X }), t: 900, still: true }, artBox())
+}
+
 type Box = [left: number, top: number, right: number, low: number]
 /** The part of a scene a small picture shows: left, top, width and height. `alone` means only people, who are shown from the waist up. */
 export function frameFor(all: Box[], alone: boolean, widest: number): Box {

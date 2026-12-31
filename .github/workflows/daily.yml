@@ -1,4 +1,4 @@
-# Each day: draws one proven story as a picture story, records the lines that have no voice yet, then looks for one new true story to draw next.
+# Each day: draws proven stories as picture stories until five days are ready or the free limits run out, records the lines that have no voice yet, then looks for one new true story to draw next.
 # Everything is made with Groq and Gemini and saved only when every check passes. A day without new stories plays an earlier pair again.
 # Needs two repository secrets: GROQ_API_KEY and GEMINI_API_KEY.
 # To stop publishing: set the repository variable DAILY_PUBLISH to off.
@@ -15,7 +15,7 @@ jobs:
   make:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     concurrency:
       group: daily-make
       cancel-in-progress: false
@@ -36,7 +36,7 @@ jobs:
           path: work
           key: work-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: work-
-      - name: Draw one story, record what is silent, find the next one
+      - name: Draw stories, record what is silent, find the next one
         env:
           LAST: ${{ github.event.schedule == '47 12 * * *' && 'last' || '' }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

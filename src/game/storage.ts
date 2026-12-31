@@ -1,12 +1,12 @@
-import { isDayScore, type History } from './history'
+import { isDayScore, type DayScore, type History } from './history'
 
 export interface Store {
-  /** Counts a played day. The same date counts once. */
-  finish(date: string): void
+  /** Counts a played day, with its result if there is one. The same date counts once, and its first result stays. */
+  finish(date: string, score?: DayScore): void
   daysPlayed(): number
   /** The dates played, for the streak. */
   days(): string[]
-  /** Points from the older games. They only travel to the player's account and back. */
+  /** The result of each day, also from the older games. It travels to the player's account and back. */
   history(): History
   /** Adds days from the player's account. Its scores win, because the first saved score of a day stays. */
   join(days: string[], scores: History): void
@@ -51,9 +51,10 @@ export function makeStore(box: Storage | undefined = browserStorage()): Store {
     try { box?.setItem(KEY, JSON.stringify(saved)); unsaved = false } catch { unsaved = true /* blocked or full: keep playing */ }
   }
   return {
-    finish: (date) => {
+    finish: (date, score) => {
       refresh()
-      if (!saved.days.includes(date)) write({ ...saved, days: [...saved.days, date] })
+      const had = saved.days.includes(date)
+      if (!had || (score && !saved.scores[date])) write({ days: had ? saved.days : [...saved.days, date], scores: score ? { ...saved.scores, [date]: saved.scores[date] ?? score } : saved.scores })
     },
     daysPlayed: () => { refresh(); return saved.days.length },
     days: () => { refresh(); return saved.days },

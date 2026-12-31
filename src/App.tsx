@@ -22,6 +22,7 @@ const TaleApp = lazy(() => import('./TaleApp'))
 const never = () => () => {}, nobody = (): AccountState | null => null
 const fresh = () => location.reload()
 const oneStore = makeStore()
+const PATIENCE = 5000 // ms the first page waits for the account. Without an answer the game opens anyway.
 const wait = <p className="full-page" role="status">One moment…</p>
 
 /** Opens today: its picture stories, or the words of a paused day. */
@@ -31,7 +32,14 @@ export default function App({ pauses = loadPauses, tales = loadTale, store = one
   // A day finished on this page stays readable, even when the login ends meanwhile.
   const [finished, setFinished] = useState(false)
   const finish = useCallback(() => setFinished(true), []), fail = useCallback(() => setLoaded('failed'), [])
-  useEffect(() => { void account?.sync() }, [account]) // sends what's waiting, and brings days from other devices
+  // Sends what's waiting, and brings days from other devices. A day already played elsewhere must be known before a story opens, also right after a sign-in.
+  const inside = person?.status === 'in', [asked, setAsked] = useState(false)
+  useEffect(() => {
+    if (!inside || !account) { setAsked(false); return }
+    const known = () => setAsked(true), timer = setTimeout(known, PATIENCE)
+    void account.sync().then(known, known)
+    return () => clearTimeout(timer)
+  }, [account, inside])
 
   const start = useCallback(() => {
     let current = true
@@ -72,5 +80,6 @@ export default function App({ pauses = loadPauses, tales = loadTale, store = one
     )
   }
   if ('pause' in loaded) return <Paused pause={loaded.pause} />
+  if (inside && !asked && !finished && !store.days().includes(loaded.today)) return wait
   return <Suspense fallback={wait}><TaleApp key={loaded.today} tale={loaded.tale} pauses={loaded.pauses} store={store} account={account} shut={!!account && person?.status !== 'in' && !finished} onOut={finish} onFail={fail} send={send} /></Suspense>
 }

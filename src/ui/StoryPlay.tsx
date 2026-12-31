@@ -16,12 +16,12 @@ const LIMIT = 45, SHOWN_MS = 1500
 /** The smallest letters for the story's lines and answers, in pixels. */
 const SMALLEST = 16
 /** Makes letters smaller, one pixel at a time, until they fit. */
-function shrink(lines: HTMLElement[], tight: () => boolean): void {
+function shrink(lines: HTMLElement[], tight: () => boolean, least = SMALLEST): void {
   for (const l of lines) l.style.fontSize = ''
   for (let tries = 0; tries < 40 && tight(); tries++) { // it always ends, whatever the page does
-    const big = lines.map((l) => [l, Number.parseFloat(getComputedStyle(l).fontSize)] as const).filter(([, px]) => px > SMALLEST)
+    const big = lines.map((l) => [l, Number.parseFloat(getComputedStyle(l).fontSize)] as const).filter(([, px]) => px > least)
     if (!big.length) return
-    for (const [l, px] of big) l.style.fontSize = `${Math.max(SMALLEST, Math.floor(px - 1))}px`
+    for (const [l, px] of big) l.style.fontSize = `${Math.max(least, Math.floor(px - 1))}px`
   }
 }
 /** Time to read a line without hurrying. A tap still moves on. */
@@ -50,15 +50,23 @@ function Clock({ sound, over, soon, reading }: { /** The choice is still being r
 /** One part of the full story. Its picture is marked while it is read. */
 function Part({ line, pic }: { line: string; pic: string }) { return <li className={useSaidChoice(line, line) === 0 ? 'on' : undefined}><img src={pic} alt="" /><span><Said line={line} /></span></li> }
 /** What really happened, on one screen: a picture and a line for each part, then the sources. */
-export function Told({ story, picks, button, onNext }: { story: StoryFile; picks: number[]; button: { says: string; small?: string }; onNext: () => void }) {
+export function Told({ story, picks = [], score, button, onNext }: { story: StoryFile; picks?: number[]; /** How many were right, when the picks are on another device. Null when nobody knows. */ score?: number | null; button: { says: string; small?: string }; onNext: () => void }) {
   const pics = useMemo(() => { const art = artBox(story.drawings); return story.told.map((t) => still(t.pic, t.x, t.y, art)) }, [story])
-  const { w, show, tell, prepare, lang } = useLang(), n = matched(story, picks), head = story.end.find(([k]) => n <= k)![1]
-  useEffect(() => { const lines = [head, invite(n, lang), ...story.told.map((t) => t.text), button.says]; prepare(lines); void tell(...lines); return hush }, [story, tell, prepare, head, n, lang, button.says])
+  const { t, w, show, tell, prepare, lang, look } = useLang(), n = score ?? matched(story, picks), blank = score === null, head = blank ? t.full : story.end.find(([k]) => n <= k)![1]
+  useEffect(() => { const lines = [...(blank ? [] : [head, invite(n, lang)]), ...story.told.map((t) => t.text), button.says]; prepare(lines); void tell(...lines); return hush }, [story, tell, prepare, head, n, blank, lang, button.says])
   const press = useSaidChoice(button.says, button.says) === 0
+  // The news is written as large as the screen allows: it starts big, and shrinks until the page fits.
+  const page = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const fit = () => { const all = page.current; if (all) shrink([...all.querySelectorAll<HTMLElement>('.told li')], () => all.scrollHeight > all.clientHeight, 12.5) }
+    fit(); void document.fonts?.ready.then(fit)
+    addEventListener('resize', fit)
+    return () => removeEventListener('resize', fit)
+  }, [story, look, n])
   return (
-    <section className="full" aria-label={w.full}>
-      <div className="head"><h2><Said line={head} /></h2><p>{w.matched(story.match, n)}</p></div>
-      <ol className="told">{story.told.map((t, i) => <Part key={t.text} line={t.text} pic={pics[i]} />)}</ol>
+    <section className="full news" ref={page} aria-label={w.full}>
+      <div className="head"><h2><Said line={head} /></h2>{!blank && <p>{w.matched(story.match, n)}</p>}</div>
+      <ol className="told">{story.told.map((part, i) => <Part key={part.text} line={part.text} pic={pics[i]} />)}</ol>
       <p className="src">{w.sources}: {story.sources.map(({ title, url }, i) => <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noopener noreferrer">{title}</a></span>)}</p>
       <button type="button" className={`btn${press ? ' said' : ''}`} onClick={onNext}>{show(button.says)}{button.small && <small>{show(button.small)}</small>}</button>
     </section>

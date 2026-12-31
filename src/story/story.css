@@ -186,3 +186,41 @@ html, body, .two.wait button { cursor: image-set(url("./arrow.png") 1x, url("./a
 @media (max-height: 660px) { .dayend { gap: 12px; } .dayend .count, .mine-days .streak .small-print { display: none; } .graph .plot { height: 58px; margin-top: 12px; } .graph figcaption { font-size: 22px; } .dayend .others { font-size: 20px; } .dayend .head h2 { font-size: 34px; } .dayend .head p { font-size: 22px; } .dayend .ends { gap: 2px 14px; } .mine-days { gap: 5px; } .mine-days:has(.keep) :is(.streak, .streak-start, .until) { display: none; } }
 @media (max-height: 580px) and (max-width: 480px) { .dayend { gap: 9px; } .graph .plot { height: 46px; } .dayend .head h2 { font-size: 30px; } .dayend .head p, .graph figcaption { font-size: 20px; } .dayend .others { font-size: 18px; } }
 .told img { transition: box-shadow 0.18s; } .told li.on img { box-shadow: 0 0 0 3px var(--sun); }
+/* The home screen: a street, and today's stories in the earth under it. */
+.brand { font-size: 27px; line-height: 0.9; font-weight: 700; color: #fff1d2; padding-top: 4px; white-space: normal; max-width: 130px; }
+.homepage { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; }
+.homepage h1 { margin: max(12px, env(safe-area-inset-top)) 0 0 16px; max-width: calc(100% - 215px); font-size: 46px; line-height: 0.8; font-weight: 700; color: #fff1d2; text-shadow: 0 3px 0 #2a150c, 0 6px 0 #2a150c, 0 0 6px #2a150c; }
+.low { margin-top: auto; width: 100%; padding: 16px max(16px, calc(50% - 460px)) max(14px, env(safe-area-inset-bottom)); display: grid; gap: 14px; background: linear-gradient(#a56c33 4px, #6b3f22 4px 8px, var(--dark) 8px); }
+.low .head { padding: 4px 0 0; } .low .head h2 { margin: 0; font-size: 34px; line-height: 0.95; font-weight: 700; color: var(--sun); } .low .head p { display: block; margin: 5px 0 0; white-space: normal; text-wrap: pretty; font-size: 23px; line-height: 1.02; color: #fbeccb; }
+.low .btn { margin: 0; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cards li > * { width: 100%; min-height: 72px; display: grid; grid-template-columns: 88px 1fr; align-items: center; gap: 14px; padding: 0 14px 0 0; text-align: left; background: #4d2b1b; color: #fff4d8; clip-path: var(--cut); font: inherit; font-size: 25px; line-height: 0.98; }
+.cards img { width: 88px; height: 72px; image-rendering: pixelated; display: block; } .cards span { text-wrap: balance; padding: 6px 0 8px; }
+.cards small { display: flex; justify-content: space-between; gap: 12px; margin-top: 5px; font-size: 21px; line-height: 1; } .cards em { font-style: normal; color: #f3dcae; } .cards b { margin-left: auto; font-weight: 400; color: #ffc653; white-space: nowrap; }
+.cards button { transition: transform 0.14s var(--out), background 0.14s; } .cards button:active { transform: translateY(3px); } .cards button:focus-visible { outline: 4px solid var(--sun); outline-offset: -6px; }
+.cards button, .account { cursor: image-set(url("./hand.png") 1x, url("./hand@2.png") 2x) 9 1, pointer; }
+@media (hover: hover) { .cards button:hover { background: #63391f; } }
+.low .ends { flex-direction: column; align-items: stretch; gap: 2px; } .low .btn, .low .ends .btn { flex: none; width: 100%; }
+.account { align-self: center; justify-self: center; min-height: 44px; padding: 4px 10px 8px; border: 0; background: none; color: #ffd27a; font: inherit; font-size: 22px; text-decoration: underline; text-underline-offset: 4px; } .account:focus-visible { outline: 4px solid var(--sun); }
+:lang(hi-Deva) :is(.low .head h2, .low .head p, .low .btn, .cards li > *, .cards small, .account) { font-family: "Hindi", "Mukta", sans-serif; line-height: 1.12; } :lang(hi-Deva) .low .btn { font-weight: 700; }
+@media (max-width: 699px) and (max-height: 700px) { .homepage h1 { font-size: 40px; margin-top: 8px; } .low { gap: 10px; padding-top: 14px; } .low .head h2 { font-size: 30px; } .low .head p { font-size: 21px; } .cards { gap: 6px; } .cards li > * { min-height: 58px; grid-template-columns: 71px 1fr; font-size: 23px; } .cards img { width: 71px; height: 58px; } .cards small { margin-top: 2px; font-size: 19px; } .low .mine-days { gap: 5px; } .low .mine-days .streak .small-print { display: none; } }
+@media (max-width: 699px) and (max-height: 600px) { .homepage h1 { font-size: 33px; } .low .mine-days .week { display: none; } .low .account { min-height: 36px; } .low .btn { min-height: 48px; } }
+@media (min-width: 700px) { .homepage h1 { max-width: none; margin-left: max(16px, calc(50% - 460px)); font-size: clamp(48px, 10vh, 84px); } .low { gap: 16px; padding-block: 24px 20px; } .cards { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 14px; } .cards.n2 { grid-template-columns: 1fr 1fr; } .cards.n3 { grid-template-columns: 1fr 1fr 1fr; } .low .head h2 { font-size: 40px; } .low .head p { font-size: 26px; } .low .mine-days { grid-template-columns: 1fr 1fr; align-items: start; gap: 10px 14px; } .low .mine-days .streak { grid-column: 2; grid-row: 1 / span 2; } .low .mine-days .streak:first-child { grid-column: 1 / -1; } .low .ends { flex-direction: row; align-items: center; justify-content: center; } .low .ends .btn { max-width: 460px; } }
+@media (max-height: 480px) { .homepage h1 { font-size: 34px; margin-top: 6px; } .low { gap: 8px; padding-block: 12px 8px; } .low .head h2 { font-size: 26px; } .low .head p { font-size: 20px; } .low .mine-days :is(.week, .small-print) { display: none; } .cards li > * { min-height: 52px; grid-template-columns: 64px 1fr; font-size: 21px; } .cards img { width: 64px; height: 52px; } .low .btn { min-height: 44px; } }
+/* Room under "How to play" for someone who already plays on another device. */
+.how .account { margin: -8px auto 0; }
+@media (max-width: 699px) and (max-height: 700px) { .top ~ .how { gap: 10px; padding-top: 60px; padding-bottom: 6px; } .top ~ .how .told { gap: 7px; } .top ~ .how .told li { grid-template-columns: 78px 1fr; font-size: 23px; } .top ~ .how .told img { width: 78px; height: 64px; } }
+@media (prefers-reduced-motion: reduce) { .cards button { transition: none; } }
+/* Signing in. */
+.gate h1 { max-width: none; } .gate .low { justify-items: center; text-align: center; } .gate .low .head { max-width: 34em; } .gate .low p { margin: 0; } .gate .low .head p { margin-top: 6px; } .gate p:empty { display: none; }
+.gate .keeps { max-width: 34em; font: 500 16px/1.35 "Mukta", sans-serif; color: #f0d9ae; text-wrap: pretty; } .gate .low .btn { max-width: 420px; }
+/* The full news starts large, and the page makes it smaller only when it doesn't fit. */
+.news.full .told li { font-size: 21px; line-height: 1.24; color: #fff4d8; } .news .src { font-size: 15px; color: #ecd3a3; }
+:lang(hi-Deva) .news.full .told li { font-size: 21px; line-height: 1.28; }
+@media (max-width: 699px) { .news.full .told li { font-size: 19px; line-height: 1.2; } .news.full .told img { width: 60px; height: 49px; } .news.full .told li { grid-template-columns: 60px 1fr; gap: 11px; } }
+@media (max-width: 340px) { .news.full .told img { width: 46px; height: 38px; } .news.full .told li { grid-template-columns: 46px 1fr; gap: 9px; } }
+.small-print, .low .mine-days .small-print { font-size: 16px; color: #ecd3a3; } .low .until { color: #f0d9ae; }
+.news.full { justify-content: safe center; }
+@media (max-width: 340px) { .news.full { gap: 5px; } .news.full .head p { font-size: 19px; } }
+@media (max-width: 699px) and (max-height: 600px) { .homepage h1 { font-size: 27px; max-width: 112px; } .low .mine-days .soon { display: none; } .top ~ .how { gap: 6px; padding-top: 46px; } .top ~ .how .told { gap: 5px; } .top ~ .how .told li { font-size: 22px; } :lang(hi-Deva) .top ~ .how .told li { font-size: 16px; } .top ~ .how .told img { width: 66px; height: 54px; } .top ~ .how .told li { grid-template-columns: 66px 1fr; } .how .account { margin-top: -4px; min-height: 36px; } .top .brand { font-size: 21px; padding-top: 0; } }
+@media (max-height: 480px) { .top ~ .how { gap: 4px; padding-block: 50px 4px; } .how .account { min-height: 32px; padding-block: 0 4px; margin-top: -2px; } }
