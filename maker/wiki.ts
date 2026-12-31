@@ -5,7 +5,7 @@ import { touchy } from './care'
  * Its lists of events in India, of what India suddenly reads and of this year's viral moments show what is fresh. The "unusual articles" lists hold the funny ones.
  * An article is a second-hand source, so every step also has to match an exact line of it.
  */
-export interface Idea { title: string; kind: 'news' | 'fun'; about: string; /** Asked for by Parth, so a long article is fine too. */ asked?: boolean; /** Words that find the right part of a wide article. */ focus?: string }
+export interface Idea { title: string; kind: 'news' | 'fun'; about: string; /** Asked for by Parth, so a long article is fine too. */ asked?: boolean; /** People in India suddenly read about it, or it is a new meme. */ hot?: boolean; /** Words that find the right part of a wide article. */ focus?: string }
 export interface Article { title: string; url: string; text: string }
 
 const API = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&'
@@ -78,7 +78,8 @@ export async function inTheNews(now: Date, get: typeof fetch): Promise<Idea[]> {
   // A page counts when it wasn't in last month's list, or when three times as many people read it now. The biggest jump comes first.
   const least = Math.min(...before.values()), jump = (t: string) => Math.max(day1.get(t) ?? 0, day2.get(t) ?? 0) / (before.get(t) ?? least)
   const rising = before.size ? [...new Set([...day1.keys(), ...day2.keys()])].filter((t) => !before.has(t) || jump(t) >= 3).sort((x, y) => jump(y) - jump(x)).slice(0, 80) : []
-  return describe(inTurn([[...a, ...b, ...c], rising, ...year]), 'news', get)
+  const hot = new Set([...rising, ...year[0]]) // the first list of the year holds its memes
+  return (await describe(inTurn([[...a, ...b, ...c], rising, ...year]), 'news', get)).map((i) => (hot.has(i.title) ? { ...i, hot: true } : i))
 }
 
 /** Funny true stories of any age, from three of the lists each day. */

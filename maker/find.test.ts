@@ -20,6 +20,7 @@ const known = Array.from({ length: 12 }, (_, i) => ({ id: `K${i}`, group: ['lie'
 const planted = /Fat people|great leader|diabetes|was hit|from that state/
 
 type Item = Record<string, string>
+let offered: string[] = []
 let root: string, sent: string[], broken: string[], news: string[], opened: string[]
 let edit: (w: ReturnType<typeof written>, again: boolean, title: string) => unknown, unkind: (line: string) => boolean, badLine: (line: string) => boolean, asleep: boolean
 
@@ -41,6 +42,7 @@ const get = (async (_url: string, init: RequestInit) => {
   sent.push(job)
   if (broken.includes(job)) return new Response('', { status: 400 })
   const replies = items.map((i) => {
+    if (job === 'picker') offered.push(...(i.articles as unknown as string[]))
     if (job === 'picker') return { id: i.id, best: (i.articles as unknown as string[]) }
     if (job === 'writer') return { id: i.id, ...edit(written(i.title), 'fix' in i, i.title) as object }
     if (job === 'kind') return { id: i.id, problem: '', verdict: unkind(i.line) ? 'not fine' : 'fine' }
@@ -74,13 +76,22 @@ test('finds one new story, with a proof for every event and no notes about how i
   expect(validateDay(story('goat-race.json'))).toEqual([])
   expect(JSON.stringify(story('goat-race.json'))).not.toMatch(/writer|"kind"|lasting|premiseQuote/)
 })
-test('no story ever comes twice, and three waiting stories are enough', async () => {
+test('the picker sees which topics people suddenly read about, and an old topic has no such mark', async () => {
+  offered = []; await find()
+  expect(offered).toContain('Mango heist (a story; trending in India now)')
+  expect(offered).toContain('Pizza flight'); expect(offered.join()).not.toMatch(/(Pizza flight|Riot meme)[^,]*trending/)
+})
+test('no story ever comes twice, and three waiting news stories are enough, or six of any age', async () => {
   for (const day of ['2026-12-31', '2027-01-01', '2027-01-02']) await find(`${day}T08:00:00Z`)
-  expect(files()).toHaveLength(3); sent = []
-  await find('2027-01-03T08:00:00Z')
-  expect(files()).toHaveLength(3); expect(sent).toEqual([]); expect(printed()).toContain('3 new stories already wait')
+  const old = readFileSync(join(root, 'maker/facts/goat-race.json'), 'utf8'); expect(files()).toHaveLength(3)
+  for (const n of ['a', 'b', 'c']) writeFileSync(join(root, `maker/facts/old-${n}.json`), old.replaceAll('"goat-race"', `"old-${n}"`))
+  sent = []; await find('2027-01-03T08:00:00Z')
+  expect(files()).toHaveLength(6); expect(sent).toEqual([]); expect(printed()).toContain('6 new stories already wait')
   writeFileSync(join(root, 'public/stories/goat-race.json'), '{}') // one is drawn, so there is room again
-  await find('2027-01-03T08:00:00Z'); expect(files()).toHaveLength(4)
+  await find('2027-01-03T08:00:00Z'); expect(files()).toHaveLength(7)
+  for (const f of files()) { const d = JSON.parse(readFileSync(join(root, 'maker/facts', f), 'utf8')); d.stories[0].steps[5].when = '28 December 2026'; writeFileSync(join(root, 'maker/facts', f), JSON.stringify(d)) }
+  for (const f of files().slice(0, 4)) writeFileSync(join(root, 'public/stories', f), '{}')
+  sent = []; await find('2027-01-03T09:00:00Z'); expect(sent).toEqual([]); expect(printed()).toContain('3 new stories already wait')
 })
 test('sad, political, evergreen and empty pages never reach the picker', async () => {
   news = [...NEWS, 'Pune election']; await find()

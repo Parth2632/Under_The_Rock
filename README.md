@@ -158,7 +158,7 @@ Every decision and rejected idea, with its reason, is in [`PROJECT.md`](PROJECT.
 - One play a day holds for an account on every device. A device that has never signed in can still open the free first story.
 - A new story has no voice until its lines are recorded, which depends on a free daily limit. Until then those lines are only shown.
 - It hasn't been tested on an iPhone.
-- **No AI-made story has passed every check yet.** Until one does, there is no fresh news in the game.
+- **The automatic maker is new.** One story it made is in the game, and a person fixed a few of its lines. The maker now takes news from the last half year first, but no fresh news story of its own has passed every check yet.
 - It hasn't been tested with a big group of real players.
 - Choices are checked in the browser, so scores can be faked. There's no leaderboard.
 - Each story opens with a short page about the news behind it, and each day can be played once.

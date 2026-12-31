@@ -8,13 +8,13 @@ import { cutDoubts, readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
 import { examine, inShort, lookAt } from './look'
 import { plain } from './page'
-import { daysReady, makePicture, seedOf, NAMES, nextTales, toTell, type TaleFile } from './picture'
+import { daysReady, makePicture, seedOf, NAMES, NEWS_DAYS, nextTales, toTell, type TaleFile } from './picture'
 import { missing } from './speak'
 import { validateDay } from './validate'
 import { voices } from './voices'
 import { todayInIndia } from '../src/day/today'
 import type { StoryFile } from '../src/story/types'
-import { choose, isTech, linksOf, plainStory, write, type Draft } from './story'
+import { choose, daysOld, isTech, linksOf, plainStory, write, type Draft } from './story'
 import { article, inTheNews, isArticle, linkTo, polite, reopen, unusual, type Article, type Idea } from './wiki'
 
 const RULES = '.claude/skills/make-tomorrow'
@@ -99,7 +99,7 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     const whyFile = `${root}/work/refused.json`, began = Date.now(); let made = 0
     const rules = `${rule('picture')}${NAMES}\n# An example of a good reply, about another story\n${readFileSync(`${root}/${RULES}/picture-example.json`, 'utf8')}`
     while (daysReady(tales(), today) < AHEAD) {
-      const tried = read<Record<string, number>>(triedFile, {}), refused = read<Record<string, string[]>>(whyFile, {}), [from] = toTell(days(root), drawn(), tried)
+      const tried = read<Record<string, number>>(triedFile, {}), refused = read<Record<string, string[]>>(whyFile, {}), [from] = toTell(days(root), drawn(), tried, today)
       if (!from) { console.log('No proven story is left to draw.'); break }
       if (Date.now() - began > MINUTES * 60_000) { console.log('Time is up. The next run goes on from here.'); break }
       const start = tried[from.id] ?? 0, told = drawn().map((n) => read<StoryFile>(`${files}/${n}.json`))
@@ -178,8 +178,9 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
   if (command === 'facts') { // npm run day facts: looks for one new true story and proves it, so a later run can draw it
     const o = outside ?? real(root), now = o.now ?? new Date(), today = todayInIndia(now), web = o.web ?? polite(fetch, o.sleep), seed = Number(today.replaceAll('-', '')), told = days(root)
     const drawn = readdirSync(`${root}/public/stories`).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)), tries = read<Record<string, number>>(`${root}/work/pictures.json`, {})
-    const waiting = toTell(told, drawn, tries).filter((s) => told.some((d) => d.found && d.stories.some((x) => x.id === s.id)))
-    if (waiting.length >= WAITING) return console.log(`${waiting.length} new stories already wait to be drawn, so nothing is needed.`)
+    const waiting = toTell(told, drawn, tries, today).filter((s) =>  told.some((d) => d.found && d.stories.some((x) => x.id === s.id)))
+    const news = waiting.filter((s) => daysOld(s.steps, today) <= NEWS_DAYS).length // old stories can wait, so they don't stop the search for news as soon
+    if (news >= WAITING || waiting.length >= WAITING * 2) return console.log(`${waiting.length} new stories already wait to be drawn, so nothing is needed.`)
     const dir = `${root}/work/${today}`, at = (name: string) => `${dir}/${name}.json`
     mkdirSync(dir, { recursive: true })
     const checkers = await findChecker(o)

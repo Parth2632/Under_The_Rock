@@ -20,7 +20,8 @@ export function newestDay(steps: Pick<Step, 'when' | 'quote'>[], today: string):
   ])
   return all.filter((d) => d <= today).sort().pop() ?? ''
 }
-const daysOld = (steps: Pick<Step, 'when' | 'quote'>[], today: string) => (Date.parse(today) - Date.parse(newestDay(steps, today) || '1900-01-01')) / 86_400_000
+/** Days since the last thing that happened in it. */
+export const daysOld = (steps: Pick<Step, 'when' | 'quote'>[], today: string) => (Date.parse(today) - Date.parse(newestDay(steps, today) || '1900-01-01')) / 86_400_000
 export const isRecent = (steps: Pick<Step, 'when' | 'quote'>[], today: string) => daysOld(steps, today) <= FRESH_DAYS
 const text = { type: 'string' }
 const PICKED = list({ id: text, best: { type: 'array', items: text } })
@@ -28,10 +29,10 @@ const STEP = { type: 'object', additionalProperties: false, required: ['card', '
 export const WRITTEN = list({ id: text, usable: { type: 'string', enum: ['yes', 'no'] }, domain: { type: 'string', enum: [...DOMAINS] }, age: text, question: text, about: text, premise: text, premiseQuote: text, lasting: text, unproven: { type: 'string', enum: ['yes', 'no'] }, steps: { type: 'array', items: STEP } })
 export type Written = { usable: string; domain?: Domain; age: string; question: string; about: string; premise?: string; premiseQuote?: string; lasting?: string; unproven?: string; steps: Omit<Step, 'from'>[] }
 
-const SUBJECT = `A good one is about ONE episode where one thing led to the next, with a surprise in it: a strange theft, a prank, a match that turned, a record, an animal that became famous, a launch that went wrong, a viral moment or meme, a discovery, a space mission, a rescue that worked, showbiz news that the people in it confirmed themselves.
+const SUBJECT = `A good one is about ONE episode where one thing led to the next, with a surprise in it: a strange theft, a prank, a match that turned, a record, an animal that became famous, a launch that went wrong, a viral moment or meme, a discovery, a space mission, a court ruling or new rule that changes something people pay, eat or use every day, a big public plan that changed on the way, a rescue that worked, showbiz news that the people in it confirmed themselves.
 Leave out: rumours, politics, crime with a victim, death, illness, war, religion, caste, private lives and love lives, biographies of a whole life, films that only have a plot, lists, places and general subjects.`
 const PICK = `You choose true stories for a light daily game in India. A player becomes a person in the story and picks what that person did next.
-The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. Fewer than 10 titles is fine, and so is an empty list. Mix the subjects: two titles in a row are never about the same thing, such as two films, two matches or two animals. At most one title is about AI or technology.\nPut them in this order: what happened this week, then this month, then the major and most talked about stories of the last 12 months, then older ones. Pick one older than 12 months only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
+The packet has ONE item, with a list of Wikipedia articles. Reply with exactly ONE entry: its id, and in "best" up to 10 titles from the list, best first, exactly as written.\nPick a story only if people should know it, or if it is so much fun that they would tell a friend. Leave out filler. Fewer than 10 titles is fine, and so is an empty list. "trending in India now" means that people suddenly look it up, or that it is a new meme. Prefer those when they hold a good story. Major news and fun news are equally welcome, whichever people talk about now. Every story, major too, must be fun to live through. These worked well with players: an officer whose phone fell into a lake while he took a selfie, so he had the water pumped out; a satellite built in a shed that travelled on a bullock cart; a fake cricket league on a farm that fooled people far away; a monkey who took its own photo and started a fight over who owns it. Mix the subjects: two titles in a row are never about the same thing, such as two films, two matches or two animals. At most one title is about AI or technology.\nPut them in this order: what happened this week, then this month, then the major and most talked about stories of the last 12 months, then older ones. Pick one older than 12 months only if people in India still talk about it, or if it set off something bigger, like a ban that changed how everybody pays, a famous match or a film every family knows.`
 /** What came of it is often at the end of a long article, where the writer would never see it. */
 const afterwards = (text: string) => (text.length > MOST_TEXT ? /\n=+ [^=\n]*(?:legacy|impact|aftermath|influence|popular culture)[^=\n]* =+\n([\s\S]{100,2500})/i.exec(text.slice(MOST_TEXT))?.[1] : undefined)
 /** Letters of an article a writer gets. The rest is rarely about the episode itself. */
@@ -44,7 +45,7 @@ export const isTech = ({ title, about }: Pick<Idea, 'title' | 'about'>): boolean
 
 /** Titles worth reading, best first. */
 export async function choose(ideas: Idea[], used: string[], tools: Tools): Promise<Idea[]> {
-  const groups = (['news', 'fun'] as const).map((kind) => ({ id: kind, articles: ideas.filter((i) => i.kind === kind).map((i) => (i.about ? `${i.title} (${i.about})` : i.title)), used })).filter((g) => g.articles.length)
+  const groups = (['news', 'fun'] as const).map((kind) => ({ id: kind, articles: ideas.filter((i) => i.kind === kind).map((i) => { const more = [i.about, i.hot && 'trending in India now'].filter(Boolean).join('; '); return more ? `${i.title} (${more})` : i.title }), used })).filter((g) => g.articles.length)
   const out: Idea[] = []
   for (const group of groups) {
     const { replies } = await askAll(`${PICK}\n${SUBJECT}`, PICKED, [group as { id: string }], tools, LISTERS)

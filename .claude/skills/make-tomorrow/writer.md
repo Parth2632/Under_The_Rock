@@ -9,6 +9,8 @@ If the article has no single episode with six events where one led to the next, 
 - **Real choices.** Pick events where the main person decides something, and where most people would have guessed another decision.
 
 ## A story people finish
+- **The kind players loved:** an officer drops a phone in a lake while taking a selfie and has the water pumped out; a satellite rides on a bullock cart; a fake cricket league on a farm fools people far away; a monkey takes its own photo and people fight over who owns it. An ordinary start, then one decision nobody would guess, and it grows. Look for that shape, also in major news.
+- **Major or fun.** Both are welcome. A court ruling, a new rule or a big public plan works when it touches something people pay, eat or use every day. Tell it through one person or body that has to decide, take no side, and name no politician or party.
 - **Worth telling.** People should know it, or it is so much fun that they tell a friend. A dull episode is not a story: set `usable` to "no".
 - Showbiz news only when the people in it confirmed it themselves. Never a rumour about a real person.
 - **"But" and "so", never "and then".** Each step pushes the next one, and at least one step goes against what everybody expected. That step has the link "but". It belongs in the middle, at step 3, 4 or 5.

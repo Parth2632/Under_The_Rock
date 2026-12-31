@@ -147,11 +147,13 @@ test('days are filled in order, a day that exists or has begun is left alone, an
   expect(nextTales([], ['c'], '2027-01-02')).toEqual([])
   expect(daysReady([...tales, { date: '2027-01-05', stories: ['x', 'y'] }], '2027-01-02')).toBe(1)
 })
-test('fresh light news comes first, then our list, then older finds. Important, careful and drawn stories never come', () => {
+test('the newest news comes first, major or fun, then our list, then older finds. Careful, sad and drawn stories never come', () => {
   const s = (id: string, more: Partial<Story> = {}): Story => ({ ...from, id, age: 'This week', question: 'How?', about: 'a goat', steps: from.steps.map((x) => ({ ...x, card: 'A goat walks', quote: 'q' })), ...more })
-  const days: Day[] = [{ date: '2027-01-02', found: true, stories: [s('goat'), s('law', { important: true }), s('sad', { careful: true }), s('bomb', { about: 'a bomb attack' }), s('old', { age: '1987' })] }, { date: 'x', stories: [s('gorda-dog', { age: '2024' }), s('phone-in-dam')] }]
-  expect(toTell(days, ['lake'], {}).map((x) => x.id)).toEqual(['goat', 'gorda-dog', 'old'])
-  expect(toTell(days, ['lake', 'gorda-dog', 'old'], { goat: STARTS })).toEqual([])
+  const old = from.steps.map((x) => ({ ...x, card: 'A goat walks', quote: 'q', when: 'June 1987' })), dated = (when: string) => old.map((x) => ({ ...x, when }))
+  const days: Day[] = [{ date: '2027-01-02', found: true, stories: [s('goat', { steps: dated('20 December 2026') }), s('law', { important: true, steps: dated('30 December 2026') }), s('sad', { careful: true }), s('bomb', { about: 'a bomb attack' }), s('old', { age: '1987', steps: old })] }, { date: 'x', stories: [s('sticky-notes', { age: '1968', steps: old }), s('rapid-chess', { age: 'December 2026', steps: dated('28 December 2026') }), s('phone-in-dam')] }]
+  expect(toTell(days, ['lake'], {}, '2027-01-02').map((x) => x.id)).toEqual(['law', 'rapid-chess', 'goat', 'sticky-notes', 'old'])
+  expect(toTell(days, ['lake'], {}, '2028-01-02').map((x) => x.id)).toEqual(['sticky-notes', 'rapid-chess', 'goat', 'law', 'old']) // a year later nothing in it is news
+  expect(toTell(days, ['lake', 'sticky-notes', 'rapid-chess', 'law', 'old'], { goat: STARTS }, '2027-01-02')).toEqual([])
   expect(NAMES).toMatch(/pigeon/)
 })
 test('small voice jobs share a request, and two failures in a row stop the run', async () => {

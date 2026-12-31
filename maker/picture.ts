@@ -9,6 +9,7 @@ import { sameWord, unknownWords } from '../src/story/roman'
 import type { StoryFile } from '../src/story/types'
 import { askAll, askTwice, list, LISTERS, STORY_WRITERS, VERDICTS, type Provider, type Tools } from './ask'
 import { touchy } from './care'
+import { daysOld } from './story'
 import type { Known } from './grade'
 import { readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
@@ -30,20 +31,22 @@ type M = { say: string; ask: string; first: string; second: string; real: 'first
 export interface Written { id: string; /** The real person the player is, as the facts name them. */ who: string; match: string; about: string; look: Plan['look']; /** When or where the news is from. */ from: string; say: string; sayProof: string[]; go: string; place: string; things: string[]; music: PlanMoment['music']; scene: string[]; moments: M[]; ends: string[]; recallOf: string; recallAsk: string; recallLine: string; recallProof: string[]; told: { text: string; picture: string; proof: string[] }[] }
 
 /** Stories from our collection that suit this form, in this order. No crime against a person, no politics. */
-export const LIGHT = ['gorda-dog', 'sticky-notes', 'kolaveri-di', 'boaty-mcboatface', 'thums-up', 'secret-rock-garden', 'banana-on-wall', 'kbc-ghee', 'great-salt-hedge', 'jimothy', 'mona-lisa-stolen', 'stolen-bridge', 'dropped-catch', 'mughal-e-azam-colour', 'amul-buffalo-milk', 'rapid-chess', 'half-built-toll']
+export const LIGHT = ['gorda-dog', 'sticky-notes', 'kolaveri-di', 'boaty-mcboatface', 'thums-up', 'secret-rock-garden', 'banana-on-wall', 'kbc-ghee', 'great-salt-hedge', 'jimothy', 'mona-lisa-stolen', 'stolen-bridge', 'dropped-catch', 'mughal-e-azam-colour', 'amul-buffalo-milk', 'rapid-chess', 'half-built-toll', 'food-warning-labels']
 
 /** The names a writer may use, taken from the game itself, so the list can never be out of date. */
 export const NAMES = `\n# Names\nPeople: ${Object.entries(PEOPLE_FOR_WRITERS).map(([k, v]) => `${k} (${v})`).join(', ')}\nPoses: ${Object.keys(POSES).join(', ')}\nThings: ${ART_NAMES.join(', ')}\nPlaces for \`place\`, \`go\` and \`picture\`: ${STAGES.map((p) => (p in BUILT_FOR_WRITERS ? `${p} (${BUILT_FOR_WRITERS[p as keyof typeof BUILT_FOR_WRITERS]})` : p)).join(', ')}\nPlaces for \`firstPicture\` and \`secondPicture\`: ${BACK_NAMES.join(', ')}\nSounds: ${FX.join(', ')}\n`
 /** Three stories were drawn by hand under other names. */
 const DRAWN: Record<string, string> = { 'phone-in-dam': 'lake', 'fake-ipl': 'ipl', 'apple-bullock-cart': 'apple' }
-const isNew = (s: Story) => /^(Today|Yesterday|This week|This month)/i.test(s.age)
-/** Which proven stories may become pictures, best first: fresh news, then our own collection, then older stories the daily run found. */
-export function toTell(days: Day[], drawn: string[], tried: Record<string, number>): Story[] {
+/** News is what happened in the last half year. */
+export const NEWS_DAYS = 183
+/** Which proven stories may become pictures, best first: the newest news, major or fun, then our own collection, then older stories the daily run found. So what happens decides the mix of a day. */
+export function toTell(days: Day[], drawn: string[], tried: Record<string, number>, today: string): Story[] {
   const all = days.flatMap((d) => d.stories), open = (s: Story) => !drawn.includes(DRAWN[s.id] ?? s.id) && (tried[s.id] ?? 0) < STARTS
-  const light = (s: Story) => !s.important && !s.careful && !s.unproven && !touchy([s.question, s.about, ...s.steps.map((x) => x.card)].join('. '))
+  const light = (s: Story) => !s.careful && !s.unproven && !touchy([s.question, s.about, ...s.steps.map((x) => x.card)].join('. '))
   const found = days.filter((d) => d.found).sort((a, b) => b.date.localeCompare(a.date)).flatMap((d) => d.stories).filter((s) => s.steps.every((x) => x.quote) && light(s))
   const ours = LIGHT.flatMap((id) => all.find((s) => s.id === id) ?? [])
-  return [...found.filter(isNew), ...ours, ...found].filter((s, i, list) => open(s) && list.findIndex((o) => o.id === s.id) === i)
+  const each = [...ours, ...found].filter((s, i, list) => open(s) && list.findIndex((o) => o.id === s.id) === i), age = (s: Story) => daysOld(s.steps, today)
+  return [...each.filter((s) => age(s) <= NEWS_DAYS).sort((a, b) => age(a) - age(b)), ...each.filter((s) => age(s) > NEWS_DAYS)]
 }
 
 /** One draft and two repairs: in a study of seven models, two repairs gave 76 to 95% of all that repairing can give (arXiv 2604.10508). Then a new draft is worth more. */
