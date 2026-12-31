@@ -10,6 +10,7 @@ import { StoryPlay } from './StoryPlay'
 vi.mock('../story/pics', () => ({ cardPics: (m: unknown[]) => m.map(() => ['', '']) }))
 const said: string[] = [], read = { ms: 0 }
 vi.mock('../story/voice', async (real) => ({ ...await real<typeof import('../story/voice')>(), canRead: () => true, clipsFor: () => [], read: (lines: string[]) => { said.push(...lines); return new Promise<void>((r) => setTimeout(r, read.ms)) } }))
+vi.mock('../story/world', async (real) => ({ ...await real<typeof import('../story/world')>(), still: () => '' }))
 vi.mock('../story/stage', () => ({ stage: () => ({ run: async () => { said.push('SCENE') }, play: async () => {}, jump: async () => {}, wait: async () => {}, hurry: () => {}, destroy: () => {} }) }))
 const lake = JSON.parse(readFileSync('public/stories/lake.json', 'utf8')) as StoryFile, nothing = () => {}, play = vi.fn()
 const sound = { mode: () => 'on', music: () => true, setMusic: nothing, setMode: nothing, play, mood: nothing, awake: () => false, ready: nothing, scene: nothing, talk: nothing, fx: nothing, attach: () => nothing } as unknown as StorySound
@@ -71,7 +72,26 @@ test('a wrong choice is announced first: if it were up to you', async () => {
   const m = lake.moments[1]
   fireEvent.click(screen.getByRole('button', { name: new RegExp(m.choices[1], 'i') })); await pass(3)
   const words = said.filter((l) => l !== 'SCENE')
-  expect(HOST.en.yours).toContain(words[0]); expect(words[1]).toBe(m.other); expect(words[3]).toBe(m.reply)
+  expect(HOST.en.yours).toContain(words[0]); expect(words[1]).toBe(m.other); expect(words[4]).toBe(m.reply)
+})
+test('after a wrong choice the narrator names the right one, then tells what happened', async () => {
+  aloud([1]); await pass(3); said.length = 0
+  const m = lake.moments[1], right = `The right answer: ${m.choices[m.real]}.`
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(m.choices[1 - m.real], 'i') })); await pass(3)
+  const at = [m.other, right, m.reply].map((l) => said.indexOf(l))
+  expect(at[0]).toBeGreaterThan(0); expect(at[1]).toBeGreaterThan(at[0]); expect(at[2]).toBeGreaterThan(at[1])
+})
+test('a right choice is not told its own answer again, and a hidden answer is judged after its scene', async () => {
+  for (const k of lake.moments.keys()) { const m = lake.moments[k]
+    cleanup(); aloud(lake.moments.slice(0, k).map((x) => x.real)); await pass(3); if (!k) { fireEvent.click(screen.getByRole('button', { name: 'Take a selfie' })); await pass(12) } said.length = 0
+    fireEvent.click(document.querySelectorAll('.two button')[m.real]); await pass(4)
+    expect(said.filter((l) => l.startsWith('The right answer'))).toEqual([])
+    if (m.secret) expect(said.slice(said.indexOf('SCENE')).some((l) => Object.values(HOST.en).flat().includes(l as never))).toBe(true)
+  }
+})
+test('the full news ends with a closing line before the button', async () => {
+  aloud(lake.moments.map((m) => m.real)); await pass(3)
+  expect(HOST.en.close).toContain(said.at(-2)); expect(said.at(-3)).toBe(lake.told.at(-1)!.text.replaceAll('*', ''))
 })
 test('a new player is told what to tap, once', async () => {
   const heard = { ...sound, awake: () => true } as StorySound, show = (picks: number[]) => render(<LangProvider sound={heard}><StoryPlay fresh story={lake} sound={heard} picks={picks} onPick={nothing} button={{ says: 'Next' }} onNext={nothing} /></LangProvider>)

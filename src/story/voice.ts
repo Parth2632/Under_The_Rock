@@ -18,7 +18,7 @@ const inScene = (beats: Beat[] = []): string[] => beats.flatMap((b) => ('togethe
 /** Everything the game may read from a story that is already in this language. */
 export function linesOf(s: StoryFile, t: Words): string[] {
   const asked = s.moments[s.recall.of]
-  return [...new Set([t.true, t.slow, t.remembered, t.other, t.next, t.day, t.more, ...(s.start.from ? [s.start.from] : []), s.start.say, s.start.go, t.press(s.start.go), ...inScene(s.start.scene), ...s.moments.flatMap((m) => [m.say, ...(m.ask ? [m.ask] : []), choiceLine(m, t), m.other, m.reply, ...inScene(m.scene), ...inScene(m.wrong)]), ...s.end.map(([, line]) => line), ...s.told.map((x) => x.text), s.recall.ask, s.recall.line, choiceLine(asked, t)].map(plain))]
+  return [...new Set([t.true, t.slow, t.remembered, t.other, t.next, t.day, t.more, ...(s.start.from ? [s.start.from] : []), s.start.say, s.start.go, t.press(s.start.go), ...inScene(s.start.scene), ...s.moments.flatMap((m) => [m.say, ...(m.ask ? [m.ask] : []), choiceLine(m, t), t.truth(m.choices[m.real]), m.other, m.reply, ...inScene(m.scene), ...inScene(m.wrong)]), ...s.end.map(([, line]) => line), ...s.told.map((x) => x.text), s.recall.ask, s.recall.line, choiceLine(asked, t)].map(plain))]
 }
 
 let clips = new Set<string>()

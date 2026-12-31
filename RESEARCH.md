@@ -949,3 +949,20 @@ Our own count, 31 December 2026: seven saved drafts of one story had 7 picture m
 The screen robot threw that finished story away twice by mistake: once for the dark moment between two places, once because the computer was busy. Now a fault counts only when the same screen shows it twice.
 
 Strongest evidence against us: repairing sometimes helps nothing at all, and both papers are about code. Only our own count of finished stories will show if this works here.
+
+## What should the narrator say after a choice, and at the end?
+Question, date and size: how to tell a player about a wrong choice, the right answer and the ending without skipping a step. 31 December 2026, quick: four searches, three pages tried.
+
+Answer: say what their choice led to, name the right answer, then say what happened. Keep it short, because longer explanations of the mistake itself were not shown to help.
+
+| Technique | Grade | Source | Main number | Limits | Used |
+|---|---|---|---|---|---|
+| Name the right answer, not only "wrong" | B | [Swart, Nielen and Sikkema-de Jong 2019](https://scholarlypublications.universiteitleiden.nl/access/item%3A2983255/view), abstract only | 104 comparisons, 6,124 people. Feedback helped (0.35). Straight after reading, naming or explaining the answer beat only "right" or "wrong" | Learning from texts, not a game. The abstract has no number for each kind | Used |
+| Every branch comes back to the same events | C | [Standard Patterns in Choice-Based Games](https://www.ifwiki.org/Standard_Patterns_in_Choice-Based_Games), search summary only | none | A writer's experience | Already ours: the made-up scene, then the truth |
+| Explain why somebody would get it wrong | rejected | [Connor Desai and Reimers 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9487849/), read in part | 361 and 158 people. No proof that it beats a plain "that was false" | News corrections, not a game | Not used |
+
+Strongest evidence against us: every extra line is one more thing to listen to. So the right answer is named only after a wrong choice, in a few words.
+
+Our own test: none with players yet. Ask someone after one story, "What really happened?" and "Did anything feel skipped?"
+
+Could not open: NPR's guide to writing for the voice (the page timed out twice).

@@ -240,7 +240,7 @@
    ]
   },
   {
-   "say": "The points cost $700,000. You are a student.",
+   "say": "So 70 lakh points cost $700,000. You are a student.",
    "ask": "Who will give you money?",
    "choices": [
     "Five investors",
@@ -248,7 +248,7 @@
    ],
    "real": 0,
    "other": "A loan for a jet? The bank wants your father’s signature.",
-   "reply": "Five investors lent him the $700,000.",
+   "reply": "Five investors lent John Leonard the $700,000.",
    "music": "match",
    "cards": [
     {
@@ -420,7 +420,7 @@
    ]
   },
   {
-   "say": "You send the cheque, with the delivery charge.",
+   "say": "With their money, you send Pepsi the cheque.",
    "ask": "What will Pepsi say to you?",
    "choices": [
     "The jet is sold out",
@@ -554,7 +554,7 @@
    ]
   },
   {
-   "say": "You are not laughing.",
+   "say": "Only a joke? You are not laughing.",
    "ask": "What will you do now?",
    "choices": [
     "Go to court",
@@ -562,7 +562,7 @@
    ],
    "real": 0,
    "other": "You get the T-shirt. After one wash, it fits the dog.",
-   "reply": "John Leonard took Pepsi to court for the jet.",
+   "reply": "Leonard took Pepsi to court for the jet.",
    "music": "match",
    "cards": [
     {
@@ -700,7 +700,7 @@
    ]
   },
   {
-   "say": "The judge talks about the ad. A boy flies the jet to school.",
+   "say": "In court, the judge talks about the ad. A boy flies to school.",
    "ask": "What bothers the judge?",
    "choices": [
     "He has no licence",
@@ -987,17 +987,17 @@
     "reply": "पेप्सी पॉइंट बेचती भी थी, 10 सेंट में एक।"
    },
    {
-    "say": "पॉइंट के 700,000 डॉलर लगेंगे। आप छात्र हैं।",
+    "say": "तो 70 लाख पॉइंट के 700,000 डॉलर लगेंगे। आप छात्र हैं।",
     "ask": "आपको पैसे कौन देगा?",
     "choices": [
      "पाँच निवेशक",
      "एक बैंक"
     ],
     "other": "विमान के लिए लोन? बैंक बोला, पापा के साइन लाओ।",
-    "reply": "पाँच निवेशकों ने उसे 700,000 डॉलर दिए।"
+    "reply": "पाँच निवेशकों ने जॉन लेनर्ड को 700,000 डॉलर दिए।"
    },
    {
-    "say": "आपने चेक भेजा, डिलीवरी के पैसे भी।",
+    "say": "उनके पैसों से आपने पेप्सी को चेक भेजा।",
     "ask": "पेप्सी आपसे क्या कहेगी?",
     "choices": [
      "विमान बिक चुका है",
@@ -1007,17 +1007,17 @@
     "reply": "पेप्सी ने कहा, मज़ाक था। चेक नहीं लिया।"
    },
    {
-    "say": "आपको हँसी नहीं आई।",
+    "say": "सिर्फ़ मज़ाक? आपको हँसी नहीं आई।",
     "ask": "अब आप क्या करेंगे?",
     "choices": [
      "अदालत जाएँगे",
      "टी-शर्ट माँग लेंगे"
     ],
     "other": "टी-शर्ट एक धुलाई में सिकुड़ गई। अब कुत्ता पहनता है।",
-    "reply": "जॉन लेनर्ड विमान के लिए पेप्सी को अदालत ले गया।"
+    "reply": "लेनर्ड विमान के लिए पेप्सी को अदालत ले गया।"
    },
    {
-    "say": "जज ने विज्ञापन की बात की। उसमें लड़का विमान से स्कूल जाता है।",
+    "say": "अदालत में जज ने विज्ञापन की बात की। लड़का विमान से स्कूल जाता है।",
     "ask": "जज को क्या खटका?",
     "choices": [
      "उसके पास लाइसेंस नहीं",

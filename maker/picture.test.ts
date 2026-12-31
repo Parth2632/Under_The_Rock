@@ -1,9 +1,9 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { romanWord, unknownWords } from '../src/story/roman'
 import type { Day, Story } from './facts'
 import type { Tools } from './ask'
-import { daysReady, hindiFaults, linesIn, makePicture, NAMES, nextTales, patched, planOf, seedOf, STARTS, toTell, type Desk, type Written } from './picture'
+import { repeated, daysReady, hindiFaults, linesIn, makePicture, NAMES, nextTales, patched, planOf, seedOf, STARTS, toTell, type Desk, type Written } from './picture'
 import { jobs, voices } from './voices'
 
 const example = JSON.parse(readFileSync('.claude/skills/make-tomorrow/picture-example.json', 'utf8')) as Written
@@ -160,4 +160,12 @@ test('small voice jobs share a request, and two failures in a row stop the run',
   let asked = 0
   await voices(['b', 'd', 'e'], { gemini: '', groq: '' }, async () => { asked++; throw new Error('429') }, () => 41)
   expect(asked).toBe(2)
+})
+test('a question that only repeats the line before it goes back alone', async () => {
+  expect(repeated([{ say: 'x', reply: 'Fans started a street party after the World Cup win.' }, { say: 'Fans start a street party, and there is a crowd.', reply: '' }])).toHaveLength(1)
+  expect(repeated([{ say: 'x', reply: 'Fans started a street party after the World Cup win.' }, { say: 'There is a crowd at the party. Look closely.', reply: '' }])).toEqual([])
+  for (const f of readdirSync('public/stories').filter((x) => x.endsWith('.json'))) expect(repeated(JSON.parse(readFileSync(`public/stories/${f}`, 'utf8')).moments), f).toEqual([])
+  const bad = structuredClone(example); bad.moments[2].say = 'Five investors lent the $700,000 to Leonard.'
+  const d = desk({ writer: (again) => (again ? example : bad) }), story = await d.make()
+  expect(story?.moments[2].say).toBe(example.moments[2].say); expect(d.asked[1].fix).toMatchObject([{ at: 'moments.2.say' }])
 })

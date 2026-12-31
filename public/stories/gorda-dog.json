@@ -182,7 +182,7 @@
       ]
     },
     {
-      "say": "You search for almost a month. Then Mexico wins a match.",
+      "say": "Still no Gorda. Then Mexico wins a World Cup match.",
       "ask": "What happens in town?",
       "choices": [
         "Fans start a party",
@@ -299,7 +299,7 @@
       ]
     },
     {
-      "say": "Fans start a street party, and there is a crowd.",
+      "say": "There is a crowd at the party. Look closely.",
       "ask": "Who is in the crowd?",
       "choices": [
         "A man holding Gorda",
@@ -424,7 +424,7 @@
       ]
     },
     {
-      "say": "A man at the street party carries Gorda around in the crowd.",
+      "say": "So your dog is at a party, and you have no idea.",
       "ask": "Who spots the dog?",
       "choices": [
         "A traffic camera",
@@ -606,7 +606,7 @@
       ]
     },
     {
-      "say": "Your brother sees Gorda in a live video of the street party.",
+      "say": "Now you know where Gorda is, and it is night.",
       "ask": "What will you do?",
       "choices": [
         "Wait till morning",
@@ -965,7 +965,7 @@
         "reply": "आले गार्सिया ने एक महीने तक गोरदा को ढूंढा।"
       },
       {
-        "say": "आप एक महीने तक ढूंढते हैं। फिर मैक्सिको मैच जीतता है।",
+        "say": "गोरदा अब भी नहीं मिला। फिर मैक्सिको वर्ल्ड कप का मैच जीतता है।",
         "ask": "शहर में क्या होता है?",
         "choices": [
           "फ़ैंस की पार्टी",
@@ -975,7 +975,7 @@
         "reply": "वर्ल्ड कप जीत पर फ़ैंस ने सड़क पर पार्टी शुरू की।"
       },
       {
-        "say": "फ़ैंस पार्टी शुरू करते हैं और भीड़ लग जाती है।",
+        "say": "पार्टी में भीड़ है। ज़रा ध्यान से देखिए।",
         "ask": "भीड़ में कौन है?",
         "choices": [
           "गोरदा को लिए एक आदमी",
@@ -985,7 +985,7 @@
         "reply": "पार्टी में एक आदमी भीड़ के बीच गोरदा को उठाए था।"
       },
       {
-        "say": "सड़क की पार्टी में एक आदमी भीड़ में गोरदा को घुमाता है।",
+        "say": "यानी आपका कुत्ता पार्टी में है, और आपको पता ही नहीं।",
         "ask": "कुत्ता किसने देखा?",
         "choices": [
           "ट्रैफ़िक कैमरा",
@@ -995,7 +995,7 @@
         "reply": "आले गार्सिया के भाई ने पार्टी के लाइव वीडियो में गोरदा देखा।"
       },
       {
-        "say": "आपका भाई पार्टी के लाइव वीडियो में गोरदा को देखता है।",
+        "say": "अब आपको पता है कि गोरदा कहाँ है, और रात हो चुकी है।",
         "ask": "आप क्या करेंगे?",
         "choices": [
           "सुबह का इंतज़ार",

@@ -673,7 +673,7 @@
    ]
   },
   {
-   "say": "Someone says you came by car.",
+   "say": "Then someone says you came by car.",
    "ask": "What will you say?",
    "choices": [
     "The car was slow",
@@ -1001,7 +1001,7 @@
     "reply": "अमेरिकी राष्ट्रपति की बेटी ने उसे ताज पहनाया।"
    },
    {
-    "say": "किसी ने कहा, आप गाड़ी से आए।",
+    "say": "तभी किसी ने कहा, आप गाड़ी से आए।",
     "ask": "आप क्या कहेंगे?",
     "choices": [
      "गाड़ी धीमी थी",

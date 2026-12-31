@@ -70,7 +70,7 @@
    ],
    "real": 0,
    "other": "You visit every park. The dogs are all at the tea stall.",
-   "reply": "Strangers sent him dogs, with names and locations.",
+   "reply": "Strangers sent the student dogs, with names and locations.",
    "music": "village",
    "cards": [
     {
@@ -400,7 +400,7 @@
    ]
   },
   {
-   "say": "The whole city takes sides.",
+   "say": "The voting starts, and the whole city takes sides.",
    "ask": "What will the fans do?",
    "choices": [
     "Make posters",
@@ -1082,7 +1082,7 @@
      "हर पार्क में जाकर"
     ],
     "other": "आप हर पार्क गए। कुत्ते चाय की दुकान पर थे।",
-    "reply": "अनजान लोगों ने कुत्तों के नाम और पते भेजे।"
+    "reply": "अनजान लोगों ने छात्र को कुत्तों के नाम और पते भेजे।"
    },
    {
     "say": "अब आपके पास 64 मोटे कुत्ते हैं।",
@@ -1095,7 +1095,7 @@
     "reply": "उसने जोड़ियाँ बनाईं, और इंस्टाग्राम ने वोट दिए।"
    },
    {
-    "say": "पूरा शहर अपने कुत्ते के साथ है।",
+    "say": "वोटिंग शुरू हुई। पूरा शहर अपने कुत्ते के साथ है।",
     "ask": "अब फ़ैन क्या करेंगे?",
     "choices": [
      "पोस्टर बनाते हैं",

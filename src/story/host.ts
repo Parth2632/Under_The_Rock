@@ -6,7 +6,7 @@ import type { Lang } from './words'
 type When = 'first' | 'right' | 'back' | 'two' | 'three' | 'four' | 'five' | 'miss' | 'broke' | 'again' | 'lost'
 /** How the player answered: at once, or after a long think. */
 type Pace = 'quickRight' | 'quickWrong' | 'slowRight' | 'slowWrong'
-type Bank = Record<When | Pace, string[]> & { /** Said before the first scene: the first story of a day, then the others. */ open: [string, string]; /** When ten seconds are left, once in a story. */ hurry: string[]; hear: [upTo: number, line: string][]; /** Said before the scene of a choice that never happened. */ yours: string[]; /** Opens the next story, by how the one before it went. */ then: [upTo: number, line: string][]; /** What this game is, for someone who has never seen it: the title, then one line for each picture. */ how: string[]; /** Under the first choice of a new player. */ guide: [string]; hello: [upTo: number, line: string][]; /** The title of the last page, by how the whole day went. Two for each, so two days in a row can differ. */ end: [upTo: number, line: string][] }
+type Bank = Record<When | Pace, string[]> & { /** Said before the first scene: the first story of a day, then the others. */ open: [string, string]; /** When ten seconds are left, once in a story. */ hurry: string[]; hear: [upTo: number, line: string][]; /** Said before the scene of a choice that never happened. */ yours: string[]; /** Said after the full news, so a story ends instead of stopping. The sources come right after it. */ close: string[]; /** Opens the next story, by how the one before it went. */ then: [upTo: number, line: string][]; /** What this game is, for someone who has never seen it: the title, then one line for each picture. */ how: string[]; /** Under the first choice of a new player. */ guide: [string]; hello: [upTo: number, line: string][]; /** The title of the last page, by how the whole day went. Two for each, so two days in a row can differ. */ end: [upTo: number, line: string][] }
 export const HOST: Record<Lang, Bank> = {
   en: {
     open: ['True story. Today it happens to you.', 'This one is true too. You again!'],
@@ -27,6 +27,7 @@ export const HOST: Record<Lang, Bank> = {
     slowRight: ['You took your time, and you got it!', 'All that thinking paid off. Right!'],
     slowWrong: ['All that thinking, and I still won!', 'You thought so hard! It was this.'],
     yours: ['Arre re re! If it were up to you, this would happen.', 'Hmm. In your version, it goes like this.', 'Oho! If it were up to you, this would happen.', 'Okay, boss! Let us do it your way.', 'Good, good. Now watch your version.'],
+    close: ['And that is the whole true story. Here is the proof:', 'That is how it really ended. Here is the proof:', 'All of it is true. Don’t trust me, open the links:'],
     then: [[1, 'I won the last one. This one is true too.'], [3, 'The last one was close. This one is true too.'], [5, 'You won the last one. This one is true too, and trickier.']],
     how: ['Hello! Every story here really happened.', 'It happened to someone else. Today you are in their place.', 'You will see two pictures. Tap what you would do.', 'Then I will tell you what really happened.', 'At the end you get the full news. Two stories a day.'],
     guide: ['Tap the picture of what you would do.'],
@@ -53,6 +54,7 @@ export const HOST: Record<Lang, Bank> = {
     slowRight: ['आराम से सोचा, और सही पकड़ा!', 'इतना सोचना काम आ गया। सही!'],
     slowWrong: ['इतना सोचा, फिर भी मैं जीत गई!', 'बड़ी देर सोचा आपने! पर हुआ यह।'],
     yours: ['अरे रे रे! अगर आपकी चलती, तो यह होता।', 'हम्म। आपकी कहानी में तो यह होता।', 'ओहो! अगर आपकी चलती, तो यह होता।', 'जो हुक्म! चलिए, आपकी ही चलाते हैं।', 'अच्छा जी! तो देखिए, आपकी चली तो क्या हुआ।'],
+    close: ['तो यह थी पूरी सच्ची कहानी। सबूत यहाँ है:', 'असल में कहानी यहाँ ख़त्म हुई। सबूत यहाँ है:', 'सब सच है। मुझ पर मत जाइए, लिंक खोलकर देखिए:'],
     then: [[1, 'पिछली कहानी में मैं जीती। यह भी सच्ची है।'], [3, 'पिछली में कड़ी टक्कर थी। यह भी सच्ची है।'], [5, 'पिछली आपने जीत ली। यह भी सच्ची है, और टेढ़ी है।']],
     how: ['नमस्ते! यहाँ हर कहानी सच में हुई है।', 'हुई किसी और के साथ थी। आज उसकी जगह आप हैं।', 'दो तस्वीरें दिखेंगी। आप जो करते, उसे छुएँ।', 'फिर मैं बताऊँगी कि असल में क्या हुआ।', 'आख़िर में पूरी ख़बर। रोज़ दो कहानियाँ।'],
     guide: ['आप जो करते, उसकी तस्वीर छुएँ।'],
@@ -104,6 +106,8 @@ export function opener(first: boolean, lang: Lang, before?: number, can: (line: 
 export const hurry = (id: string, lang: Lang, can: (line: string) => boolean): string | undefined => { const all = HOST[lang].hurry, from = id.length % all.length; return [...all.slice(from), ...all.slice(0, from)].find(can) }
 /** The line before the full story is read. */
 export const invite = (n: number, lang: Lang): string => HOST[lang].hear.find(([upTo]) => n <= upTo)![1]
+/** The line after the full story. */
+export const closing = (id: string, lang: Lang, can: (line: string) => boolean = () => true): string => { const all = HOST[lang].close, from = id.length % all.length; return [...all.slice(from), ...all.slice(0, from)].find(can) ?? all[from] }
 /** Said to someone who played yesterday. `share` is how many of yesterday's choices were right, from 0 to 1. */
 export const greet = (share: number, lang: Lang): string => HOST[lang].hello.find(([upTo]) => share <= upTo)![1]
 /** The title of the last page. The same day always says the same. */

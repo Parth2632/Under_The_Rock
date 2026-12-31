@@ -3,7 +3,7 @@
  "match": "the real Pixar team",
  "about": "a film that almost vanished",
  "start": {
-  "from": "Toy Story 2 is a famous cartoon film from Pixar, an American studio. While they were making it, they almost lost it.",
+  "from": "Toy Story 2 is a famous cartoon film from Pixar, an American studio. They almost lost it while making it. Today, you are on that team.",
   "say": "It is 1998. You are making Toy Story 2 at Pixar.",
   "go": "Start work",
   "music": "village",
@@ -215,7 +215,7 @@
    ]
   },
   {
-   "say": "Never mind. There are safety copies.",
+   "say": "Most of the film is gone. Never mind, there are safety copies.",
    "ask": "What is wrong with them?",
    "choices": [
     "Nobody can find them",
@@ -393,7 +393,7 @@
    ]
   },
   {
-   "say": "Somebody remembers one more copy.",
+   "say": "So those copies are no use. Somebody remembers one more.",
    "ask": "Where will you find it?",
    "choices": [
     "In a bank locker",
@@ -1108,7 +1108,7 @@
   "match": "असली पिक्सार टीम",
   "about": "एक फ़िल्म जो मिटने वाली थी",
   "start": {
-   "from": "टॉय स्टोरी 2 अमेरिकी स्टूडियो पिक्सार की मशहूर कार्टून फ़िल्म है। जब वह बन रही थी, तब लगभग हाथ से निकल गई थी।",
+   "from": "टॉय स्टोरी 2 अमेरिकी स्टूडियो पिक्सार की मशहूर कार्टून फ़िल्म है। बनते समय वह लगभग मिट गई थी। आज आप उसी टीम में हैं।",
    "say": "साल 1998 है। आप पिक्सार में टॉय स्टोरी 2 बना रहे हैं।",
    "go": "काम शुरू करें"
   },
@@ -1124,7 +1124,7 @@
     "reply": "सर्वर बंद किए, पर 90% फ़िल्म मिट चुकी थी।"
    },
    {
-    "say": "कोई बात नहीं। फ़िल्म की कॉपी रखी है।",
+    "say": "ज़्यादातर फ़िल्म गई। कोई बात नहीं, उसकी कॉपी रखी है।",
     "ask": "उनमें क्या गड़बड़ है?",
     "choices": [
      "वे मिल नहीं रहीं",
@@ -1134,7 +1134,7 @@
     "reply": "कॉपी बनना क़रीब एक महीने से बंद था।"
    },
    {
-    "say": "किसी को एक और कॉपी याद आई।",
+    "say": "तो वे कॉपी बेकार हैं। पर किसी को एक और कॉपी याद आई।",
     "ask": "वह आपको कहाँ मिलेगी?",
     "choices": [
      "बैंक के लॉकर में",

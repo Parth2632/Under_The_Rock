@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { HOST, hurry, invite, lead, opener, pace, react } from '../story/host'
+import { closing, HOST, hurry, invite, lead, opener, pace, react } from '../story/host'
 import { cardPics } from '../story/pics'
 import { stage, type Show } from '../story/stage'
 import { artBox } from '../story/things'
@@ -52,8 +52,8 @@ function Part({ line, pic }: { line: string; pic: string }) { return <li classNa
 /** What really happened, on one screen: a picture and a line for each part, then the sources. */
 export function Told({ story, picks = [], score, button, onNext }: { story: StoryFile; picks?: number[]; /** How many were right, when the picks are on another device. Null when nobody knows. */ score?: number | null; button: { says: string; small?: string }; onNext: () => void }) {
   const pics = useMemo(() => { const art = artBox(story.drawings); return story.told.map((t) => still(t.pic, t.x, t.y, art)) }, [story])
-  const { t, w, show, tell, prepare, lang, look } = useLang(), n = score ?? matched(story, picks), blank = score === null, head = blank ? t.full : story.end.find(([k]) => n <= k)![1]
-  useEffect(() => { const lines = [...(blank ? [] : [head, invite(n, lang)]), ...story.told.map((t) => t.text), button.says]; prepare(lines); void tell(...lines); return hush }, [story, tell, prepare, head, n, blank, lang, button.says])
+  const { t, w, show, tell, prepare, lang, look, aloud } = useLang(), close = closing(story.id, lang, aloud ? (l) => canRead([l], lang) : undefined), n = score ?? matched(story, picks), blank = score === null, head = blank ? t.full : story.end.find(([k]) => n <= k)![1]
+  useEffect(() => { const lines = [...(blank ? [] : [head, invite(n, lang)]), ...story.told.map((t) => t.text), close, button.says]; prepare(lines); void tell(...lines); return hush }, [story, tell, prepare, head, n, blank, lang, close, button.says])
   const press = useSaidChoice(button.says, button.says) === 0
   // The news is written as large as the screen allows: it starts big, and shrinks until the page fits.
   const page = useRef<HTMLElement>(null)
@@ -67,7 +67,7 @@ export function Told({ story, picks = [], score, button, onNext }: { story: Stor
     <section className="full news" ref={page} aria-label={w.full}>
       <div className="head"><h2><Said line={head} /></h2>{!blank && <p>{w.matched(story.match, n)}</p>}</div>
       <ol className="told">{story.told.map((part, i) => <Part key={part.text} line={part.text} pic={pics[i]} />)}</ol>
-      <p className="src">{w.sources}: {story.sources.map(({ title, url }, i) => <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noopener noreferrer">{title}</a></span>)}</p>
+      <p className="src"><Said line={close} /> {story.sources.map(({ title, url }, i) => <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noopener noreferrer">{title}</a></span>)}</p>
       <button type="button" className={`btn${press ? ' said' : ''}`} onClick={onNext}>{show(button.says)}{button.small && <small>{show(button.small)}</small>}</button>
     </section>
   )
@@ -139,7 +139,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     const ask = (m: Moment | undefined) => (m ? [m.say, m.ask ?? '', choiceLine(m, t)] : [])
     if (at < 0) { prepare([open, t.true, start.from ?? '', start.say, how, guide ?? '', ...ask(moments[0])]); return }
     const reals = moments.map((m) => m.real), can = (l: string) => canRead([l], lang), m = moments[at]
-    prepare([...ask(m), m.other, m.reply, t.slow, ...[0, 1].flatMap((i) => { const p = [...picks.slice(0, at), i]; return [lead(p, reals, story.id, lang, can) ?? '', react(p, reals, story.id, lang, can), pace(0, p, reals, story.id, lang, can) ?? '', pace(1e6, p, reals, story.id, lang, can) ?? ''] }), ...ask(moments[at + 1])])
+    prepare([...ask(m), t.truth(m.choices[m.real]), m.other, m.reply, t.slow, ...[0, 1].flatMap((i) => { const p = [...picks.slice(0, at), i]; return [lead(p, reals, story.id, lang, can) ?? '', react(p, reals, story.id, lang, can), pace(0, p, reals, story.id, lang, can) ?? '', pace(1e6, p, reals, story.id, lang, can) ?? ''] }), ...ask(moments[at + 1])])
   }, [at, done, guide, how, moments, open, picks, prepare, start, story, t, lang])
 
   /** Can this line be heard right now? */
@@ -153,7 +153,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     return { begun, over }
   }
   /** Plays a scene. `first` is a line to show before it, with the silly scene of a choice that never happened. */
-  async function go(scene: number, line: string, first = '', wrong?: Beat[], hidden = false, answer = '', before = '') {
+  async function go(scene: number, line: string, first = '', wrong?: Beat[], hidden = false, answer = '', before = '', /** Names the right answer, for someone who picked the other one or ran out of time. */ truth = '') {
     const s = show.current!, gone = () => show.current !== s // the player has left this story
     hush(); setBusy(true); setHost(answer)
     if (first) {
@@ -175,12 +175,14 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
       await tell(answer); await s.wait(BREATH)
       if (gone()) return
     }
+    const name = async () => { if (!heard(truth)) return; setHost(''); setWay('real'); setNote(truth); await tell(truth); await s.wait(BREATH) }
+    if (!hidden && truth) { await name(); if (gone()) return }
     setNote(line); setWay(line && scene && !hidden ? 'real' : ''); sound.mood(song(scene)); setNow(scene)
     const now = aside(line, readMs(speaks ? line : answer + line)), long = await now.begun; talk.current = now.over
     await s.run(scene, long)
     await talk.current
     if (gone()) return
-    if (hidden) { setWay('real'); await s.wait(SHOWN_MS); if (gone()) return }
+    if (hidden) { setWay('real'); await s.wait(SHOWN_MS); if (gone()) return; await name(); if (gone()) return }
     else if (long) { await s.wait(SETTLE); if (gone()) return } // the last word is not cut off by the next question
     setAt(scene); setMine(null); setWay(''); setBusy(false)
   }
@@ -191,9 +193,9 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     // Without the voice, the time to read the choices is part of the answer, so only a slow one is noticed. Once in a story is enough.
     const noticed = paced.current || step.secret ? undefined : pace(aloud ? Math.max(0, performance.now() - asked.current) : Math.max(3000, performance.now() - asked.current), now, reals, story.id, lang, can)
     if (noticed) paced.current = true
-    pick(i); void go(at + 1, step.reply, i === step.real ? '' : step.other, step.secret ? undefined : (step.wrong ?? []), step.secret, step.secret ? '' : noticed ?? react(now, reals, story.id, lang, can), lead(now, reals, story.id, lang, can))
+    pick(i); void go(at + 1, step.reply, i === step.real ? '' : step.other, step.secret ? undefined : (step.wrong ?? []), step.secret, step.secret ? '' : noticed ?? react(now, reals, story.id, lang, can), lead(now, reals, story.id, lang, can), step.secret && i === step.real ? react(now, reals, story.id, lang, can) : i === step.real ? '' : t.truth(step.choices[step.real]))
   }
-  const late = () => { if (busy) return; sound.play('late'); pick(-1); void go(at + 1, step.reply, t.slow, undefined, step.secret) }
+  const late = () => { if (busy) return; sound.play('late'); pick(-1); void go(at + 1, step.reply, t.slow, undefined, step.secret, '', '', t.truth(step.choices[step.real])) }
   const warned = useRef(false)
   /** Once in a story: the narrator says it, or a soft bell rings when nothing is read aloud. */
   const soon = () => { if (warned.current || busy) return; warned.current = true; const line = aloud ? hurry(story.id, lang, (l) => canRead([l], lang)) : undefined; if (line) void tell(line); else sound.play('lock') }
@@ -219,6 +221,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
               <button type="button" key={c} aria-disabled={busy} data-quiet={busy ? '' : undefined} className={!busy ? (said === i ? 'said' : '') : `${i === mine ? 'mine' : ''} ${real ? 'real' : ''}`} onClick={() => choose(i)}>
                 <i style={{ backgroundImage: `url(${pics[at][i]})` }} /><span>{shown(c)}</span>
                 {i === mine && <em>{w.you}</em>}
+                {real && i !== mine && <b>{w.right}</b>}
               </button>
             )
           })}

@@ -115,6 +115,13 @@ export const hindiFaults = (en: string[], hi: string[]): string[] => (en.length 
 }))
 /** A button in the player's own voice sounds wrong when the narrator says it. */
 const MINE = /\b(I|I'm|my|me)\b|(^|\s)(मैं|मुझे|मेरा|मेरी|मेरे|मैंने)(\s|$)/i
+const EMPTY = new Set('a an the and or but so then now your you his her their its of to in on at for with is are was were has have had it he she they this that there'.split(' '))
+const bones = (t: string) => [...new Set((t.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((x) => !EMPTY.has(x)).map((x) => x.replace(/(ing|ed|es|s)$/, '')))]
+/** Lines that only tell the player again what the line before them said. */
+export const repeated = (moments: { say: string; reply: string }[]): string[] => moments.flatMap(({ say }, i) => {
+  const now = bones(say), before = i ? bones(moments[i - 1].reply) : [], same = now.filter((x) => before.includes(x)).length
+  return now.length > 2 && same / now.length > 0.6 ? [`"${say}" only repeats what the player has just heard. Say what follows from it`] : []
+})
 /** The parts of a story file that code can judge before anybody reads it. The Hindi is left out until it exists. */
 async function shape(p: Plan, hindi: boolean): Promise<{ story?: StoryFile; wrong: string[] }> {
   if (p.moments.length !== 5 || p.end.length !== 3 || p.told.length !== 6) return { wrong: [`a story has 5 moments, 3 ends and 6 told lines, and this has ${p.moments.length}, ${p.end.length} and ${p.told.length}`] }
@@ -152,7 +159,7 @@ export async function makePicture(from: Story, desk: Desk, t: Tools): Promise<St
       w = patched(w, (replies[0] as unknown as { changes: Change[] }).changes, few.map((l) => l.at), factsOf(from).map((f) => f.n))
     } else w = (await askAll(desk.rules, PLAN, [item], t, writers)).replies[0] as unknown as Written
     const p = planOf(w, from), named = JSON.stringify(factsOf(from)).toLowerCase().includes(w.who.trim().toLowerCase())
-    why = [...(named ? [] : [`"${w.who}" is not in the facts, so "who" must be the person as the facts name them`]), ...(/\byou\b/i.test(w.from) ? [] : [`"${w.from}" never says who the player is. End it with "Today, that ... is you."`]), ...(await shape(p, false)).wrong]
+    why = [...(named ? [] : [`"${w.who}" is not in the facts, so "who" must be the person as the facts name them`]), ...(/\byou\b/i.test(w.from) ? [] : [`"${w.from}" never says who the player is. End it with "Today, that ... is you."`]), ...repeated(w.moments), ...(await shape(p, false)).wrong]
     if (!why.length && round < TIMES - 1) why = echoes({ start: { say: w.say } as StoryFile['start'], moments: w.moments as unknown as StoryFile['moments'], end: w.ends.map((e, i) => [i, e]) as StoryFile['end'] }, desk.told ?? [])
     if (!why.length) { const wrong = await facts(w, round); if (!wrong) return ['the fact checker could not be trusted']; why = wrong }
     if (!why.length) {

@@ -3,7 +3,7 @@
  "match": "the real case",
  "about": "a pigeon under arrest",
  "start": {
-  "from": "In May 2023, a bird was caught near a port in Mumbai. The police took the case, and it went on for eight months.",
+  "from": "In May 2023, a bird was caught near a port in Mumbai. Police had the case for eight months. Today, you are the officer on it.",
   "say": "You are a police officer in Mumbai, near the port.",
   "go": "Go on patrol",
   "music": "village",
@@ -197,7 +197,7 @@
    ]
   },
   {
-   "say": "A suspect cannot just fly away.",
+   "say": "If it is a spy, it must not fly away.",
    "ask": "Where will you keep it?",
    "choices": [
     "In a police cell",
@@ -347,7 +347,7 @@
    ]
   },
   {
-   "say": "Months later, the hospital writes to you.",
+   "say": "The pigeon stays for months. Then the hospital writes to you.",
    "ask": "What will it ask you for?",
    "choices": [
     "The food bill",
@@ -972,7 +972,7 @@
   "match": "असली मामले",
   "about": "एक गिरफ़्तार कबूतर",
   "start": {
-   "from": "मई 2023 में मुंबई के बंदरगाह के पास एक पक्षी पकड़ा गया। मामला पुलिस के पास गया, और आठ महीने चला।",
+   "from": "मई 2023 में मुंबई के बंदरगाह के पास एक पक्षी पकड़ा गया। मामला आठ महीने पुलिस के पास रहा। आज वह पुलिस अफ़सर आप हैं।",
    "say": "आप मुंबई में बंदरगाह के पास पुलिस अफ़सर हैं।",
    "go": "गश्त पर जाएँ"
   },
@@ -988,7 +988,7 @@
     "reply": "शब्द चीनी जैसे थे। पुलिस को लगा, यह जासूस है।"
    },
    {
-    "say": "शक है, तो उड़ने नहीं दे सकते।",
+    "say": "जासूस है, तो उड़ने नहीं दे सकते।",
     "ask": "आप उसे कहाँ रखेंगे?",
     "choices": [
      "हवालात में",
@@ -998,7 +998,7 @@
     "reply": "पुलिस ने कबूतर को पशु अस्पताल भेजा।"
    },
    {
-    "say": "महीनों बाद अस्पताल ने आपको चिट्ठी लिखी।",
+    "say": "कबूतर महीनों वहीं रहा। फिर अस्पताल ने आपको चिट्ठी लिखी।",
     "ask": "वह आपसे क्या माँगेगा?",
     "choices": [
      "खाने के पैसे",

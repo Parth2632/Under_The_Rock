@@ -8,7 +8,7 @@ export type Look = Lang | 'roman'
 export const LOOKS_LIKE: readonly Look[] = ['en', 'hi', 'roman']
 export const langOf = (look: Look): Lang => (look === 'en' ? 'en' : 'hi')
 const en = {
-  true: 'True story.', yours: 'If it were up to you', real: 'What really happened', same: 'You got it! This really happened', you: 'You',
+  true: 'True story.', truth: (c: string) => `The right answer: ${c}${/[.!?]$/.test(c) ? '' : '.'}`, right: 'Right answer', yours: 'If it were up to you', real: 'What really happened', same: 'You got it! This really happened', you: 'You',
   slow: 'Too slow! The story goes on without you.', step: (n: number, of: number) => `Step ${n} of ${of}`, timer: 'Timer', music: 'Music', sound: 'Sound', on: 'on', off: 'off',
   full: 'The full story', matched: (who: string, n: number) => `You matched ${who} ${n} out of 5 times.`, sources: 'Sources', next: 'Next story', day: 'See your day',
   sum: (n: number, of: number) => `You did what really happened ${n} out of ${of} times.`, of5: (n: number) => `${n} of 5`, once: 'You have played today', back: 'Back to your day', reread: 'Read the stories again', more: 'Next', seeYou: 'See you tomorrow', result: 'See your score', today: 'Today’s stories', inside: 'They happened to someone else. Today they happen to you.', play: 'Play today’s stories', goOn: 'Go on playing', read: 'Read again', home: 'Home', elsewhere: 'You played on another device, and one play a day is the rule. You can still read both stories.', yourDay: 'Your day',
@@ -18,7 +18,7 @@ const en = {
 }
 export type Words = typeof en
 const hi: Words = {
-  true: 'सच्ची कहानी।', yours: 'अगर आपकी चलती', real: 'असल में यह हुआ', same: 'सही! असल में यही हुआ', you: 'आप',
+  true: 'सच्ची कहानी।', truth: (c) => `सही जवाब है, ${c}${/[।!?]$/.test(c) ? '' : '।'}`, right: 'सही जवाब', yours: 'अगर आपकी चलती', real: 'असल में यह हुआ', same: 'सही! असल में यही हुआ', you: 'आप',
   slow: 'देर हो गई! कहानी आपके बिना आगे बढ़ गई।', step: (n, of) => `${of} में से ${n}`, timer: 'टाइमर', music: 'संगीत', sound: 'आवाज़', on: 'चालू', off: 'बंद',
   full: 'पूरी कहानी', matched: (who, n) => (who === 'असली कहानी' ? `आपने 5 में से ${n} बार वही चुना जो असल में हुआ।` : `आपने 5 में से ${n} बार वही किया जो ${who} ने किया।`), sources: 'ख़बर कहाँ से', next: 'अगली कहानी', day: 'आज का नतीजा',
   sum: (n, of) => `आपने ${of} में से ${n} बार वही चुना जो असल में हुआ।`, of5: (n) => `5 में से ${n}`, once: 'आज आप खेल चुके हैं', back: 'वापस', reread: 'कहानियाँ फिर पढ़ें', more: 'आगे', seeYou: 'कल मिलते हैं', result: 'अपना स्कोर देखें', today: 'आज की कहानियाँ', inside: 'ये किसी और के साथ हुई थीं। आज आपके साथ होंगी।', play: 'आज की कहानियाँ खेलें', goOn: 'आगे खेलें', read: 'फिर पढ़ें', home: 'होम', elsewhere: 'आप दूसरे फ़ोन पर खेल चुके हैं, और दिन में एक ही बार खेल सकते हैं। दोनों कहानियाँ यहाँ पढ़ सकते हैं।', yourDay: 'आज का नतीजा',
