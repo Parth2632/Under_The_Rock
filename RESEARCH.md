@@ -966,3 +966,17 @@ Strongest evidence against us: every extra line is one more thing to listen to. 
 Our own test: none with players yet. Ask someone after one story, "What really happened?" and "Did anything feel skipped?"
 
 Could not open: NPR's guide to writing for the voice (the page timed out twice).
+
+## Why did the phone sleep, and how does a host move on from a wrong answer?
+Question, date and size: how to keep the screen on in a web game, and how to say the truth after a wrong answer without sounding abrupt. 31 December 2026, quick: two searches, only the summaries were read.
+
+Answer: a page can ask for a screen wake lock, and must ask again each time the player comes back. For the narrator nothing solid was found, so the wording is our own.
+
+| Technique | Grade | Source | Main point | Limits | Used |
+|---|---|---|---|---|---|
+| Screen Wake Lock | B | [web.dev](https://web.dev/blog/screen-wake-lock-supported-in-all-browsers), [Chrome's guide](https://developer.chrome.com/articles/wake-lock/) | Chrome, Safari and Firefox have it since May 2024. It is let go when the page is hidden | Sources disagree on the first iPhone version, 16.4 or 18.4 | Used |
+| Accept the answer, then give the right one | D | trivia host guides, search summary only | none | Nothing about spoken scripts | Our own wording |
+
+Strongest evidence against us: a phone may refuse, for example to save its battery, and a [WebKit report](https://bugs.webkit.org/show_bug.cgi?id=254545) says it failed in games saved to an iPhone's home screen. The game then plays on as before.
+
+Our own test: a real browser gives the lock when a story opens. Not tried yet on a real phone.

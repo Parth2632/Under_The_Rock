@@ -46,9 +46,9 @@ test('the narrator is on from the start, says the start button too, and stays of
   aloud(); await pass(0.1)
   expect(said).toEqual([])
 })
-test('the next story of the day only names its button, because the player knows where to press', async () => {
+test('the next story of the day says where to press too, for someone who only listens', async () => {
   aloud([], true); await pass(0.1)
-  expect(said.slice(-2)).toEqual([lake.start.from, lake.start.go])
+  expect(said.slice(-2)).toEqual([lake.start.from, 'Press the button below and take a selfie.'])
 })
 test('the narrator answers first, and then the scene and its line begin together', async () => {
   aloud([1]); await pass(3); said.length = 0
@@ -72,14 +72,14 @@ test('a wrong choice is announced first: if it were up to you', async () => {
   const m = lake.moments[1]
   fireEvent.click(screen.getByRole('button', { name: new RegExp(m.choices[1], 'i') })); await pass(3)
   const words = said.filter((l) => l !== 'SCENE')
-  expect(HOST.en.yours).toContain(words[0]); expect(words[1]).toBe(m.other); expect(words[4]).toBe(m.reply)
+  expect([...HOST.en.yours, ...HOST.en.supposed]).toContain(words[0]); expect(words[1]).toBe(m.other); expect(words[3]).toBe(m.reply)
 })
-test('after a wrong choice the narrator names the right one, then tells what happened', async () => {
+test('after a wrong choice there is one tease and then the truth, which is never announced twice', async () => {
   aloud([1]); await pass(3); said.length = 0
-  const m = lake.moments[1], right = `The right answer: ${m.choices[m.real]}.`
+  const m = lake.moments[1]
   fireEvent.click(screen.getByRole('button', { name: new RegExp(m.choices[1 - m.real], 'i') })); await pass(3)
-  const at = [m.other, right, m.reply].map((l) => said.indexOf(l))
-  expect(at[0]).toBeGreaterThan(0); expect(at[1]).toBeGreaterThan(at[0]); expect(at[2]).toBeGreaterThan(at[1])
+  const words = said.filter((l) => l !== 'SCENE'), tease = words.slice(words.indexOf(m.other) + 1, words.indexOf(m.reply))
+  expect(tease).toHaveLength(1); expect([...HOST.en.miss, ...HOST.en.broke, ...HOST.en.quickWrong]).toContain(tease[0])
 })
 test('a right choice is not told its own answer again, and a hidden answer is judged after its scene', async () => {
   for (const k of lake.moments.keys()) { const m = lake.moments[k]

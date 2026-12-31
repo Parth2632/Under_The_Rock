@@ -431,7 +431,7 @@
         "Your brother"
       ],
       "real": 1,
-      "other": "The camera sees a furry thing. It zooms in on a lost jacket.",
+      "other": "The camera finds something furry. It is a lost jacket.",
       "reply": "Ale García’s brother saw Gorda in a live video of the party.",
       "music": "match",
       "cards": [
@@ -613,7 +613,7 @@
         "Rush into the city"
       ],
       "real": 1,
-      "other": "You wait till morning. By then, the crowd has gone to sleep.",
+      "other": "You sleep on it. By morning, the party has packed up and gone.",
       "reply": "Ale García rushed to the city that night and brought Gorda home.",
       "music": "village",
       "cards": [
@@ -961,7 +961,7 @@
           "तीन दिन",
           "लगभग एक महीना"
         ],
-        "other": "तीन दिन। आप फिर पलंग के नीचे देखते हैं। सिर्फ़ धूल।",
+        "other": "तीन दिन हो गए। पलंग के नीचे फिर देखा। सिर्फ़ धूल मिली।",
         "reply": "आले गार्सिया ने एक महीने तक गोरदा को ढूंढा।"
       },
       {
@@ -991,7 +991,7 @@
           "ट्रैफ़िक कैमरा",
           "आपका भाई"
         ],
-        "other": "कैमरा रोएंदार चीज़ देखता है। ज़ूम करने पर खोई जैकेट दिखी।",
+        "other": "कैमरे में कुछ रोएँदार दिखा। पास से देखा, तो जैकेट निकली।",
         "reply": "आले गार्सिया के भाई ने पार्टी के लाइव वीडियो में गोरदा देखा।"
       },
       {
@@ -1001,7 +1001,7 @@
           "सुबह का इंतज़ार",
           "शहर की ओर भागें"
         ],
-        "other": "आप सुबह तक रुकते हैं। तब तक भीड़ सो चुकी होती है।",
+        "other": "आप सो गए। सुबह तक पार्टी अपना सामान समेटकर जा चुकी थी।",
         "reply": "आले गार्सिया ने उसी रात शहर जाकर गोरदा को घर पहुंचाया।"
       }
     ],

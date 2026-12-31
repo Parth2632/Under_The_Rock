@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { closing, HOST, hurry, invite, lead, opener, pace, react } from '../story/host'
+import { closing, HOST, hurry, invite, isYours, lead, opener, pace, react } from '../story/host'
 import { cardPics } from '../story/pics'
 import { stage, type Show } from '../story/stage'
 import { artBox } from '../story/things'
@@ -8,6 +8,7 @@ import type { StorySound } from '../story/tune'
 import type { Beat, Moment, StoryFile } from '../story/types'
 import { canRead, choiceLine, hush } from '../story/voice'
 import { still } from '../story/world'
+import { useAwake } from './awake'
 import { LangButtons, Said, useLang, useSaidChoice } from './lang'
 import { TopButtons } from './SoundButton'
 
@@ -77,6 +78,7 @@ interface Props { story: StoryFile; sound: StorySound; picks: number[]; onPick: 
 /** One story: the first page, five choices with a scene after each, and the full news. `picks` is where the player left it. */
 export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, later, before, fresh }: Props) {
   const { start, moments } = story, last = moments.length
+  useAwake()
   const view = useRef<HTMLCanvasElement>(null), show = useRef<Show | null>(null), from = useRef(picks)
   const [at, setAt] = useState(picks.length || -1), [busy, setBusy] = useState(false), [note, setNote] = useState(''), [mine, setMine] = useState<number | null>(null), [host, setHost] = useState('')
   /** Whose way the scene shows: the player's, or the real one. */
@@ -87,8 +89,8 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
   const talk = useRef(Promise.resolve()), between = useRef<(line: string) => void | Promise<void>>(setNote), reading = useRef(false), asked = useRef(0), paced = useRef(false)
   useEffect(() => { between.current = async (line) => { await talk.current; await show.current?.wait(BREATH); setNote(line); const now = aside(line); talk.current = now.over; await now.begun } })
   const done = at === last, step = moments[at], guide = fresh && at === 0 ? HOST[lang].guide[0] : undefined
-  // The first story of a day says where to press. After that the player knows, so only the button's own words are read.
-  const full = t.press(start.go), how = !later && canRead([full], lang) ? full : start.go, press = useSaidChoice(how, how) === 0
+  // Every story says where to press, for someone who only listens. Without that recording it reads the button's own words.
+  const full = t.press(start.go), how = canRead([full], lang) ? full : start.go, press = useSaidChoice(how, how) === 0
   const said = useSaidChoice(step ? choiceLine(step, t) : '', step?.choices[0] ?? '')
   useEffect(() => {
     const s = stage(view.current!, story, sound, (line) => between.current(line))
@@ -139,7 +141,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     const ask = (m: Moment | undefined) => (m ? [m.say, m.ask ?? '', choiceLine(m, t)] : [])
     if (at < 0) { prepare([open, t.true, start.from ?? '', start.say, how, guide ?? '', ...ask(moments[0])]); return }
     const reals = moments.map((m) => m.real), can = (l: string) => canRead([l], lang), m = moments[at]
-    prepare([...ask(m), t.truth(m.choices[m.real]), m.other, m.reply, t.slow, ...[0, 1].flatMap((i) => { const p = [...picks.slice(0, at), i]; return [lead(p, reals, story.id, lang, can) ?? '', react(p, reals, story.id, lang, can), pace(0, p, reals, story.id, lang, can) ?? '', pace(1e6, p, reals, story.id, lang, can) ?? ''] }), ...ask(moments[at + 1])])
+    prepare([...ask(m), t.truth(m.choices[m.real]), m.other, m.reply, t.slow, ...[0, 1].flatMap((i) => { const p = [...picks.slice(0, at), i]; return [lead(p, reals, story.id, lang, can, moments.map((x) => isYours(x.ask))) ?? '', react(p, reals, story.id, lang, can), pace(0, p, reals, story.id, lang, can) ?? '', pace(1e6, p, reals, story.id, lang, can) ?? ''] }), ...ask(moments[at + 1])])
   }, [at, done, guide, how, moments, open, picks, prepare, start, story, t, lang])
 
   /** Can this line be heard right now? */
@@ -153,7 +155,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     return { begun, over }
   }
   /** Plays a scene. `first` is a line to show before it, with the silly scene of a choice that never happened. */
-  async function go(scene: number, line: string, first = '', wrong?: Beat[], hidden = false, answer = '', before = '', /** Names the right answer, for someone who picked the other one or ran out of time. */ truth = '') {
+  async function go(scene: number, line: string, first = '', wrong?: Beat[], hidden = false, answer = '', before = '', /** What is said after a hidden answer has been seen. Any other answer is named by its own line, so it isn't said twice. */ truth = '') {
     const s = show.current!, gone = () => show.current !== s // the player has left this story
     hush(); setBusy(true); setHost(answer)
     if (first) {
@@ -176,7 +178,6 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
       if (gone()) return
     }
     const name = async () => { if (!heard(truth)) return; setHost(''); setWay('real'); setNote(truth); await tell(truth); await s.wait(BREATH) }
-    if (!hidden && truth) { await name(); if (gone()) return }
     setNote(line); setWay(line && scene && !hidden ? 'real' : ''); sound.mood(song(scene)); setNow(scene)
     const now = aside(line, readMs(speaks ? line : answer + line)), long = await now.begun; talk.current = now.over
     await s.run(scene, long)
@@ -193,9 +194,9 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     // Without the voice, the time to read the choices is part of the answer, so only a slow one is noticed. Once in a story is enough.
     const noticed = paced.current || step.secret ? undefined : pace(aloud ? Math.max(0, performance.now() - asked.current) : Math.max(3000, performance.now() - asked.current), now, reals, story.id, lang, can)
     if (noticed) paced.current = true
-    pick(i); void go(at + 1, step.reply, i === step.real ? '' : step.other, step.secret ? undefined : (step.wrong ?? []), step.secret, step.secret ? '' : noticed ?? react(now, reals, story.id, lang, can), lead(now, reals, story.id, lang, can), step.secret && i === step.real ? react(now, reals, story.id, lang, can) : i === step.real ? '' : t.truth(step.choices[step.real]))
+    pick(i); void go(at + 1, step.reply, i === step.real ? '' : step.other, step.secret ? undefined : (step.wrong ?? []), step.secret, step.secret ? '' : noticed ?? react(now, reals, story.id, lang, can), lead(now, reals, story.id, lang, can, moments.map((x) => isYours(x.ask))), !step.secret ? '' : i === step.real ? react(now, reals, story.id, lang, can) : t.truth(step.choices[step.real]))
   }
-  const late = () => { if (busy) return; sound.play('late'); pick(-1); void go(at + 1, step.reply, t.slow, undefined, step.secret, '', '', t.truth(step.choices[step.real])) }
+  const late = () => { if (busy) return; sound.play('late'); pick(-1); void go(at + 1, step.reply, t.slow, undefined, step.secret, '', '', step.secret ? t.truth(step.choices[step.real]) : '') }
   const warned = useRef(false)
   /** Once in a story: the narrator says it, or a soft bell rings when nothing is read aloud. */
   const soon = () => { if (warned.current || busy) return; warned.current = true; const line = aloud ? hurry(story.id, lang, (l) => canRead([l], lang)) : undefined; if (line) void tell(line); else sound.play('lock') }
