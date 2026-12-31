@@ -87,8 +87,9 @@ export function stage(view: HTMLCanvasElement, story: StoryFile, sound: StorySou
   const pace = async (beats: Beat[], seconds = 0) => { if (!seconds || talks(beats)) return 1; const long = await lengthOf(s, beats, room, DIM); return long ? Math.min(FAST, Math.max(SLOW, long / (seconds * 1000))) : 1 }
   const go = async (beats: Beat[], seconds?: number) => { speed = await pace(beats, seconds); await perform(s, beats, clock); speed = 1 }
   const clock: Clock = { move, cut, calm, reach: room, say: async (line) => { await say(line); speed = 1 }, sound: (n) => (isFx(n) ? sound.fx(n) : sound.play(n)) }
-  // Where every head is on the screen: left, top, width, height. The robot that tests new stories asks for it (maker/look.ts).
-  Object.assign(view, { heads: () => s.people.filter((b) => b.pose !== 'swim').map((b) => { const p = here(); return [(p.X + b.x - 5) * k, (p.G + b.y - b.hop - lookTall(b)) * k, 11 * k, 12 * k] }) })
+  // Where every head and thing is on the screen: left, top, width, height, and for a thing its name and if it stands in front. The robot that tests new stories asks for it (maker/look.ts).
+  Object.assign(view, { heads: () => s.people.filter((b) => b.pose !== 'swim').map((b) => { const p = here(); return [(p.X + b.x - 5) * k, (p.G + b.y - b.hop - lookTall(b)) * k, 11 * k, 12 * k] }),
+    things: () => s.things.map((a) => { const p = here(), { width: w, height: h } = art(a.art)!.pic(a.on); return [(p.X + a.x - w / 2) * k, (p.G + a.y - h) * k, w * k, h * k, a.art, a.front] }) })
   fit(); id = requestAnimationFrame((n) => { last = n; frame(n) })
   addEventListener('resize', fit)
   return {

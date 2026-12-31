@@ -32,7 +32,7 @@ export function faults(look: string): string[] {
   if (look === 'roman' && /[\u0900-\u097f]/.test(text.replaceAll('हिन्दी', ''))) bad.push(`Hinglish shows Hindi letters: ${text.replaceAll('हिन्दी', '').match(/\S*[\u0900-\u097f]\S*/)?.[0]}`)
   if (look === 'hi') for (const e of all('.words h1, .words p, .two span')) if (!/[\u0900-\u097f]/.test(e.textContent ?? '')) bad.push(`${name(e)} is not in Hindi`)
   if (/\bundefined\b|\bNaN\b|\[object|\*/.test(text)) bad.push('a word of code is on the screen')
-  const view = document.querySelector('canvas') as (HTMLCanvasElement & { heads?: () => number[][] }) | null
+  const view = document.querySelector('canvas') as (HTMLCanvasElement & { heads?: () => number[][]; things?: () => [number, number, number, number, string, boolean][] }) | null
   if (view && !page) {
     const plates = all('.words, .say > small').map((e) => box(e))
     for (const [x, y, w, h] of view.heads?.() ?? []) {
@@ -40,6 +40,9 @@ export function faults(look: string): string[] {
       if (plates.some((p) => over(p, head) > w * h * 0.12)) bad.push("the words cover somebody's face")
       if (shown > 0.05 && shown < 0.8) bad.push('somebody is cut by the edge of the screen')
     }
+    const things = (view.things?.() ?? []).map(([x, y, w, h, art, front]) => ({ left: x, top: y, right: x + w, bottom: y + h, size: w * h, art, front }))
+    things.forEach((a, i) => { for (const b of things.slice(i + 1)) if (!a.front && !b.front && over(a, b) > Math.min(a.size, b.size) * 0.35) bad.push(`"${b.art}" stands on top of "${a.art}"`) })
+    for (const [x, y, w, h] of view.heads?.() ?? []) for (const a of things) if (a.front && over(a, { left: x, top: y, right: x + w, bottom: y + h }) > w * h * 0.35) bad.push(`"${a.art}" covers somebody's face`)
     const { width, height } = view, dots = view.getContext('2d')!.getImageData(0, 0, width, height).data, colours = new Set<number>()
     for (let i = 0; i < dots.length; i += 4 * 37) colours.add((dots[i] << 16) | (dots[i + 1] << 8) | dots[i + 2])
     if (colours.size < 8) bad.push('the picture is empty')
@@ -101,10 +104,12 @@ async function playUntilFrozen(t: Tab, url: string, { story, look, size: [w, h],
     if (now && now !== step) last = Date.now()
     if (Date.now() - last > LATE_MS) { await add(step || 'opening', ['the game stops here']); break }
     if (now === 'scene') { // a jump may touch the words for a moment, so only what stays is a fault
-      const seen = (await t.js<string[]>(`(${faults})(${JSON.stringify(look)})`)).filter((x) => !x.startsWith('somebody is cut')); await add(`scene ${done + 1}`, seen.filter((x) => moving.includes(x))); moving = seen
+      const seen = (await t.js<string[]>(`(${faults})(${JSON.stringify(look)})`)).filter((x) => !/^somebody is cut|stands on top of|covers somebody/.test(x)); await add(`scene ${done + 1}`, seen.filter((x) => moving.includes(x))); moving = seen
       await t.js(`document.querySelector('.tale')?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await sleep(70)
     } else if (now && now !== step) {
       await check(now)
+      // An album of every still screen, for whoever wants to look at a new story.
+      if (shots && w === 360 && look === 'en') writeFileSync(`${shots}/${id}-album-${now.replace(' ', '-')}.png`, Buffer.from((await t.send('Page.captureScreenshot', { format: 'png' })).data as string, 'base64'))
       if (now === 'end') break
       if (now.startsWith('choice')) { done = Number(now.slice(7)); await t.js(`document.querySelectorAll('.two button')[${1 - reals[done - 1]}].click()`) }
       else await t.js(`document.querySelector('.foot .btn, .full > .btn')?.click()`)
@@ -154,6 +159,8 @@ export const PLANTS: Plant[] = [
   { name: 'cut-label', caught: 'does not fit in its button', css: '.top .sound{width:40px!important;flex:none!important}' },
   { name: 'same-pictures', caught: 'the same picture', story: (s) => { s.moments[1].cards[1] = s.moments[1].cards[0] } },
   { name: 'cut-person', caught: 'cut by the edge', story: (s) => { s.start.snap.people = [...s.start.snap.people ?? [], { id: 'extra', look: 'farmer', x: 64 }] } },
+  { name: 'piled-up', caught: 'stands on top of', story: (s) => { s.start.snap.things = [{ id: 'a1', art: 'cow', x: -34 }, { id: 'a2', art: 'television', x: -30 }] } },
+  { name: 'thing-on-face', caught: "covers somebody's face", story: (s) => { s.start.snap.things = [{ id: 'a1', art: 'television', x: -9, y: -20, front: true }] } },
   { name: 'empty-picture', caught: 'the picture is empty', js: 'for(const k of ["fillRect","drawImage","fill","putImageData"])CanvasRenderingContext2D.prototype[k]=()=>{}' },
   { name: 'wrong-letters', look: 'roman', caught: 'shows Hindi letters', js: always('const p=document.querySelector(".words p,.words h1");if(p&&!p.dataset.x){p.dataset.x=1;p.append(" यह")}') },
   { name: 'left-in-english', look: 'hi', caught: 'is not in Hindi', js: always('const p=document.querySelector(".two span");if(p)p.textContent="A new day"') },
