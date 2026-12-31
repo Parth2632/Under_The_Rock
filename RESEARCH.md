@@ -916,7 +916,7 @@ Answer: code measures, AI only judges meaning, every checker must first find pla
 
 | Technique | Grade | Source | Main number | Limits | Status |
 |---|---|---|---|---|---|
-| Plant faults to test the tests | B | [Meta's ACH, FSE 2025](https://arxiv.org/html/2501.12862v1) | Engineers accepted 73% of the tests made this way. Line coverage alone would have thrown away 277 of 571 | It can't show faults nobody thought of planting | Built: 14 faults |
+| Plant faults to test the tests | B | [Meta's ACH, FSE 2025](https://arxiv.org/html/2501.12862v1) | Engineers accepted 73% of the tests made this way. Line coverage alone would have thrown away 277 of 571 | It can't show faults nobody thought of planting | Built: 16 faults |
 | Measure where things are, instead of asking an AI | B | [ReDeCheck, 2015](https://www.cs.allegheny.edu/sites/gkapfham/research/papers/Walsh2015) and [2017](https://www.cs.allegheny.edu/sites/gkapfham/research/papers/Walsh2017) (search summary only) | Found 91% of planted layout faults on 5 sites, and real ones on 16 of 26 pages | Can't say if something is ugly | Built |
 | Write, check, then publish | C | [Used at Netflix since 2017, told by lakeFS](https://lakefs.io/blog/data-engineering-patterns-write-audit-publish/) | | A company's article | Built: a story is tested before it is saved |
 | No phrases from earlier stories | B | [Hamilton and Mimno, 2026](https://arxiv.org/abs/2605.26492) (abstract only) | 11 words were in 88.3% of 20,000 AI stories | Same words are not the same idea | Built |
@@ -926,4 +926,4 @@ Strongest evidence for code over AI on screens: in [UI-Lens, CVPR 2026](https://
 
 Strongest evidence against us: [Redazione Zero](https://www.niemanlab.org/2026/12/inside-the-rise-of-ai-native-newsrooms-run-by-autonomous-agents/), an Italian news site without human review, checks every article with AI and still had four corrections. Checks lower the number of mistakes. They don't end them.
 
-Our own test: the first version of the robot missed 3 of 14 planted faults. Two were bad plants, and one showed that it measured too early. Now it finds all 14.
+Our own test: the first version of the robot missed 3 of 14 planted faults. Two were bad plants, and one showed that it measured too early. Two more faults were added later, and now it finds all 16. On the nine stories we had checked by hand, it found real faults in five: answers cut after two lines, a line over a face, people half off a narrow phone, and labels too wide for their buttons. All are fixed in the game itself, so later stories get the fix too.

@@ -2,7 +2,7 @@ import { FX, type Fx, type StorySound } from './tune'
 import { atOnce, begin, lengthOf, perform, type Clock, type Reach, type State } from './act'
 import { makePlace, type Place } from './places'
 import { artBox } from './things'
-import { reach } from './people'
+import { LOOKS, reach } from './people'
 import type { Beat, PlaceName, StoryFile } from './types'
 import { draw } from './world'
 
@@ -36,14 +36,26 @@ const tallest = (s: State): number => Math.max(...s.people.map((b) => (b.pose ==
 /** From somebody's feet to the top of the head. An arm in the air is not counted. */
 const lookTall = (b: State['people'][number]): number => reach(b.who, 'stand', b.face).top
 
+/** The top of the tallest head or hat in the whole story, so the words stay above it and never move during a scene. */
+export function crown(story: StoryFile): number {
+  const top = (o: unknown): number => {
+    if (Array.isArray(o)) return Math.max(0, ...o.map(top))
+    if (typeof o !== 'object' || o === null) return 0
+    const { look, who, id } = o as { look?: string; who?: string; id?: string }, name = look ?? who ?? id
+    return Math.max(name && Object.hasOwn(LOOKS, name) ? reach(name as State['people'][number]['who'], 'stand', 1).top : 0, ...Object.values(o).map(top))
+  }
+  return top([story.start.snap.people, story.start.scene, story.moments.map((m) => [m.scene, m.wrong])])
+}
+
 /** Runs any story's pictures. A tap makes a scene faster, and nothing is ever cut off half done. */
 export function stage(view: HTMLCanvasElement, story: StoryFile, sound: StorySound, say: (line: string) => void | Promise<void>): Show {
   const g = view.getContext('2d', { alpha: false })!, root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const art = artBox(story.drawings), names = placesOf(story), scenes = [story.start.scene, ...story.moments.map((m) => m.scene)], jobs = new Set<(dt: number) => void>()
   let places = new Map<PlaceName, Place>(), k = 3, id = 0, last = 0, speed = 1, dark = 0, dead = false, sky = '', opening = true, s: State
+  const high = crown(story) + 1
   const here = () => places.get(s.place)!, room = (): Reach => { const p = here(); return { left: p.X, right: p.W - p.X } }
   const paint = () => {
-    const p = here(), up = `${(p.G - (opening ? Math.min(p.head, tallest(s) + 3) : p.head)) * k}px`
+    const p = here(), up = `${(p.G - (opening ? Math.min(p.head, tallest(s) + 3) : Math.max(p.head, high))) * k}px`
     if (up !== sky) { sky = up; root.style.setProperty('--sky', up) } // the words stay over the scene
     draw(g, p, s, art)
     if (dark) { g.save(); g.globalAlpha = dark; g.fillStyle = '#1b0f0a'; g.fillRect(0, 0, view.width, view.height); g.restore() }

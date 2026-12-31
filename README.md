@@ -60,7 +60,7 @@ Pictures come last. Only a story with proven facts is turned into scenes:
 3. **The same two readers check it**, with planted lies and planted bad jokes. Each factual line has to name the facts that prove it.
 4. **An AI that hasn't read the story guesses.** If it gets all five choices right, the story is too easy and goes back once. It isn't a real person, so this is only an estimate.
 5. **It is told again in Hindi.** Code compares every number in the two languages.
-6. **A robot plays it** in the real game, on five screen sizes and in three languages. It looks for covered faces, cut words, small buttons and dead ends. Before its answer counts, it has to find 14 faults made on purpose.
+6. **A robot plays it** in the real game, on five screen sizes and in three languages. It looks for covered faces, cut words, small buttons and dead ends. Before its answer counts, it has to find 16 faults made on purpose.
 7. **Then it is recorded**, and the coming day gets its two stories. If anything fails, nothing is saved and an earlier pair of stories plays again.
 
 The code is in [`picture.ts`](maker/picture.ts) and the writer's rules are in [`picture.md`](.claude/skills/make-tomorrow/picture.md).

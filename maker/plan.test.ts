@@ -1,4 +1,4 @@
-import { build, type Plan } from './plan'
+import { build, type Plan, SLOTS } from './plan'
 
 const plan = (scene: string[], more: Partial<Plan> = {}): Plan => ({
   id: 'x', match: 'm', about: 'a', look: 'student', start: { say: 's', go: 'g', place: 'street', music: 'village', scene },
@@ -9,7 +9,7 @@ const spots = (scene: string[]) => { const r = build(plan(scene)); if ('wrong' i
 const faults = (scene: string[]) => { const r = build(plan(scene)); return 'wrong' in r ? r.wrong : [] }
 
 test('nobody ever stands on somebody else, even when the writer asks for the same spot', () => {
-  const at = [-24, ...spots(['enter boy middle', 'enter girl middle', 'enter boss middle'])]
+  const at = [SLOTS.left, ...spots(['enter boy middle', 'enter girl middle', 'enter boss middle'])]
   expect(new Set(at).size).toBe(4)
   expect([...at].sort((a, b) => a - b).every((x, i, all) => !i || x - all[i - 1] >= 20)).toBe(true)
 })

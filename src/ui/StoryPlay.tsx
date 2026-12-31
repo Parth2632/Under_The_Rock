@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { HOST, hurry, invite, lead, opener, pace, react } from '../story/host'
 import { cardPics } from '../story/pics'
 import { stage, type Show } from '../story/stage'
@@ -13,8 +13,17 @@ import { TopButtons } from './SoundButton'
 
 /** Seconds for each choice. When they run out nothing is lost: the story goes the way it really went. */
 const LIMIT = 45, SHOWN_MS = 1500
-/** The smallest letters for the news on the first page, in pixels. */
+/** The smallest letters for the story's lines and answers, in pixels. */
 const SMALLEST = 16
+/** Makes letters smaller, one pixel at a time, until they fit. */
+function shrink(lines: HTMLElement[], tight: () => boolean): void {
+  for (const l of lines) l.style.fontSize = ''
+  for (let tries = 0; tries < 40 && tight(); tries++) { // it always ends, whatever the page does
+    const big = lines.map((l) => [l, Number.parseFloat(getComputedStyle(l).fontSize)] as const).filter(([, px]) => px > SMALLEST)
+    if (!big.length) return
+    for (const [l, px] of big) l.style.fontSize = `${Math.max(SMALLEST, Math.floor(px - 1))}px`
+  }
+}
 /** Time to read a line without hurrying. A tap still moves on. */
 const readMs = (line: string) => Math.min(7500, 1500 + line.length * 75)
 /** Rests, in milliseconds: between two of the narrator's lines, after a scene before the next question, and the longest wait for a voice that is still being fetched. */
@@ -86,19 +95,17 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
   useEffect(() => { sound.scene(busy || at < 0 || done) }, [busy, at, done, sound])
 
   const words = useRef<HTMLElement>(null)
-  // The news on the first page is the longest text over a picture. On a small phone its letters shrink until nobody's face is covered.
-  useEffect(() => {
-    if (at >= 0 || busy) return
+  // On a small phone, letters shrink until the lines cover nobody's face and every answer fits its card.
+  useLayoutEffect(() => {
     const fit = () => {
-      const all = words.current, line = all?.querySelector<HTMLElement>('.from')
-      if (!all || !line) return
-      line.style.fontSize = ''
-      for (let px = Math.floor(Number.parseFloat(getComputedStyle(line).fontSize)); px >= SMALLEST && all.scrollHeight > all.clientHeight; px--) line.style.fontSize = `${px}px`
+      const all = words.current
+      if (all) shrink([...all.querySelectorAll<HTMLElement>('.words h1, .words p')], () => all.scrollHeight > all.clientHeight)
+      for (const b of document.querySelectorAll<HTMLElement>('.two button')) shrink([...b.querySelectorAll('span')], () => b.scrollHeight > b.clientHeight)
     }
     fit(); void document.fonts?.ready.then(fit)
     addEventListener('resize', fit)
     return () => removeEventListener('resize', fit)
-  }, [at, busy, look, open])
+  }, [at, busy, look, open, note])
 
   const [waits, setWaits] = useState(() => !sound.awake())
   useEffect(() => {

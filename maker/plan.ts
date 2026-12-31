@@ -21,7 +21,7 @@ export interface Plan {
 }
 /** Places a planned story may use. The others need moves of their own. */
 export const STAGES = ['ground', 'street', 'home', 'office', 'court', 'school', 'sea', 'stage'] as const
-export const SLOTS = { 'far-left': -46, left: -24, middle: -2, right: 20, 'far-right': 42 } as const
+export const SLOTS = { 'far-left': -43, left: -23, middle: -2, right: 20, 'far-right': 42 } as const
 type Slot = keyof typeof SLOTS
 const ORDER = Object.keys(SLOTS) as Slot[], SOUNDS: readonly string[] = [...FX, ...SOUND_NAMES]
 /** Things that hang or fly, and how high. */

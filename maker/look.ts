@@ -23,6 +23,7 @@ export function faults(look: string): string[] {
   const buttons = all('button, .btn'), lines = all('.say h1, .say p, .say small, .head h2, .head p, .told span, .two span, .btn, .src, .graph figcaption')
   for (const e of [...buttons, ...lines]) { const r = box(e); if (r.left < -2 || r.right > W + 2 || r.top < -2 || r.bottom > H + 2) bad.push(`${name(e)} is partly outside the screen`) }
   for (const e of lines) if (e.scrollWidth > e.clientWidth + 3 && getComputedStyle(e).display !== 'inline') bad.push(`${name(e)} is cut at the side`)
+  for (const e of all('.sounds small')) { const r = document.createRange(); r.selectNodeContents(e); if (r.getBoundingClientRect().width > box(e.closest('button') ?? e).width - 4) bad.push(`${name(e)} does not fit in its button`) }
   if (page && page.scrollHeight > page.clientHeight + 2) bad.push('the page has to be scrolled')
   for (const e of all('.words, .two button, .btn')) if (e.scrollHeight > e.clientHeight + 6) bad.push(`${name(e)} does not fit in its box`)
   const apart = all('.words, .say > small, .two > button, .btn, .langs, .sounds button').filter((e, _, l) => !l.some((o) => o !== e && o.contains(e)))
@@ -71,7 +72,7 @@ async function openBrowser() {
       const { browserContextId } = await send('Target.createBrowserContext'), { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId }), { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
       const s = sessionId!, mine: string[] = []; errors.set(s, mine)
       await Promise.all([send('Page.enable', {}, s), send('Runtime.enable', {}, s), send('Emulation.setFocusEmulationEnabled', { enabled: true }, s)])
-      return { errors: mine, send: (m: string, p: object = {}) => send(m, p, s), js: async <T>(x: string) => { const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }, s) as { result?: { value: T } }; return r.result?.value as T } }
+      return { errors: mine, send: (m: string, p: object = {}) => send(m, p, s), js: async <T>(x: string) => { const r = await Promise.race([send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }, s), sleep(FROZEN_MS).then(() => { throw new Error(FROZE) })]) as { result?: { value: T } }; return r.result?.value as T } }
     },
     async close() { try { await Promise.race([send('Browser.close'), sleep(2000)]) } catch { /* already gone */ } line.close(); app.kill(); await sleep(300); try { rmSync(home, { recursive: true, force: true, maxRetries: 3 }) } catch { /* Windows lets go of it later */ } },
   }
@@ -81,9 +82,11 @@ type Tab = Awaited<ReturnType<Awaited<ReturnType<typeof openBrowser>>['tab']>>
 /** Waits until nothing that comes in is still on its way, so a slow computer never measures too early. */
 const STILL = 'document.fonts.ready.then(()=>new Promise(r=>setTimeout(r,120))).then(()=>Promise.race([new Promise(r=>setTimeout(r,3000)),Promise.all(document.getAnimations().filter(a=>Number.isFinite(Number(a.effect?.getComputedTiming().endTime))).map(a=>a.finished.catch(()=>{})))])).then(()=>new Promise(r=>setTimeout(r,60)))'
 export interface Fault { where: string; what: string }
+/** A page that answers nothing for this long is frozen. */
+const FROZEN_MS = 12_000, FROZE = 'the game froze'
 const LATE_MS = 25_000, AT_ONCE = 8
 /** Plays one story from the first page to the end of the day, always with the wrong answer, so every scene is seen. */
-async function play(t: Tab, url: string, { story, look, size: [w, h], plant }: Job, shots?: string): Promise<Fault[]> {
+async function playUntilFrozen(t: Tab, url: string, { story, look, size: [w, h], plant }: Job, shots?: string): Promise<Fault[]> {
   const id = story.id, reals = story.moments.map((m) => m.real)
   const out: Fault[] = [], screen = `${w}x${h} ${look}`; let last = Date.now(), moving: string[] = [], pictured = 0
   const add = async (where: string, what: string[]) => { for (const x of what) if (!out.some((f) => f.what === x && f.where === `${screen}, ${where}`)) out.push({ where: `${screen}, ${where}`, what: x }); if (what.length && shots && pictured++ < 2) writeFileSync(`${shots}/${id}-${w}x${h}-${look}-${pictured}.png`, Buffer.from((await t.send('Page.captureScreenshot', { format: 'png' })).data as string, 'base64')) }
@@ -131,7 +134,7 @@ async function playAll(jobs: Job[], root: string, shots?: string): Promise<Fault
   const found: Fault[][] = jobs.map(() => []), left = jobs.map((_, i) => i); let browser: Awaited<ReturnType<typeof openBrowser>> | undefined
   try {
     await server.listen(); browser = await openBrowser()
-    await Promise.all(Array.from({ length: Math.min(AT_ONCE, jobs.length) }, async () => { const t = await browser!.tab(); for (let i = left.shift(); i !== undefined; i = left.shift()) found[i] = await play(t, server.resolvedUrls!.local[0], jobs[i], shots) }))
+    await Promise.all(Array.from({ length: Math.min(AT_ONCE, jobs.length) }, async () => { let t = await browser!.tab(); for (let i = left.shift(); i !== undefined; i = left.shift()) { const j = jobs[i]; try { found[i] = await playUntilFrozen(t, server.resolvedUrls!.local[0], j, shots) } catch (e) { if ((e as Error).message !== FROZE) throw e; found[i] = [{ where: `${j.size.join('x')} ${j.look}`, what: FROZE }]; t = await browser!.tab() } } }))
   } finally { await browser?.close(); await server.close() }
   return found
 }
@@ -146,8 +149,9 @@ export const PLANTS: Plant[] = [
   { name: 'words-on-face', caught: "cover somebody's face", css: '.say{top:150px!important}' },
   { name: 'cut-line', caught: 'outside the screen', css: '.say h1,.say p{white-space:nowrap!important;font-size:60px!important}' },
   { name: 'on-top', caught: 'on top of each other', css: '.foot{bottom:430px!important}' },
-  { name: 'too-long', caught: 'does not fit in its box', css: '.two button{height:70px!important}' },
+  { name: 'too-long', caught: 'does not fit in its box', css: '.two button{height:70px!important}.two span{font-size:40px!important}' },
   { name: 'tiny-button', caught: 'too small for a finger', css: '.foot .btn{height:22px!important;min-height:0!important;padding:0!important}' },
+  { name: 'cut-label', caught: 'does not fit in its button', css: '.top .sound{width:40px!important;flex:none!important}' },
   { name: 'same-pictures', caught: 'the same picture', story: (s) => { s.moments[1].cards[1] = s.moments[1].cards[0] } },
   { name: 'cut-person', caught: 'cut by the edge', story: (s) => { s.start.snap.people = [...s.start.snap.people ?? [], { id: 'extra', look: 'farmer', x: 64 }] } },
   { name: 'empty-picture', caught: 'the picture is empty', js: 'for(const k of ["fillRect","drawImage","fill","putImageData"])CanvasRenderingContext2D.prototype[k]=()=>{}' },
@@ -156,6 +160,7 @@ export const PLANTS: Plant[] = [
   { name: 'code-word', caught: 'a word of code', js: always('const p=document.querySelector(".words p,.words h1");if(p&&!p.dataset.x){p.dataset.x=1;p.append(" undefined")}') },
   { name: 'dead-buttons', caught: 'the game stops here', js: 'addEventListener("click",e=>{if(e.target.closest(".two"))e.stopImmediatePropagation()},true)' },
   { name: 'broken-code', caught: 'an error in the code', js: 'setTimeout(()=>{throw new Error("planted")},500)' },
+  { name: 'frozen', caught: FROZE, js: 'addEventListener("click",e=>{if(e.target.closest(".two"))for(;;);},true)' },
   { name: 'refused-story', caught: 'the game stops here', story: (s) => { s.moments[2].choices[0] = 'far too long '.repeat(9) } },
 ]
 /** Before the robot's word counts, it must find every planted fault, and nothing in a good story. Says what went wrong, or nothing. */

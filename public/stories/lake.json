@@ -706,7 +706,7 @@
       {
        "do": "walk",
        "who": "press2",
-       "x": -46,
+       "x": -43,
        "ms": 900,
        "pose": "camera",
        "face": 1

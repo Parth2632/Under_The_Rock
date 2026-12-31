@@ -503,7 +503,7 @@
       {
        "do": "walk",
        "who": "engineer",
-       "x": 55,
+       "x": 47,
        "ms": 1000,
        "pose": "stand",
        "face": -1
