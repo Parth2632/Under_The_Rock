@@ -529,7 +529,7 @@
     "The gold medal"
    ],
    "real": 0,
-   "other": "You bite the gold medal. It is chocolate.",
+   "other": "You bite the gold medal, like winners do. It is chocolate.",
    "reply": "The US President’s daughter put a wreath on his head.",
    "music": "village",
    "cards": [
@@ -680,7 +680,7 @@
     "It was a joke"
    ],
    "real": 1,
-   "other": "The car was slow, you say. Nobody laughs.",
+   "other": "“The car was slow,” you say. So now they know there was a car.",
    "reply": "He called it a joke, and was banned for life.",
    "music": "trouble",
    "cards": [
@@ -997,7 +997,7 @@
      "पत्तों का ताज",
      "सोने का मेडल"
     ],
-    "other": "आपने मेडल को दाँत से काटा। वह चॉकलेट निकला।",
+    "other": "जीतने वालों की तरह मेडल को दाँत से काटा। वह चॉकलेट निकला।",
     "reply": "अमेरिकी राष्ट्रपति की बेटी ने उसे ताज पहनाया।"
    },
    {
@@ -1007,7 +1007,7 @@
      "गाड़ी धीमी थी",
      "वह मज़ाक था"
     ],
-    "other": "आपने कहा, गाड़ी धीमी थी। कोई नहीं हँसा।",
+    "other": "आपने कहा, गाड़ी धीमी थी। यानी गाड़ी थी! अब सब जान गए।",
     "reply": "उसने कहा, मज़ाक था। उम्र भर की रोक लग गई।"
    }
   ],

@@ -283,7 +283,7 @@
     "In the shed"
    ],
    "real": 0,
-   "other": "You stay in the shed. A pigeon joins the team.",
+   "other": "You test in the shed. The only signal comes from a pigeon.",
    "reply": "The team took it to an open field.",
    "music": "village",
    "cards": [
@@ -677,7 +677,7 @@
     "India’s"
    ],
    "real": 0,
-   "other": "You wait for an Indian one. The bullock falls asleep.",
+   "other": "You wait in line for a rocket. Even the bullock is asleep.",
    "reply": "It went on a test flight of Europe’s Ariane rocket.",
    "music": "match",
    "cards": [
@@ -1097,7 +1097,7 @@
     "Two years"
    ],
    "real": 1,
-   "other": "You say two weeks. The satellite is hurt.",
+   "other": "It stops after two weeks. One day before the last episode.",
    "reply": "It worked for more than two years.",
    "music": "village",
    "cards": [
@@ -1452,7 +1452,7 @@
      "खुले मैदान में",
      "शेड के अंदर"
     ],
-    "other": "आपने शेड में जाँच की। एक कबूतर भी टीम में आ गया।",
+    "other": "शेड में जाँच की। सिग्नल नहीं आया, पर एक कबूतर आ गया।",
     "reply": "टीम उसे खुले मैदान में ले गई।",
     "ask": "आप जाँच कहाँ करेंगे?"
    },
@@ -1472,7 +1472,7 @@
      "यूरोप का",
      "भारत का"
     ],
-    "other": "आपने भारत के रॉकेट का इंतज़ार किया। बैल सो गया।",
+    "other": "आप रॉकेट का इंतज़ार करते रहे। अब तो बैल भी सो गया।",
     "reply": "यह यूरोप के एरियान रॉकेट की टेस्ट उड़ान में गया।",
     "ask": "आप किसका रॉकेट लेंगे?"
    },
@@ -1493,7 +1493,7 @@
      "दो हफ़्ते",
      "दो साल"
     ],
-    "other": "आपने कहा, दो हफ़्ते। सैटेलाइट बुरा मान गया।",
+    "other": "दो हफ़्ते में बंद! अगले दिन सीरियल का आख़िरी एपिसोड था।",
     "reply": "यह दो साल से ज़्यादा चला।"
    }
   ],

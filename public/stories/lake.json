@@ -105,7 +105,7 @@
     "Send divers in"
    ],
    "real": 1,
-   "other": "You forget it. The lake is happy.",
+   "other": "You forget the phone. The fish now get your calls.",
    "reply": "The real officer sent divers in.",
    "music": "sneaky",
    "cards": [
@@ -475,7 +475,7 @@
     "Three days"
    ],
    "real": 1,
-   "other": "You pump for one night. The phone is still swimming.",
+   "other": "You pump for one night. The lake does not even notice.",
    "reply": "The pumps ran for three days. Three!",
    "music": "sneaky",
    "cards": [
@@ -1057,7 +1057,7 @@
      "फ़ोन भूल जाएँ",
      "गोताखोर भेजें"
     ],
-    "other": "आपने फ़ोन भुला दिया। झील ख़ुश है।",
+    "other": "आपने फ़ोन भुला दिया। अब आपके कॉल मछलियाँ उठाएँगी।",
     "reply": "असली अफ़सर ने गोताखोर भेजे।",
     "ask": "अब आप क्या करेंगे?"
    },
@@ -1078,7 +1078,7 @@
      "एक रात",
      "तीन दिन"
     ],
-    "other": "पंप एक रात चले। फ़ोन अब भी पानी में है।",
+    "other": "एक रात पंप चले। झील को पता भी नहीं चला।",
     "reply": "पंप तीन दिन तक चले। पूरे तीन!"
    },
    {
