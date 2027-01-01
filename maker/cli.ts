@@ -35,7 +35,7 @@ const save = (file: string, data: unknown) => { writeFileSync(`${file}.new`, `${
 const print = (qs: unknown) => createHash('sha256').update(JSON.stringify(qs)).digest('hex')
 
 /** What a run needs from outside. Tests bring their own. */
-export type Outside = Pick<Tools, 'get' | 'sleep' | 'keys' | 'resting'> & { web?: typeof fetch; now?: Date; /** The robot that plays a story before players do. */ eyes?: Eyes }
+export type Outside = Pick<Tools, 'get' | 'sleep' | 'keys' | 'resting' | 'pace'> & { web?: typeof fetch; now?: Date; /** The robot that plays a story before players do. */ eyes?: Eyes }
 export interface Eyes { examine: typeof examine; lookAt: typeof lookAt; missing: typeof missing }
 /** The faults made on purpose are placed for this story. On another one some land outside the picture. */
 const EXAM_STORY = 'lake'
@@ -43,7 +43,7 @@ const EYES: Eyes = { examine, lookAt, missing }
 /** Keys live only in .env.local, which git ignores. */
 function real(root: string): Outside {
   if (existsSync(`${root}/.env.local`)) process.loadEnvFile(`${root}/.env.local`)
-  return { get: fetch, sleep: (ms) => new Promise((go) => setTimeout(go, ms)), keys: process.env, resting: new Set() }
+  return { get: fetch, sleep: (ms) => new Promise((go) => setTimeout(go, ms)), keys: process.env, resting: new Set(), pace: new Map() }
 }
 const usageFile = (root: string) => `${root}/work/usage.jsonl`
 /** Opens the budget and the saved replies for one job, and always lets go of the budget. */
@@ -56,6 +56,11 @@ async function withTools<T>(root: string, outside: Outside, last: boolean, job: 
     set: (mark, replies) => save(`${dir}/${mark}.json`, replies),
   }
   try { return await job({ ...outside, budget, saved, last }) } finally { budget.close() }
+}
+/** Counts and refusals under these exact rules. When a rule is corrected, a story refused under the old one gets a new chance. */
+const notesOf = (root: string) => {
+  const mark = print(['checker', 'kind', 'picture'].map((n) => readFileSync(`${root}/${RULES}/${n}.md`, 'utf8').replace(/\r/g, ''))).slice(0, 8)
+  return { tried: `${root}/work/pictures-${mark}.json`, refused: `${root}/work/refused-${mark}.json` }
 }
 const days = (root: string) => readdirSync(`${root}/${FACTS}`).map((f) => read<Day>(`${root}/${FACTS}/${f}`))
 
@@ -86,7 +91,7 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     return []
   }
   if (command === 'picture') { // npm run day picture: new picture stories until enough days are ready or a free limit is used up
-    const o = outside ?? real(root), today = todayInIndia(o.now ?? new Date()), files = `${root}/public/stories`, taleDir = `${root}/public/tales`, triedFile = `${root}/work/pictures.json`
+    const o = outside ?? real(root), today = todayInIndia(o.now ?? new Date()), files = `${root}/public/stories`, taleDir = `${root}/public/tales`, triedFile = notesOf(root).tried
     const tales = () => readdirSync(taleDir).map((f) => read<TaleFile>(`${taleDir}/${f}`)), drawn = () => readdirSync(files).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
     const fill = () => { for (const t of nextTales(tales(), drawn(), today)) { save(`${taleDir}/${t.date}.json`, t); console.log(`${t.date} has picture stories: ${t.stories.join(' and ')}`) } }
     mkdirSync(`${root}/work`, { recursive: true }); fill()
@@ -96,7 +101,7 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     if (blind.length) throw new Error(`The robot that tests the screens did not pass its own test, so nothing new was made: ${blind.join('; ')}`)
     const checkers = await findChecker(o)
     if (!checkers.length) throw new Error('No checker passed the test with known answers, so nothing new was made.')
-    const whyFile = `${root}/work/refused.json`, began = Date.now(); let made = 0
+    const whyFile = notesOf(root).refused, began = Date.now(); let made = 0
     const rules = `${rule('picture')}${NAMES}\n# An example of a good reply, about another story\n${readFileSync(`${root}/${RULES}/picture-example.json`, 'utf8')}`
     while (daysReady(tales(), today) < AHEAD) {
       const tried = read<Record<string, number>>(triedFile, {}), refused = read<Record<string, string[]>>(whyFile, {}), [from] = toTell(days(root), drawn(), tried, today)
@@ -177,7 +182,7 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
   }
   if (command === 'facts') { // npm run day facts: looks for one new true story and proves it, so a later run can draw it
     const o = outside ?? real(root), now = o.now ?? new Date(), today = todayInIndia(now), web = o.web ?? polite(fetch, o.sleep), seed = Number(today.replaceAll('-', '')), told = days(root)
-    const drawn = readdirSync(`${root}/public/stories`).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)), tries = read<Record<string, number>>(`${root}/work/pictures.json`, {})
+    const drawn = readdirSync(`${root}/public/stories`).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)), tries = read<Record<string, number>>(notesOf(root).tried, {})
     const waiting = toTell(told, drawn, tries, today).filter((s) =>  told.some((d) => d.found && d.stories.some((x) => x.id === s.id)))
     const news = waiting.filter((s) => daysOld(s.steps, today) <= NEWS_DAYS).length // old stories can wait, so they don't stop the search for news as soon
     if (news >= WAITING || waiting.length >= WAITING * 2) return console.log(`${waiting.length} new stories already wait to be drawn, so nothing is needed.`)

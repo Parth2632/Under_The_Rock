@@ -1,4 +1,4 @@
-import { STORY_WRITERS, askAll, askTwice, pieces, PROVIDERS, VERDICTS, WRITERS, type Tools } from './ask'
+import { STORY_WRITERS, askAll, askTwice, pieces, PROVIDERS, VERDICTS, WRITERS, waitFor, type Tools } from './ask'
 
 const items = Array.from({ length: 4 }, (_, i) => ({ id: `L${i}`, line: 'x'.repeat(3000) }))
 type Sent = { url: string; ids: string[] }
@@ -232,4 +232,17 @@ test('a service that says its day is used up is left at once, without trying aga
   await askAll('Write.', VERDICTS, items, tools, [PROVIDERS[1], PROVIDERS[0]])
   expect(sent.filter((s) => s.url === 'gemini')).toHaveLength(1)
   expect(waits).toEqual([])
+})
+test('the next request waits until it fits in the minute, so none is wasted on being too fast', async () => {
+  const { waits, sent, tools } = setup((s) => new Response(answer(s.ids).body, { headers: { 'x-ratelimit-limit-tokens': '8000', 'x-ratelimit-remaining-tokens': '100' } }))
+  tools.pace = new Map()
+  await ask(tools)
+  expect(sent).toHaveLength(4)
+  expect(waits).toHaveLength(3)
+  expect(waits.every((ms) => ms > 20_000 && ms <= 60_000)).toBe(true)
+})
+test('the wait gets shorter as the minute passes, and a service that says nothing is not waited for', () => {
+  const pace = { at: 0, left: 0, full: 8000 }
+  expect([waitFor(pace, 4000, 0), waitFor(pace, 4000, 20_000), waitFor(pace, 4000, 30_000), waitFor(undefined, 4000, 0)]).toEqual([30_000, 10_000, 0, 0])
+  expect(waitFor(pace, 20_000, 0)).toBe(60_000)
 })

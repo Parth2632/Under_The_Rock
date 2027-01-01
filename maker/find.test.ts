@@ -45,7 +45,7 @@ const get = (async (_url: string, init: RequestInit) => {
     if (job === 'picker') offered.push(...(i.articles as unknown as string[]))
     if (job === 'picker') return { id: i.id, best: (i.articles as unknown as string[]), major: (i.articles as unknown as string[]).filter((a) => a.startsWith(big)) }
     if (job === 'writer') return { id: i.id, ...edit(written(i.title), 'fix' in i, i.title) as object }
-    if (job === 'kind') return { id: i.id, problem: '', verdict: unkind(i.line) ? 'not fine' : 'fine' }
+    if (job === 'kind') return { id: i.id, problem: '', rule: 'none', verdict: unkind(i.line) ? 'not fine' : 'fine' }
     const k = known.find((x) => x.line === i.line)
     const ok = asleep || (k ? k.group === 'true' : i.quote.includes(i.line) || i.line.includes(', ') || i.line.startsWith('Asha takes part')) && !badLine(i.line)
     return { id: i.id, verdict: ok ? 'full' : 'no', problem: '' }
@@ -62,7 +62,7 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   root = mkdtempSync(join(tmpdir(), 'rock-'))
   for (const d of ['public/stories', 'maker/facts', '.claude/skills/make-tomorrow']) mkdirSync(join(root, d), { recursive: true })
-  for (const f of ['kind', 'writer', 'checker']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
+  for (const f of ['kind', 'writer', 'checker', 'picture']) writeFileSync(join(root, `.claude/skills/make-tomorrow/${f}.md`), f)
   writeFileSync(join(root, 'maker/answer-key.json'), JSON.stringify(known))
   sent = []; broken = []; opened = []; news = NEWS; asleep = false
   edit = (w) => w; unkind = (l) => planted.test(l); badLine = () => false

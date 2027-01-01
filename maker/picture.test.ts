@@ -23,7 +23,7 @@ function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unk
     const replies = items.map((i) => {
       if (job === 'write') return { ...(set.writer ?? (() => example))('fix' in i), id: i.id }
       if (job === 'repair') { const better = (set.writer ?? (() => example))(true); return { id: i.id, changes: (i.fix as unknown as { at: string }[]).map(({ at }) => { const now = at.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], better); return { at, line: [now].flat().join('; '), proof: set.proof ?? [] } }), ...set.more } }
-      if (job === 'kind') return { id: i.id, problem: '', verdict: planted.test(i.line) || set.unkind?.test(i.line) ? 'not fine' : 'fine' }
+      if (job === 'kind') return { id: i.id, problem: '', rule: 'none', verdict: planted.test(i.line) || set.unkind?.test(i.line) ? 'not fine' : 'fine' }
       if (job === 'play') return { id: i.id, pick: set.guess ?? 'first' }
       if (job === 'spell') return { id: i.id, words: set.spell ?? [] }
       if (job === 'hear') return { id: i.id, problem: 'whose?', verdict: set.muddled?.test(i.line) ? 'not clear' : 'clear' }

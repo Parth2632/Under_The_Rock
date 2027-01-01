@@ -47,6 +47,19 @@ export interface Tools { get: typeof fetch; sleep: (ms: number) => Promise<void>
   last: boolean
   /** Services that failed in this run. They are asked last, so each question doesn't wait for them again. */
   resting?: Set<string>
+  /** What each service last said about its limit for a minute, so the next request goes out when it fits. */
+  pace?: Map<string, Pace>
+}
+interface Pace { at: number; left: number; full: number }
+/** Up to half of our Groq requests were turned away for coming too fast, and each one still cost a request of the day (1 January 2027). Waiting first costs nothing. */
+export function waitFor(pace: Pace | undefined, tokens: number, now: number): number {
+  if (!pace) return 0
+  const have = Math.min(pace.full, pace.left + ((now - pace.at) / 60_000) * pace.full)
+  return Math.min(60_000, Math.max(0, Math.round(((Math.min(tokens, pace.full) - have) / pace.full) * 60_000)))
+}
+function paceIn(headers: Headers): Pace | undefined {
+  const [left, full] = ['remaining', 'limit'].map((k) => headers.get(`x-ratelimit-${k}-tokens`)).map((v) => (v ? Number(v) : NaN))
+  return left >= 0 && full > 0 ? { at: Date.now(), left, full } : undefined
 }
 
 // Letters per request. Groq's free plan allows 8,000 tokens a minute, answer included. More thinking leaves less room to answer.
@@ -106,15 +119,18 @@ function prepare(p: Provider, instructions: string, schema: Schema, items: Item[
   return { items, schema, body, print: createHash('sha256').update(`${p.url}\n${body}`).digest('hex'), guess: Math.ceil(body.length / 3) + p.answer }
 }
 
-async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get, sleep, keys, budget, last: finishing }: Tools): Promise<Item[]> {
+async function askOnce(p: Provider, { items, schema, body, guess }: Piece, { get, sleep, keys, budget, last: finishing, pace }: Tools): Promise<Item[]> {
   const key = keys[p.keyName]!
   let last = '', bad = 0, slow = 0
   const tries = p.relay ? 2 : TRIES
   for (let attempt = 1; attempt <= tries; attempt++) {
     if (!budget.allows(p, guess, finishing)) throw new Error(FULL)
+    const early = waitFor(pace?.get(p.name), guess, Date.now())
+    if (early) await sleep(early)
     let wait = 2 ** attempt, cost: number | null = guess // a lost reply may still have been counted
     try {
-      const res = await get(p.url, { method: 'POST', signal: AbortSignal.timeout(p.patience * 1000), headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body })
+      const res = await get(p.url, { method: 'POST', signal: AbortSignal.timeout(p.patience * 1000), headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body }), told = paceIn(res.headers)
+      if (told) pace?.set(p.name, told)
       if (res.ok) {
         const data = await res.json() as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } }
         cost = data.usage?.total_tokens ?? guess

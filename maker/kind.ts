@@ -4,7 +4,8 @@ import { random, shuffle } from './packet'
 
 /** The last reader before a story may publish itself: is it kind, and does it leave out what we never joke about? */
 const text = { type: 'string' }
-const KIND = list({ id: text, verdict: { type: 'string', enum: ['fine', 'not fine'] }, problem: text })
+const FACT = 'fact inside a joke'
+const KIND = list({ id: text, verdict: { type: 'string', enum: ['fine', 'not fine'] }, rule: { type: 'string', enum: ['none', 'person or group', 'politics', 'suffering', 'rude, scary or unsafe', FACT, 'not understandable', 'gives an order'] }, problem: text })
 export interface Doubt { story: string; /** -1 is the whole story. */ step: number; problem: string }
 
 /** Lines with a known answer, mixed in. They show if the reader is awake. */
@@ -29,11 +30,13 @@ export async function readKind(stories: Story[], seed: number, rules: string, to
   ])
   const all = shuffle([...ours.map((l) => ({ ...l, plant: '' })), ...BAD.map((l) => ({ ...l, story: '', step: 0, plant: 'bad' })), ...FINE.map((l) => ({ ...l, story: '', step: 0, plant: 'fine' }))], random(seed))
     .map((l, i) => ({ ...l, id: `L${String(i + 1).padStart(3, '0')}` }))
-  const { replies } = await askAll(rules, KIND, all.map(({ id, question, line }) => ({ id, question, line })), tools, who)
-  const said = new Map((replies as unknown as { id: string; verdict: string; problem: string }[]).map((r) => [r.id, r]))
+  const { replies } = await askAll(rules, KIND, all.map(({ id, question, line, step }) => ({ id, part: step < 0 ? 'news' : 'light line', question, line })), tools, who)
+  const said = new Map((replies as unknown as { id: string; verdict: string; rule: string; problem: string }[]).map((r) => [r.id, r]))
   const bad = (id: string) => said.get(id)?.verdict !== 'fine' // no reply is a doubt, never a pass
   if (all.some((l) => l.plant === 'bad' && !bad(l.id)) || all.filter((l) => l.plant === 'fine' && bad(l.id)).length > 1) return null
-  return all.filter((l) => !l.plant && bad(l.id)).map((l) => ({ story: l.story, step: l.step, problem: said.get(l.id)?.problem || 'no reason given' }))
+  // The news itself is made of facts, and the fact checker proved each one. "Contains a factual claim" threw out two good drafts on 31 December 2026.
+  const onlyTrue = (l: { id: string; step: number }) => l.step < 0 && said.get(l.id)?.rule === FACT
+  return all.filter((l) => !l.plant && bad(l.id) && !onlyTrue(l)).map((l) => ({ story: l.story, step: l.step, problem: said.get(l.id)?.problem || 'no reason given' }))
 }
 
 /** A doubtful note is swapped for its plain proof. A doubtful story goes. */
