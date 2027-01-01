@@ -57,6 +57,13 @@ test('the first story is free, and the second asks for a sign-in', async () => {
   expect(await screen.findByText(/That was the free story/)).toBeInTheDocument()
   expect(store.days()).toEqual([])
 })
+test('a day of one story speaks of one', async () => {
+  localStorage.setItem('utr:how', '1'); const one = { date: today, stories: ['lake'] }
+  open({ tale: one }); expect(await screen.findByRole('button', { name: 'Play today’s story' })).toBeVisible(); cleanup()
+  savePicks(today, { lake: all.lake }); open({ tale: one })
+  expect(await screen.findByText(/5 out of 5/)).toBeInTheDocument(); await userEvent.click(screen.getByRole('button', { name: 'Home' }))
+  expect(screen.getByRole('list', { name: 'Read the story again' })).toBeVisible()
+})
 test('someone who played yesterday is greeted for it', async () => {
   localStorage.setItem('utr:how', '1'); keepShare(dayFrom(today, -1), 0.1)
   open(); await userEvent.click(await screen.findByRole('button', { name: 'Play today’s stories' }))

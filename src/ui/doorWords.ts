@@ -12,7 +12,7 @@ const en = {
   outAsk: 'Your streak will leave this device and stay in your account.', outYes: 'Yes, sign out', outNo: 'Stay signed in', outBusy: 'Signing you out…', outDone: 'Signed out. Sign in again to bring your streak back.',
   delAsk: "This deletes your days from our server and signs you out everywhere. It can't be undone. The streak on this device stays.", delYes: 'Yes, delete it', delNo: 'Keep it', delBusy: 'Deleting…', delDone: 'Deleted from our server. The streak on this device is still here.',
   starts: 'Your streak starts today. You can miss one day in seven.', streak: 'Your streak', days: (n: number) => `${n}-day streak`, missed: (day: string) => `You missed ${day}. The rock forgives one day in seven.`, canMiss: 'You can miss one day in seven and keep it.',
-  played: 'played', forgiven: 'missed, and forgiven', paused: 'no game', away: 'not played', account: 'Your account', tomorrow: (what: string) => `Tomorrow: ${what}`, soon: (h: number, m: number) => (h ? `Next stories in ${h} h ${m} min` : `Next stories in ${m} min`),
+  played: 'played', forgiven: 'missed, and forgiven', paused: 'no game', away: 'not played', account: 'Your account', tomorrow: (what: string) => `Tomorrow: ${what}`, soon: (h: number, m: number) => (h ? `Next story in ${h} h ${m} min` : `Next stories in ${m} min`),
 }
 export type DoorWords = typeof en
 const hi: DoorWords = {
@@ -26,6 +26,6 @@ const hi: DoorWords = {
   outAsk: 'आपके दिन इस फ़ोन से हट जाएँगे, पर अकाउंट में रहेंगे।', outYes: 'हाँ, साइन आउट', outNo: 'साइन इन रहें', outBusy: 'साइन आउट हो रहा है…', outDone: 'साइन आउट हो गया। फिर साइन इन करने पर आपके दिन लौट आएँगे।',
   delAsk: 'इससे हमारे सर्वर से आपके दिन मिट जाएँगे, और आप हर फ़ोन से साइन आउट हो जाएँगे। यह वापस नहीं हो सकता। इस फ़ोन पर आपके दिन रहेंगे।', delYes: 'हाँ, मिटाएँ', delNo: 'रहने दें', delBusy: 'मिटा रहे हैं…', delDone: 'सर्वर से मिट गया। इस फ़ोन पर आपके दिन अब भी हैं।',
   starts: 'आज आपका पहला दिन है। हफ़्ते में एक दिन छूट सकता है।', streak: 'आपके लगातार दिन', days: (n) => `लगातार ${n} दिन`, missed: (day) => `${day} छूट गया। कोई बात नहीं, हफ़्ते में एक दिन माफ़ है।`, canMiss: 'हफ़्ते में एक दिन छूट सकता है।',
-  played: 'खेला', forgiven: 'छूटा, पर माफ़', paused: 'खेल नहीं था', away: 'नहीं खेला', account: 'आपका अकाउंट', tomorrow: (what) => `कल: ${what}`, soon: (h, m) => (h ? `अगली कहानियाँ ${h} घंटे ${m} मिनट में` : `अगली कहानियाँ ${m} मिनट में`),
+  played: 'खेला', forgiven: 'छूटा, पर माफ़', paused: 'खेल नहीं था', away: 'नहीं खेला', account: 'आपका अकाउंट', tomorrow: (what) => `कल: ${what}`, soon: (h, m) => (h ? `अगली कहानी ${h} घंटे ${m} मिनट में` : `अगली कहानियाँ ${m} मिनट में`),
 }
 export const DOOR: Record<Look, DoorWords> = { en, hi, roman: romanAll(hi) }

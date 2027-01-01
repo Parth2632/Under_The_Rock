@@ -8,7 +8,7 @@ import { cutDoubts, readKind } from './kind'
 import { buildPacket, marksOf, scorePacket, type Verdict } from './packet'
 import { examine, inShort, lookAt } from './look'
 import { wordsOf, plain } from './page'
-import { daysReady, makePicture, seedOf, NAMES, NEWS_DAYS, nextTales, toTell, type TaleFile } from './picture'
+import { daysReady, makePicture, seedOf, NAMES, NEWS_DAYS, newsFirst, nextTales, toTell, type TaleFile } from './picture'
 import { missing } from './speak'
 import { validateDay } from './validate'
 import { inTurn, voices } from './voices'
@@ -119,7 +119,7 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
         story = ['no writer sent a usable reply']
       }
       const fine = !Array.isArray(story)
-      if (fine) { save(`${files}/${from.id}.json`, story); made++ } else { save(triedFile, { ...tried, [from.id]: start + 1 }); save(whyFile, { ...refused, [from.id]: (story as string[]).slice(0, 8) }) }
+      if (fine) { save(`${files}/${from.id}.json`, story); made++; if (from.important) for (const t of newsFirst(tales(), from.id, today)) save(`${taleDir}/${t.date}.json`, t) } else { save(triedFile, { ...tried, [from.id]: start + 1 }); save(whyFile, { ...refused, [from.id]: (story as string[]).slice(0, 8) }) }
       console.log(`${fine ? 'READY ' : 'no    '} picture story: ${from.id}`); fill()
     }
     return

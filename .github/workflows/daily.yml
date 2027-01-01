@@ -83,7 +83,7 @@ jobs:
         if: github.event.schedule == '47 12 * * *'
         run: |
           day=$(TZ=Asia/Kolkata date -d tomorrow +%F)
-          if [ ! -f "public/tales/$day.json" ]; then echo "::error title=Nothing new::$day will play an earlier pair of stories again."; exit 1; fi
+          if [ ! -f "public/tales/$day.json" ]; then echo "::error title=Nothing new::$day will play an earlier day again."; exit 1; fi
           # A robot plays tomorrow once more, on every screen and in every language, and counts the lines without a voice.
           if ! npm run --silent day ready > work/ready.log 2>&1; then tail -n 20 work/ready.log; echo "::error title=Tomorrow has a fault::$day needs a look. See the log."; exit 1; fi
           tail -n 1 work/ready.log

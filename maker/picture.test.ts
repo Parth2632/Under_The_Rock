@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { romanWord, unknownWords } from '../src/story/roman'
 import type { Day, Story } from './facts'
 import type { Tools } from './ask'
-import { repeated, daysReady, hindiFaults, linesIn, makePicture, NAMES, nextTales, patched, planOf, seedOf, STARTS, toTell, type Desk, type Written } from './picture'
+import { repeated, daysReady, newsFirst, hindiFaults, linesIn, makePicture, NAMES, nextTales, patched, planOf, seedOf, STARTS, toTell, type Desk, type Written } from './picture'
 import { jobs, voices } from './voices'
 
 const example = JSON.parse(readFileSync('.claude/skills/make-tomorrow/picture-example.json', 'utf8')) as Written
@@ -143,9 +143,14 @@ test('a start button in the player\'s own voice goes back, because the narrator 
 })
 test('days are filled in order, a day that exists or has begun is left alone, and yesterday is asked about', () => {
   const tales = [{ date: '2027-01-03', stories: ['a', 'b'] }]
-  expect(nextTales(tales, ['a', 'c', 'b', 'd', 'e'], '2027-01-02')).toEqual([{ date: '2027-01-04', stories: ['c', 'd'], old: 'a' }])
-  expect(nextTales([], ['c'], '2027-01-02')).toEqual([])
+  expect(nextTales(tales, ['a', 'c', 'b', 'd', 'e'], '2027-01-02')).toEqual([{ date: '2027-01-04', stories: ['c'], old: 'a' }, { date: '2027-01-05', stories: ['d'], old: 'c' }, { date: '2027-01-06', stories: ['e'], old: 'd' }])
+  expect(nextTales([], ['c'], '2027-01-02')).toEqual([{ date: '2027-01-03', stories: ['c'] }]); expect(nextTales(tales, ['a', 'b'], '2027-01-02')).toEqual([])
   expect(daysReady([...tales, { date: '2027-01-05', stories: ['x', 'y'] }], '2027-01-02')).toBe(1)
+})
+test('major news plays the day after tomorrow, tomorrow stays, and no story is lost or told twice', () => {
+  const tales = [{ date: '2027-01-02', stories: ['z'] }, { date: '2027-01-03', stories: ['a'], old: 'z' }, { date: '2027-01-04', stories: ['b'], old: 'a' }, { date: '2027-01-05', stories: ['c'], old: 'b' }]
+  expect(newsFirst(tales, 'big', '2027-01-02')).toEqual([{ date: '2027-01-04', stories: ['big'], old: 'a' }, { date: '2027-01-05', stories: ['b'], old: 'big' }, { date: '2027-01-06', stories: ['c'], old: 'b' }])
+  expect(newsFirst(tales.slice(0, 2), 'big', '2027-01-02')).toEqual([])
 })
 test('major news always has a place in front, then the newest news takes turns with it, then our list, then older finds. Careful, sad and drawn stories never come', () => {
   const s = (id: string, more: Partial<Story> = {}): Story => ({ ...from, id, age: 'This week', question: 'How?', about: 'a goat', steps: from.steps.map((x) => ({ ...x, card: 'A goat walks', quote: 'q' })), ...more })

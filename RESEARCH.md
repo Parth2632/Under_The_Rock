@@ -980,3 +980,16 @@ Answer: a page can ask for a screen wake lock, and must ask again each time the 
 Strongest evidence against us: a phone may refuse, for example to save its battery, and a [WebKit report](https://bugs.webkit.org/show_bug.cgi?id=254545) says it failed in games saved to an iPhone's home screen. The game then plays on as before.
 
 Our own test: a real browser gives the lock when a story opens. Not tried yet on a real phone.
+
+## Older stories on the same day, 1 January 2027, quick
+Question: should someone who finished today's story be able to play older ones the same day?
+Answer: no, not yet. Older stories are kept for days without a new one. No source measured this directly.
+
+| What | Grade | Source | Main point | Limits |
+|---|---|---|---|---|
+| A break from something nice makes it nicer | C | Quoidbach and Dunn, 2013 | 55 students: those who gave up chocolate for a week enjoyed it most afterwards | Chocolate, not games. Read a search summary only |
+| The best-known daily game opened its past puzzles late, and only to subscribers | C | [TechCrunch, 7 May 2024](https://techcrunch.com/2024/05/07/nyt-games-wordle-archive-access-1000-past-puzzles/), read in full | More than 1,000 past puzzles by then | No numbers on whether players came back more |
+
+Strongest evidence against us: the New York Times expects the archive to make its daily puzzle more engaging, and players who missed a day can catch up.
+Not found: any game that published how many players came back before and after an archive.
+Later: look again at about 60 stories, and then open only the days a player missed.

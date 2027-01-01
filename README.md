@@ -1,6 +1,6 @@
 # Under the Rock
 
-A daily Indian news game where **you are the person in the news**. Two true stories a day, about five minutes, and **every story links to its source**.
+A daily Indian news game where **you are the person in the news**. One true story a day, about two or three minutes, and **every story links to its source**.
 
 It's 1904 and you are running the Olympic marathon. After nine miles your legs give up. Do you walk the rest, or get into a car? You get 45 seconds. Pick what the real runner did and the story goes on. Pick the other one and you see where your version would have gone, then what really happened. After five choices you read the full news on one screen.
 
@@ -61,7 +61,7 @@ Pictures come last. Only a story with proven facts is turned into scenes:
 4. **An AI that hasn't read the story guesses.** If it gets all five choices right, the story is too easy and goes back once. It isn't a real person, so this is only an estimate.
 5. **It is told again in Hindi.** Code compares every number in the two languages.
 6. **A robot plays it** in the real game, on five screen sizes and in three languages. It looks for covered faces, cut words, small buttons and dead ends. Before its answer counts, it has to find 18 faults made on purpose.
-7. **Then it is recorded**, and the coming day gets its two stories. If anything fails, nothing is saved and an earlier pair of stories plays again.
+7. **Then it is recorded**, and the next free day gets it, up to five days ahead. Major news goes first. If anything fails, nothing is saved, and a day without a new story plays an earlier day again.
 
 The code is in [`picture.ts`](maker/picture.ts) and the writer's rules are in [`picture.md`](.claude/skills/make-tomorrow/picture.md).
 

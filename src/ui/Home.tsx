@@ -28,9 +28,9 @@ export function Street({ night, below }: { night?: boolean; below: string }) {
 
 interface Props { stories: StoryFile[]; sound: StorySound; /** What was picked on this device. */ picks: Picks; /** Right answers in each story, or null when only another device knows. */ scores: (number | null)[]; /** Every story of the day is played. */ over: boolean
   onPlay?: () => void; /** Opens the score page, when this device has it. */ onResult?: () => void; /** Tomorrow, the countdown and the streak. */ foot?: ReactNode; /** The account panel, and the words that open it. */ door?: ReactNode; doorWords?: string }
-/** The first screen of someone who knows the game: today's stories to play, or, once played, the result, both stories to read again, and what comes next. */
+/** The first screen of someone who knows the game: today's stories to play, or, once played, the result, the stories to read again, and what comes next. */
 export function Home({ stories, sound, picks, scores, over, onPlay, onResult, foot, door, doorWords }: Props) {
-  const { w, t, show, look } = useLang(), [reading, setReading] = useState<number | null>(null), [account, setAccount] = useState(false)
+  const { w: all, t, show, look } = useLang(), w = stories.length === 1 ? { ...all, ...all.one } : all, [reading, setReading] = useState<number | null>(null), [account, setAccount] = useState(false)
   const pics = useMemo(() => stories.map((s) => still(s.start.snap, -27, -42, artBox(s.drawings))), [stories])
   useEffect(() => { sound.mood('village') }, [sound])
   if (reading !== null) return <div className="tale"><div className="app"><Told story={stories[reading]} picks={picks[stories[reading].id]} score={scores[reading]} button={{ says: t.back }} onNext={() => setReading(null)} /></div></div>

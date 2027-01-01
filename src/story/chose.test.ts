@@ -52,10 +52,14 @@ test('a day without new stories plays older ones, never the same two days in a r
 })
 test('if 4 January has no new stories, it plays the first day again', async () => {
   const find = async (d: string) => { try { return JSON.parse(readFileSync(`public/tales/${d}.json`, 'utf8')) as Tale } catch { return null } }
-  expect((await earlier('2027-01-04', find))!.stories).toEqual(['lake', 'apple'])
+  expect((await earlier('2027-01-04', find))!.stories).toEqual(['lake'])
 })
 test('only a missing list brings older stories, not a bad connection', async () => {
   const get = (status: number) => (async (u: string) => (String(u).includes('2027-01-05') ? new Response('', { status }) : String(u).includes('2026-12-31') || String(u).includes('2027-01-01') ? new Response(JSON.stringify({ date: String(u).slice(-15, -5), stories: ['ipl'] })) : new Response('', { status: 404 }))) as unknown as typeof fetch
   expect(await loadTale(day, get(404))).toEqual({ date: day, stories: ['ipl'], again: true })
   expect(await loadTale(day, get(500))).toBeNull()
+})
+test('a day that had two stories gives them in turns when it comes again', async () => {
+  const find = async (d: string) => (d === '2026-12-30' ? { date: d, stories: ['a', 'b'] } : null)
+  expect([(await earlier('2027-01-04', find))!.stories, (await earlier('2027-01-09', find))!.stories]).toEqual([['a'], ['b']])
 })

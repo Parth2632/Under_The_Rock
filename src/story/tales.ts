@@ -30,7 +30,10 @@ export async function earlier(date: string, find: (date: string) => Promise<Tale
   if (past < APART) return null
   const days = [...Array(FAR / APART)].map((_, i) => past - FAR + i * APART).filter((n) => n >= 0), last = past % APART
   const found = await Promise.all([...new Set([...days, last])].map((n) => find(dayFrom(FIRST, n)).catch(() => null))), was = found.find((t) => t)
-  return was ? { date, stories: was.stories, again: true } : null
+  if (!was) return null
+  // One story, like every day. A day that had two gives them in turns, so old stories last longer.
+  const turn = Math.round((Date.parse(date) - Date.parse(was.date)) / 86_400_000 / APART)
+  return { date, stories: [was.stories[(turn - 1) % was.stories.length]], again: true }
 }
 
 /** What was picked today: 0, 1, or -1 when the time ran out. Yesterday's picks are dropped. */
