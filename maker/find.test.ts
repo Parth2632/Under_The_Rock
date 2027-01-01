@@ -76,6 +76,12 @@ test('finds one new story, with a proof for every event and no notes about how i
   expect(validateDay(story('goat-race.json'))).toEqual([])
   expect(JSON.stringify(story('goat-race.json'))).not.toMatch(/writer|"kind"|lasting|premiseQuote/)
 })
+test('while few days are ready and a proven story waits, no free request goes on a new search', async () => {
+  await find(); mkdirSync(join(root, 'public/tales')); const used = sent.length
+  await find(); expect(sent).toHaveLength(used); expect(files()).toEqual(['goat-race.json'])
+  for (const d of [1, 2, 3]) { const day = new Date(Date.parse(date) + d * 86_400_000).toISOString().slice(0, 10); writeFileSync(join(root, `public/tales/${day}.json`), JSON.stringify({ date: day, stories: [`s${d}`] })) }
+  await find(); expect(sent.length).toBeGreaterThan(used)
+})
 test('the picker sees which topics people suddenly read about, and an old topic has no such mark', async () => {
   offered = []; await find()
   expect(offered).toContain('Mango heist (a story; trending in India now)')

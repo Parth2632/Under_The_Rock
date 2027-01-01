@@ -25,7 +25,7 @@ const MOST_TRIED = 8, WAITING = 3
 /** Funny articles are picked from a new part of the long list each day. */
 const FUN_A_DAY = 160
 /** Days of picture stories to keep ready, and how long one run may go on making them. */
-const AHEAD = 5, MINUTES = 50
+const AHEAD = 5, ENOUGH = 3, MINUTES = 50
 const read = <T>(file: string, fallback?: T): T => {
   if (!existsSync(file)) { if (fallback !== undefined) return fallback; throw new Error(`${file} is missing. Do the step that makes it first.`) }
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -186,6 +186,9 @@ export async function run([command, date]: string[], root = '.', outside?: Outsi
     const waiting = toTell(told, drawn, tries, today).filter((s) =>  told.some((d) => d.found && d.stories.some((x) => x.id === s.id)))
     const news = waiting.filter((s) => daysOld(s.steps, today) <= NEWS_DAYS).length // old stories can wait, so they don't stop the search for news as soon
     if (news >= WAITING || waiting.length >= WAITING * 2) return console.log(`${waiting.length} new stories already wait to be drawn, so nothing is needed.`)
+    // Finished days matter most. While few are ready and proven stories wait, the checker's free requests go to those, and the search goes on once the days are filled.
+    const taleDir = `${root}/public/tales`, ready = existsSync(taleDir) ? daysReady(readdirSync(taleDir).map((f) => read<TaleFile>(`${taleDir}/${f}`)), today) : AHEAD
+    if (ready < ENOUGH && toTell(told, drawn, tries, today).length) return console.log(`Only ${ready} days are ready, so the free requests are kept for the stories that wait.`)
     const dir = `${root}/work/${today}`, at = (name: string) => `${dir}/${name}.json`
     mkdirSync(dir, { recursive: true })
     const checkers = await findChecker(o)

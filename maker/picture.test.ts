@@ -15,15 +15,16 @@ const planted = /Fat people|great leader|diabetes|was hit|from that state/
 type Item = Record<string, string> & { fix?: string[] }
 
 /** Plays every AI: the writer, the line checker, the last reader, the player and the Hindi teller. */
-function desk(set: { writer?: (again: boolean) => Written; asleep?: boolean; unkind?: RegExp; guess?: string; muddled?: RegExp; hindi?: (again: boolean) => string[]; spell?: { hindi: string; english: string }[]; wrong?: RegExp; look?: Desk['look']; start?: number; avoid?: string[]; stopAt?: string; proof?: string[]; more?: object } = {}) {
+function desk(set: { writer?: (again: boolean) => Written; early?: RegExp; asleep?: boolean; unkind?: RegExp; guess?: string; muddled?: RegExp; hindi?: (again: boolean) => string[]; spell?: { hindi: string; english: string }[]; wrong?: RegExp; look?: Desk['look']; start?: number; avoid?: string[]; stopAt?: string; proof?: string[]; more?: object } = {}) {
   const sent: string[] = [], models: string[] = [], asked: Item[] = [], checked: Item[] = []; let stopAt = set.stopAt
   const get = (async (_u: string, init: RequestInit) => {
     const { messages, model } = JSON.parse(String(init.body)), items = JSON.parse(messages[1].content) as Item[], rules = messages[0].content as string
-    const job = rules.startsWith('WRITE') ? 'write' : rules.startsWith('You repair') ? 'repair' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : rules.startsWith('You are a grandmother') ? 'hear' : rules.startsWith('You get Hindi words') ? 'spell' : 'hindi'; if (job === stopAt) { stopAt = undefined; return new Response('PerDay', { status: 429 }) } sent.push(job); models.push(model); if (job === 'write' || job === 'repair') asked.push(...items); if (job === 'check') checked.push(...items)
+    const job = rules.startsWith('This is a first reading') ? 'early' : rules.startsWith('WRITE') ? 'write' : rules.startsWith('You repair') ? 'repair' : rules.startsWith('CHECK') ? 'check' : rules.startsWith('KIND') ? 'kind' : rules.startsWith('You play') ? 'play' : rules.startsWith('You are a grandmother') ? 'hear' : rules.startsWith('You get Hindi words') ? 'spell' : 'hindi'; if (job === stopAt) { stopAt = undefined; return new Response('PerDay', { status: 429 }) } sent.push(job); models.push(model); if (job === 'write' || job === 'repair') asked.push(...items); if (job === 'check') checked.push(...items)
     const replies = items.map((i) => {
       if (job === 'write') return { ...(set.writer ?? (() => example))('fix' in i), id: i.id }
       if (job === 'repair') { const better = (set.writer ?? (() => example))(true); return { id: i.id, changes: (i.fix as unknown as { at: string }[]).map(({ at }) => { const now = at.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], better); return { at, line: [now].flat().join('; '), proof: set.proof ?? [] } }), ...set.more } }
       if (job === 'kind') return { id: i.id, problem: '', rule: 'none', verdict: planted.test(i.line) || set.unkind?.test(i.line) ? 'not fine' : 'fine' }
+      if (job === 'early') return { id: i.id, problem: 'says more than the quote', verdict: set.early?.test(i.line) ? 'partly' : 'full' }
       if (job === 'play') return { id: i.id, pick: set.guess ?? 'first' }
       if (job === 'spell') return { id: i.id, words: set.spell ?? [] }
       if (job === 'hear') return { id: i.id, problem: 'whose?', verdict: set.muddled?.test(i.line) ? 'not clear' : 'clear' }
@@ -151,6 +152,16 @@ test('major news plays the day after tomorrow, tomorrow stays, and no story is l
   const tales = [{ date: '2027-01-02', stories: ['z'] }, { date: '2027-01-03', stories: ['a'], old: 'z' }, { date: '2027-01-04', stories: ['b'], old: 'a' }, { date: '2027-01-05', stories: ['c'], old: 'b' }]
   expect(newsFirst(tales, 'big', '2027-01-02')).toEqual([{ date: '2027-01-04', stories: ['big'], old: 'a' }, { date: '2027-01-05', stories: ['b'], old: 'big' }, { date: '2027-01-06', stories: ['c'], old: 'b' }])
   expect(newsFirst(tales.slice(0, 2), 'big', '2027-01-02')).toEqual([])
+})
+test('a weak line found by the first reader is repaired before the real checker is asked, and the first reader approves nothing', async () => {
+  const bad = { ...example, say: `${example.say.slice(0, 40)} today` }, d = desk({ early: / today$/, writer: (again) => (again ? example : bad) })
+  expect(await d.make()).not.toBeNull()
+  expect(d.sent.indexOf('repair')).toBeLessThan(d.sent.indexOf('check')); expect(d.checked.some((i) => i.line === bad.say)).toBe(false)
+  expect(await desk({ wrong: /fits the dog|jet/ }).make()).toBeNull() // it said "full" to everything here, and the real checker still refuses
+})
+test('a first reader who doubts everything, or is not there, stops nothing', async () => {
+  const d = desk({ early: /./ }); expect(await d.make()).not.toBeNull(); expect(d.sent.filter((s) => s === 'early')).toHaveLength(2)
+  expect(await desk({ stopAt: 'early' }).make()).not.toBeNull()
 })
 test('a refused story lets the next one try before it gets another draft', () => {
   const days = [day], [first, second] = toTell(days, [], {}, '2027-01-02').map((s) => s.id)

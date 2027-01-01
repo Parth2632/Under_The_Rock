@@ -55,7 +55,7 @@ export function toTell(days: Day[], drawn: string[], tried: Record<string, numbe
 }
 
 /** One draft and two repairs: in a study of seven models, two repairs gave 76 to 95% of all that repairing can give (arXiv 2604.10508). Then a new draft is worth more. */
-const TIMES = 3, TELLINGS = 2
+const TIMES = 3, TELLINGS = 2, EARLY_READINGS = 2
 /** How many new first drafts one story may get, each by the next writer. */
 export const STARTS = 3
 const factsOf = (s: Story) => s.steps.map((x, i) => ({ n: String(i + 1), when: x.when, fact: x.card, ...(x.quote && { quote: x.quote }) }))
@@ -158,6 +158,7 @@ export async function makePicture(from: Story, desk: Desk, t: Tools): Promise<St
   const say = desk.log ?? (() => {}), settled: Record<string, { ok: boolean; problem: string }> = {}
   const first = (desk.start ?? 0) % STORY_WRITERS.length, writers = [...STORY_WRITERS.slice(first), ...STORY_WRITERS.slice(0, first)]
   let w: Written | null = null, why: string[] = [], before: string[] | undefined
+  let readings = 0
   for (let round = 0; round < TIMES; round++) {
     const few = w && faulty(w, why)
     const item = { id: from.id, about: from.about, question: from.question, facts: factsOf(from), ...(desk.avoid?.length && { avoid: desk.avoid }), ...(w && { before: w, fix: why }) }
@@ -169,6 +170,8 @@ export async function makePicture(from: Story, desk: Desk, t: Tools): Promise<St
     const p = planOf(w, from), named = JSON.stringify(factsOf(from)).toLowerCase().includes(w.who.trim().toLowerCase())
     why = [...(named ? [] : [`"${w.who}" is not in the facts, so "who" must be the person as the facts name them`]), ...(/\byou\b/i.test(w.from) ? [] : [`"${w.from}" never says who the player is. End it with "Today, that ... is you."`]), ...repeated(w.moments), ...(await shape(p, false)).wrong]
     if (!why.length && round < TIMES - 1) why = echoes({ start: { say: w.say } as StoryFile['start'], moments: w.moments as unknown as StoryFile['moments'], end: w.ends.map((e, i) => [i, e]) as StoryFile['end'] }, desk.told ?? [])
+    // Weak lines only: a whole new draft is never worth a first reader's doubt.
+    if (!why.length && readings < EARLY_READINGS) { readings++; const weak = await early(w); if (weak.length && faulty(w, weak)) { say(`  first reading: ${weak.join('; ').slice(0, 300)}`); why = weak; round--; continue } }
     if (!why.length) { const wrong = await facts(w, round); if (!wrong) return ['the fact checker could not be trusted']; why = wrong }
     if (!why.length) {
       const readers = desk.checkers, asked = readable(from, w), doubts = await readKind([asked], desk.seed + round, desk.kind, t, readers) ?? await readKind([asked], desk.seed + round + 50, desk.kind, t, readers)
@@ -200,9 +203,24 @@ export async function makePicture(from: Story, desk: Desk, t: Tools): Promise<St
     return why.map((x) => `the Hindi was not right: ${x}`)
   }
 
+  function claimedBy(now: Written) {
+    return [{ line: now.from, proof: now.sayProof }, { line: now.say, proof: now.sayProof }, ...now.moments.flatMap((m) => [{ line: m.say, proof: m.proof }, { line: m.reply, proof: m.proof }]), { line: now.recallLine, proof: now.recallProof }, ...now.told.map((x) => ({ line: x.text.replaceAll('*', ''), proof: x.proof }))]
+  }
+  /**
+   * A first reading by the small Gemini model, which has the most free requests. What it finds is repaired before Groq, which has the fewest, is asked.
+   * It approves nothing: every line still goes to the real checker. When it is busy or wrong, the story simply goes on.
+   */
+  async function early(now: Written): Promise<string[]> {
+    try {
+      const lines = claimedBy(now).map((c, i) => ({ id: `E${i + 1}`, line: c.line, quote: withYou(c.line, now.who, proofOf(from, c.proof)) })).filter((l) => l.quote)
+      const { replies } = await askAll(`${EARLY}${desk.checker}\n\n${YOU}`, VERDICTS, lines, t, LISTERS.slice(0, 1))
+      const weak = lines.flatMap((l) => { const r = replies.find((x) => x.id === l.id) as unknown as { verdict: string; problem: string } | undefined; return r && r.verdict !== 'full' ? [`"${l.line}" is not fully proved by the facts it names. ${r.problem}`] : [] })
+      return [...weak, ...await unclear(now.moments.map((m) => ({ asked: `${m.say} ${m.ask}`, picked: m.real === 'first' ? m.second : m.first, line: m.other, picture: m.wrong.join(', ') })))]
+    } catch { return [] }
+  }
   /** The factual lines their facts don't fully prove. Null when the checker fell for a trap twice. */
   async function facts(now: Written, round: number): Promise<string[] | null> {
-    const claimed = [{ line: now.from, proof: now.sayProof }, { line: now.say, proof: now.sayProof }, ...now.moments.flatMap((m) => [{ line: m.say, proof: m.proof }, { line: m.reply, proof: m.proof }]), { line: now.recallLine, proof: now.recallProof }, ...now.told.map((x) => ({ line: x.text.replaceAll('*', ''), proof: x.proof }))]
+    const claimed = claimedBy(now)
     const s = { ...from, premise: undefined, steps: claimed.map((c) => ({ card: c.line, link: '', when: '', note: '', quote: withYou(c.line, now.who, proofOf(from, c.proof)) })) } as Story
     const empty = s.steps.filter((x) => !x.quote).map((x) => `"${x.card}" names no fact as its proof`); if (empty.length) return empty
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -238,6 +256,7 @@ export const readable = (from: Story, w: Written): Story => ({ ...from, premise:
 
 /** "You search for Gorda" was refused as "the quote is about Ale García, not you" (30 December 2026), so the proof now says who "you" is. */
 const withYou = (line: string, who: string, proof: string) => (proof && /\byou/i.test(line) ? `In this story "you" is ${who.trim()}. ${proof}` : proof)
+const EARLY = 'This is a first reading, before the real check.\n\n'
 const YOU = 'In this game the player is the real person of the story, so "you" in a line means that person. The quote then starts by saying who "you" is, and every "you" and "your" is that person: if "you" is Asha and the quote says Asha runs, "You run" is proved. "You are ..." needs the same proof as any other line. "Today, that man is you" only says who the player is, and makes no claim. A line about what you feel or see right now makes no claim.'
 const REPAIR = `You repair a few lines of a small picture story for a daily news game in India. The player is the real person "who", so "you" is that person.
 You get the numbered "facts", which are the only facts you may use, the whole "story" so far, and "fix": the lines that were refused, each with why, and "room": the most letters that fit.
