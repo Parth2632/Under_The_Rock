@@ -1,5 +1,5 @@
 # Each day: draws proven stories as picture stories until five days are ready or the free limits run out, records the lines that have no voice yet, then looks for one new true story to draw next.
-# Everything is made with Groq and Gemini and saved only when every check passes. A day without new stories plays an earlier pair again.
+# Everything is made with Groq and Gemini and saved only when every check passes. A day without new stories plays an earlier story again.
 # Needs two repository secrets: GROQ_API_KEY and GEMINI_API_KEY.
 # To stop publishing: set the repository variable DAILY_PUBLISH to off.
 # This repo is public, so what a run prints can be read by anyone.
@@ -78,7 +78,7 @@ jobs:
           path: offer/stories.tar
           if-no-files-found: error
 
-      # A red run sends the owner an email. The game itself goes on with an earlier pair.
+      # A red run sends the owner an email. The game itself goes on with an earlier story.
       - name: Say so when tomorrow has nothing new
         if: github.event.schedule == '47 12 * * *'
         run: |
@@ -120,11 +120,11 @@ jobs:
         with:
           name: stories
           path: offer
-      # Only story files may come in, and a day or a proven story that is already saved never changes.
+      # Only story files may come in, and a proven story, or a day that has begun, never changes. Major news may move the coming days back.
       - run: |
           if tar -tf offer/stories.tar | grep -vE '^(public/stories/[a-z0-9-]+\.json|public/tales/[0-9-]+\.json|public/stories/voice/([a-z0-9]+\.mp3|list\.json)|maker/facts/[a-z0-9-]+\.json)$'; then exit 1; fi
           tar -xf offer/stories.tar && rm -r offer
-          if git diff --name-only -- public/tales maker/facts | grep .; then exit 1; fi
+          bash scripts/only-coming-days.sh "$(TZ=Asia/Kolkata date +%F)"
       - run: npm test
       - name: Save it to main
         run: |

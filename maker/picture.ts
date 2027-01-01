@@ -49,7 +49,9 @@ export function toTell(days: Day[], drawn: string[], tried: Record<string, numbe
   const news = each.filter((s) => age(s) <= NEWS_DAYS).sort((a, b) => age(a) - age(b)), major = news.filter((s) => s.important), rest = news.filter((s) => !s.important)
   // Major news is a must (Parth, 31 December 2026), and next to it there is room for something light.
   const turns = Array.from({ length: Math.max(major.length, rest.length) }, (_, i) => [...major.slice(i, i + 1), ...rest.slice(i, i + 1)]).flat()
-  return [...turns, ...each.filter((s) => age(s) > NEWS_DAYS)]
+  // A refused story steps back behind the next one, so one hard story can't use up a whole night.
+  const row = [...turns, ...each.filter((s) => age(s) > NEWS_DAYS)], place = new Map(row.map((s, i) => [s.id, i + 1.5 * (tried[s.id] ?? 0)]))
+  return row.sort((a, b) => place.get(a.id)! - place.get(b.id)!)
 }
 
 /** One draft and two repairs: in a study of seven models, two repairs gave 76 to 95% of all that repairing can give (arXiv 2604.10508). Then a new draft is worth more. */

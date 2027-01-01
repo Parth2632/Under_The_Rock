@@ -152,6 +152,12 @@ test('major news plays the day after tomorrow, tomorrow stays, and no story is l
   expect(newsFirst(tales, 'big', '2027-01-02')).toEqual([{ date: '2027-01-04', stories: ['big'], old: 'a' }, { date: '2027-01-05', stories: ['b'], old: 'big' }, { date: '2027-01-06', stories: ['c'], old: 'b' }])
   expect(newsFirst(tales.slice(0, 2), 'big', '2027-01-02')).toEqual([])
 })
+test('a refused story lets the next one try before it gets another draft', () => {
+  const days = [day], [first, second] = toTell(days, [], {}, '2027-01-02').map((s) => s.id)
+  expect(second).toBeDefined()
+  expect(toTell(days, [], { [first]: 1 }, '2027-01-02').slice(0, 2).map((s) => s.id)).toEqual([second, first])
+  expect(toTell(days, [], { [first]: 1, [second]: 1 }, '2027-01-02')[0].id).not.toBe(second)
+})
 test('major news always has a place in front, then the newest news takes turns with it, then our list, then older finds. Careful, sad and drawn stories never come', () => {
   const s = (id: string, more: Partial<Story> = {}): Story => ({ ...from, id, age: 'This week', question: 'How?', about: 'a goat', steps: from.steps.map((x) => ({ ...x, card: 'A goat walks', quote: 'q' })), ...more })
   const old = from.steps.map((x) => ({ ...x, card: 'A goat walks', quote: 'q', when: 'June 1987' })), dated = (when: string) => old.map((x) => ({ ...x, when }))
