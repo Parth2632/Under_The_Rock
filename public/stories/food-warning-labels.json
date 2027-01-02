@@ -259,10 +259,10 @@
       "ask": "What do the judges ask for?",
       "choices": [
         "A total ban on stars",
-        "A three-month deadline"
+        "A plan in three months"
       ],
       "real": 1,
-      "other": "They ban stars. Even the lawyer’s samosa box sits plain now.",
+      "other": "Stars are banned. A five-star samosa is just a samosa now.",
       "reply": "The Supreme Court gave three months for a final label plan.",
       "music": "match",
       "cards": [
@@ -590,7 +590,7 @@
         "Need a quick sign"
       ],
       "real": 1,
-      "other": "Too small to read. Grandmother brings two glasses for one box.",
+      "other": "Too small to read. Grandmother wears two pairs of glasses.",
       "reply": "The Supreme Court wanted a quick sign, not sums in grams.",
       "music": "trouble",
       "cards": [
@@ -774,13 +774,13 @@
     },
     {
       "say": "It is 26 November 2026. The Supreme Court makes its order.",
-      "ask": "What sign do they order?",
+      "ask": "What warning do they order?",
       "choices": [
-        "A loud packet whistle",
+        "A warning sound",
         "Red warning signs"
       ],
       "real": 1,
-      "other": "Packets whistle when picked up. A busy shop sounds like a train.",
+      "other": "Every packet beeps when you pick it up. The shop is a disco.",
       "reply": "The court ordered red signs for high sugar, salt or fat.",
       "music": "match",
       "cards": [
@@ -917,7 +917,7 @@
         },
         {
           "do": "sound",
-          "name": "whistle"
+          "name": "radio"
         },
         {
           "do": "pose",
@@ -947,7 +947,7 @@
   ],
   "recall": {
     "of": 4,
-    "ask": "India’s court dropped food stars and gram sums. What sign did it order?",
+    "ask": "India’s top court wanted a quick sign on food packets. What sign did it order?",
     "line": "The Supreme Court ordered red signs for food high in sugar, salt or fat."
   },
   "told": [
@@ -1140,9 +1140,9 @@
         "ask": "जज क्या माँगते हैं?",
         "choices": [
           "स्टार पर पूरी रोक",
-          "तीन महीने की मोहलत"
+          "तीन महीने में योजना"
         ],
-        "other": "स्टार पर रोक लग गई। अब वकील का समोसे का डिब्बा भी सूना पड़ा है।",
+        "other": "स्टार पर रोक! अब फ़ाइव-स्टार समोसा भी बस समोसा है।",
         "reply": "सुप्रीम कोर्ट ने आख़िरी लेबल योजना के लिए तीन महीने का समय दिया।"
       },
       {
@@ -1167,12 +1167,12 @@
       },
       {
         "say": "26 नवंबर 2026 है। सुप्रीम कोर्ट ने अपना आदेश सुना दिया।",
-        "ask": "कोर्ट किस निशान का आदेश देता है?",
+        "ask": "कोर्ट ने किस चेतावनी को चुना?",
         "choices": [
-          "तेज़ बजती पैकेट सीटी",
+          "चेतावनी की आवाज़",
           "लाल चेतावनी के निशान"
         ],
-        "other": "पैकेट उठाते ही सीटी बजती है। भीड़ वाली दुकान अब ट्रेन जैसी लग रही है।",
+        "other": "पैकेट उठाते ही बीप-बीप। पूरी दुकान डिस्को बन गई।",
         "reply": "कोर्ट ने ज़्यादा चीनी, नमक या फ़ैट पर लाल निशान का आदेश दिया।"
       }
     ],
@@ -1182,7 +1182,7 @@
       "आपको अपने स्नैक्स की पूरी ख़बर है।"
     ],
     "recall": {
-      "ask": "भारत के कोर्ट ने स्टार और ग्राम का हिसाब हटाया। उसने कौन-सा निशान तय किया?",
+      "ask": "सुप्रीम कोर्ट को पैकेट पर तुरंत दिखने वाला निशान चाहिए था। उसने क्या चुना?",
       "line": "सुप्रीम कोर्ट ने ज़्यादा चीनी, नमक या फ़ैट वाले खाने पर लाल निशान का आदेश दिया।"
     },
     "told": [
