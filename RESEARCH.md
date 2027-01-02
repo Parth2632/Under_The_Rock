@@ -1006,3 +1006,18 @@ Answer: answer the pick in one line, say why it would not work, then tell the tr
 Strongest evidence against us: a [quiz app study, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8200521) found players enjoyed short and explained feedback equally.
 Our own reason: before the truth came, a player sat through a tease, an invented scene and another tease, up to five times in a story.
 Not found: any study about invented scenes after a wrong pick.
+
+## Doing better than Wordle and Krillion, 2 January 2027, normal, kept small
+Question: what is the right approach for one true story a day?
+Answer: don't be a better puzzle. Be the story people retell. Make the share about the day's strangest question, not only the score.
+
+| What | Grade | Source | Main point | Limits | Use |
+|---|---|---|---|---|---|
+| The shared result must be worth looking at | C | [Smithsonian, January 2022](https://www.smithsonianmag.com/smart-news/heres-why-the-word-game-wordle-went-viral-180979439/), read | 90 players in November, over 2 million by January. A games scholar credits the small shared chart | Opinion, not a test | Next |
+| Losing must feel fair | C | Same article | Wordle's words were cut from about 13,000 to 2,500 known ones, or players would feel cheated | One game | Used: no silly wrong answers |
+| Show what everybody else answered | C | [Krillion on Google Play](https://play.google.com/store/apps/details?id=com.inowios.krillion&hl=en_US), read in part | 7 questions a day, rare answers score more, then every answer the crowd gave. 50K+ downloads, 4.6 stars | The maker's own page | We have a small version. Needs players |
+| Games help a news habit | C | [Twipe, June 2020](https://www.twipemobile.com/how-puzzles-play-essential-role-reader-engagement/), read in part | The Wall Street Journal found puzzles helped readers stay | A company that sells to publishers | Supports the idea |
+
+Strongest evidence against us: Krillion already has streaks, past days, extra modes and no sign-up, and Wordle needs no new true story each day.
+Not found: any study that measured what makes players of a daily game come back. One site says Krillion has 6 million players a day, without a source.
+Our own test, not done yet: 10 people outside the family play three days. Count who comes back on day 3, and who tells the story to somebody.

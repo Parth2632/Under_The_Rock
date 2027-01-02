@@ -4,7 +4,7 @@
   "about": "Labels for sugar, salt and fat",
   "start": {
     "from": "In September 2022, India’s food regulator suggested stars on food packets. Today, that food regulator is you.",
-    "say": "You suggest stars on food packets. Five stars means the best.",
+    "say": "Your plan is simple. Five stars means the best food.",
     "go": "Show the stars",
     "music": "village",
     "snap": {
@@ -70,7 +70,7 @@
   },
   "moments": [
     {
-      "say": "You have a plan for stars. Now a health group goes to court.",
+      "say": "But a health group has doubts, and goes to court.",
       "ask": "What do they tell the court?",
       "choices": [
         "Stars could confuse",
@@ -1121,12 +1121,12 @@
     "about": "चीनी, नमक और फ़ैट के लेबल",
     "start": {
       "from": "सितंबर 2022 में भारत के फ़ूड रेगुलेटर ने पैकेटों पर स्टार लगाने का सुझाव दिया। आज वह आप हैं।",
-      "say": "आपका सुझाव है, पैकेटों पर स्टार हों। पाँच स्टार यानी सबसे बढ़िया।",
+      "say": "आपकी योजना सीधी है। पाँच स्टार यानी सबसे बढ़िया खाना।",
       "go": "स्टार दिखाएँ"
     },
     "moments": [
       {
-        "say": "स्टार की योजना तैयार है। अब एक हेल्थ ग्रुप कोर्ट पहुँच गया।",
+        "say": "पर एक हेल्थ ग्रुप को शक है, और वह कोर्ट पहुँच जाता है।",
         "ask": "वे कोर्ट में क्या कहते हैं?",
         "choices": [
           "स्टार उलझा सकते हैं",

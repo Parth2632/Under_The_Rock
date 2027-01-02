@@ -4,7 +4,7 @@
  "about": "a very fast Olympic runner",
  "start": {
   "from": "In 1904, the Olympics were held in America. One marathon runner is still remembered, but not for running well. Today, that runner is you.",
-  "say": "It is 1904. You are running the Olympic marathon.",
+  "say": "The race begins, and you run with the others.",
   "go": "Run",
   "music": "match",
   "snap": {
@@ -956,7 +956,7 @@
   "about": "ओलंपिक का एक बहुत तेज़ धावक",
   "start": {
    "from": "1904 में ओलंपिक अमेरिका में हुए। एक मैराथन धावक आज भी याद है, पर अच्छी दौड़ के लिए नहीं। आज वह धावक आप हैं।",
-   "say": "साल 1904 है। आप ओलंपिक मैराथन दौड़ रहे हैं।",
+   "say": "दौड़ शुरू होती है। आप भी सबके साथ दौड़ते हैं।",
    "go": "दौड़ें"
   },
   "moments": [

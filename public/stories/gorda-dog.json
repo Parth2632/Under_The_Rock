@@ -4,7 +4,7 @@
   "about": "a dog lost in a big football party",
   "start": {
     "from": "In May 2026, a dog named Gorda ran away from home in Mexico. Ale García went out to look for her. Today, that is you.",
-    "say": "Your dog Gorda has run away from home.",
+    "say": "Now you have to find her.",
     "go": "Look for Gorda",
     "music": "village",
     "snap": {
@@ -53,7 +53,7 @@
   },
   "moments": [
     {
-      "say": "Gorda is gone. You look everywhere for your dog.",
+      "say": "You look everywhere for her.",
       "ask": "How long do you search?",
       "choices": [
         "Three days",
@@ -950,12 +950,12 @@
     "about": "फ़ुटबॉल पार्टी में खोया कुत्ता",
     "start": {
       "from": "मई 2026 में मैक्सिको में गोरदा नाम का कुत्ता घर से भाग गया। आले गार्सिया को उसे ढूंढना था। आज आप आले हैं।",
-      "say": "आपका कुत्ता गोरदा घर से भाग गया है।",
+      "say": "अब आपको उसे ढूँढना है।",
       "go": "गोरदा ढूंढें"
     },
     "moments": [
       {
-        "say": "गोरदा नहीं है। आप कुत्ते को सब जगह ढूंढते हैं।",
+        "say": "आप उसे हर जगह ढूँढते हैं।",
         "ask": "आप कब तक ढूंढते हैं?",
         "choices": [
           "तीन दिन",

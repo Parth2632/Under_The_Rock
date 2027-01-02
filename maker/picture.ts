@@ -170,7 +170,7 @@ export async function makePicture(from: Story, desk: Desk, t: Tools): Promise<St
       w = patched(w, (replies[0] as unknown as { changes: Change[] }).changes, few.map((l) => l.at), factsOf(from).map((f) => f.n))
     } else w = (await askAll(desk.rules, PLAN, [item], t, writers)).replies[0] as unknown as Written
     const p = planOf(w, from), named = JSON.stringify(factsOf(from)).toLowerCase().includes(w.who.trim().toLowerCase())
-    why = [...(named ? [] : [`"${w.who}" is not in the facts, so "who" must be the person as the facts name them`]), ...(/\byou\b/i.test(w.from) ? [] : [`"${w.from}" never says who the player is. End it with "Today, that ... is you."`]), ...repeated(w.moments), ...(await shape(p, false)).wrong]
+    why = [...(named ? [] : [`"${w.who}" is not in the facts, so "who" must be the person as the facts name them`]), ...(/\byou\b/i.test(w.from) ? [] : [`"${w.from}" never says who the player is. End it with "Today, that ... is you."`]), ...repeated([{ say: '', reply: w.from }, { say: w.say, reply: w.say }, ...w.moments]), ...(await shape(p, false)).wrong]
     if (!why.length && round < TIMES - 1) why = echoes({ start: { say: w.say } as StoryFile['start'], moments: w.moments as unknown as StoryFile['moments'], end: w.ends.map((e, i) => [i, e]) as StoryFile['end'] }, desk.told ?? [])
     // Code found these, and the checker was not asked, so the first two times don't count.
     if (why.length && free < FREE) { free++; round--; say(`  back to the writer: ${why.join('; ').slice(0, 300)}`); continue }

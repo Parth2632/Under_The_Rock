@@ -76,8 +76,10 @@ export function Told({ story, picks = [], score, button, onNext }: { story: Stor
 
 interface Props { story: StoryFile; sound: StorySound; picks: number[]; onPick: (picks: number[]) => void; button: { says: string; small?: string }; onNext: () => void; /** Said on the first page to someone who played yesterday. */ hello?: string; /** Another story came before this one today. */ later?: boolean; /** How many were right in that story. */ before?: number; /** This player has never chosen anything yet. */ fresh?: boolean }
 /** One story: the first page, five choices with a scene after each, and the full news. `picks` is where the player left it. */
-export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, later, before, fresh }: Props) {
-  const { start, moments } = story, last = moments.length
+export function StoryPlay({ story: given, sound, picks, onPick, button, onNext, hello, later, before, fresh }: Props) {
+  // The same story in the same language stays the same object, or the narrator would read the question again whenever the page refreshes its data.
+  const kept = useRef(given); if (kept.current.id !== given.id || kept.current.about !== given.about) kept.current = given
+  const story = kept.current, { start, moments } = story, last = moments.length
   useAwake()
   const view = useRef<HTMLCanvasElement>(null), show = useRef<Show | null>(null), from = useRef(picks)
   const [at, setAt] = useState(picks.length || -1), [busy, setBusy] = useState(false), [note, setNote] = useState(''), [mine, setMine] = useState<number | null>(null), [host, setHost] = useState('')

@@ -169,6 +169,10 @@ test('a draft that is one line short gets more repairs, and one that never gets 
   expect(late.sent.filter((s) => s === 'write')).toHaveLength(1) // the same draft, never a new one
   const never = desk({ unkind: / zz\d+$/, writer: () => { n++; return wrong() } }); expect(await never.make()).toBeNull(); expect(never.sent.filter((s) => s === 'repair')).toHaveLength(4)
 })
+test('the page before the story, its first line and the first moment never say the same thing', async () => {
+  const same = { ...example, say: 'In America, Pepsi showed a new ad on TV.' }, d = desk({ writer: (again) => (again ? example : same) })
+  expect(await d.make()).not.toBeNull(); expect(JSON.stringify(d.asked[1].fix)).toMatch(/only repeats/)
+})
 test('a refused story lets the next one try before it gets another draft', () => {
   const days = [day], [first, second] = toTell(days, [], {}, '2027-01-02').map((s) => s.id)
   expect(second).toBeDefined()
