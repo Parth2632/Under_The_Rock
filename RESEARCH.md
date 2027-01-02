@@ -993,3 +993,16 @@ Answer: no, not yet. Older stories are kept for days without a new one. No sourc
 Strongest evidence against us: the New York Times expects the archive to make its daily puzzle more engaging, and players who missed a day can catch up.
 Not found: any game that published how many players came back before and after an archive.
 Later: look again at about 60 stories, and then open only the days a player missed.
+
+## What to say after a wrong answer, 2 January 2027, quick
+Question: why do the lines after a wrong pick irritate, and what should come instead?
+Answer: answer the pick in one line, say why it would not work, then tell the truth. No invented scene.
+
+| What | Grade | Source (only search summaries were read) | Main point | Limits |
+|---|---|---|---|---|
+| Say why, not only that it is wrong | C | [Waterloo, 2019](https://uwaterloo.ca/memory-attention-cognition-lab/sites/default/files/uploads/files/smith2019.pdf) | Students liked an explained answer more than the bare right answer | Students, not players |
+| A joke should belong to the subject | C | [Review of teaching with humour, 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11814177/) | Jokes tied to the subject did better in some studies, others found no difference | Classrooms |
+
+Strongest evidence against us: a [quiz app study, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8200521) found players enjoyed short and explained feedback equally.
+Our own reason: before the truth came, a player sat through a tease, an invented scene and another tease, up to five times in a story.
+Not found: any study about invented scenes after a wrong pick.

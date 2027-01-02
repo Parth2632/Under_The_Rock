@@ -82,16 +82,14 @@
 @media (hover: hover) { .skip:hover { color: #fff4d8; } }
 @media (max-height: 620px) { .recall { gap: 10px; } .answer { min-height: 78px; } .answer strong { font-size: 27px; } .answer p { font-size: 16px; } }
 @media (max-height: 480px) { .full.recall .head { margin-top: 0; padding: 0 120px 0 0; display: block; } .recall .head p { font-size: 20px; margin: 0; } .recall .head h2 { font-size: 25px; } .recall { gap: 8px; } .answer { min-height: 56px; } .answer strong { font-size: 24px; } .answer p { margin-top: 2px; } }
-/* A choice that never happened plays inside a soft frame. Then the real card takes the middle, and yours falls away. */
-.dream { position: fixed; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 7px #cfe4ee, inset 0 0 90px 24px rgb(190 222 238 / 60%); animation: dream 0.3s var(--out); }
-@keyframes dream { from { opacity: 0; } }
+/* The real card takes the middle, and yours falls away. */
 .say small { align-self: center; margin-bottom: 9px; padding: 3px 14px 7px; background: #cfe4ee; color: #1d2b33; font-size: 26px; line-height: 0.95; font-weight: 700; clip-path: var(--cut); }
 .say small.real { background: var(--sun); color: var(--ink); }
 .two.to0 button, .two.to1 button { transition: transform 0.4s var(--out), opacity 0.3s; }
 .two.to0 button:first-of-type, .two.to1 button:last-of-type { z-index: 1; }
 .two.to0 button:first-of-type { transform: translateX(calc(50% + 6px)) scale(1.06); } .two.to1 button:last-of-type { transform: translateX(calc(-50% - 6px)) scale(1.06); }
 .two.to0 button:last-of-type, .two.to1 button:first-of-type { opacity: 0; transform: translateY(46px) scale(0.95); }
-@media (prefers-reduced-motion: reduce) { .dream { animation: none; } .two.to0 button, .two.to1 button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .two.to0 button, .two.to1 button { transition: none; } }
 /* English, Hindi, or Hindi in English letters. */
 .langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px; }
 .langs button { min-height: 50px; padding: 4px 18px 8px; border: 0; background: #4d2b1b; color: #fff4d8; clip-path: var(--cut); font: 700 21px/1.1 "Mukta", sans-serif; transition: transform 0.14s var(--out), background 0.14s; }

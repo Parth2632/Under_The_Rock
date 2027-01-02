@@ -60,7 +60,7 @@
         "Almost a month"
       ],
       "real": 1,
-      "other": "Three days. You look under the bed again. Only dust.",
+      "other": "Three days? You would not stop that soon for your own dog.",
       "reply": "Ale García searched for Gorda for almost a month.",
       "music": "trouble",
       "cards": [
@@ -189,7 +189,7 @@
         "The roads shut down"
       ],
       "real": 0,
-      "other": "All roads shut. Your taxi will come after the next World Cup.",
+      "other": "Roads do shut on match days. But these fans had other plans.",
       "reply": "Fans started a street party after the World Cup win.",
       "music": "match",
       "cards": [
@@ -306,7 +306,7 @@
         "A clown with balloons"
       ],
       "real": 0,
-      "other": "A clown arrives. He makes a balloon dog. It does not bark.",
+      "other": "A clown would fit the party. But he would not have your dog.",
       "reply": "A man at the street party carried Gorda in the crowd.",
       "music": "sneaky",
       "cards": [
@@ -431,7 +431,7 @@
         "Your brother"
       ],
       "real": 1,
-      "other": "The camera finds something furry. It is a lost jacket.",
+      "other": "A traffic camera looks for number plates, not for dogs.",
       "reply": "Ale García’s brother saw Gorda in a live video of the party.",
       "music": "match",
       "cards": [
@@ -613,7 +613,7 @@
         "Rush into the city"
       ],
       "real": 1,
-      "other": "You sleep on it. By morning, the party has packed up and gone.",
+      "other": "Wait? By morning, the party and the dog could both be gone.",
       "reply": "Ale García rushed to the city that night and brought Gorda home.",
       "music": "village",
       "cards": [
@@ -961,7 +961,7 @@
           "तीन दिन",
           "लगभग एक महीना"
         ],
-        "other": "तीन दिन हो गए। पलंग के नीचे फिर देखा। सिर्फ़ धूल मिली।",
+        "other": "तीन दिन? अपने कुत्ते को कोई इतनी जल्दी नहीं छोड़ता।",
         "reply": "आले गार्सिया ने एक महीने तक गोरदा को ढूंढा।"
       },
       {
@@ -971,7 +971,7 @@
           "फ़ैंस की पार्टी",
           "सड़कें बंद होना"
         ],
-        "other": "सब रास्ते बंद। टैक्सी अब अगले वर्ल्ड कप के बाद आएगी।",
+        "other": "मैच के दिन रास्ते बंद होते हैं। पर फ़ैन्स का मन कुछ और था।",
         "reply": "वर्ल्ड कप जीत पर फ़ैंस ने सड़क पर पार्टी शुरू की।"
       },
       {
@@ -981,7 +981,7 @@
           "गोरदा को लिए एक आदमी",
           "गुब्बारों वाला जोकर"
         ],
-        "other": "जोकर आया। गुब्बारे का कुत्ता बनाया। वह भौंकता नहीं।",
+        "other": "पार्टी में जोकर तो जमता। पर उसके पास आपका कुत्ता नहीं होता।",
         "reply": "पार्टी में एक आदमी भीड़ के बीच गोरदा को उठाए था।"
       },
       {
@@ -991,7 +991,7 @@
           "ट्रैफ़िक कैमरा",
           "आपका भाई"
         ],
-        "other": "कैमरे में कुछ रोएँदार दिखा। पास से देखा, तो जैकेट निकली।",
+        "other": "ट्रैफ़िक कैमरा गाड़ी का नंबर देखता है, कुत्ता नहीं।",
         "reply": "आले गार्सिया के भाई ने पार्टी के लाइव वीडियो में गोरदा देखा।"
       },
       {
@@ -1001,7 +1001,7 @@
           "सुबह का इंतज़ार",
           "शहर की ओर भागें"
         ],
-        "other": "आप सो गए। सुबह तक पार्टी अपना सामान समेटकर जा चुकी थी।",
+        "other": "सुबह तक? तब तक पार्टी भी जा चुकी होती, और कुत्ता भी।",
         "reply": "आले गार्सिया ने उसी रात शहर जाकर गोरदा को घर पहुंचाया।"
       }
     ],

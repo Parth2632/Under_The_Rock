@@ -1,4 +1,4 @@
-import { goodbye, greet, HOST, hostLines, hurry, invite, isYours, lead, opener, pace, react } from './host'
+import { goodbye, greet, HOST, hostLines, hurry, invite, opener, pace, react } from './host'
 import type { Lang } from './words'
 
 const real = [0, 1, 0, 1, 0], all = Array.from({ length: 32 }, (_, n) => real.map((r, i) => (n >> i & 1 ? r : 1 - r)))
@@ -45,17 +45,8 @@ test('every tease after a wrong answer leads on to the truth, so the news never 
   const turn = { en: /(happened|truth|true|real one|real story|finish the story|was this)[.!]$/i, hi: /(हुआ|कुछ और|सुनिए|देती हूँ)[।!]$/ }
   for (const lang of ['en', 'hi'] as const) for (const k of ['miss', 'broke', 'again', 'lost', 'quickWrong', 'slowWrong'] as const) for (const l of HOST[lang][k]) expect(l).toMatch(turn[lang])
 })
-test('"if it were up to you" is said only when the choice was yours, and never the same line twice', () => {
-  expect(['What will you do now?', 'How will you get them?', 'आप कैसे लाएँगे?', 'अब आप क्या करेंगे?'].map(isYours)).toEqual([true, true, true, true])
-  expect(['What will the monkey do?', 'Can an animal own a photo?', 'How long will you get?', 'What will they tell you?', 'बंदर क्या करेगा?', 'वे आपसे क्या कहेंगे?', 'आपको कितना समय मिलेगा?', undefined].map(isYours)).toEqual(Array(8).fill(false))
-  for (const lang of ['en', 'hi'] as const) for (const id of ['lake', 'ipl', 'x']) for (const mine of [true, false, null]) {
-    const yours = real.map((_, i) => mine ?? i % 2 === 0), said = real.map((_, i) => lead(real.slice(0, i + 1).map((r) => 1 - r), real, id, lang, () => true, yours)!)
-    expect(new Set(said).size).toBe(5)
-    said.forEach((l, i) => { if (!yours[i]) expect(l).not.toMatch(/up to you|your way|आपकी चल|आपकी ही चल/) })
-  }
-})
 test('every line is short, and every score has a line before the full story', () => {
-  for (const lang of ['en', 'hi'] as const) { for (const [k, v] of Object.entries(HOST[lang])) if (!['hear', 'hello', 'yours', 'supposed', 'then', 'how', 'end', 'close'].includes(k)) for (const l of v as string[]) expect(l.length, l).toBeLessThanOrEqual(46); for (let n = 0; n <= 5; n++) { expect(invite(n, lang)).toBeTruthy(); expect(greet(n / 5, lang)).toBeTruthy() } }
+  for (const lang of ['en', 'hi'] as const) { for (const [k, v] of Object.entries(HOST[lang])) if (!['hear', 'hello', 'then', 'how', 'end', 'close'].includes(k)) for (const l of v as string[]) expect(l.length, l).toBeLessThanOrEqual(46); for (let n = 0; n <= 5; n++) { expect(invite(n, lang)).toBeTruthy(); expect(greet(n / 5, lang)).toBeTruthy() } }
   expect(hostLines('hi').every((l) => /[\u0900-\u097f]/.test(l))).toBe(true)
   expect(hostLines('en')).toHaveLength(hostLines('hi').length)
 })

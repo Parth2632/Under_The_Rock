@@ -67,12 +67,12 @@ test('the clock waits while the choice is read', async () => {
   expect(hurried()).toBe(true)
 })
 
-test('a wrong choice is announced first: if it were up to you', async () => {
+test('a wrong choice is answered at once, in one line, and no invented scene plays', async () => {
   aloud([1]); await pass(3); said.length = 0
   const m = lake.moments[1]
   fireEvent.click(screen.getByRole('button', { name: new RegExp(m.choices[1], 'i') })); await pass(3)
   const words = said.filter((l) => l !== 'SCENE')
-  expect([...HOST.en.yours, ...HOST.en.supposed]).toContain(words[0]); expect(words[1]).toBe(m.other); expect(words[3]).toBe(m.reply)
+  expect(words[0]).toBe(m.other); expect(words[2]).toBe(m.reply); expect(said.filter((l) => l === 'SCENE')).toHaveLength(1)
 })
 test('after a wrong choice there is one tease and then the truth, which is never announced twice', async () => {
   aloud([1]); await pass(3); said.length = 0

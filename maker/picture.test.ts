@@ -70,12 +70,12 @@ test('the next first draft comes from another writer, who hears why the last one
   expect(seedOf('a', 0)).not.toBe(seedOf('a', 1))
 })
 test('only the scene with the mistake goes back, and the corrected one passes', async () => {
-  const bad = structuredClone(example); bad.moments[2].wrong = ['enter dragon left']; bad.told[1].picture = 'home: dragon'
+  const bad = structuredClone(example); bad.moments[2].scene = ['enter dragon left']; bad.told[1].picture = 'home: dragon'
   const d = desk({ writer: (again) => (again ? { ...example, about: 'not asked for' } : bad) }), made = await d.make()
   expect(made?.about).toBe(file.about)
-  expect(made?.moments[2].wrong).toEqual((await desk().make())?.moments[2].wrong)
+  expect(made?.moments[2].scene).toEqual((await desk().make())?.moments[2].scene)
   expect(d.sent.filter((s) => s === 'write' || s === 'repair')).toEqual(['write', 'repair'])
-  expect(d.asked[1].fix).toMatchObject([{ at: 'moments.2.wrong', why: expect.stringMatching(/dragon/) }, { at: 'told.1.picture', why: expect.stringMatching(/dragon/) }])
+  expect(d.asked[1].fix).toMatchObject([{ at: 'moments.2.scene', why: expect.stringMatching(/dragon/) }, { at: 'told.1.picture', why: expect.stringMatching(/dragon/) }])
   expect(d.sent.indexOf('check')).toBeGreaterThan(1) // no check is paid for before the scenes are right
 })
 test('one unproved line is repaired alone, and every other word and scene stays', async () => {
@@ -101,7 +101,7 @@ test('the page before the story must say who the player is', async () => {
 })
 test('nothing comes out when a line stays unproven, unkind, or names no fact', async () => {
   expect(await desk({ wrong: /Five investors/ }).make()).toBeNull()
-  expect(await desk({ unkind: /fits the dog/ }).make()).toBeNull()
+  expect(await desk({ unkind: /concert ticket/ }).make()).toBeNull()
   expect(await desk({ writer: () => ({ ...example, sayProof: [] }) }).make()).toBeNull()
 })
 test('the line checker is told which real person "you" is, and that person must be in the facts', async () => {
@@ -128,7 +128,7 @@ test('a story everybody guesses goes back to the writer', async () => {
   expect(d.sent.filter((s) => s === 'write').length).toBeGreaterThan(1)
 })
 test('a joke nobody would get goes back, in both languages, but a doubt alone never stops a story', async () => {
-  const d = desk({ muddled: /fits the dog/, writer: (again) => (again ? { ...example, moments: example.moments.map((m) => ({ ...m, other: m.other.replace('it fits the dog', 'only the dog can wear it') })) } : example) })
+  const d = desk({ muddled: /concert ticket/, writer: (again) => (again ? { ...example, moments: example.moments.map((m) => ({ ...m, other: m.other.replace('it concert ticket', 'only the dog can wear it') })) } : example) })
   expect(await d.make()).not.toBeNull()
   expect(d.sent.filter((s) => s === 'write')).toHaveLength(1)
   expect(d.sent.filter((s) => s === 'repair')).toHaveLength(1)
@@ -157,11 +157,17 @@ test('a weak line found by the first reader is repaired before the real checker 
   const bad = { ...example, say: `${example.say.slice(0, 40)} today` }, d = desk({ early: / today$/, writer: (again) => (again ? example : bad) })
   expect(await d.make()).not.toBeNull()
   expect(d.sent.indexOf('repair')).toBeLessThan(d.sent.indexOf('check')); expect(d.checked.some((i) => i.line === bad.say)).toBe(false)
-  expect(await desk({ wrong: /fits the dog|jet/ }).make()).toBeNull() // it said "full" to everything here, and the real checker still refuses
+  expect(await desk({ wrong: /concert ticket|jet/ }).make()).toBeNull() // it said "full" to everything here, and the real checker still refuses
 })
 test('a first reader who doubts everything, or is not there, stops nothing', async () => {
   const d = desk({ early: /./ }); expect(await d.make()).not.toBeNull(); expect(d.sent.filter((s) => s === 'early')).toHaveLength(2)
   expect(await desk({ stopAt: 'early' }).make()).not.toBeNull()
+})
+test('a draft that is one line short gets more repairs, and one that never gets there still stops', async () => {
+  let n = 0; const wrong = () => ({ ...example, ends: [`You take it zz${n}`, ...example.ends.slice(1)] })
+  const late = desk({ unkind: / zz\d+$/, writer: (again) => (again && ++n > 2 ? example : wrong()) }); expect(await late.make()).not.toBeNull()
+  expect(late.sent.filter((s) => s === 'write')).toHaveLength(1) // the same draft, never a new one
+  const never = desk({ unkind: / zz\d+$/, writer: () => { n++; return wrong() } }); expect(await never.make()).toBeNull(); expect(never.sent.filter((s) => s === 'repair')).toHaveLength(4)
 })
 test('a refused story lets the next one try before it gets another draft', () => {
   const days = [day], [first, second] = toTell(days, [], {}, '2027-01-02').map((s) => s.id)

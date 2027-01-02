@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { closing, HOST, hurry, invite, isYours, lead, opener, pace, react } from '../story/host'
+import { closing, HOST, hurry, invite, opener, pace, react } from '../story/host'
 import { cardPics } from '../story/pics'
 import { stage, type Show } from '../story/stage'
 import { artBox } from '../story/things'
 import { matched } from '../story/load'
 import type { StorySound } from '../story/tune'
-import type { Beat, Moment, StoryFile } from '../story/types'
+import type { Moment, StoryFile } from '../story/types'
 import { canRead, choiceLine, hush } from '../story/voice'
 import { still } from '../story/world'
 import { useAwake } from './awake'
@@ -141,7 +141,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     const ask = (m: Moment | undefined) => (m ? [m.say, m.ask ?? '', choiceLine(m, t)] : [])
     if (at < 0) { prepare([open, t.true, start.from ?? '', start.say, how, guide ?? '', ...ask(moments[0])]); return }
     const reals = moments.map((m) => m.real), can = (l: string) => canRead([l], lang), m = moments[at]
-    prepare([...ask(m), t.truth(m.choices[m.real]), m.other, m.reply, t.slow, ...[0, 1].flatMap((i) => { const p = [...picks.slice(0, at), i]; return [lead(p, reals, story.id, lang, can, moments.map((x) => isYours(x.ask))) ?? '', react(p, reals, story.id, lang, can), pace(0, p, reals, story.id, lang, can) ?? '', pace(1e6, p, reals, story.id, lang, can) ?? ''] }), ...ask(moments[at + 1])])
+    prepare([...ask(m), t.truth(m.choices[m.real]), m.other, m.reply, t.slow, ...[0, 1].flatMap((i) => { const p = [...picks.slice(0, at), i]; return [react(p, reals, story.id, lang, can), pace(0, p, reals, story.id, lang, can) ?? '', pace(1e6, p, reals, story.id, lang, can) ?? ''] }), ...ask(moments[at + 1])])
   }, [at, done, guide, how, moments, open, picks, prepare, start, story, t, lang])
 
   /** Can this line be heard right now? */
@@ -154,22 +154,16 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     setTimeout(() => start(0), LATE)
     return { begun, over }
   }
-  /** Plays a scene. `first` is a line to show before it, with the silly scene of a choice that never happened. */
-  async function go(scene: number, line: string, first = '', wrong?: Beat[], hidden = false, answer = '', before = '', /** What is said after a hidden answer has been seen. Any other answer is named by its own line, so it isn't said twice. */ truth = '') {
+  /** Plays a scene. `first` is a line to show before it, over the picture that stands: the answer to a wrong pick, or that time ran out. */
+  async function go(scene: number, line: string, first = '', hidden = false, answer = '', /** What is said after a hidden answer has been seen. Any other answer is named by its own line, so it isn't said twice. */ truth = '') {
     const s = show.current!, gone = () => show.current !== s // the player has left this story
     hush(); setBusy(true); setHost(answer)
     if (first) {
-      if (heard(before)) { // "If it were up to you" comes first, over a still picture
-        setNote(before); setWay('')
-        await tell(before); await s.wait(BREATH)
-        if (gone()) return
-      }
-      setNote(first); setWay(wrong ? 'yours' : '')
-      const now = aside(first), long = await now.begun; talk.current = now.over
-      await Promise.all([wrong && s.play(wrong, long), now.over])
-      await talk.current; await s.wait(BREATH)
+      setNote(first); setWay(first === t.slow ? '' : 'yours')
+      const now = aside(first); talk.current = now.over
+      await now.over; await s.wait(BREATH)
       if (gone()) return
-      await s.jump(scene, !!wrong) // back to where it was
+      await s.jump(scene, false)
     }
     const speaks = heard(answer)
     if (speaks) { // the narrator answers first, over a still picture. Then the scene and its line begin together
@@ -194,16 +188,15 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
     // Without the voice, the time to read the choices is part of the answer, so only a slow one is noticed. Once in a story is enough.
     const noticed = paced.current || step.secret ? undefined : pace(aloud ? Math.max(0, performance.now() - asked.current) : Math.max(3000, performance.now() - asked.current), now, reals, story.id, lang, can)
     if (noticed) paced.current = true
-    pick(i); void go(at + 1, step.reply, i === step.real ? '' : step.other, step.secret ? undefined : (step.wrong ?? []), step.secret, step.secret ? '' : noticed ?? react(now, reals, story.id, lang, can), lead(now, reals, story.id, lang, can, moments.map((x) => isYours(x.ask))), !step.secret ? '' : i === step.real ? react(now, reals, story.id, lang, can) : t.truth(step.choices[step.real]))
+    pick(i); void go(at + 1, step.reply, i === step.real ? '' : step.other, step.secret, step.secret ? '' : noticed ?? react(now, reals, story.id, lang, can), !step.secret ? '' : i === step.real ? react(now, reals, story.id, lang, can) : t.truth(step.choices[step.real]))
   }
-  const late = () => { if (busy) return; sound.play('late'); pick(-1); void go(at + 1, step.reply, t.slow, undefined, step.secret, '', '', step.secret ? t.truth(step.choices[step.real]) : '') }
+  const late = () => { if (busy) return; sound.play('late'); pick(-1); void go(at + 1, step.reply, t.slow, step.secret, '', step.secret ? t.truth(step.choices[step.real]) : '') }
   const warned = useRef(false)
   /** Once in a story: the narrator says it, or a soft bell rings when nothing is read aloud. */
   const soon = () => { if (warned.current || busy) return; warned.current = true; const line = aloud ? hurry(story.id, lang, (l) => canRead([l], lang)) : undefined; if (line) void tell(line); else sound.play('lock') }
   return (
     <div className="tale" onPointerDown={() => { if (busy) { hush(); show.current!.hurry() } }}>
       <canvas ref={view} aria-hidden="true" />
-      {way === 'yours' && <div className="dream" aria-hidden="true" />}
       <div className="app">
         <div className="top">
           <ol className="steps" aria-label={w.step(Math.max(1, Math.min(at + 1, last)), last)} hidden={at < 0 && !busy}>{moments.map((m, i) => <li key={m.say} className={i < picks.length ? 'past' : i === at ? 'now' : ''} />)}</ol>
@@ -211,7 +204,7 @@ export function StoryPlay({ story, sound, picks, onPick, button, onNext, hello, 
           <TopButtons sound={sound} />
         </div>
         {!done && <main className="say" aria-live="polite" ref={words} key={busy ? `n${note}` : `s${at}`}>
-          {busy ? note && <div className="words">{way && <small className={way}>{way === 'yours' ? w.yours : host ? <Said line={host} /> : mine === step?.real ? w.same : w.real}</small>}<p><Said line={note} /></p></div> : at < 0 ? <><small className="real first"><Said line={open} /></small><div className="words">{start.from ? <p className="from"><Said line={start.from} /></p> : <h1><Said line={start.say} /></h1>}</div></> : <div className="words"><h1><Said line={step.say} /></h1>{step.ask && <p><Said line={step.ask} /></p>}{guide && <small className="guide"><Said line={guide} /></small>}</div>}
+          {busy ? note && <div className="words">{way && <small className={way}>{way === 'yours' ? `${w.yours}: ${shown(step?.choices[mine ?? 0] ?? '')}` : host ? <Said line={host} /> : mine === step?.real ? w.same : w.real}</small>}<p><Said line={note} /></p></div> : at < 0 ? <><small className="real first"><Said line={open} /></small><div className="words">{start.from ? <p className="from"><Said line={start.from} /></p> : <h1><Said line={start.say} /></h1>}</div></> : <div className="words"><h1><Said line={step.say} /></h1>{step.ask && <p><Said line={step.ask} /></p>}{guide && <small className="guide"><Said line={guide} /></small>}</div>}
         </main>}
         {!busy && at < 0 && <div className="foot">{!later && <LangButtons waits={waits && aloud} />}<button type="button" className={`btn${press ? ' said' : ''}`} onClick={() => void go(0, start.from ? start.say : '')}>{shown(start.go)}</button></div>}
         {step && <div className={`foot two${busy ? ' wait' : ''}${way === 'real' ? ` to${step.real}` : ''}`} key={`f${at}`}>

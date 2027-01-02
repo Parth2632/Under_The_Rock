@@ -77,7 +77,7 @@
     "Get into a car"
    ],
    "real": 1,
-   "other": "You walk. When you arrive, they are folding the chairs.",
+   "other": "You could walk. In this heat, you would arrive for breakfast.",
    "reply": "Fred Lorz had cramps, stopped, and got into a car.",
    "music": "sneaky",
    "cards": [
@@ -242,7 +242,7 @@
     "Hide your face"
    ],
    "real": 0,
-   "other": "You hide your face. Your number is still on your shirt.",
+   "other": "Hiding your face is no use. Your number is on your shirt.",
    "reply": "He waved at the runners and at the crowd.",
    "music": "match",
    "cards": [
@@ -368,7 +368,7 @@
     "Start running again"
    ],
    "real": 1,
-   "other": "You look at the engine. Ten people come to give advice.",
+   "other": "Fix a car in the middle of a race? You came here to run.",
    "reply": "He got out, ran, and look who is first at the finish line!",
    "music": "match",
    "cards": [
@@ -529,7 +529,7 @@
     "The gold medal"
    ],
    "real": 0,
-   "other": "You bite the gold medal, like winners do. It is chocolate.",
+   "other": "Fair guess. You were already thinking where to hang it.",
    "reply": "The US President’s daughter put a wreath on his head.",
    "music": "village",
    "cards": [
@@ -680,7 +680,7 @@
     "It was a joke"
    ],
    "real": 1,
-   "other": "“The car was slow,” you say. So now they know there was a car.",
+   "other": "“The car was slow” still means there was a car.",
    "reply": "He called it a joke, and was banned for life.",
    "music": "trouble",
    "cards": [
@@ -967,7 +967,7 @@
      "बाकी पैदल चलेंगे",
      "गाड़ी में बैठेंगे"
     ],
-    "other": "आप पैदल पहुँचे। तब तक कुर्सियाँ समेटी जा रही थीं।",
+    "other": "पैदल चल सकते हैं। पर पहुँचते-पहुँचते सुबह हो जाती।",
     "reply": "फ़्रेड लॉर्ज़ के पैर अकड़ गए। वह गाड़ी में बैठ गया।"
    },
    {
@@ -977,7 +977,7 @@
      "हाथ हिलाते हैं",
      "मुँह छिपाते हैं"
     ],
-    "other": "आपने मुँह छिपाया। पर शर्ट पर आपका नंबर लिखा है।",
+    "other": "मुँह छिपाने से क्या होगा? नंबर तो शर्ट पर लिखा है।",
     "reply": "उसने धावकों और भीड़, दोनों को हाथ हिलाया।"
    },
    {
@@ -987,7 +987,7 @@
      "गाड़ी ठीक करेंगे",
      "फिर दौड़ेंगे"
     ],
-    "other": "आपने बोनट खोला। अब दस लोग सलाह दे रहे हैं।",
+    "other": "दौड़ के बीच में गाड़ी ठीक करेंगे? आप तो दौड़ने आए थे।",
     "reply": "वह उतरा, दौड़ा, और फ़िनिश लाइन पर सबसे पहले!"
    },
    {
@@ -997,7 +997,7 @@
      "पत्तों का ताज",
      "सोने का मेडल"
     ],
-    "other": "जीतने वालों की तरह मेडल को दाँत से काटा। वह चॉकलेट निकला।",
+    "other": "अंदाज़ा ठीक था। आप तो उसे टाँगने की जगह सोच रहे थे।",
     "reply": "अमेरिकी राष्ट्रपति की बेटी ने उसे ताज पहनाया।"
    },
    {
@@ -1007,7 +1007,7 @@
      "गाड़ी धीमी थी",
      "वह मज़ाक था"
     ],
-    "other": "आपने कहा, गाड़ी धीमी थी। यानी गाड़ी थी! अब सब जान गए।",
+    "other": "“गाड़ी धीमी थी” का मतलब, गाड़ी थी!",
     "reply": "उसने कहा, मज़ाक था। उम्र भर की रोक लग गई।"
    }
   ],

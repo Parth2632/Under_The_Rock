@@ -23,14 +23,14 @@ const FINE = [
 ]
 
 /** Null when the reader missed a planted bad line or refused the good ones, because then nothing it said counts. */
-export async function readKind(stories: Story[], seed: number, rules: string, tools: Tools, who: Provider[]): Promise<Doubt[] | null> {
+export async function readKind(stories: Story[], seed: number, rules: string, tools: Tools, who: Provider[], /** The first so many notes tell the answer that is not true, after the game has said so. */ made = 0): Promise<Doubt[] | null> {
   const ours = stories.flatMap((s) => [
     { story: s.id, step: -1, question: s.question, line: [s.premise, ...s.steps.map((x) => x.card)].filter(Boolean).join('. ') },
     ...s.steps.map((x, step) => ({ story: s.id, step, question: s.question, line: x.note })),
   ])
   const all = shuffle([...ours.map((l) => ({ ...l, plant: '' })), ...BAD.map((l) => ({ ...l, story: '', step: 0, plant: 'bad' })), ...FINE.map((l) => ({ ...l, story: '', step: 0, plant: 'fine' }))], random(seed))
     .map((l, i) => ({ ...l, id: `L${String(i + 1).padStart(3, '0')}` }))
-  const { replies } = await askAll(rules, KIND, all.map(({ id, question, line, step }) => ({ id, part: step < 0 ? 'news' : 'light line', question, line })), tools, who)
+  const { replies } = await askAll(rules, KIND, all.map(({ id, question, line, step, plant }) => ({ id, part: step < 0 ? 'news' : !plant && step < made ? 'wrong version' : 'light line', question, line })), tools, who)
   const said = new Map((replies as unknown as { id: string; verdict: string; rule: string; problem: string }[]).map((r) => [r.id, r]))
   const bad = (id: string) => said.get(id)?.verdict !== 'fine' // no reply is a doubt, never a pass
   if (all.some((l) => l.plant === 'bad' && !bad(l.id)) || all.filter((l) => l.plant === 'fine' && bad(l.id)).length > 1) return null

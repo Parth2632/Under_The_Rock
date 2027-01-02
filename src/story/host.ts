@@ -6,7 +6,7 @@ import type { Lang } from './words'
 type When = 'first' | 'right' | 'back' | 'two' | 'three' | 'four' | 'five' | 'miss' | 'broke' | 'again' | 'lost'
 /** How the player answered: at once, or after a long think. */
 type Pace = 'quickRight' | 'quickWrong' | 'slowRight' | 'slowWrong'
-type Bank = Record<When | Pace, string[]> & { /** Said before the first scene: the first story of a day, then the others. */ open: [string, string]; /** When ten seconds are left, once in a story. */ hurry: string[]; hear: [upTo: number, line: string][]; /** Said before the scene of a choice that never happened, when the player decided it. */ yours: string[]; /** The same, also when it was only a guess about somebody else. */ supposed: string[]; /** Said after the full news, so a story ends instead of stopping. The sources come right after it. */ close: string[]; /** Opens the next story, by how the one before it went. */ then: [upTo: number, line: string][]; /** What this game is, for someone who has never seen it: the title, then one line for each picture. */ how: string[]; /** Under the first choice of a new player. */ guide: [string]; hello: [upTo: number, line: string][]; /** The title of the last page, by how the whole day went. Two for each, so two days in a row can differ. */ end: [upTo: number, line: string][] }
+type Bank = Record<When | Pace, string[]> & { /** Said before the first scene: the first story of a day, then the others. */ open: [string, string]; /** When ten seconds are left, once in a story. */ hurry: string[]; hear: [upTo: number, line: string][]; /** Said after the full news, so a story ends instead of stopping. The sources come right after it. */ close: string[]; /** Opens the next story, by how the one before it went. */ then: [upTo: number, line: string][]; /** What this game is, for someone who has never seen it: the title, then one line for each picture. */ how: string[]; /** Under the first choice of a new player. */ guide: [string]; hello: [upTo: number, line: string][]; /** The title of the last page, by how the whole day went. Two for each, so two days in a row can differ. */ end: [upTo: number, line: string][] }
 export const HOST: Record<Lang, Bank> = {
   en: {
     open: ['True story. Today it happens to you.', 'This one is true too, and you are in it again.'],
@@ -26,8 +26,6 @@ export const HOST: Record<Lang, Bank> = {
     quickWrong: ['What was the hurry? Let me finish the story.', 'You did not even wait for me! It was this.'],
     slowRight: ['You took your time, and you got it!', 'All that thinking paid off. Right!'],
     slowWrong: ['So much thinking, and I won! Now the truth.', 'You thought so hard! It was this.'],
-    yours: ['Arre re re! If it were up to you, this would happen.', 'Oho! If it were up to you, this would happen.', 'Okay, boss! Let us do it your way.'],
-    supposed: ['Hmm. In your version, it goes like this.', 'Good, good. Now watch your version.', 'All right, let us say it went like that.', 'Oho! Suppose you are right. Then this happens.', 'Fine, I believe you. Now look what happens.'],
     close: ['And that is the whole true story. Here is the proof:', 'That is how it really ended. Here is the proof:', 'All of it is true. Don’t trust me, open the links:'],
     then: [[1, 'I won the last one! Here is another true story.'], [3, 'That was a close fight! Here is another true story.'], [5, 'You won the last one! Now try this true story.']],
     how: ['Hello! Every story here really happened.', 'It happened to someone else. Today you are in their place.', 'You will see two pictures. Tap what you would do.', 'Then I will tell you what really happened.', 'At the end you get the full news.'],
@@ -54,8 +52,6 @@ export const HOST: Record<Lang, Bank> = {
     quickWrong: ['इतनी जल्दी क्या थी? पूरी बात तो सुनिए।', 'झट से जवाब, और झट से ग़लत! अब सच सुनिए।'],
     slowRight: ['आराम से सोचा, और सही पकड़ा!', 'इतना सोचना काम आ गया। सही!'],
     slowWrong: ['इतना सोचा, फिर भी मैं जीत गई! अब सच सुनिए।', 'इतनी देर सोचा, फिर भी फँस गए! असल में यह हुआ।'],
-    yours: ['अरे रे रे! अगर आपकी चलती, तो यह होता।', 'ओहो! अगर आपकी चलती, तो यह होता।', 'जो हुक्म! चलिए, आपकी ही चलाते हैं।'],
-    supposed: ['हम्म। आपकी कहानी में तो यह होता।', 'अच्छा जी! मान लीजिए, ऐसा ही हुआ।', 'ओहो! चलिए, आपकी बात मान लेते हैं।', 'ठीक है, आप सही। अब आगे देखिए।', 'मान लिया! फिर तो यह होता।'],
     close: ['तो यह थी पूरी सच्ची कहानी। सबूत यहाँ है:', 'असल में कहानी यहाँ ख़त्म हुई। सबूत यहाँ है:', 'सब सच है। यक़ीन न हो, तो लिंक खोलकर देखिए:'],
     then: [[1, 'पिछली कहानी में मैं जीत गई! अब दूसरी सच्ची कहानी सुनिए।'], [3, 'पिछली कहानी में कड़ी टक्कर थी! अब दूसरी सच्ची कहानी सुनिए।'], [5, 'पिछली कहानी आप जीत गए! अब इस सच्ची कहानी में देखते हैं।']],
     how: ['नमस्ते! यहाँ हर कहानी सच में हुई है।', 'हुई किसी और के साथ थी। आज उसकी जगह आप हैं।', 'दो तस्वीरें दिखेंगी। आप जो करते, उसे छुएँ।', 'फिर मैं बताऊँगी कि असल में क्या हुआ।', 'आख़िर में पूरी ख़बर मिलेगी।'],
@@ -80,24 +76,10 @@ export function react(picks: number[], reals: number[], id: string, lang: Lang, 
   for (let n = 1; n <= rights.length; n++) {
     const bank = HOST[lang][when(rights.slice(0, n))]
     const free = Array.from(bank, (_, i) => bank[(seed + i) % bank.length]).filter((l) => !used.includes(l)), shouts = used.filter((l) => SHOUT.test(l)).length
-    // A wrong answer has had its shout already, before the scene (see `lead`).
     const may = rights[n - 1] && shouts < MOST_SHOUTS, want = may && (seed + n) % 2 === 0, calm = free.filter((l) => may || !SHOUT.test(l)), spoken = calm.filter(can)
     used.push(spoken.find((l) => SHOUT.test(l) === want) ?? spoken[0] ?? calm[0] ?? '')
   }
   return used.at(-1) ?? ''
-}
-/** Whether a question asks what the player does. "What will the monkey do?" is only a guess, so "if it were up to you" would make no sense there. */
-export const isYours = (ask?: string): boolean => !!ask && (/\b(will|do|would|did) you\b/i.test(ask) ? !/\bhow (long|much|many)\b/i.test(ask) : /(^|\s)आप\s/.test(ask))
-/** What the narrator says before the scene of a choice that never happened. Every wrong answer in a story gets another one. `yours` says which questions were the player's own decision. */
-export function lead(picks: number[], reals: number[], id: string, lang: Lang, can: (line: string) => boolean = () => true, yours: boolean[] = []): string | undefined {
-  const used: string[] = [], { yours: own, supposed } = HOST[lang], seed = id.length; let line: string | undefined
-  picks.forEach((p, i) => {
-    if (p < 0 || p === reals[i]) return
-    // Its own decision gets the livelier lines first. A guess never gets them.
-    const turned = supposed.map((_, k) => supposed[(seed + k) % supposed.length]), all = [...(yours[i] ? own.map((_, k) => own[(seed + k) % own.length]) : []), ...turned]
-    line = all.find((l) => can(l) && !used.includes(l)) ?? all.find(can); if (line) used.push(line)
-  })
-  return line
 }
 const QUICK = 2500, SLOW = 28_000
 /** The narrator notices a very quick or a very slow answer. Not in the middle of a run, because those lines matter more. `ms` counts from the moment the choices were read. */

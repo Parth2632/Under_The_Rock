@@ -77,7 +77,7 @@
         "Stars cost too much"
       ],
       "real": 0,
-      "other": "Stars cost too much? Printers charge extra for every fifth star.",
+      "other": "Stars are cheap. They only need a little more ink.",
       "reply": "A health group said food stars could confuse shoppers.",
       "music": "sneaky",
       "cards": [
@@ -262,7 +262,7 @@
         "A plan in three months"
       ],
       "real": 1,
-      "other": "Stars are banned. A five-star samosa is just a samosa now.",
+      "other": "A ban would be quick. But then what would the packet say?",
       "reply": "The Supreme Court gave three months for a final label plan.",
       "music": "match",
       "cards": [
@@ -404,7 +404,7 @@
         "A big green smiley"
       ],
       "real": 0,
-      "other": "You cheer your green smiley. Even a cup of salt looks happy.",
+      "other": "A smiley is cute. But then chips would want one too.",
       "reply": "India’s food regulator suggested daily limits in grams, not stars.",
       "music": "sneaky",
       "cards": [
@@ -590,7 +590,7 @@
         "Need a quick sign"
       ],
       "real": 1,
-      "other": "Too small to read. Grandmother wears two pairs of glasses.",
+      "other": "Fair point. Nobody brings a magnifying glass to the shop.",
       "reply": "The Supreme Court wanted a quick sign, not sums in grams.",
       "music": "trouble",
       "cards": [
@@ -780,7 +780,7 @@
         "Red warning signs"
       ],
       "real": 1,
-      "other": "Every packet beeps when you pick it up. The shop is a disco.",
+      "other": "Imagine opening chips at night, and the packet beeps.",
       "reply": "The court ordered red signs for high sugar, salt or fat.",
       "music": "match",
       "cards": [
@@ -1132,7 +1132,7 @@
           "स्टार उलझा सकते हैं",
           "स्टार बहुत महँगे हैं"
         ],
-        "other": "स्टार बहुत महँगे हैं? हर पाँचवें स्टार के छपाई वाले अलग पैसे माँगते हैं।",
+        "other": "स्टार महँगे नहीं होते। बस थोड़ी-सी स्याही लगती है।",
         "reply": "एक हेल्थ ग्रुप ने कहा कि स्टार से ख़रीदारों को उलझन हो सकती है।"
       },
       {
@@ -1142,7 +1142,7 @@
           "स्टार पर पूरी रोक",
           "तीन महीने में योजना"
         ],
-        "other": "स्टार पर रोक! अब फ़ाइव-स्टार समोसा भी बस समोसा है।",
+        "other": "रोक लगाना आसान है। पर फिर पैकेट पर लिखा क्या जाएगा?",
         "reply": "सुप्रीम कोर्ट ने आख़िरी लेबल योजना के लिए तीन महीने का समय दिया।"
       },
       {
@@ -1152,7 +1152,7 @@
           "ग्राम में रोज़ाना सीमा",
           "बड़ी हरी स्माइली"
         ],
-        "other": "आपकी हरी स्माइली लग गई। ज़्यादा नमक वाला पैकेट भी मुस्कुरा रहा है।",
+        "other": "स्माइली प्यारी है। पर फिर चिप्स वाले भी एक माँग लेंगे।",
         "reply": "भारत के फ़ूड रेगुलेटर ने स्टार नहीं, ग्राम में रोज़ की सीमा सुझाई।"
       },
       {
@@ -1162,7 +1162,7 @@
           "पढ़ने में बहुत छोटे",
           "तुरंत दिखने वाला निशान"
         ],
-        "other": "पढ़ने में बहुत छोटे। दादी को एक डिब्बे के लिए दो चश्मे लाने पड़े।",
+        "other": "बात सही है। दुकान पर कोई लेंस लेकर नहीं जाता।",
         "reply": "सुप्रीम कोर्ट ने ग्राम के हिसाब नहीं, तुरंत दिखने वाला निशान माँगा।"
       },
       {
@@ -1172,7 +1172,7 @@
           "चेतावनी की आवाज़",
           "लाल चेतावनी के निशान"
         ],
-        "other": "पैकेट उठाते ही बीप-बीप। पूरी दुकान डिस्को बन गई।",
+        "other": "सोचिए, रात में चुपके से चिप्स खोलें और पैकेट बीप करे।",
         "reply": "कोर्ट ने ज़्यादा चीनी, नमक या फ़ैट पर लाल निशान का आदेश दिया।"
       }
     ],
